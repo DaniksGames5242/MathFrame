@@ -1,0 +1,494 @@
+{
+  "gms": {
+    "poisk-v-shirinu-bfs": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Раскрыть B"
+        },
+        {
+          "kind": "button",
+          "label": "Дойти до F"
+        },
+        {
+          "kind": "button",
+          "label": "Убрать ребро DF"
+        }
+      ],
+      "checkpoints": [
+        "раскрыта B.*Очередь: C, D.*ещё не найдено",
+        "раскрыта D.*Очередь: E, F.*= 3"
+      ],
+      "expect": "Очередь: ∅.*= ∞",
+      "evidence": "changes the actual FIFO frontier and levels, discovers the minimal distance to F, and removes its only true incident edge",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "poisk-v-glubinu-dfs": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Уйти в ветку через D"
+        },
+        {
+          "kind": "button",
+          "label": "Достичь C"
+        },
+        {
+          "kind": "button",
+          "label": "Откатить ветку"
+        },
+        {
+          "kind": "button",
+          "label": "Продолжить к F"
+        }
+      ],
+      "checkpoints": [
+        "Вперёд B→D.*Стек: A, B, D",
+        "Вперёд E→C.*Стек: A, B, D, E, C",
+        "Возврат из E.*Стек: A, B, D"
+      ],
+      "expect": "Вперёд D→F.*Стек: A, B, D, F",
+      "evidence": "traces LIFO DFS expansion and backtracking with separately plotted active stack and prior discovery edges",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "algoritm-deykstry": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Зафиксировать C"
+        },
+        {
+          "kind": "button",
+          "label": "Зафиксировать B"
+        },
+        {
+          "kind": "button",
+          "label": "Увеличить BC до 7"
+        }
+      ],
+      "checkpoints": [
+        "Зафиксирована C.*B = 3, C = 2, D = 10",
+        "Зафиксирована B.*B = 3, C = 2, D = 5"
+      ],
+      "expect": "Зафиксирована D.*B = 7, C = 2, D = 9",
+      "evidence": "shows real tentative-distance relaxations and recalculates shortest routes after a weight change",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "problem-kommivoyazhera": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Сравнить другой маршрут"
+        },
+        {
+          "kind": "button",
+          "label": "Точный перебор"
+        },
+        {
+          "kind": "button",
+          "label": "Удешевить CD до 1"
+        }
+      ],
+      "checkpoints": [
+        "длина 7.*Минимум 7.*оптимален",
+        "длина 7.*Минимум 7.*оптимален"
+      ],
+      "expect": "длина 5.*Минимум 5.*оптимален",
+      "evidence": "plots nearest-neighbor and true optimal tours, including the return edge and a weight edit that changes the result",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "setevye-potoki": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Превысить вместимость AT"
+        },
+        {
+          "kind": "button",
+          "label": "Нарушить баланс в A"
+        },
+        {
+          "kind": "button",
+          "label": "Отправить допустимые 4"
+        }
+      ],
+      "checkpoints": [
+        "AT 2/1.*Превышена ёмкость AT",
+        "Баланс A: 1, B: -1.*Поток недопустим"
+      ],
+      "expect": "Поток допустим.*Величина: 4",
+      "evidence": "changes actual directed arc amounts; distinguishes capacity violation, local conservation failure despite equal totals, and valid flow",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "theorem-forda-falkersona": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Выбрать путь через AB"
+        },
+        {
+          "kind": "button",
+          "label": "Использовать обратную BA"
+        },
+        {
+          "kind": "button",
+          "label": "Проверить остаточную сеть"
+        }
+      ],
+      "checkpoints": [
+        "путь S–A–B–T.*После шага: 1",
+        "путь S–B–A–T.*Погашаем AB.*После шага: 2"
+      ],
+      "expect": "Поток до шага: 2.*Остаточного пути нет.*Поток максимален",
+      "evidence": "traces genuine residual arrow reversal and cancels an earlier unit on AB to increase the total before reaching a terminal state",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        }
+      ]
+    },
+    "maksimalnyy-potok-i-minimalnyy-razrez": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить A в сторону S"
+        },
+        {
+          "kind": "button",
+          "label": "Вместо A взять B"
+        },
+        {
+          "kind": "button",
+          "label": "Увеличить AT до 2"
+        }
+      ],
+      "checkpoints": [
+        "Ёмкость 4.*Максимальный поток 4.*минимальный",
+        "Ёмкость 6.*Максимальный поток 4.*меньший разрез"
+      ],
+      "expect": "Ёмкость 5.*Максимальный поток 5.*минимальный",
+      "evidence": "recomputes oriented cut certificates, including a nonminimal cut and an arc capacity upgrade that raises the exact optimum",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "planarnyy-graf": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "K₄: перенести D внутрь"
+        },
+        {
+          "kind": "button",
+          "label": "K₃,₃: двухдольный граф"
+        }
+      ],
+      "checkpoints": [
+        "пересекающихся пар рёбер: 0.*K₄ планарен"
+      ],
+      "expect": "K₃,₃ непланарен: 9 > 8",
+      "evidence": "moves one vertex without changing K4 adjacency, visibly removes a crossing, then computes an independent bipartite nonplanarity bound",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "formula-eylera-dlya-planarnyh-grafov": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить диагональ AC"
+        },
+        {
+          "kind": "button",
+          "label": "Два отдельных треугольника"
+        }
+      ],
+      "checkpoints": [
+        "Вершин 4, рёбер 5, граней 3.*= 2.*Компонент 1"
+      ],
+      "expect": "Вершин 6, рёбер 6, граней 3.*= 3.*Компонент 2",
+      "evidence": "changes an actual edge and face split before verifying the common outer face for disconnected plane graphs",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}
