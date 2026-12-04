@@ -9,12 +9,11 @@ new Point { name = "B"; pos = (8, 0); dynamic = false; collision = false; color 
 new UI { type = slider; label = "показатель p"; variable = p; min = 0.2; max = 3; step = 0.1; default = 2 }
 new UI { type = slider; label = "верхний предел N"; variable = N; min = 2; max = 10; step = 0.5; default = 8 }
 Update {
-  if (abs(p - 1) < 0.05) { p = 1.06; }
   B.pos.x = N; B.pos.y = min(f(N), 5);
-  float I = 0; float M = 300; float dx = (N - 1) / M;
-  repeat (300) { float x = 1 + i * dx; I = I + (1 / pow(x, p)) * dx; }
+  float I = log(N); string method = "ln N";
+  if (abs(p - 1) > 0.00000001) { I = (pow(N, 1 - p) - 1) / (1 - p); method = "(N^(1−p) − 1)/(1−p)"; }
   string tr = "площадь неограниченно растёт — интеграл расходится";
-  if (p > 1) { tr = "площадь стремится к конечному пределу 1/(" + format(p - 1, 1) + ") = " + format(1 / (p - 1), 3) + " — интеграл сходится"; }
-  info = "**Несобственный интеграл**: ∫ x⁻ᵖ dx на [1; N] = " + format(I, 3) + " при N = " + format(N, 1) + ", p = " + format(p, 1) + ". Несобственный интеграл ∫ x⁻ᵖ dx на [1; ∞) определяется как предел этой площади при N → ∞: при p = " + format(p, 1) + " " + tr + ".";
+  if (p > 1.00000001) { tr = "интеграл сходится к " + format(1 / (p - 1), 3); }
+  info = "**Несобственный интеграл**: при p = " + format(p, 1) + ", N = " + format(N, 1) + " частичный интеграл = " + method + " ≈ " + format(I, 3) + ". Несобственный интеграл ∫ x⁻ᵖ dx на [1; ∞) определяется как предел этой площади при N → ∞: при p = " + format(p, 1) + " " + tr + ".";
 }
 ]

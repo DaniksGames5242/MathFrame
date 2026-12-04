@@ -80,6 +80,12 @@
       "title": "Группировка по одному признаку",
       "status": "closed",
       "evidence": "ФРП 1–4, с. 21: https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21 gruppirovka-po-priznaku-shkola, смена критерия с цвета на форму меняет состав групп, но не число предметов."
+    },
+    {
+      "key": "grade11-similar-solids",
+      "title": "Подобные тела и отношения площадей и объёмов",
+      "status": "closed",
+      "evidence": "ФРП 10–11 (база), с. 81, п. 6.7 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=81. Каноническая тема podobnye-tela-shkola: при масштабе 3 отношения площадей и объёмов равны 9 и 27, проверено настольным и мобильным Chromium."
     }
   ],
   "descriptions": {},
@@ -6106,6 +6112,378 @@
       "gms": {
         "sha256": "3c55b5044bab88514f445b5bf1ff3401bad6be38bd68676d02658b70e2c06e66",
         "evidence": "Desktop and mobile Chromium: При отрицательном шаге dy=−0,8, Δy=−0,6, длина BC=0,2; при нулевом все величины 0."
+      }
+    },
+    "nepreryvnost-function": {
+      "gms": {
+        "sha256": "09885c85ebc75cb7c919991435e8bcb865761d8f9b31c621cbc260dcce02db31",
+        "evidence": "Desktop and mobile Chromium: setting the jump parameter to zero makes both one-sided limits and the actual value coincide"
+      }
+    },
+    "nepreryvnost-v-tochke": {
+      "gms": {
+        "sha256": "adf0a09b2e747da5ad1a174c11e7a0c10e33da3678e578be3a6f98706732eb38",
+        "evidence": "Desktop and mobile Chromium: at x0=0 the jump breaks continuity; setting d=0 restores it"
+      }
+    },
+    "nepreryvnost-na-promezhutke": {
+      "gms": {
+        "sha256": "2120a2472e97d0195dc0d5c8a569cad067e30494a045fe6d25c15307d362ca37",
+        "evidence": "Desktop and mobile Chromium: zero fails as a right endpoint but is continuous as the left endpoint of [0,2]"
+      }
+    },
+    "ustranimyy-razryv": {
+      "gms": {
+        "sha256": "f56905312adee063e6b039223cff7e6aff28ac8a933d27f83dd9017623ad5f80",
+        "evidence": "Desktop and mobile Chromium: c=0.95 remains unequal to the limit 1; c exactly 1 removes the discontinuity"
+      }
+    },
+    "razryv-pervogo-roda": {
+      "gms": {
+        "sha256": "f75adf3513a2f8070ef91a5439933e8b57a4c8c0abe61a5058bf7749f6f08c7c",
+        "evidence": "Desktop and mobile Chromium: k=0.5 gives a full jump of one; at k=0 the jump disappears"
+      }
+    },
+    "razryv-vtorogo-roda": {
+      "gms": {
+        "sha256": "b0d266a2ddbb7d1195bd8267db0a65cf998b91d5152371ff80b472661e48abed",
+        "evidence": "Desktop and mobile Chromium: moving the excluded point to −2 changes denominator to x+2 and preserves opposite infinite one-sided behavior"
+      }
+    },
+    "theorem-boltsano-koshi-o-promezhutochnom-znachenii": {
+      "gms": {
+        "sha256": "f6738c8952ce9308dce9ffbf4e6e7444531e791f94094d2f16a66cd14e69a93c",
+        "evidence": "Desktop and mobile Chromium: for c=0.5 the cubic hits the intermediate value at x=1"
+      }
+    },
+    "theorem-veyershtrassa-ob-ogranichennosti-nepreryvnoy-functio": {
+      "gms": {
+        "sha256": "0c11e7ccb1b40275ec224bc0d699419c582e4c8c34a89cc4eb12d6802388f91b",
+        "evidence": "Desktop and mobile Chromium: moved parabola vertex to 2; maximum is 5, minimum at far endpoint −5 is 0.1"
+      }
+    },
+    "ravnomernaya-nepreryvnost": {
+      "gms": {
+        "sha256": "ed056612fad0c23a0d22febbaace39447de023e36759af0f1c2539f4f5dcaa86",
+        "evidence": "Desktop and mobile Chromium: with ε=0.50, the same δ=0.050 works for every point of the chosen compact interval"
+      }
+    },
+    "nepreryvnaya-sluchaynaya-velichina": {
+      "gms": {
+        "sha256": "247e55e3e2d001b53d6a0271c04f50b7ebc001204eb1f1c74942a09f37ce11f5",
+        "evidence": "Desktop and mobile Chromium: shrunk the interval to a point: probability zero even at a point of positive density"
+      }
+    },
+    "plotnost-raspredeleniya-veroyatnostey": {
+      "gms": {
+        "sha256": "1dedffbeb6e64ca7848aeea632e6aa59612e3ddcd04792925de0623311810d20",
+        "evidence": "Desktop and mobile Chromium: at x=−3 and Δx=2 the exact piecewise-linear area is 9.42/40.5 ≈ 0.233"
+      }
+    },
+    "normalnoe-raspredelenie-raspredelenie-gaussa": {
+      "gms": {
+        "sha256": "0dc0912449b2e82c91f128582d1413f5e528f4bc6ada84f3972c67556c3dec19",
+        "evidence": "Desktop and mobile Chromium: set center and spread to 2; variance becomes 4 while one standard deviation still contains 68.3%"
+      }
+    },
+    "tor": {
+      "gms": {
+        "sha256": "d86acbba0d1846d4720aa59f31169164d919552113de10705b307499716fd5c5",
+        "evidence": "Desktop and mobile Chromium: Поочерёдно поставить R=0,5 и R=3 при r=1. Самопересечение сменяется кольцевым тором; расстояния до оси 2 и 4."
+      }
+    },
+    "obrazovanie-tora": {
+      "gms": {
+        "sha256": "b5f5e04fbbb905905e0975a0e3c0f59793e17aa673c265412c5f93c6239100a5",
+        "evidence": "Desktop and mobile Chromium: Поставить R=3 и завершить вращение. Полный оборот создаёт замкнутую поверхность без самопересечений."
+      }
+    },
+    "area-poverhnosti-tora": {
+      "gms": {
+        "sha256": "8a4ad63ef29e65d768ca804d46d52a27bb1a98b551349837b028c5ec6130fb01",
+        "evidence": "Desktop and mobile Chromium: Поставить R=0,5, затем R=3 и половину оборота. В режиме пересечения оси формула отключена; для кольцевого тора полная площадь 118,44, половина 59,22."
+      }
+    },
+    "volume-tora": {
+      "gms": {
+        "sha256": "7459d97a42cff500aeac59a723219b3b8524967d2de80c1dc611bef3e4b80830",
+        "evidence": "Desktop and mobile Chromium: Поставить R=0,5, затем R=3 и сечения на 1,50, 1,00 и 0. При пересечении оси формула отключена; вне тела сечения нет, в касании окружность нулевой площади, в центре кольцо площади 37,70. Объём 59,22."
+      }
+    },
+    "kombinatsii-tel": {
+      "gms": {
+        "sha256": "6b9e642f945cc5714ce49e418648f05c7034ad08bb58539d8865a0b6b1a4f75d",
+        "evidence": "Desktop and mobile Chromium: Сделать шары радиуса 2; проверить касание на расстоянии 4, затем пересечение на расстоянии 2. В касании общая точка, объём 0; затем объём пересечения 10,47 и объединения 56,55."
+      }
+    },
+    "vpisannyy-mnogogrannik": {
+      "gms": {
+        "sha256": "fd87edbf2e3e79f1e343a40b7498a92f4394393d00e96e13cd38a13d30acad28",
+        "evidence": "Desktop and mobile Chromium: Выбрать четыре вершины и радиус 3. Тетраэдр имеет четыре вершины на сфере радиуса 3, шесть рёбер и четыре грани."
+      }
+    },
+    "opisannyy-mnogogrannik": {
+      "gms": {
+        "sha256": "9f97191678dbfdd26974a16388aaea6fb9205a82472ceaf8c636f711c8ae32c4",
+        "evidence": "Desktop and mobile Chromium: Задать половину высоты коробки 3, затем 2. В коробке 4×6×4 шар радиуса 2 не касается пары граней на расстоянии 3; в кубе касается всех шести."
+      }
+    },
+    "shar-vpisannyy-v-mnogogrannik": {
+      "gms": {
+        "sha256": "4e486beca4ebb7b30e4639dc3fc8d4bc5e9c3a389239b29a6e835f50ff9dd560",
+        "evidence": "Desktop and mobile Chromium: Задать правильную четырёхугольную пирамиду с ρ=3, h=4. Расстояния до основания и боковой грани равны 1,50; та же величина получается из 3V/S."
+      }
+    },
+    "shar-opisannyy-okolo-mnogogrannika": {
+      "gms": {
+        "sha256": "3b9f3ad6c625b52d43c70731d553b0f08a6743391abf262278abd90fc977076b",
+        "evidence": "Desktop and mobile Chromium: Построить тетраэдр из угла куба ребра 4. Все четыре вершины равноудалены от центра на 2√3≈3,46."
+      }
+    },
+    "cylinder-ili-cone-vpisannye-v-prizmu-ili-piramidu": {
+      "gms": {
+        "sha256": "3eb6efcd2a316f88d34c9e5a52f5ec42dcafd332776878d4ee8abb4ee4ddd634",
+        "evidence": "Desktop and mobile Chromium: Поставить квадрат с вписанным радиусом 2, высоту 3 и выбрать конус. Объёмы 4π и 16; их отношение π/4 такое же для призмы и цилиндра."
+      }
+    },
+    "primenenie-proizvodnoy": {
+      "gms": {
+        "sha256": "5dbc07c77014cd6c37070550d7d95933de41809a4a857a9422e27091dbf9d7d7",
+        "evidence": "Desktop and mobile Chromium: В верхней точке v=0; через секунду вертикальная скорость −2, тело опускается."
+      }
+    },
+    "priznak-monotonnosti-function-s-pomoschyu-proizvodnoy": {
+      "gms": {
+        "sha256": "31b7de7317f78e193b4ee0d2532f2248fbc3de20236657ef09b26654c898754e",
+        "evidence": "Desktop and mobile Chromium: В первой точке f′=−3, на средней ветви убывание; во второй f′=9 и возрастание."
+      }
+    },
+    "neobhodimoe-uslovie-ekstremuma-function": {
+      "gms": {
+        "sha256": "1983d614275c5f172e01ecd784b783ff9659fe436b6622372cb5f197d099ea75",
+        "evidence": "Desktop and mobile Chromium: Кубическая функция остаётся возрастающей: f′(0)=0, но экстремумов нет."
+      }
+    },
+    "dostatochnye-usloviya-ekstremuma-function": {
+      "gms": {
+        "sha256": "d8a5e1efbff4307a45e690bfd2ca0fe15d01bc9f9aa81e53fd1147d0e7bfc828",
+        "evidence": "Desktop and mobile Chromium: В обеих точках f′=0, вторая производная меняется с −6 до +6."
+      }
+    },
+    "vypuklost-function": {
+      "gms": {
+        "sha256": "33e97d89eb52233eb1ef880d95f02a1a2c15cb9610d831309792f8898fd0c948",
+        "evidence": "Desktop and mobile Chromium: Слева f″=−6 и график ниже касательных; в нуле сам знак определять нельзя."
+      }
+    },
+    "tochki-peregiba": {
+      "gms": {
+        "sha256": "015defef124a234d8cd656dbbd3dc6185147d7ad8dcdffcd1eab4b6106a91602",
+        "evidence": "Desktop and mobile Chromium: f″(0)=0 в обоих примерах, но у x⁴ нет смены выпуклости."
+      }
+    },
+    "asimptoty-grafika-function": {
+      "gms": {
+        "sha256": "c2cd50a155ae7f627e5f9565fbb09136476ee64c3475ff31d951fcfaccd484e7",
+        "evidence": "Desktop and mobile Chromium: Получаем наклонную y=2x+1; перенос полюса с 2 на −1 её не меняет."
+      }
+    },
+    "polnoe-issledovanie-function-i-postroenie-grafika": {
+      "gms": {
+        "sha256": "1ae157561b0a674fcb6e1f24d07e4bfab0bd62b0fe890f58c531e5677d63df21",
+        "evidence": "Desktop and mobile Chromium: У нового графика один нуль, экстремумов нет, перегиб сохраняется."
+      }
+    },
+    "metod-nyutona-metod-kasatelnyh-dlya-priblizhennogo-solutions": {
+      "gms": {
+        "sha256": "ecbbc6a8c618a64682203b580e8eea4fa442c92570650ab80e620c4c07a6850b",
+        "evidence": "Desktop and mobile Chromium: Отрицательная ветвь даёт x₁=−1,5; в нуле шага нет; из 0,1 шаг даёт 10,05 и увеличивает ошибку."
+      }
+    },
+    "problems-na-svyazannye-skorosti": {
+      "gms": {
+        "sha256": "0d07dfea6b0c392cedad69413ba8256592f96ec014fcdab4e2aa38174509811d",
+        "evidence": "Desktop and mobile Chromium: Сначала высота 3 и вертикальная скорость −4/3; при y=0 формула неприменима."
+      }
+    },
+    "theorems-o-differentsiruemyh-funktsiyah": {
+      "gms": {
+        "sha256": "ff58898eb668ccd17a497b9a977748eb20c8020110c2bb78a25d1e907afa6456",
+        "evidence": "Desktop and mobile Chromium: Открывается отношение двух приращений, затем полином с оценкой остатка."
+      }
+    },
+    "theorem-ferma-o-nule-proizvodnoy": {
+      "gms": {
+        "sha256": "60673740de155697bbf81f282e2dc9e5531d1c892857b2ee44393ecc4d37dc71",
+        "evidence": "Desktop and mobile Chromium: Вершина x=2, наклон строго равен 0, касательная горизонтальна."
+      }
+    },
+    "theorem-rollya": {
+      "gms": {
+        "sha256": "b031667d954aafb529c044f82d5fb08e627dab29165542106ae57fcc8091e82c",
+        "evidence": "Desktop and mobile Chromium: Средняя точка −0,5 находится внутри, касательная горизонтальна."
+      }
+    },
+    "theorem-lagranzha-o-srednem-znachenii": {
+      "gms": {
+        "sha256": "c1bec1b40020564a0fe207f92596cd67398e9fcd9033604d2ea8d6def5538cc8",
+        "evidence": "Desktop and mobile Chromium: Касательная параллельна секущей при c=0,5; наклон 0,4."
+      }
+    },
+    "theorem-koshi-o-srednem-znachenii": {
+      "gms": {
+        "sha256": "24667996c300a7746af8e48ff9a9d2edcb816e0a56d8b8734fc2402b4fdb027b",
+        "evidence": "Desktop and mobile Chromium: Точка c≈1,08 внутри, отношение ≈1,63 в модели (точно 13/8=1,625)."
+      }
+    },
+    "formula-teylora": {
+      "gms": {
+        "sha256": "dacf3c8a7bc7c3a91e3210cce9fa8b95911d1c095c495c91c8f64c75b4bb5484",
+        "evidence": "Desktop and mobile Chromium: При n=2 в x=2 ошибка 0,5934 и граница 1,2315; в центре оба равны 0."
+      }
+    },
+    "formula-maklorena": {
+      "gms": {
+        "sha256": "eed30d9638955d2d9f716fbbcb553d354cdc90bf1083d85787eb7ee4ad7576b0",
+        "evidence": "Desktop and mobile Chromium: Степень становится 4; P≈0,541667, ошибка ≈0,001364."
+      }
+    },
+    "pervoobraznaya-i-neopredelennyy-integral": {
+      "gms": {
+        "sha256": "3609997502b4b41cd00ab660d5d9b5350481a14ffcd8911663ccfc95def6a42a",
+        "evidence": "Desktop and mobile Chromium: Поставьте x = −1. Касательная к x² имеет наклон −2 — ровно значение 2x в этой точке."
+      }
+    },
+    "pervoobraznaya-function": {
+      "gms": {
+        "sha256": "ba0bf7615aefaf3662bae9a6e015654ed62c92aeadf80bd661ce50d312f85a72",
+        "evidence": "Desktop and mobile Chromium: Установите x = 2 и C = 2: график поднимется, но его наклон при x = 2 по-прежнему равен 4."
+      }
+    },
+    "neopredelennyy-integral": {
+      "gms": {
+        "sha256": "d1b755592f450d981be10ab34570a0282a57b4944109aa290b0e5beff050303b",
+        "evidence": "Desktop and mobile Chromium: Выберите 1/x и задайте C₋ = −2, C₊ = 3. Слева и справа от нуля графики сдвигаются независимо."
+      }
+    },
+    "tablitsa-osnovnyh-integralov": {
+      "gms": {
+        "sha256": "0b4727ba9cef7f99b300f0dd5adfe336ac2843aec9921032fb61ba5558b239e0",
+        "evidence": "Desktop and mobile Chromium: Поставьте n = −1. Формула степени заменится логарифмом: дробь с n+1 в знаменателе использовать нельзя."
+      }
+    },
+    "metody-integrirovaniya": {
+      "gms": {
+        "sha256": "0636516022d40b6cbbb3c7d29e18e4168eb6df299337b957f9c0b21ef3bc3d47",
+        "evidence": "Desktop and mobile Chromium: Переключитесь с «по частям» на «тригонометрию» и поставьте p = 2. Для sin²(2x) модель строит x/2 − sin(4x)/8."
+      }
+    },
+    "metod-zameny-peremennoy-v-neopredelennom-integrale": {
+      "gms": {
+        "sha256": "30fc7907d0ed0d71e2ed5697d4cd26e07bc0535fb63ba28f1b69bb154aa81fe5",
+        "evidence": "Desktop and mobile Chromium: Передвиньте точку к x₀ = 1. Наклон касательной к sin(x²) равен 2cos 1 ≈ 1,08."
+      }
+    },
+    "integrirovanie-po-chastyam": {
+      "gms": {
+        "sha256": "bb752984fb4339026b7769f9b467ff10e13ebf9fcd435a46a80a818dcfc43cbe",
+        "evidence": "Desktop and mobile Chromium: Поставьте x₀ = 1. Касательная к найденной первообразной имеет наклон sin 1 ≈ 0,84."
+      }
+    },
+    "integrirovanie-ratsionalnyh-funktsiy": {
+      "gms": {
+        "sha256": "9b0376ced65a212faf6776f9146734215228b2b485c577a04845924d4cff2bda",
+        "evidence": "Desktop and mobile Chromium: В модели без разрывов установите x₀ = 1. Наклон первообразной равен 1/(1²+1)=0,5."
+      }
+    },
+    "integrirovanie-trigonometricheskih-funktsiy": {
+      "gms": {
+        "sha256": "1505ff987e392b5521ebfc8de81d5eb3fc1a0d68b34d7c48bfbaf4de9914a84f",
+        "evidence": "Desktop and mobile Chromium: Поставьте x₀ = 0. Касательная к первообразной станет горизонтальной: sin²0 = 0."
+      }
+    },
+    "integrirovanie-irratsionalnyh-funktsiy": {
+      "gms": {
+        "sha256": "92c1fb7e5b71deb28b9d8d616a4c6b86518420e415e49aecbab75fbcfeffe092",
+        "evidence": "Desktop and mobile Chromium: Поставьте x₀ = 1. Наклон касательной равен 1/√2 ≈ 0,707."
+      }
+    },
+    "opredelennyy-integral": {
+      "gms": {
+        "sha256": "67b09cef0b716921ae59cb444e0709cc2ef6bf798631b7c1e3686679bbe30d3f",
+        "evidence": "Desktop and mobile Chromium: Увеличьте число прямоугольников до 30: сумма около 5,598 приближается к точному значению 5,6."
+      }
+    },
+    "opredelenie-opredelennogo-integrala-integralnaya-summa-riman": {
+      "gms": {
+        "sha256": "b93d8000a0a83199457900e316b26ae710ac5389d81a6f4f89b8960600424097",
+        "evidence": "Desktop and mobile Chromium: Поставьте n = 10 и выберите середины отрезков. Модель покажет сумму по средним точкам и её погрешность."
+      }
+    },
+    "properties-opredelennogo-integrala": {
+      "gms": {
+        "sha256": "bf58ba54e5f372e5fe31d427a8afbeb490343c910b636eddc40adbaf86d68b2f",
+        "evidence": "Desktop and mobile Chromium: Установите множители −1 и 2. Линейность даёт −2+π²/2≈2,935."
+      }
+    },
+    "formula-nyutona-leybnitsa": {
+      "gms": {
+        "sha256": "87a66edced3df7d799e370a666b1a73df1891c4891ae1a6e8a91e8bb84a64a9f",
+        "evidence": "Desktop and mobile Chromium: Измените b с 0 до −2. При равных пределах интеграл 0, а при движении от 0 влево — −8/3."
+      }
+    },
+    "geometricheskiy-smysl-opredelennogo-integrala": {
+      "gms": {
+        "sha256": "60e8104acecb36a24b50ca02552973322d67f7fbc3cda2bab84fd93eff2077df",
+        "evidence": "Desktop and mobile Chromium: Используйте кнопки «От −2 до 2» и «От 2 до −1». Сначала части сокращаются и интеграл 0 при площади 4, во втором случае интеграл −1,5 при площади 2,5."
+      }
+    },
+    "vychislenie-ploschadey-s-pomoschyu-integrala": {
+      "gms": {
+        "sha256": "d8d697482aa54b08db4ff321a3389eadcc7bc4d2565315d7eb7963ac853a8659",
+        "evidence": "Desktop and mobile Chromium: Поднимите прямую сначала до k = 3, затем до k = 4. Площадь уменьшается с 4/3 до нуля при касании."
+      }
+    },
+    "vychislenie-obemov-tel-vrascheniya": {
+      "gms": {
+        "sha256": "e32e7859044f440e46a3ba5349b17e48258be6c8d9c122bab189bcca06094e5f",
+        "evidence": "Desktop and mobile Chromium: Поставьте b = 2,5 и передвиньте жёлтое сечение в правый торец. Его радиус равен 2, а объём тела около 18,33."
+      }
+    },
+    "vychislenie-dliny-dugi-krivoy": {
+      "gms": {
+        "sha256": "2d36c8d24c36073b1a955140637038a9a7d19504370e81d8bd435ddd550e0c93",
+        "evidence": "Desktop and mobile Chromium: Установите b = 2 для y=x²/4. Дуга около 2,30 длиннее хорды между теми же точками, около 2,24."
+      }
+    },
+    "nesobstvennyy-integral": {
+      "gms": {
+        "sha256": "cc68fc731520711ee0bbd6161cfcb1c87474a1c72f087d3584bb194873b34603",
+        "evidence": "Desktop and mobile Chromium: При p=1 выставьте N=4, затем p=2. Частичные интегралы равны ln 4≈1,386 и 0,750; только второй имеет конечный предел."
+      }
+    },
+    "nesobstvennyy-integral-pervogo-roda-po-beskonechnomu-promezh": {
+      "gms": {
+        "sha256": "99e59fedcf16787608fc5d6e4c008facd51015093732e4e7f4204a73101b33e5",
+        "evidence": "Desktop and mobile Chromium: При N=4 сравните k=0 и k=0,5. Сначала частичная площадь 4 растёт без предела; при k=0,5 частичная площадь около 1,729, предельная — 2."
+      }
+    },
+    "nesobstvennyy-integral-vtorogo-roda-ot-neogranichennoy-funct": {
+      "gms": {
+        "sha256": "5731d4dd7a5c550b60d1d76c33686437d63e4743497d8d1d18ac13409f540c83",
+        "evidence": "Desktop and mobile Chromium: На ε=0,25 сравните p=1 и p=0,5. У первого частичная площадь ln 4≈1,386 и бесконечный предел, у второго она 1 и стремится к 2."
+      }
+    },
+    "priznaki-shodimosti-nesobstvennyh-integralov": {
+      "gms": {
+        "sha256": "d8eab0c4fc089d79d651e175b8772cf20c1709f4d72566ad3298af93dfeb0ce3",
+        "evidence": "Desktop and mobile Chromium: Поставьте p=1 и N=4. Частичная площадь f равна половине ln 4, около 0,693. Нижняя оценка 1/(2x) доказывает расходимость."
+      }
+    },
+    "podobnye-tela-shkola": {
+      "gms": {
+        "sha256": "297b935ef78ffcbdf39c7bafea021ec87a86e46ffb40f51fd8c7ba94a3906808",
+        "evidence": "Desktop and mobile Chromium: tripled all three dimensions; model gives surface ratio 9 and volume ratio 27"
       }
     }
   }

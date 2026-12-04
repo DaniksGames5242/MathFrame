@@ -9,8 +9,8 @@ new Point { name = "B"; pos = (3, 2.25); dynamic = false; collision = false; col
 new UI { type = slider; label = "верхний предел b"; variable = b; min = 0.2; max = 6; step = 0.1; default = 3 }
 Update {
   B.pos.x = b; B.pos.y = f(b);
-  float L = 0; float M = 300; float dx = b / M;
-  repeat (300) { float x = i * dx; float df = (f(x + dx) - f(x)) / dx; L = L + sqrt(1 + df * df) * dx; }
-  info = "**Длина дуги кривой** y = f(x) = 0,25x² на отрезке [0; " + format(b, 1) + "]: L = ∫₀ᵇ √(1 + (f′(x))²) dx ≈ " + format(L, 2) + ".";
+  float t = b / 2; float Q = sqrt(1 + t * t); float L = t * Q + log(t + Q);
+  float chord = sqrt(b * b + f(b) * f(b));
+  info = "**Длина дуги кривой** y = f(x) = 0,25x² на отрезке [0; b], b = " + format(b, 2) + ": длина дуги L = ∫₀ᵇ √(1 + (f′(x))²) dx ≈ " + format(L, 2) + ", хорда между концами ≈ " + format(chord, 2) + ".";
 }
 ]
