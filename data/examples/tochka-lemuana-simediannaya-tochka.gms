@@ -79,7 +79,10 @@ Function slide(px, py, nx, ny, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+float scenePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -3; A.pos.y = -3; B.pos.x = 1; B.pos.y = -3; C.pos.x = -3; C.pos.y = 0; pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; scenePreset = 0; }
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);

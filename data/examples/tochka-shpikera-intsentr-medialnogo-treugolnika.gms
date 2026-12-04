@@ -39,7 +39,10 @@ string info = "";
 
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 
+float scenePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -3; A.pos.y = -3; B.pos.x = 1; B.pos.y = -3; C.pos.x = -3; C.pos.y = 0; scenePreset = 0; }
   float ax = A.pos.x; float ay = A.pos.y;
   float bx = B.pos.x; float by = B.pos.y;
   float cx = C.pos.x; float cy = C.pos.y;

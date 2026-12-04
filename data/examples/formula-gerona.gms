@@ -10,7 +10,10 @@ new Line { name = "bc"; pos = (B, C) }
 new Line { name = "ca"; pos = (C, A) }
 new Figure { name = "tri"; elements = (ab, bc, ca) }
 string info = "";
+float scenePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -3; A.pos.y = -3; B.pos.x = 1; B.pos.y = -3; C.pos.x = -3; C.pos.y = 0; scenePreset = 0; }
   float a = bc.length; float b = ca.length; float c = ab.length;
   float p = (a + b + c) / 2;
   float S = sqrt(p * (p - a) * (p - b) * (p - c));

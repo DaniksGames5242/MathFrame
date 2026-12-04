@@ -81,7 +81,10 @@ Start {
   pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y; pcx = C.pos.x; pcy = C.pos.y;
 }
 
+float scenePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -3; A.pos.y = -3; B.pos.x = 1; B.pos.y = -3; C.pos.x = -3; C.pos.y = 0; pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y; pcx = C.pos.x; pcy = C.pos.y; scenePreset = 0; }
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);
   float mC = abs(C.pos.x - pcx) + abs(C.pos.y - pcy);

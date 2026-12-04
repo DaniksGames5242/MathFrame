@@ -4109,6 +4109,336 @@
         "sha256": "d9767a0b16fdcc8118c7c2848736124ba299808f0e4d944e42aa81227a7953d7",
         "evidence": "Chromium desktop and mobile, actual reference viewer: Котангенс имеет разрывы при 2x=πk и период π/2≈1,571."
       }
+    },
+    "vidy-uglov": {
+      "gms": {
+        "sha256": "be674a00f03bdf050a3491272b4a73000aa86327eecf84a4392d9459cad17ecd",
+        "evidence": "Desktop and mobile Chromium: selected 90°, 180°, 270°, 0° and 360°; checked that a turn beyond 180° is nonconvex and 360° differs from 0°"
+      }
+    },
+    "razvernutyy": {
+      "gms": {
+        "sha256": "0bb1b0ccaf503196e5b83cd8e93fb6721207af9455e688aef63294b495f35e1b",
+        "evidence": "Desktop and mobile Chromium: changed 178° to 180° and verified only the exact half-turn is marked straight"
+      }
+    },
+    "polnyy": {
+      "gms": {
+        "sha256": "21749739622c54ea03ae2e279ae9365470537dd608d696d84db0c69bcd99d02e",
+        "evidence": "Desktop and mobile Chromium: moved through a half-turn to one full turn and verified 180° midway and 360° at the endpoint"
+      }
+    },
+    "pryamoy": {
+      "gms": {
+        "sha256": "84e4a16e3e6fd7eec961396ccc088ece028e95db6c25e645ed79b563a77ac572",
+        "evidence": "Desktop and mobile Chromium: extended OA from length 4 to 6 without changing the right angle"
+      }
+    },
+    "ostryy": {
+      "gms": {
+        "sha256": "6da9e429986e9f32158a014c5b54bec6e2b663aa3de92ddaa2ccf70844510c9d",
+        "evidence": "Desktop and mobile Chromium: moved the slider to 89° and checked that a degree below a right angle remains acute"
+      }
+    },
+    "tupoy": {
+      "gms": {
+        "sha256": "a98a3dfa1cf7be7fddd3b89fdc8bf2694bb300f830da2499740c4ed42c1d7623",
+        "evidence": "Desktop and mobile Chromium: moved to 179° and verified an angle one degree short of a straight angle remains obtuse"
+      }
+    },
+    "sravnenie-uglov": {
+      "gms": {
+        "sha256": "13a2d2ad07c4fef10666daaecbe0b3b6eee7522a8af4e8d21ee4b6dd232065df",
+        "evidence": "Desktop and mobile Chromium: extended only the blue arms, then tested equality at 70° and the blue angle larger at 110°"
+      }
+    },
+    "property-smezhnyh-uglov-summa-ravna-180": {
+      "gms": {
+        "sha256": "7af9171149488db035fb6812679afe149cde22108c7da8b8e299eedc5c161e2b",
+        "evidence": "Desktop and mobile Chromium: rotated OC 72° from OB, checking COB = 72°, AOC = 108°, sum 180°"
+      }
+    },
+    "property-vertikalnyh-uglov-ravny-mezhdu-soboy": {
+      "gms": {
+        "sha256": "b804f408de25473e2b9e12ad6b8c402d669c5e824f9a73cfd9f31e5ebdb76f98",
+        "evidence": "Desktop and mobile Chromium: rotated OC 125° from OB and verified both marked vertical angles equal 55°"
+      }
+    },
+    "prostranstvennaya-figura": {
+      "gms": {
+        "sha256": "68a94f9719afec87a5bfdefa0f2e6582dd71713c61e2dced72b738754c4439f0",
+        "evidence": "Desktop and mobile Chromium: moved point M along the x axis to x = 4 and verified that it leaves the tetrahedron"
+      }
+    },
+    "chislovye-mnozhestva": {
+      "gms": {
+        "sha256": "47eca850260513b30146dac6b4c37a7722159c35b703eea98f3ba02ada98d05c",
+        "evidence": "Desktop and mobile Chromium: 0 целое, рациональное и действительное; √2 иррациональное и действительное, не рациональное."
+      }
+    },
+    "integers-numbers": {
+      "gms": {
+        "sha256": "e7a50d21429c3e2e311f9e8f7ed62b2d1f93d705397d24f2513b78181c68b6aa",
+        "evidence": "Desktop and mobile Chromium: Синяя отметка −3, оранжевая 3; сумма 0."
+      }
+    },
+    "irratsionalnye-numbers": {
+      "gms": {
+        "sha256": "37875d16ef573c69b5790aea528cf8b068428f73b75b1250a5d4471f079d6c7e",
+        "evidence": "Desktop and mobile Chromium: √9=3 — рациональное; √10≈3,1623 — иррациональное."
+      }
+    },
+    "deystvitelnye-numbers": {
+      "gms": {
+        "sha256": "18c41703b26a1a03a17475db057e9fcce4189587edf4115e1a552362d960c127",
+        "evidence": "Desktop and mobile Chromium: Между концами показаны 7 точек деления, не все действительные."
+      }
+    },
+    "modul-numbers": {
+      "gms": {
+        "sha256": "c31dbb5e24c7d26b46e33903e1249e6eec9ad2441ed27fe769ae4e5b052ce7ef",
+        "evidence": "Desktop and mobile Chromium: Открывается модель расстояния между точками, затем кусочная зависимость y=|x|."
+      }
+    },
+    "properties-modulya": {
+      "gms": {
+        "sha256": "97e4e8ac49ab30a1d665772da40ce0999ee8cb72726d357b91e3ce00af107548",
+        "evidence": "Desktop and mobile Chromium: Сумма модулей остаётся 8, а модуль суммы меняется с 2 на 8."
+      }
+    },
+    "geometricheskiy-smysl-modulya": {
+      "gms": {
+        "sha256": "b8782d19b0925662dda480dd04c6e125e6a36e06c7a23560e223cf1d34641c8c",
+        "evidence": "Desktop and mobile Chromium: Переместили точку из x = −4 в x = 4: расстояние до нуля осталось 4."
+      }
+    },
+    "koeffitsient-odnochlena": {
+      "gms": {
+        "sha256": "60cd6014e2d320497af1f473663342dbfbb585a5d03e594723e4023db0dcef49",
+        "evidence": "Desktop and mobile Chromium: При x=2 получаем −12; при k=0 выражение равно нулю при любом x."
+      }
+    },
+    "power-odnochlena": {
+      "gms": {
+        "sha256": "6daa65d476efcc014b205eddd506d7214c55ca3161504299133f5b285ae112cf",
+        "evidence": "Desktop and mobile Chromium: Сумма показателей 1+4=5."
+      }
+    },
+    "vychitanie-podobnyh-odnochlenov": {
+      "gms": {
+        "sha256": "0081ac7c32b38fa494ac329db30fbe7cc3ba40e0f4c71af7e1dd6f480cfef613",
+        "evidence": "Desktop and mobile Chromium: Исчезновение равных частей, затем 3−(−2)=5 при той же ab."
+      }
+    },
+    "delenie-odnochlenov": {
+      "gms": {
+        "sha256": "97ca2ae1f23a87355fce4b7fd523ab86a546d7c39e2cca1ccf8cc749ecccc8ed",
+        "evidence": "Desktop and mobile Chromium: Показатель −2, при x=2 результат 1, ОДЗ x≠0; затем деление не определено."
+      }
+    },
+    "power-mnogochlena": {
+      "gms": {
+        "sha256": "c725b959aa49fb4decba0dc421788cb061eea169bcdff7858f273d19bf6c0622",
+        "evidence": "Desktop and mobile Chromium: Сначала общий коэффициент 1 и степень 4; затем члены уничтожаются и степень не определена."
+      }
+    },
+    "slozhenie-mnogochlenov": {
+      "gms": {
+        "sha256": "28a9d86addb2d49dfa3897e0e801756e58d826e3bfd2834f39fd0cf0a31eff89",
+        "evidence": "Desktop and mobile Chromium: Сначала квадратичные члены исчезают и остаётся x; затем уничтожаются и линейные."
+      }
+    },
+    "formulas-sokraschennogo-umnozheniya": {
+      "gms": {
+        "sha256": "e2595c28fc77111d34e959a7b366a67972b56ee0a4b618801e9830daeedf4d02",
+        "evidence": "Desktop and mobile Chromium: Смешанный член −12, обе формы дают 1."
+      }
+    },
+    "cube-summy": {
+      "gms": {
+        "sha256": "ddddad7a217815daf980a096db81c32e8be50576fe3315f2e9528d4f09642e0c",
+        "evidence": "Desktop and mobile Chromium: Последний член b³, сумма частей и куб суммы равны 27."
+      }
+    },
+    "cube-raznosti": {
+      "gms": {
+        "sha256": "5cebd0df96e6cfea1bb1daf95cf20e4cbadcaa112a289be61d7f6ceb313fbfe8",
+        "evidence": "Desktop and mobile Chromium: При a<b обе стороны дают −1; при a=b дают 0."
+      }
+    },
+    "summa-kubov": {
+      "gms": {
+        "sha256": "53605f0dea051885ada6f56a38c42d6cbd9e7a1611dcae08717d3c4f630933fd",
+        "evidence": "Desktop and mobile Chromium: Сумма кубов 8+1=9 совпадает с произведением (2+1)(4−2+1)=9."
+      }
+    },
+    "sochetaniya-bez-povtoreniy": {
+      "gms": {
+        "sha256": "750599f056dbd9458f98959e888999dd754b554e6a0468bae640a87622397e2a",
+        "evidence": "Desktop and mobile Chromium: in a set of five selected eight, then two; impossible groups count as zero and there are ten pairs"
+      }
+    },
+    "properties-numbers-sochetaniy": {
+      "gms": {
+        "sha256": "a33fc3d6c62ba38ffe5f8ea9c82c3a6af836d41a0988b44853e4f4ff48884b43",
+        "evidence": "Desktop and mobile Chromium: selected three of eight and verified complement symmetry and Pascal’s identity 56 = 21 + 35"
+      }
+    },
+    "binom-nyutona-sm-algebra-formulas-sokraschennogo-umnozheniya": {
+      "gms": {
+        "sha256": "1372ebb3c033a92351829d1118a803bdf8145442aab9770f47163f7a026186bc",
+        "evidence": "Desktop and mobile Chromium: set exponent 3 and selected difference; verified coefficients and alternating signs"
+      }
+    },
+    "statisticheskoe-chastotnoe-opredelenie-veroyatnosti": {
+      "gms": {
+        "sha256": "db9a16f9c5681000d37787174bc80367cd2ebb62a6a501a3766989867707cdb5",
+        "evidence": "Desktop and mobile Chromium: entered 7/10 and then 53/100; verified empirical frequencies 0.700 and 0.530, not exact probabilities"
+      }
+    },
+    "aksiomaticheskoe-opredelenie-veroyatnosti-aksiomy-kolmogorov": {
+      "gms": {
+        "sha256": "96a0f924e2b89180b65105eb1b3043911742df7ce7e00004c93d224c42da40b0",
+        "evidence": "Desktop and mobile Chromium: moved the center of the orange disk away from the blue disk; verified disjoint probabilities add"
+      }
+    },
+    "area-mnogougolnika": {
+      "gms": {
+        "sha256": "508ab471b4c1db07278473b6f2a3ad4531d8af5865bf6367cbe02cdda718af08",
+        "evidence": "Desktop and mobile Chromium: Кнопка задаёт эту трапецию. Модель сравнивает вычисление по координатам с разбиением по диагонали: 20 + 12 = 32."
+      }
+    },
+    "masshtab-masshtabirovanie-chertezha": {
+      "gms": {
+        "sha256": "4ca469f378fbeda6cd442110184fe3c0243963c2c0157b9550134334d09fab4d",
+        "evidence": "Desktop and mobile Chromium: Установка 1:400 даёт 5 см; модель рядом показывает тот же объект в масштабе 1:200: 10 см. Линии на экране сравниваются в общей относительной шкале."
+      }
+    },
+    "rasstoyanie-mezhdu-tochkami-v-prostranstve": {
+      "gms": {
+        "sha256": "48c7f2821064b8cd2bc1893c3a3967a86a813dd63da6eb97f408cddf28725357",
+        "evidence": "Desktop and mobile Chromium: Кнопка задаёт меньший пример: горизонтальные шаги 1 и 2 и вертикальный шаг 2. Сцена показывает горизонтальную длину $\\sqrt5\\approx2{,}24$ и полное расстояние 3."
+      }
+    },
+    "equations-liniy": {
+      "gms": {
+        "sha256": "39d1791adb1b59522bcb33fb47274434b48431e6d8215ecb4ebce6454a95e35f",
+        "evidence": "Desktop and mobile Chromium: В модели сначала выставлены нулевые коэффициенты при $x$ и $y$. При ненулевой константе точек нет, при нулевой подходят все точки плоскости. Ни один случай не задаёт прямую."
+      }
+    },
+    "equation-pryamoy-v-otrezkah": {
+      "gms": {
+        "sha256": "d1316fbaab48633100b47305e46ad89de12da6153b1ce484b7df74593390d291",
+        "evidence": "Desktop and mobile Chromium: Кнопка переставляет пересечение с осью $x$ на −4, сохраняя пересечение с осью $y$ в 2. Если один из отрезков равен нулю, модель не делит на ноль и не рисует выдуманную прямую."
+      }
+    },
+    "normalnoe-equation-pryamoy": {
+      "gms": {
+        "sha256": "5a7d3bf1e5cf17891664f6d0c1ef6ce685a6493380d18f56d38df33cc2c5b0d0",
+        "evidence": "Desktop and mobile Chromium: При установке угла 0 сцена строит настоящую вертикальную прямую $x=4$. Синус нулевого угла не используется как делитель."
+      }
+    },
+    "cherez-base-i-vysotu": {
+      "gms": {
+        "sha256": "2eea4a73fca56e829daeadab784dbd5654ec3e75c2ce7182dbec1d157b76dda0",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Правильный параллелограмм с основанием AB длиной 4 и высотой 3 имеет S=12, треугольник — 6."
+      }
+    },
+    "cherez-dve-storony-i-angle": {
+      "gms": {
+        "sha256": "919d9dd9cb85b5cb5739794182528be598ab316f437f19670194bb99ac320ec5",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Длины 5 и 3, угол между ними 53,1°; площадь 6."
+      }
+    },
+    "formula-gerona": {
+      "gms": {
+        "sha256": "80868d107b2031b42cfbb6018561f7fc469f362f97cc67393a5e77345299e2d2",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Полупериметр 6 и площадь √(6·1·3·2)=6."
+      }
+    },
+    "zamechatelnye-tochki": {
+      "gms": {
+        "sha256": "e3e81a68866416bc62be28945238dad024de0fde2d59fd51df4ec429f341cdaa",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Длины OG≈0,83 и GH≈1,67, их неокруглённое отношение 2."
+      }
+    },
+    "tsentroid-2": {
+      "gms": {
+        "sha256": "47671e8c2c052249a8989645f805ac491f72c3c46b37992f36b16479a87f6f8c",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. G≈(−1,67;−2), на обеих медианах отношение 2:1."
+      }
+    },
+    "intsentr-2": {
+      "gms": {
+        "sha256": "286cc249d91401d5e646c4d08f4304d2ed61cbd1571142734faec6c2a834e873",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Радиус равен 1, расстояние до каждой стороны одинаково."
+      }
+    },
+    "ortotsentr-2": {
+      "gms": {
+        "sha256": "42aa0e36090974928ac4435cd369ef3afb29d2b10f0acf50ec15b876dc6a021d",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Ортоцентр в вершине A; две высоты совпадают с катетами, третья имеет длину 2,40."
+      }
+    },
+    "tsentr-opisannoy-okruzhnosti-2": {
+      "gms": {
+        "sha256": "7ea16f39c8eca95269e8fdbc82899a0c435cab5f18265922cf0b15c078e1c71b",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Центр на середине гипотенузы длины 5, три радиуса равны 2,50."
+      }
+    },
+    "tochka-ferma-torrichelli": {
+      "gms": {
+        "sha256": "a6a23981c2838d37db1ef75a6b72aa7d1bb6cd95a80182ec6f856bebab0a07a3",
+        "evidence": "Desktop and mobile Chromium: Нажать «Угол A больше 120°». Угол A≈153°, точка минимума переносится из внутренности в A."
+      }
+    },
+    "tochka-lemuana-simediannaya-tochka": {
+      "gms": {
+        "sha256": "f75052bec3213496822f8712b694328c7d1118c236af53135b9f401cab01cf93",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Симедиана делит сторону в отношении 16/9≈1,778, а не пополам."
+      }
+    },
+    "tochka-zhergonna": {
+      "gms": {
+        "sha256": "b7129583ce6199d38c315787d20c9aebc972838455124139d60085d4fe4205ef",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. При p=6 веса пропорциональны 1:1/3:1/2."
+      }
+    },
+    "tochka-nagelya": {
+      "gms": {
+        "sha256": "c38bbe8bf524c9d5744673625165eae48049c897cf8e36422fef1c8c01fd4238",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Отрезки от вершин к внешним касаниям делятся в отношениях 5, 1, 2."
+      }
+    },
+    "tochki-brokara": {
+      "gms": {
+        "sha256": "c2316e75535ada90359b840a106205839108ba30c2480ea109a48fd3a8fb9f59",
+        "evidence": "Desktop and mobile Chromium: Нажать «Вторая точка». Порядок сторон меняется на противоположный, а углы по-прежнему равны одному ω."
+      }
+    },
+    "angle-brokara": {
+      "gms": {
+        "sha256": "46858c5be2fbb473eff343c224cb4d5efdba4f5dae6dee55fbb3441a2b4230cd",
+        "evidence": "Desktop and mobile Chromium: Построить равносторонний треугольник. Все три угла по 30° и ctg ω≈1,732; верхняя граница достигается."
+      }
+    },
+    "tochka-shpikera-intsentr-medialnogo-treugolnika": {
+      "gms": {
+        "sha256": "e5466c320fdddde54f8e25b50d3834c6ff715c63648e2a18110fc8daf7954ca6",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Радиус уменьшается с 1 до 0,50; GS≈0,17, GI≈0,33."
+      }
+    },
+    "tochka-de-longshama": {
+      "gms": {
+        "sha256": "e02a0210a578e19a0bd89ff090c4700f1383ddb79dcdfe846809de75e3b7e3a4",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. OL=OH=2,50; удваивается полный отрезок HL=5, а не OL."
+      }
+    },
+    "tochka-bevana-tsentr-okruzhnosti-eks-tsentralnogo-treugolnik": {
+      "gms": {
+        "sha256": "000e071fc9373049c1bca752a6e97a751d58530a0950bf0667b514635d6e1637",
+        "evidence": "Desktop and mobile Chromium: Построить 3–4–5. Радиус окружности эксцентров равен 5; OBe=OI≈1,12."
+      }
     }
   }
 }

@@ -60,7 +60,10 @@ Function slide(px, py, nx, ny, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+float scenePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -3; A.pos.y = -3; B.pos.x = 1; B.pos.y = -3; C.pos.x = -3; C.pos.y = 0; pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; scenePreset = 0; }
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);
@@ -89,8 +92,8 @@ Update {
   float t = ((B.pos.x - A.pos.x) * d2y - (B.pos.y - A.pos.y) * d2x) / den;
   N.pos.x = A.pos.x + d1x * t; N.pos.y = A.pos.y + d1y * t;
 
-  float ratioA = (b + c) / a; float ratioB = (a + c) / b; float ratioC = (a + b) / c;
+  float ratioA = a / (s - a); float ratioB = b / (s - b); float ratioC = c / (s - c);
 
-  info = "**Точка Нагеля N** — пересечение трёх отрезков, каждый из которых соединяет вершину с точкой касания противоположной стороны и соответствующей вневписанной окружности: A-Na, B-Nb, C-Nc.\n\n**Каждый отрезок делится точкой N** в отношении суммы прилегающих сторон к противолежащей: A-Na в отношении (b+c)/a = " + format(ratioA, 2) + ", B-Nb — (a+c)/b = " + format(ratioB, 2) + ", C-Nc — (a+b)/c = " + format(ratioC, 2) + ".\n\n**Барицентрические координаты** (s−a : s−b : s−c) = (" + format(s - a, 2) + " : " + format(s - b, 2) + " : " + format(s - c, 2) + "), где s = " + format(s, 2) + " — полупериметр.";
+  info = "**Точка Нагеля N** — пересечение трёх отрезков, каждый из которых соединяет вершину с точкой касания противоположной стороны и соответствующей вневписанной окружности: A-Na, B-Nb, C-Nc.\n\n**Каждый отрезок делится точкой N** считая от вершины: AN / NNa = a / (s − a) = " + format(ratioA, 2) + ", BN / NNb = b / (s − b) = " + format(ratioB, 2) + ", CN / NNc = c / (s − c) = " + format(ratioC, 2) + ".\n\n**Барицентрические координаты** (s−a : s−b : s−c) = (" + format(s - a, 2) + " : " + format(s - b, 2) + " : " + format(s - c, 2) + "), где s = " + format(s, 2) + " — полупериметр.";
 }
 ]

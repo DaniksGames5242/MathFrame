@@ -35,7 +35,10 @@ Function interLL(p1x, p1y, d1x, d1y, p2x, p2y, d2x, d2y) {
 
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 
+float scenePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -3; A.pos.y = -3; B.pos.x = 1; B.pos.y = -3; C.pos.x = -3; C.pos.y = 0; scenePreset = 0; }
   float ax = A.pos.x; float ay = A.pos.y;
   float bx = B.pos.x; float by = B.pos.y;
   float cx = C.pos.x; float cy = C.pos.y;
@@ -50,14 +53,14 @@ Update {
     O.pos.x = ox; O.pos.y = oy;
     G.pos.x = (ax + bx + cx) / 3; G.pos.y = (ay + by + cy) / 3;
     // Точка де Лонгшам — отражение ортоцентра относительно центра описанной окружности:
-    // OL = 2·OH, L лежит на прямой Эйлера за H, вдвое дальше от O, чем H.
+    // O — середина HL и OL = OH.
     float lx = 2 * ox - hx; float ly = 2 * oy - hy;
     L.pos.x = lx; L.pos.y = ly;
 
     float oh = sqrt((ox - hx) * (ox - hx) + (oy - hy) * (oy - hy));
     float ol = sqrt((ox - lx) * (ox - lx) + (oy - ly) * (oy - ly));
 
-    info = "**L — точка де Лонгшам**, изогонально сопряжённая ортоцентру H. Она лежит на прямой Эйлера — той же, что O, G и H — и получается отражением H относительно центра описанной окружности O: OL = " + format(ol, 2) + " = 2 · OH = 2 · " + format(oh, 2) + " = " + format(2 * oh, 2) + ".\n\n**Внутри или снаружи треугольника.** У остроугольного треугольника L лежит вне треугольника, у тупоугольного — внутри, а при прямом угле совпадает с H.";
+    info = "**L — точка де Лонгшам**, образ ортоцентра H при отражении относительно центра описанной окружности O: OL = " + format(ol, 2) + " = OH = " + format(oh, 2) + ". Точка O — середина HL, поэтому HL = 2·OH = " + format(2 * oh, 2) + ". Если O и H различны, все три точки находятся на прямой Эйлера.";
   }
 }
 ]

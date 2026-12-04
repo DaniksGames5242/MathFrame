@@ -67,7 +67,10 @@ Function foot(px, py, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+float scenePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -3; A.pos.y = -3; B.pos.x = 1; B.pos.y = -3; C.pos.x = -3; C.pos.y = 0; pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; scenePreset = 0; }
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);
@@ -100,6 +103,7 @@ Update {
   float sgnB = (A.pos.x - C.pos.x) * (B.pos.y - C.pos.y) - (A.pos.y - C.pos.y) * (B.pos.x - C.pos.x);
   if (sgnAB * sgnC < 0 || sgnBC * sgnA < 0 || sgnCA * sgnB < 0) { place = "вне треугольника (он тупоугольный) — на продолжениях двух высот"; }
 
+  if (abs((B.pos.x - A.pos.x) * (C.pos.x - A.pos.x) + (B.pos.y - A.pos.y) * (C.pos.y - A.pos.y)) < 0.00001 || abs((A.pos.x - B.pos.x) * (C.pos.x - B.pos.x) + (A.pos.y - B.pos.y) * (C.pos.y - B.pos.y)) < 0.00001 || abs((A.pos.x - C.pos.x) * (B.pos.x - C.pos.x) + (A.pos.y - C.pos.y) * (B.pos.y - C.pos.y)) < 0.00001) { place = "в вершине прямого угла"; }
   info = "**Ортоцентр H** — точка пересечения трёх высот треугольника, опущенных из вершин на противоположные стороны (или их продолжения). Сейчас он лежит " + place + ".\n\n**Длины высот:** из A — " + format(sqrt((A.pos.x - Ha.pos.x) ^ 2 + (A.pos.y - Ha.pos.y) ^ 2), 2) + ", из B — " + format(sqrt((B.pos.x - Hb.pos.x) ^ 2 + (B.pos.y - Hb.pos.y) ^ 2), 2) + ", из C — " + format(sqrt((C.pos.x - Hc.pos.x) ^ 2 + (C.pos.y - Hc.pos.y) ^ 2), 2) + ".";
 }
 ]

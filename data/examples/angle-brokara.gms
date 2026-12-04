@@ -61,7 +61,10 @@ Function slide(px, py, nx, ny, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+float scenePreset = 0;
+new UI { type = button; label = "Равносторонний треугольник"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -2; A.pos.y = -2; B.pos.x = 2; B.pos.y = -2; C.pos.x = 0; C.pos.y = -2 + 2 * sqrt(3); pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; scenePreset = 0; }
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);
@@ -88,6 +91,6 @@ Update {
   float cotSum = cosA / sinA + cosB / sinB + cosC / sinC;
   float omega = atan(1 / cotSum) * 180 / pi;
 
-  info = "**Угол Брокара ω** — общая величина трёх равных углов наклона отрезков от точки Ω к вершинам к прилежащим сторонам: ∠ΩAB = ∠ΩBC = ∠ΩCA = " + format(wA.measure, 1) + "° ≈ " + format(wB.measure, 1) + "° ≈ " + format(wC.measure, 1) + "°.\n\n**По формуле** ctg ω = ctg A + ctg B + ctg C = " + format(cotSum, 3) + " получаем ω ≈ " + format(omega, 1) + "° — угол всегда строго меньше 30°, приближаясь к этому пределу лишь у равностороннего треугольника.";
+  info = "**Угол Брокара ω** — общая величина трёх равных углов наклона отрезков от точки Ω к вершинам к прилежащим сторонам: ∠ΩAB = ∠ΩBC = ∠ΩCA = " + format(wA.measure, 1) + "° ≈ " + format(wB.measure, 1) + "° ≈ " + format(wC.measure, 1) + "°.\n\n**По формуле** ctg ω = ctg A + ctg B + ctg C = " + format(cotSum, 3) + " получаем ω ≈ " + format(omega, 1) + "° — угол не превосходит 30° и достигает 30° у равностороннего треугольника.";
 }
 ]

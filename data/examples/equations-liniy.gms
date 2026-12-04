@@ -30,26 +30,29 @@ string info = "";
 
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 
+new UI { name = "btnNone"; type = button; label = "Нет решений"; action = "A = 0; B = 0; C = -3" }
+new UI { name = "btnAll"; type = button; label = "Вся плоскость"; action = "A = 0; B = 0; C = 0" }
+new UI { name = "btnLine"; type = button; label = "Точка на прямой"; action = "A = 1; B = 1; C = -3; M.pos.x = 1; M.pos.y = 2" }
 Update {
-  // Нормаль (A, B) не должна вырождаться в нулевой вектор — уравнение перестаёт
-  // задавать линию.
-  if (abs(A) < 0.05 && abs(B) < 0.05) { A = 0.1; }
-  float n2 = A * A + B * B;
-  float px = -A * C / n2; float py = -B * C / n2;
-  float dx = -B; float dy = A; float dl = sqrt(dx * dx + dy * dy);
-  dx = dx / dl; dy = dy / dl;
-  float k = fieldMaxX + fieldMaxY + 4;
-  L1.pos.x = px - dx * k; L1.pos.y = py - dy * k;
-  L2.pos.x = px + dx * k; L2.pos.y = py + dy * k;
-
-  float v = A * M.pos.x + B * M.pos.y + C;
-  float dist = abs(v) / sqrt(n2);
-  R.pos.x = M.pos.x; R.pos.y = M.pos.y; R.active = dist <= 0.15;
-
-  string eqA = num(A, 1) + "x";
-  string eqB = " + " + num(B, 1) + "y"; if (B < 0) { eqB = " − " + num(-B, 1) + "y"; }
-  string eqC = " + " + num(C, 1); if (C < 0) { eqC = " − " + num(-C, 1); }
-
-  info = "**Общее уравнение прямой:** " + eqA + eqB + eqC + " = 0 — линейное соотношение между координатами x и y с коэффициентами A = " + num(A, 1) + ", B = " + num(B, 1) + ", C = " + num(C, 1) + " (A и B не равны нулю одновременно).\n\n**Точка M** удовлетворяет уравнению, если подстановка её координат обращает левую часть в нуль: A·xₘ + B·yₘ + C = " + num(v, 2) + (dist <= 0.15 ? " ≈ 0 — точка лежит на прямой." : ", расстояние от M до прямой ≈ " + format(dist, 2) + " — точка не лежит на прямой.");
+  float n2 = A*A+B*B;
+  if (n2 < 0.000000000001) {
+    L1.pos.x = 0; L1.pos.y = 0; L2.pos.x = 0; L2.pos.y = 0; R.active = false;
+    if (abs(C) < 0.000000001) { info = "**0 = 0.** Подходят все точки плоскости: это не одна прямая."; }
+    else { info = "**" + num(C,1) + " = 0.** Решений нет: ни одна точка не удовлетворяет условию."; }
+  } else {
+    float px = -A*C/n2; float py = -B*C/n2;
+    float dl = sqrt(n2); float dx = -B/dl; float dy = A/dl;
+    float k = fieldMaxX+fieldMaxY+4;
+    L1.pos.x = px-dx*k; L1.pos.y = py-dy*k;
+    L2.pos.x = px+dx*k; L2.pos.y = py+dy*k;
+    float v = A*M.pos.x+B*M.pos.y+C; float dist = abs(v)/dl;
+    R.pos.x = M.pos.x; R.pos.y = M.pos.y; R.active = dist < 0.00000001;
+    string eqB = " + " + num(B,1) + "y"; if (B < 0) { eqB = " − " + num(-B,1) + "y"; }
+    string eqC = " + " + num(C,1); if (C < 0) { eqC = " − " + num(-C,1); }
+    string status = "точка не лежит на прямой.";
+    if (dist < 0.00000001) { status = "точка лежит на прямой с точностью вычислений."; }
+    else if (dist < 0.15) { status = "точка близка к прямой, но не лежит на ней."; }
+    info = "**Уравнение прямой:** " + num(A,1) + "x" + eqB + eqC + " = 0. После подстановки M левая часть равна " + num(v,3) + "; расстояние до прямой " + format(dist,3) + " — " + status;
+  }
 }
 ]
