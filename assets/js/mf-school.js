@@ -15,6 +15,7 @@
     return {n:n/g,d:d/g};
   }
   function integer(raw){
+    raw=normalize(raw);
     if(!/^[+-]?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(raw)) return null;
     var s=raw.replace(/[ \u00a0\u202f]/g,'');
     return s.replace(/^[+-]/,'').length<=maxDigits?BigInt(s):null;
@@ -112,6 +113,49 @@
     values.standard=scientific(r,digits);
     return values;
   }
+  function matrix(A,B,op){
+    var n=A.length, zero=rational(0n,1n), one=rational(1n,1n);
+    if(op==='trA')return {cells:A[0].map(function(_,j){return A.map(function(row){return row[j];});})};
+    if(op==='add'||op==='sub')return {cells:A.map(function(row,i){
+      return row.map(function(x,j){return operate(x,B[i][j],op==='add'?'+':'-');});
+    })};
+    if(op==='mul')return {cells:A.map(function(row){
+      return B[0].map(function(_,j){return row.reduce(function(acc,x,k){return operate(acc,operate(x,B[k][j],'*'),'+');},zero);});
+    })};
+    var rows=A.map(function(row,i){return op==='invA'?row.concat(row.map(function(_,j){return i===j?one:zero;})):row.slice();});
+    var det=one;
+    for(var col=0;col<n;col++){
+      var pivot=col;
+      while(pivot<n&&!rows[pivot][col].n)pivot++;
+      if(pivot===n)return op==='invA'?{error:'singular'}:{determinant:zero};
+      if(pivot!==col){var swap=rows[pivot];rows[pivot]=rows[col];rows[col]=swap;det=rational(-det.n,det.d);}
+      var lead=rows[col][col];det=operate(det,lead,'*');
+      rows[col]=rows[col].map(function(x){return operate(x,lead,'/');});
+      for(var i=op==='invA'?0:col+1;i<n;i++){
+        if(i===col||!rows[i][col].n)continue;
+        var factor=rows[i][col];
+        rows[i]=rows[i].map(function(x,j){return operate(x,operate(factor,rows[col][j],'*'),'-');});
+      }
+    }
+    return op==='invA'?{cells:rows.map(function(row){return row.slice(n);})}:{determinant:det};
+  }
+  function number(r){
+    var s=scientific(r,16);
+    return Number(s.coefficient+'e'+s.exponent);
+  }
+  function eigen2(A){
+    var trace=operate(A[0][0],A[1][1],'+'), det=matrix(A,null,'detA').determinant;
+    var D=operate(operate(trace,trace,'*'),operate(rational(4n,1n),det,'*'),'-');
+    if(D.n<0n)return {error:'complex'};
+    var t=number(trace);
+    var scaled=scientific(D,16), halfExp=Math.floor(scaled.exponent/2);
+    var squareRoot=Math.sqrt(Number(scaled.coefficient)*10**(scaled.exponent-2*halfExp))*10**halfExp;
+    var q=t/2+(t<0?-1:1)*squareRoot/2, qR=Number.isFinite(q)&&q!==0?decimal(q):null;
+    var other=qR?number(operate(det,qR,'/')):t/2-(t<0?-1:1)*squareRoot/2;
+    if(!Number.isFinite(q)||!Number.isFinite(other)||(!q&&!!det.n)||(!other&&!!det.n))return {error:'range'};
+    return {values:[Math.max(q,other),Math.min(q,other)],trace:trace,determinant:det};
+  }
   return {gcd:gcd,rational:rational,decimal:decimal,fraction:fraction,operate:operate,
-    fractionText:fractionText,decimalText:decimalText,exactText:exactText,proportion:proportion,rounding:rounding};
+    fractionText:fractionText,decimalText:decimalText,exactText:exactText,proportion:proportion,rounding:rounding,
+    integer:integer,matrix:matrix,eigen2:eigen2};
 });

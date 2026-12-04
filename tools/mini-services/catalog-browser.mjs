@@ -7,13 +7,19 @@ const base=process.env.MFA_URL||'http://127.0.0.1:8871/pages/mini-services.html'
 const repo=process.env.MFA_REPO||fileURLToPath(new URL('../../',import.meta.url)).replace(/\/$/,'');
 const browser=await puppeteer.launch({args:chromium.args,executablePath:await chromium.executablePath(),headless:'shell'});
 const page=await browser.newPage();
-const errors=[], requests=[], rows=[];
+const errors=[], requests=[], rows=[], mockPlan=[], mockObserved=[];
 page.on('pageerror',x=>errors.push(x.message));
 page.on('requestfailed',r=>requests.push([r.url(),r.failure()?.errorText]));
 if (base.includes('127.0.0.1')) {
  await page.setRequestInterception(true);
  page.on('request',async r=>{
-    if(r.url().startsWith('data:')) return r.continue();
+    if(r.url().startsWith('data:')||r.url().startsWith('blob:'+new URL(base).origin+'/'))return r.continue();
+    if(r.url()===new URL('/api/ai-task',base).href && mockPlan.length){
+      let body={};try{body=JSON.parse(r.postData()||'{}');}catch(e){}
+      mockObserved.push({task:body.task,mode:body.mode,jpeg:/^data:image\/jpeg;base64,/.test(body.image||'')});
+      let next=mockPlan.shift();
+      return r.respond({status:next.status||200,contentType:'application/json',body:JSON.stringify(next.data)});
+    }
     if(!r.url().startsWith(new URL(base).origin+'/')) return r.abort();
     let path=new URL(r.url()).pathname;
     if(path==='/mini-services/')path='/pages/mini-services.html';
@@ -128,7 +134,7 @@ try {
  await math('fractions zero denominator','знаменатель не может быть нулём',fld,['1/0','1'],/знаменател.*нул/i);
  await sub('proportion');
  await math('proportion exact rational','x=2/3',fld,['3','2','1',''],/^x = 2\/3/);
- await math('proportion zero found denominator rejected','решений нет',fld,['1','5','0',''],/решений нет/);
+ await math('proportion zero found denominator rejected','решений нет',fld,['1','5','0',''],/решений нет/i);
  await math('proportion non-unique denominator','любое x, кроме нуля',fld,['0','5','0',''],/любое.*кроме нуля/);
  await math('proportion given zero denominator','знаменатель не может быть нулём',fld,['3','0','1',''],/знаменател.*нул/i);
  await math('proportion invalid value is not a blank field','некорректное число',fld,['3','2','1','ошибка'],/некоррект|число/);
@@ -148,7 +154,7 @@ try {
  await sub('round');
  await math('round decimal half 1.005','1.01',fld,['1.005','2'],/^1[.,]01/);
  await math('round negative half −1.25','−1.3',fld,['−1,25','1'],/^[-−]1[.,]3/);
- await math('round invalid junk','некорректное число',fld,['12abc','1'],/некоррект|введите число/i);
+ await math('round invalid junk','некорректное число',fld,['12abc','1'],/некоррект|введите корректное число/i);
  await math('round invalid fractional digits','число знаков целое',fld,['1.005','1.5'],/цел/i);
  await math('round preserves large integer','9007199254740993',fld,['9007199254740993','0'],/^9007199254740993/);
  await tab('combin');await sub('bayes');
@@ -159,6 +165,19 @@ try {
  const sv=async(cat,t)=>{await tab(cat);await sub(t);};
  await sv('other','basecalc');await math('more base 102 (2→10)','отклонить запись',fld,['102','2','10'],/такой записи нет/);
  await math('more base 9007199254740993 (10→10)','сохранить все цифры',fld,['9007199254740993','10','10'],/^9007199254740993/);
+ await sv('linalg','matops');
+ const matOp=async op=>page.$eval('#work select:nth-of-type(2)',(e,x)=>{e.value=x;e.dispatchEvent(new Event('change',{bubbles:true}));},op);
+ await opts('#work .matrix-cell',['1e-9','0','0','1e-9','2','0','0','2']);
+ await matOp('invA');
+ let mat=await raw(out);
+ rec('matrix op change retains cells and inverts small matrix','diag(10⁹,10⁹), A not reset',mat,/^1000000000\s+0\s+0\s+1000000000$/.test(mat??''));
+ await math('matrix invalid cell not zero','явная ошибка ячейки', '#work .matrix-cell',['oops','0','0','1'],/ячейк|число/i);
+ await math('single matrix ignores B and catches exact singularity','вырождена', '#work .matrix-cell',['1/3','1/3','2/3','2/3'],/вырождена/i);
+ await matOp('detA');
+ await math('matrix exact decimal determinant','0.000000000000000002', '#work .matrix-cell',['1e-9','0','0','2e-9'],/^0[.]000000000000000002$|^1\/500000000000000000$/);
+ await sv('linalg','eigen');
+ await math('eigen tiny root survives subtraction','λ₂≈1e-16', '#work .matrix-cell',['1','0','0','1e-16'],/λ₂\s+1e-16/);
+ await math('eigen no real eigenvalues','нет действительных', '#work .matrix-cell',['0','-1','1','0'],/нет действительных/i);
  await sv('numtheory','gcdlcm');await math('GCD/LCM 18,24','НОД=6, НОК=72',fld,['18','24'],/6[\s\S]*72/);
  await sv('numtheory','factorize');await math('factorize 84','2²·3·7',fld,['84'],/2[\s\S]*3[\s\S]*7/);
  await sv('numtheory','prime');await math('prime 97','простое',fld,['97'],/простое/);
@@ -170,6 +189,20 @@ try {
  await sv('stats','descstats');
  await math('stats data 1,2,3','n=3, среднее=2, медиана=2','#work textarea',['1; 2; 3'],/n\s*3[\s\S]*среднее\s*2[\s\S]*медиана\s*2/);
  await math('stats decimal comma data 1,5;2,5','n=2, среднее=2','#work textarea',['1,5; 2,5'],/n\s*2[\s\S]*среднее\s*2/);
+ await math('stats one observation','среднее 7 и дисперсия 0','#work textarea',['7'],/среднее\s*7[\s\S]*дисперсия[^\n]*\s*0/);
+ await sv('stats','regression');
+ await math('regression constant x','невозможно определить наклон','#work textarea',['5; 5; 5','1; 2; 3'],/одинаков|наклон/i);
+ await math('regression constant y','y=7, корреляция не определена','#work textarea',['1; 2; 3','7; 7; 7'],/y = 7\s+[\s\S]*корреляция не определена/i);
+ await math('regression line with negative slope','y = 5 − 2x','#work textarea',['1; 2; 3','3; 1; -1'],/y = 5 [−-] 2x/);
+ await sv('stats','normaldist');
+ await math('normal extreme right tail remains nonzero','P(X > 10) ≈ 7.619853e-24',fld,['0','1','10'],/> x\)\s*7[.]61985\d*e-24/);
+ await math('normal centered symmetry','P=0.5 с обеих сторон',fld,['2','3','2'],/≤ x\)\s*0[.]5[\s\S]*> x\)\s*0[.]5/);
+ await sv('combin','binomprob');
+ await math('binomial underflow not exact zero','положительная вероятность ниже диапазона',fld,['1000','1000','0.01'],/ниже.*диапазона/i);
+ await math('binomial impossible exact zero','0',fld,['5','3','0'],/P\(X=k\)\s*0$/);
+ await math('binomial large central point','≈0.00025231325',fld,['10000000','5000000','0.5'],/0[.]0002523132/);
+ await sv('random','randrange');
+ await math('random interval contains no integers','нет целых чисел',fld,['0.1','0.9'],/нет целых/i);
  await sv('sequences','geomseq');await math('geometric sequence 2,3,4','a₄=54,S₄=80',fld,['2','3','4'],/54[\s\S]*80/);
  await sv('sequences','fib');await math('Fibonacci F₁₀','55',fld,['10'],/55/);
  await sv('calc2','integral');
@@ -204,6 +237,11 @@ try {
  await sv('calc2','limit');await expr('1/x^2');
  await opts(fld,['0']);const limit=await raw(out);
  rec('limit 1/x² at 0 (explicit)','+∞ с обеих сторон; не конечное число',limit,/∞|бесконеч/.test(limit??''));
+ await sv('calc2','taylor');
+ await expr('x+2');
+ await math('Taylor degree zero is a constant','2, порядок 0',fld,['0','0'],/^2\s+[\s\S]*порядка 0/);
+ await expr('1/x');
+ await math('Taylor pole at expansion point','коэффициент не определён',fld,['0','2'],/не определ/i);
  await open('plot');await page.waitForSelector('#work iframe',{timeout:6000}).catch(()=>null);
  const got=await raw(out);
  rec('plot x²−2', 'корни −1.414214; 1.414214',got,/[-−]1\.41421[\s\S]*1\.41421/.test(got??''));
@@ -229,6 +267,34 @@ try {
    for(const key of ['C','7','×','8','=']) await tapCalc(key);
    await sleep(550);const tap=await raw('#work .calc-main');
    rec('touch 7 × 8 =', '56',tap,tap==='56');
+ }
+ if(base.includes('127.0.0.1')){
+   const acceptPhoto=async()=>page.$eval('#work input[type=file]',async input=>{
+     const c=document.createElement('canvas');c.width=80;c.height=32;
+     const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,80,32);ctx.fillStyle='black';ctx.font='14px sans-serif';ctx.fillText('2 + 3',5,20);
+     const png=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+     const transfer=new DataTransfer();transfer.items.add(new File([png],'sample.png',{type:'image/png'}));
+     input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+   });
+   await open('calc');
+   mockPlan.push({data:{text:'№ 1. $2+3$\n---\n№ 2. $7-2$\n---\n№ 3. $\\sqrt{16}$'}});
+   await acceptPhoto();
+   await page.waitForFunction(()=>document.querySelectorAll('#work .alg-photo-item').length===3,{timeout:12000});
+   const a=await page.$$eval('#work .alg-photo-item .alg-answer-big',nodes=>nodes.map(x=>x.querySelector('annotation')?.textContent||x.innerText));
+   rec('OCR algebra mock: several exercises stay distinct','5,5,4 and JPEG request',a,
+     a.join(',')==='5,5,4'&&mockObserved.some(x=>x.task==='ocr'&&x.mode==='algebra'&&x.jpeg));
+   await open('geo');await tab('problem');
+   mockPlan.push({data:{text:'Длина прямоугольника 1 м, ширина 10 см. Найдите площадь в квадратных сантиметрах.'}});
+   await acceptPhoto();
+   await page.waitForFunction(()=>document.querySelector('#work .gp-answer-val')?.innerText.includes('1000'),{timeout:12000});
+   const g=await raw('#work .gp-answer-val');
+   rec('OCR geometry mock: recognized text goes to local solver','1000 см² and JPEG request',g,
+     /1000\s*см²/.test(g??'')&&mockObserved.some(x=>x.task==='ocr'&&x.mode==='geometry'&&x.jpeg));
+   mockPlan.push({status:429,data:{error:'Лимит распознавания исчерпан'}});
+   await acceptPhoto();
+   await page.waitForFunction(()=>!document.querySelector('#work .gp-photo-btn')?.disabled&&document.querySelector('#work .gp-status')?.textContent.includes('Лимит'),{timeout:12000});
+   const status=await raw('#work .gp-status');
+   rec('OCR mock: rate limit surfaces and unlocks retry','понятное сообщение и кнопка снова доступна',status,/лимит распознавания/i.test(status??''));
  }
  rec('horizontal overflow', 'scrollWidth ≤ viewport',await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]),await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 } catch(e){rec('HARNESS','завершить',e.stack,false);}

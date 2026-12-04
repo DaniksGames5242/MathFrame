@@ -3078,23 +3078,28 @@
     var out = el('div', 'out', c);
     function calc() {
       out.innerHTML = '';
-      var x0 = moreNum(iX0), N = Math.round(moreNum(iN)); if (x0===null || !N || N<0 || N>12) return;
+      var x0=moreNum(iX0), N=moreNum(iN);
+      if(x0===null||N===null)return;
+      if(!Number.isInteger(N)||N<0||N>12){el('div','err',out,'Порядок должен быть целым от 0 до 12.');return;}
       var lin = mf.field.expr(); if (!lin.trim()) return;
       var ast; try { ast = MFMath.parse(lin); } catch (e) { return; }
       var coeffs = [], cur = ast, fact = 1;
       for (var k = 0; k <= N; k++) {
         var val; try { val = MFMath.evalAst(cur, { x: x0 }); } catch (e) { val = NaN; }
+        if(!Number.isFinite(val)){el('div','err',out,'Коэффициент порядка '+k+' в этой точке не определён.');return;}
         coeffs.push(val / fact);
-        var next = MFMath.d(cur, 'x'); if (!next) break;
+        if(k===N)break;
+        var next=MFMath.d(cur,'x');
+        if(!next){el('div','err',out,'Не удалось вычислить производную порядка '+(k+1)+'.');return;}
         cur = MFMath.simplify(next); fact *= (k + 1);
       }
       var terms = coeffs.map(function (co, i) {
-        if (Math.abs(co) < 1e-12) return null;
-        var xpart = i === 0 ? '' : (x0 === 0 ? 'x' : '(x-' + x0 + ')') + (i > 1 ? '^{' + i + '}' : '');
+        if (co === 0) return null;
+        var xpart = i === 0 ? '' : (x0===0?'x':x0<0?'(x+'+(-x0)+')':'(x-'+x0+')') + (i > 1 ? '^{' + i + '}' : '');
         return moreFmt(co) + (xpart ? '\\cdot ' + xpart : '');
       }).filter(Boolean).join(' + ');
       el('div', 'big', out).innerHTML = texToHtml(terms || '0');
-      el('div', 'sub', out, 'многочлен Тейлора степени ' + N + ' в окрестности x₀=' + x0);
+      el('div', 'sub', out, 'многочлен Тейлора порядка ' + N + ' в окрестности x₀=' + x0);
     }
     // числовые поля тоже пересчитывают результат (не только формула)
     c.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', calc); });
@@ -3119,37 +3124,16 @@
     return inputs;
   }
   function readMatrix(inputs) {
-    return inputs.map(function (row) { return row.map(function (i) { var v = moreNum(i); return v === null ? 0 : v; }); });
+    var rows=inputs.map(function(row){return row.map(function(i){return window.MFSchool.fraction(i.value).value;});});
+    return rows.some(function(row){return row.some(function(cell){return !cell;});})?null:rows;
   }
-  function matDetGeneric(A) {
-    var n = A.length;
-    if (n === 1) return A[0][0];
-    if (n === 2) return A[0][0]*A[1][1]-A[0][1]*A[1][0];
-    var det = 0;
-    for (var j = 0; j < n; j++) {
-      var minor = A.slice(1).map(function(row){ return row.filter(function(_,k){ return k!==j; }); });
-      det += (j%2===0?1:-1)*A[0][j]*matDetGeneric(minor);
-    }
-    return det;
-  }
-  function matInverseGeneric(A) {
-    var n = A.length, det = matDetGeneric(A);
-    if (Math.abs(det) < 1e-12) return null;
-    var M = A.map(function(row,i){ return row.concat(row.map(function(_,j){ return i===j?1:0; })); });
-    for (var col = 0; col < n; col++) {
-      var piv = col;
-      for (var i = col+1; i < n; i++) if (Math.abs(M[i][col]) > Math.abs(M[piv][col])) piv = i;
-      var tmp = M[piv]; M[piv]=M[col]; M[col]=tmp;
-      var pv = M[col][col];
-      M[col] = M[col].map(function(x){ return x/pv; });
-      for (var r = 0; r < n; r++) { if (r===col) continue; var f=M[r][col]; M[r]=M[r].map(function(x,j){ return x-f*M[col][j]; }); }
-    }
-    return M.map(function(row){ return row.slice(n); });
-  }
-  function renderMatrix(container, M) {
-    var wrap = el('div', 'matrix-grid matrix-out', container);
-    wrap.style.gridTemplateColumns = 'repeat(' + M[0].length + ', 1fr)';
-    M.forEach(function (row) { row.forEach(function (v) { el('div', 'matrix-out-cell', wrap, moreFmt(v)); }); });
+  function renderMatrix(container,M) {
+    var wrap=el('div','matrix-grid matrix-out',container);
+    wrap.style.gridTemplateColumns='repeat('+M[0].length+', minmax(0,1fr))';
+    M.forEach(function(row){row.forEach(function(v){
+      var cell=el('div','matrix-out-cell',wrap);
+      cell.textContent=window.MFSchool.exactText(v);cell.style.overflowWrap='anywhere';
+    });});
   }
   function buildMatrixOpsUI(c) {
     var sizeRow = el('div', 'row', c);
@@ -3172,29 +3156,27 @@
       boxB.querySelectorAll('.matrix-grid').forEach(function(x){x.remove();});
       Ainputs = matrixInputGrid(boxA, n, n);
       Binputs = matrixInputGrid(boxB, n, n);
-      [].concat.apply([], Ainputs).concat.apply([], Binputs);
-      Ainputs.forEach(function(r){r.forEach(function(i){i.addEventListener('input',calc);});});
+        Ainputs.forEach(function(r){r.forEach(function(i){i.addEventListener('input',calc);});});
       Binputs.forEach(function(r){r.forEach(function(i){i.addEventListener('input',calc);});});
-      boxB.style.display = (opSel.value==='detA'||opSel.value==='invA'||opSel.value==='trA') ? 'none' : '';
+      updateOperation();
+    }
+    function updateOperation() {
+      var op=opSel.value;
+      boxB.style.display=op==='add'||op==='sub'||op==='mul'?'':'none';
       calc();
     }
     function calc() {
-      out.innerHTML = '';
-      var A = readMatrix(Ainputs), B = readMatrix(Binputs);
-      var op = opSel.value;
-      if (op === 'add') renderMatrix(out, A.map(function(row,i){return row.map(function(v,j){return v+B[i][j];});}));
-      else if (op === 'sub') renderMatrix(out, A.map(function(row,i){return row.map(function(v,j){return v-B[i][j];});}));
-      else if (op === 'mul') {
-        var n=A.length, R=Array.from({length:n},function(){return new Array(n).fill(0);});
-        for (var i=0;i<n;i++) for (var j=0;j<n;j++) { var s=0; for (var t=0;t<n;t++) s+=A[i][t]*B[t][j]; R[i][j]=s; }
-        renderMatrix(out, R);
-      }
-      else if (op === 'detA') el('div','big',out, moreFmt(matDetGeneric(A)));
-      else if (op === 'invA') { var inv = matInverseGeneric(A); if (!inv) el('div','err',out,'матрица вырождена (det=0), обратной не существует'); else renderMatrix(out, inv); }
-      else if (op === 'trA') renderMatrix(out, A[0].map(function(_,j){ return A.map(function(row){return row[j];}); }));
+      out.innerHTML='';
+      var op=opSel.value, needsB=op==='add'||op==='sub'||op==='mul';
+      var A=readMatrix(Ainputs), B=needsB?readMatrix(Binputs):null;
+      if(!A||(needsB&&!B)){el('div','err',out,'Введите число или дробь в каждую используемую ячейку.');return;}
+      var result=window.MFSchool.matrix(A,B,op);
+      if(result.error)el('div','err',out,'Матрица вырождена: обратной не существует.');
+      else if(result.determinant)schoolResult(out,window.MFSchool.exactText(result.determinant));
+      else renderMatrix(out,result.cells);
     }
-    iSize.addEventListener('change', rebuild);
-    opSel.addEventListener('change', rebuild);
+    iSize.addEventListener('change',rebuild);
+    opSel.addEventListener('change',updateOperation);
     rebuild();
   }
   function buildEigenUI(c) {
@@ -3204,12 +3186,12 @@
     var out = el('div', 'out', c);
     function calc() {
       out.innerHTML = '';
-      var A = readMatrix(inputs);
-      var tr = A[0][0]+A[1][1], det = A[0][0]*A[1][1]-A[0][1]*A[1][0];
-      var D = tr*tr-4*det;
-      if (D < 0) { el('div','err',out,'нет действительных собственных значений (D=' + moreFmt(D) + ' < 0)'); return; }
-      var s = Math.sqrt(D);
-      moreResults(out, [['λ₁', (tr+s)/2], ['λ₂', (tr-s)/2], ['след', tr], ['det', det]]);
+      var A=readMatrix(inputs);
+      if(!A){el('div','err',out,'Введите число или дробь в каждую ячейку.');return;}
+      var m=window.MFSchool,r=m.eigen2(A);
+      if(r.error){el('div','err',out,r.error==='complex'?'Нет действительных собственных значений.':'Результат выходит за диапазон численной оценки.');return;}
+      moreResults(out,[['λ₁',r.values[0]],['λ₂',r.values[1]],['след',m.exactText(r.trace)],['det',m.exactText(r.determinant)]]);
+      el('div','sub',out,'Собственные значения показаны численно.');
     }
     inputs.forEach(function(r){r.forEach(function(i){i.addEventListener('input',calc);});});
     calc();
@@ -3220,9 +3202,15 @@
     var g = el('div', 'grid2', c);
     var iA = moreField(g, 'a', '48'), iB = moreField(g, 'b', '18');
     var out = el('div', 'out', c);
-    function gcdF(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a; }
-    function calc() { out.innerHTML=''; var a=Math.round(moreNum(iA)), b=Math.round(moreNum(iB)); if(!a||!b) return;
-      var g2 = gcdF(a,b); moreResults(out, [['НОД', g2], ['НОК', Math.abs(a*b)/g2]]); }
+    function calc() {
+      out.innerHTML='';
+      if(!iA.value.trim()||!iB.value.trim())return;
+      var m=window.MFSchool,a=m.integer(iA.value),b=m.integer(iB.value);
+      if(a===null||b===null){el('div','err',out,'Введите целые числа (до 200 цифр).');return;}
+      if(a===0n&&b===0n){el('div','err',out,'НОД(0, 0) в школьном определении не определён.');return;}
+      var d=m.gcd(a,b), product=a/d*b;
+      schoolDetails(out,[['НОД',String(d)],['НОК',String(product<0n?-product:product)]]);
+    }
     [iA,iB].forEach(function(i){i.addEventListener('input',calc);}); calc();
   }
   function buildFactorizeUI(c) {
@@ -3326,17 +3314,15 @@
     var g = el('div', 'grid2', c);
     var iN = moreField(g, 'испытаний n', '10'), iK = moreField(g, 'успехов k', '5'), iP = moreField(g, 'p успеха', '0.5');
     var out = el('div', 'out', c);
-    // через логарифмы — без переполнения факториалов при больших n
-    function logC(n,k){ var s=0; for(var i=1;i<=k;i++) s+=Math.log(n-k+i)-Math.log(i); return s; }
     function calc() {
       out.innerHTML=''; var n=moreNum(iN), k=moreNum(iK), p=moreNum(iP); if(n===null||k===null||p===null) return;
       if (!Number.isInteger(n) || !Number.isInteger(k) || n < 0 || k < 0) { el('div','err',out,'n и k — целые неотрицательные числа'); return; }
       if (k > n) { el('div','err',out,'успехов не может быть больше, чем испытаний'); return; }
       if (p < 0 || p > 1) { el('div','err',out,'вероятность p — от 0 до 1'); return; }
       if (n > 1e7) { el('div','err',out,'слишком много испытаний (до 10 000 000)'); return; }
-      var kk = Math.min(k, n - k);
-      var val = (p === 0) ? (k === 0 ? 1 : 0) : (p === 1) ? (k === n ? 1 : 0) : Math.exp(logC(n, kk) + k*Math.log(p) + (n-k)*Math.log(1-p));
-      moreResults(out, [['P(X=k)', val]]);
+      var r=window.MFAnalytics.binomial(n,k,p);
+      if(r.underflow)el('div','sub',out,'Вероятность положительна, но ниже числового диапазона.');
+      else moreResults(out,[['P(X=k)',r.value]]);
     }
     [iN,iK,iP].forEach(function(i){i.addEventListener('input',calc);}); calc();
   }
@@ -3371,14 +3357,13 @@
     g.appendChild(iData);
     var out = el('div', 'out', c);
     function calc() {
-      out.innerHTML=''; var arr = parseNumList(iData.value); if (arr.length < 2) return;
+      out.innerHTML='';var arr=parseNumList(iData.value);if(!arr.length)return;
       if(arr.indexOf(null)>=0){el('div','err',out,'Разделяйте числа точкой с запятой, если используете десятичную запятую');return;}
-      var m = arr.reduce(function(a,b){return a+b;},0)/arr.length;
-      var sorted = arr.slice().sort(function(a,b){return a-b;});
-      var med = sorted.length%2 ? sorted[(sorted.length-1)/2] : (sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
-      var variance = arr.reduce(function(a,b){return a+(b-m)*(b-m);},0)/arr.length;
-      moreResults(out, [['n', arr.length], ['среднее', m], ['медиана', med], ['мин', Math.min.apply(null,arr)], ['макс', Math.max.apply(null,arr)],
-        ['дисперсия (ген.)', variance], ['стандартное откл. (ген.)', Math.sqrt(variance)]]);
+      var r=window.MFAnalytics.describe(arr);
+      moreResults(out,[['n',arr.length],['среднее',r.mean],['медиана',r.median],['мин',r.min],['макс',r.max],
+        ['дисперсия (ген.)',r.variance],['стандартное откл. (ген.)',r.sd]]);
+      if(!Number.isFinite(r.variance)||!Number.isFinite(r.mean)||!Number.isFinite(r.sd))
+        el('div','sub',out,'Прочерк означает, что величина выходит за числовой диапазон.');
     }
     iData.addEventListener('input', calc); calc();
   }
@@ -3391,12 +3376,13 @@
       out.innerHTML=''; var xs=parseNumList(iX.value), ys=parseNumList(iY.value);
       if(xs.indexOf(null)>=0||ys.indexOf(null)>=0){el('div','err',out,'Не удалось прочитать число в списке');return;}
       if (xs.length<2 || xs.length!==ys.length) { el('div','err',out,'нужно поровну значений x и y (минимум 2)'); return; }
-      var n=xs.length, mx=xs.reduce(function(a,b){return a+b;},0)/n, my=ys.reduce(function(a,b){return a+b;},0)/n;
-      var sxy=0, sxx=0, syy=0;
-      for (var i=0;i<n;i++) { sxy+=(xs[i]-mx)*(ys[i]-my); sxx+=(xs[i]-mx)*(xs[i]-mx); syy+=(ys[i]-my)*(ys[i]-my); }
-      var b = sxy/sxx, a = my-b*mx, r = sxy/Math.sqrt(sxx*syy);
-      el('div','big',out).innerHTML = 'y = ' + moreFmt(a) + ' + ' + moreFmt(b) + 'x';
-      el('div','sub',out, 'r = ' + moreFmt(r) + '  (r² = ' + moreFmt(r*r) + ')');
+      var r=window.MFAnalytics.fitLinear(xs,ys);
+      if(r.error){el('div','err',out,r.error==='constantX'?'Все x одинаковы: наклон прямой определить нельзя.':'Параметры выходят за диапазон надёжной численной оценки.');return;}
+      var b=r.slope, eq='y = '+moreFmt(r.intercept);
+      if(b)eq+=(b<0?' − ':' + ')+moreFmt(Math.abs(b))+'x';
+      el('div','big',out).textContent=eq;
+      el('div','sub',out).textContent=r.r===null?'Корреляция не определена: все y одинаковы.':
+        'r = '+moreFmt(r.r)+'  (r² = '+moreFmt(r.r*r)+')';
     }
     [iX,iY].forEach(function(i){i.addEventListener('input',calc);}); calc();
   }
@@ -3404,13 +3390,17 @@
     var g = el('div', 'grid2', c);
     var iMu = moreField(g,'среднее μ','0'), iSigma = moreField(g,'σ','1'), iX = moreField(g,'x','1.96');
     var out = el('div', 'out', c);
-    function erf(x){ var sign=x<0?-1:1; x=Math.abs(x); var a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
-      var t=1/(1+p*x); var y=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x); return sign*y; }
     function calc() {
-      out.innerHTML=''; var mu=moreNum(iMu), sigma=moreNum(iSigma), x=moreNum(iX); if([mu,sigma,x].some(function(v){return v===null;})||sigma<=0) return;
-      var z = (x-mu)/sigma;
-      var cdf = 0.5*(1+erf(z/Math.SQRT2));
-      moreResults(out, [['z-оценка', z], ['P(X ≤ x)', cdf], ['P(X > x)', 1-cdf]]);
+      out.innerHTML='';var mu=moreNum(iMu),sigma=moreNum(iSigma),x=moreNum(iX);
+      if([mu,sigma,x].some(function(v){return v===null;}))return;
+      if(sigma<=0){el('div','err',out,'Стандартное отклонение σ должно быть положительным.');return;}
+      var diff=x-mu, z=Number.isFinite(diff)?diff/sigma:x/sigma-mu/sigma;
+      var p=window.MFAnalytics.normalProbabilities(z);
+      if(p.error){el('div','err',out,'Не удалось надёжно вычислить z-оценку.');return;}
+      function probability(v){
+        return v===0?'ниже числового диапазона':v===1?'≈ 1':v;
+      }
+      moreResults(out,[['z-оценка',z],['P(X ≤ x)',probability(p.left)],['P(X > x)',probability(p.right)]]);
     }
     [iMu,iSigma,iX].forEach(function(i){i.addEventListener('input',calc);}); calc();
   }
@@ -3682,6 +3672,15 @@
       var a = moreNum(iA), b = moreNum(iB);
       if (a === null || b === null) return;
       var lo = Math.min(a, b), hi = Math.max(a, b);
+      if(typeSel.value==='int'){
+        var low=Math.ceil(lo),high=Math.floor(hi);
+        if(low>high){el('div','err',out,'В интервале нет целых чисел.');return;}
+        if(!Number.isSafeInteger(low)||!Number.isSafeInteger(high)||!Number.isSafeInteger(high-low+1)){
+          el('div','err',out,'Целочисленный диапазон слишком велик для этого генератора.');return;
+        }
+      } else if(!Number.isFinite(hi-lo)){
+        el('div','err',out,'Диапазон слишком велик для этого генератора.');return;
+      }
       var val = typeSel.value === 'int'
         ? Math.floor(Math.random() * (Math.floor(hi) - Math.ceil(lo) + 1)) + Math.ceil(lo)
         : lo + Math.random() * (hi - lo);
