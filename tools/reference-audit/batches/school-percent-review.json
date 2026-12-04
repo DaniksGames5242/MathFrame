@@ -1,0 +1,269 @@
+{
+  "gms": {
+    "problems-na-percent": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 80,
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "Целое"
+        },
+        {
+          "kind": "select",
+          "label": "Процент"
+        }
+      ],
+      "expect": "Процент: 24[.,]0 ÷ 80 × 100% = 30%",
+      "evidence": "One triple: 24 ÷ 0.30 gives 80, then 24/80 gives 30%.",
+      "checkpoints": [
+        null,
+        "Целое: 24[.,]0 ÷ \\(30/100\\) = 80",
+        null
+      ]
+    },
+    "otnosheniya-i-proportsii": {
+      "grade": "6",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 0
+        }
+      ],
+      "expect": "4 : \\(12/7\\).*Четвёртый член: 12/7 \\(до сотых: 1[.,]71\\).*равны 12",
+      "evidence": "With 7:3=4:x, x=12/7; rounding is labelled."
+    },
+    "osnovnoe-property-proportsii": {
+      "grade": "6",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 10,
+          "index": 3
+        }
+      ],
+      "expect": "Не пропорция: 6/8 ≠ 9/10.*a×d: 60.*b×c: 72",
+      "evidence": "Changing denominator to 10 breaks equality and compares 60 vs 72."
+    },
+    "nahozhdenie-neizvestnogo-chlena-proportsii": {
+      "grade": "6",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 2
+        }
+      ],
+      "expect": "7·x = 30.*x = 30/7 \\(до сотых: 4[.,]29\\)",
+      "evidence": "Unknown remains exact quotient 30/7; decimal is explicitly rounded."
+    },
+    "proportsionalnoe-delenie-velichiny": {
+      "grade": "6",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 320,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 1
+        }
+      ],
+      "expect": "Отношение 7:5.*долей 12.*186[.,]67 и 133[.,]33.*до округления: 320",
+      "evidence": "Changing 3:5 to 7:5 reallocates a fixed 320 and shows 12 shares.",
+      "checkpoints": [
+        "120[.,]00 и 200[.,]00",
+        null
+      ]
+    },
+    "percent": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 80,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 150,
+          "index": 1
+        }
+      ],
+      "expect": "150% от 80.*120[.,]0",
+      "evidence": "150% makes the comparison amount 120, larger than 80."
+    },
+    "ponyatie-protsenta": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 300,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 1
+        }
+      ],
+      "expect": "1% от 300 = 3[.,]00.*7% от 300.*21[.,]0",
+      "evidence": "One part in 100 is now 3, hence 7% = 21."
+    },
+    "umenshenie-numbers-na-percent": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 100,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 1
+        }
+      ],
+      "expect": "Новое значение 200 − 0[.,]0 = (?:\\*\\*)?200[.,]0",
+      "evidence": "Reduction by 100% gives zero, by 0% leaves 200.",
+      "checkpoints": [
+        "Новое значение 200 − 200[.,]0 = (?:\\*\\*)?0[.,]0",
+        null
+      ]
+    },
+    "prostye-percent": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 2
+        }
+      ],
+      "expect": "Простые проценты:.*40[.,]0.*Итого.*240[.,]0",
+      "evidence": "Four equal annual increments of 10 yield income 40, total 240."
+    },
+    "slozhnye-percent": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 100,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 10,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 1,
+          "index": 2
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 2
+        }
+      ],
+      "expect": "Простые проценты: итог 120[.,]00.*Сложные проценты: итог 121[.,]00.*Разница: 1[.,]00",
+      "evidence": "At one period 110 in both methods; after two 120 versus 121.",
+      "checkpoints": [
+        null,
+        null,
+        "итог 110[.,]00.*итог 110[.,]00.*Разница: 0[.,]00",
+        null
+      ]
+    },
+    "formula-slozhnyh-protsentov": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 2
+        },
+        {
+          "kind": "range",
+          "value": 10,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 2
+        }
+      ],
+      "expect": "t = 2.*S = (?:\\*\\*)?242[.,]00.*I = (?:\\*\\*)?42[.,]00",
+      "evidence": "At t=0 total 200 and income zero; after two 10% periods total 242.",
+      "checkpoints": [
+        "t = 0.*200[.,]00.*I = (?:\\*\\*)?0[.,]00",
+        null,
+        null
+      ]
+    },
+    "bankovskie-raschety": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 500,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 1
+        }
+      ],
+      "expect": "500 × 4[.,]0/100 = (?:\\*\\*)?20[.,]00.*Итог: 520[.,]00",
+      "evidence": "Separate original capital from income 20 and total 520."
+    },
+    "vklady-i-depozity": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 400,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 15,
+          "index": 1
+        }
+      ],
+      "expect": "460[.,]00.*Доход: 60[.,]00",
+      "evidence": "Maximum displayed example uses total 460 and earns 60."
+    },
+    "problems-na-percent-arifmeticheskiy-sposob": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 240,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 15,
+          "index": 1
+        }
+      ],
+      "expect": "15% от 240.*36[.,]0.*Остаток: 204[.,]0",
+      "evidence": "A 15% reduction from 240 subtracts 36 and leaves 204."
+    }
+  }
+}

@@ -1877,6 +1877,90 @@
         "sha256": "ff86f7208ef1e97b5862fccfdb2722c307d0c049e291d4d89704a4d13467cd68",
         "evidence": "Chromium desktop, interactive GMS model: В сцене ползунок переводит длину, а не площадь: при 7 м модель показывает 700 см."
       }
+    },
+    "problems-na-percent": {
+      "gms": {
+        "sha256": "8ff480ad00a43ccacb243f54a94043c5497943b9ce279a6a6e4f986820fc58f1",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: One triple: 24 ÷ 0.30 gives 80, then 24/80 gives 30%."
+      }
+    },
+    "otnosheniya-i-proportsii": {
+      "gms": {
+        "sha256": "6592a3eeecce25a52bd0e8d483cb475b9aee7672ede4fb3d4de3fd51ad46502c",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: With 7:3=4:x, x=12/7; rounding is labelled."
+      }
+    },
+    "osnovnoe-property-proportsii": {
+      "gms": {
+        "sha256": "b008ad5f9a78015b65d3391894816da74d4c456d43c042fcbb30f086724506c9",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Changing denominator to 10 breaks equality and compares 60 vs 72."
+      }
+    },
+    "nahozhdenie-neizvestnogo-chlena-proportsii": {
+      "gms": {
+        "sha256": "01ed00f207c61d3744f1604a3945e1b2f549015b5e17bdbcb15fab4d5c5291b0",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Unknown remains exact quotient 30/7; decimal is explicitly rounded."
+      }
+    },
+    "proportsionalnoe-delenie-velichiny": {
+      "gms": {
+        "sha256": "143522a54a0c0530fc1eab76ec5562267aa320931f9516627d583fbca011630b",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Changing 3:5 to 7:5 reallocates a fixed 320 and shows 12 shares."
+      }
+    },
+    "percent": {
+      "gms": {
+        "sha256": "281d748991f22fa10f7dd0bd0274089eee7d7bce0f8ee6ccb232f5785b85aa8a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: 150% makes the comparison amount 120, larger than 80."
+      }
+    },
+    "ponyatie-protsenta": {
+      "gms": {
+        "sha256": "0eec431873fe8d9b2e8ec56b2b8afec362f5f9e772aa47d8148ace6cfd7805e4",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: One part in 100 is now 3, hence 7% = 21."
+      }
+    },
+    "umenshenie-numbers-na-percent": {
+      "gms": {
+        "sha256": "367d9cf17bc63f310766e30c1380b5bc280bececeb240965df38b23f0b7f1d71",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Reduction by 100% gives zero, by 0% leaves 200."
+      }
+    },
+    "prostye-percent": {
+      "gms": {
+        "sha256": "a9d7a835d366747a0d8c15213bd3b6d9df482305cc38e450f4f827ff95839aea",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Four equal annual increments of 10 yield income 40, total 240."
+      }
+    },
+    "slozhnye-percent": {
+      "gms": {
+        "sha256": "978cb7044025c7fa8fddc34ffa7ebc6db6ad1cd4becde67efb2bbcf43e66fae5",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: At one period 110 in both methods; after two 120 versus 121."
+      }
+    },
+    "formula-slozhnyh-protsentov": {
+      "gms": {
+        "sha256": "cbd632e2d20f619476294344752fd9c9b9d981fba841a317d5489bafcb9610c7",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: At t=0 total 200 and income zero; after two 10% periods total 242."
+      }
+    },
+    "bankovskie-raschety": {
+      "gms": {
+        "sha256": "dcc32192e90ea98ef022b91e58415eb68446d87126d57708fec5a310369f49fc",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Separate original capital from income 20 and total 520."
+      }
+    },
+    "vklady-i-depozity": {
+      "gms": {
+        "sha256": "662027e0124aa17ccb8e38db1f91f9188bb6aeab7fb948e99a946dfcbd617875",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Maximum displayed example uses total 460 and earns 60."
+      }
+    },
+    "problems-na-percent-arifmeticheskiy-sposob": {
+      "gms": {
+        "sha256": "cec4e077f0d22dd665722c769eebad6b6968514079ac99a96fa34c012151ffa7",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: A 15% reduction from 240 subtracts 36 and leaves 204."
+      }
     }
   }
 }

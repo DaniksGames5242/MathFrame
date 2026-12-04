@@ -10,7 +10,8 @@ new UI { type = slider; label = "b"; variable = b; min = 1; max = 12; step = 1; 
 new UI { type = slider; label = "c"; variable = c; min = 1; max = 12; step = 1; default = 4 }
 Update {
   float d = c * b / a;
-  fs = "a : b = c : x, где x = " + format(d, 2);
-  info = "**Пропорция " + format(a,0) + " : " + format(b,0) + " = " + format(c,0) + " : " + format(d, 2) + "** — отношения равны. По основному свойству пропорции произведение крайних равно произведению средних: " + format(a,0) + " × " + format(d,2) + " = " + format(a*d,2) + " и " + format(b,0) + " × " + format(c,0) + " = " + format(b*c,2) + ".";
+  float cb = c*b;
+  fs = "a : b = c : (c·b/a)";
+  info = format(a,0) + " : " + format(b,0) + " = " + format(c,0) + " : (" + format(cb,0) + "/" + format(a,0) + "). Четвёртый член: " + format(cb,0) + "/" + format(a,0) + " (до сотых: " + format(d,2) + "). Крайнее и среднее произведения равны " + format(cb,0) + ".";
 }
 ]

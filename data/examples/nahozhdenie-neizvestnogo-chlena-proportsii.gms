@@ -16,6 +16,6 @@ Update {
   x = b * c / a;
   VMAX = max(b, max(c, max(x, 0.01))) * 1.1;
   g = newGraph(); bar("a", -3, b, "#3b82f6"); bar("b", 0, c, "#f59e0b"); bar("c", 3, x, "#22c55e");
-  info = "Пропорция " + format(a, 0) + "/b = " + format(c, 0) + "/x: найти x = b×" + format(c, 0) + "/" + format(a, 0) + ". При b = " + format(b, 0) + " получим x = " + format(b, 0) + "×" + format(c, 0) + "/" + format(a, 0) + " = **" + format(x, 1) + "**.";
+  info = format(a,0) + "/" + format(b,0) + " = " + format(c,0) + "/x. Из равенства " + format(a,0) + "·x = " + format(b*c,0) + " получаем x = " + format(b*c,0) + "/" + format(a,0) + " (до сотых: " + format(x,2) + ").";
 }
 ]

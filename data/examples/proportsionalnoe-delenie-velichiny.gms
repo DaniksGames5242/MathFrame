@@ -16,6 +16,6 @@ Update {
   p1 = T * m / (m + n);
   p2 = T * n / (m + n);
   g = newGraph(); bar("a", -3, p1, "#3b82f6"); bar("b", 0, p2, "#f59e0b"); bar("c", 3, T, "#22c55e");
-  info = "Деление " + format(T, 0) + " в отношении " + format(m, 0) + ":" + format(n, 0) + ": части = " + format(p1, 1) + " и " + format(p2, 1) + ", всего **" + format(T, 0) + "**.";
+  info = "Целое: " + format(T,0) + ". Отношение " + format(m,0) + ":" + format(n,0) + ": всего долей " + format(m+n,0) + ". Части до сотых: " + format(p1,2) + " и " + format(p2,2) + ". Сумма частей до округления: " + format(T,0) + ".";
 }
 ]

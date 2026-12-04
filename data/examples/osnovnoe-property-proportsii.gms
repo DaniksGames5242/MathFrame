@@ -17,7 +17,8 @@ Update {
   bc = b * c;
   VMAX = max(ad, max(bc, 0.01)) * 1.1;
   g = newGraph(); bar("a", -1.5, ad, "#3b82f6"); bar("b", 1.5, bc, "#f59e0b");
-  string eq = "равны"; if (ad != bc) { eq = "не равны"; }
-  info = "Пропорция " + format(a, 0) + "/" + format(b, 0) + " = " + format(c, 0) + "/" + format(d, 0) + ": произведение крайних a×d = " + format(ad, 0) + ", средних b×c = " + format(bc, 0) + " — **" + eq + "**.";
+  string rel = " = "; string label = "Пропорция";
+  if (ad != bc) { rel = " ≠ "; label = "Не пропорция"; }
+  info = label + ": " + format(a,0) + "/" + format(b,0) + rel + format(c,0) + "/" + format(d,0) + ". Крайние a×d: " + format(ad,0) + "; средние b×c: " + format(bc,0) + ".";
 }
 ]
