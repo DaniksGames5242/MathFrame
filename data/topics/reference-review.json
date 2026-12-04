@@ -128,20 +128,50 @@
     },
     "krugovaya-diagramma-shkola": {
       "demo": {
-        "sha256": "3296485075a9a12549366524750556dde4736fde6eb635688081aacc42f8064f",
-        "evidence": "Chromium, desktop and mobile: set the sector slider to 40%; the model displays 144°."
+        "sha256": "ce043c07a94c7a782925c772b396916ad054684b73b389f34e7b93b9b9772bf0",
+        "evidence": "Chromium desktop and mobile: set sector to 40%; output shows 144°."
       }
     },
     "stolbchataya-diagramma-shkola": {
       "demo": {
-        "sha256": "73139a37fa333e8a1d1a05f4168093f8547441e9605a0d254d70ba949f4621d2",
-        "evidence": "Chromium, desktop and mobile, static fallback: set group Б to 8; output shows group Б = 8 and Б − А = 2."
+        "sha256": "74687c1bbb0d1c32007f74c5572dcbb2bd6070d53e9a8db15ab84defe2ef86bc",
+        "evidence": "Chromium desktop and mobile: through static fallback, set group Б to 8; output shows Б − А = 2."
       }
     },
     "derevo-veroyatnostey-shkola": {
       "demo": {
-        "sha256": "7ab272e09f8c4893827258208439257adcd5cb315a9aa8dea198c75ce9b9bf9e",
-        "evidence": "Chromium, desktop and mobile: switch to replacement to see 4/9, then back to no replacement to see 1/3."
+        "sha256": "455247cf3c0781bc92b16640a62a8a5b3e86727c83cadc4aab7fbe10a9c7e486",
+        "evidence": "Chromium desktop and mobile: toggle replacement on and off; output changes from 4/9 back to 1/3."
+      }
+    },
+    "shkolnye-tablitsy-dannyh": {
+      "demo": {
+        "sha256": "044e9de5007d40c36f781b6f7b413a286ae01eb22390af516f699b1e07916de9",
+        "evidence": "Chromium desktop and mobile: highlight the fantasy column; cells 4 and 9 total 13. Select Tuesday; 5 and 9 total 14."
+      }
+    },
+    "lineynaya-diagramma-shkola": {
+      "demo": {
+        "sha256": "b2032ae9ce35230a1f381e89686db955bf3b7e8835310b0c7116df3288ee767d",
+        "evidence": "Chromium desktop and mobile: set noon to 6°C; the polyline moves and changes read −2°C then +4°C."
+      }
+    },
+    "chestnaya-shkala-diagrammy": {
+      "demo": {
+        "sha256": "bc59853e00e2dc81dbb80bb83746327e1b8eefba60492b5a6d847ee594dafcc4",
+        "evidence": "Chromium desktop and mobile: switch axis baseline from 0 to 96; visible height ratio changes from about 1.02 to 2 with the same difference of 2 people."
+      }
+    },
+    "vliyaniye-vybrosa-na-srednee": {
+      "demo": {
+        "sha256": "e8d07ac935b95930775bb5b49048019bb3a3a584887abc5cbbb5850c12ce5eb2",
+        "evidence": "Chromium desktop and mobile: change fifth trip from 14 to 70 minutes; mean moves from 12 to 23.2 minutes, median stays 12."
+      }
+    },
+    "schyot-ishodov-dlya-dvuh-kubikov": {
+      "demo": {
+        "sha256": "c32949f5ca0bafa5c796af4b5b3ef5d3c2c41da567cc2514fbfcf3eeb1d0c176",
+        "evidence": "Chromium desktop and mobile: sum 7 highlights 6 of 36 pairs; sums 2 and 12 each highlight exactly one pair."
       }
     }
   }
