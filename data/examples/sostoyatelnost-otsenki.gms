@@ -26,7 +26,7 @@ string est = "mean"; float N = 60; float eps = 0.3; float seed = 1; float key = 
 string info = "";
 
 Function rnd(k) { float v = sin(k * 12.9898 + 4.1) * 43758.5453; return v - floor(v); }
-Function nrm(k) { return sqrt(-2 * log(rnd(2 * k) + 0.000001)) * cos(2 * pi * rnd(2 * k + 1)); }
+Function nrm(k) { return sqrt(-2 * log(max(0.000001, rnd(2 * k)))) * cos(2 * pi * rnd(2 * k + 1)); }
 Function px(j) { return -7.5 + 15 * j / (N - 1); }
 Function py(v) { return max(-4.5, min(4.5, 1.5 * v)); }
 Function sdv() { if (est == "mean") { return 1 / sqrt(N); } if (est == "first") { return 1; } return sqrt(0.5); }
@@ -45,10 +45,14 @@ Update {
         float v = cum / (j + 1);
         if (est == "first") { v = x1; }
         if (est == "ends") { v = (x1 + xj) / 2; }
-        string nm = "n" + format(r, 0) + "_" + format(j, 0);
-        addNode(gp, nm, [px(j), py(v)]);
-        if (j > 0) { addEdge(gp, pn, nm); }
-        pn = nm; vl = v;
+        float stride = max(1, ceil(N / 30));
+        if (r < 12 && (j == 0 || j == N - 1 || j == stride * floor(j / stride))) {
+          string nm = "n" + format(r, 0) + "_" + format(j, 0);
+          addNode(gp, nm, [px(j), py(v)]);
+          if (j > 0) { addEdge(gp, pn, nm); }
+          pn = nm;
+        }
+        vl = v;
       }
       if (abs(vl) < eps) { hit = hit + 1; addNode(gin, "e" + format(r, 0), [7.5, py(vl)]); } else { addNode(gout, "e" + format(r, 0), [7.5, py(vl)]); }
     }
@@ -57,9 +61,9 @@ Update {
     addNode(gep, "r", [-7.5, -1.5 * eps]); addNode(gep, "s", [7.5, -1.5 * eps]); addEdge(gep, "r", "s");
   }
   info = "**Состоятельность:** оценка θ̂ₙ состоятельна, если для любого ε > 0 вероятность P(|θ̂ₙ − θ| < ε) → 1 при n → ∞. Здесь θ = 0 — математическое ожидание N(θ; 1), ε = **" + format(eps, 2) + "**.\n\n";
-  info = info + "При n = **" + format(N, 0) + "** в полосу |θ̂ₙ − θ| < ε попали **" + format(hit, 0) + "** из 30 траекторий; теоретически P = **" + format(2 * normalCdf(eps / sdv()) - 1, 3) + "**.\n\n";
+  info = info + "При n = **" + format(N, 0) + "** в полосу |θ̂ₙ − θ| < ε попали **" + format(hit, 0) + "** из 30 повторов (линии — 12 траекторий); теоретически P = **" + format(2 * normalCdf(eps / sdv()) - 1, 5) + "**. Дисперсия выбранной оценки при этом n: " + format(sdv()*sdv(), 3) + ".\n\n";
   if (est == "mean") { info = info + "**θ̂ₙ = X̄ₙ:** дисперсия 1/n → 0, траектории стягиваются к θ — оценка состоятельна (закон больших чисел)."; }
   if (est == "first") { info = info + "**θ̂ₙ = X₁:** оценка несмещённая, но от n не зависит: её распределение при росте выборки не сужается, вероятность попасть в полосу остаётся той же — оценка **несостоятельна**."; }
-  if (est == "ends") { info = info + "**θ̂ₙ = (X₁ + Xₙ)/2:** оценка несмещённая, но её дисперсия равна ½ при любом n — вероятность попадания в полосу не растёт, оценка **несостоятельна**. Несмещённость не влечёт состоятельности."; }
+  if (est == "ends") { info = info + "**θ̂ₙ = (X₁ + Xₙ)/2:** оценка несмещённая, но её дисперсия равна ½ при n ≥ 2 — вероятность попадания в полосу не растёт, оценка **несостоятельна**. Несмещённость не влечёт состоятельности."; }
 }
 ]

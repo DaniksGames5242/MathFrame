@@ -1,35 +1,42 @@
 [
-description = "{info}"
-field width = 16; field height = 10;
-camera type = fixed;
-float a = 2.5; float b = 2; float c = 3.2; float sm = 1.5; string info = "";
-func as1(x) = (b / a) * x;
-func as2(x) = -(b / a) * x;
-new Curve { name = "hr"; type = parametric; x = "a * (exp(sm * (2 * t - 1)) + exp(-sm * (2 * t - 1))) / 2"; y = "b * (exp(sm * (2 * t - 1)) - exp(-sm * (2 * t - 1))) / 2"; color = #3b82f6; thickness = 3 }
-new Curve { name = "hl"; type = parametric; x = "-a * (exp(sm * (2 * t - 1)) + exp(-sm * (2 * t - 1))) / 2"; y = "b * (exp(sm * (2 * t - 1)) - exp(-sm * (2 * t - 1))) / 2"; color = #3b82f6; thickness = 3 }
-draw Function { name = "s1"; f = "as1"; xmin = -8; xmax = 8; color = #3b82f6; thickness = 1 }
-draw Function { name = "s2"; f = "as2"; xmin = -8; xmax = 8; color = #3b82f6; thickness = 1 }
-new Point { name = "F1"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b; text = true("F₁") }
-new Point { name = "F2"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b; text = true("F₂") }
-new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; text = true("O") }
-new Point { name = "A"; pos = (0, 0); dynamic = false; collision = false; text = true("A") }
-new Point { name = "K"; pos = (0, 0); dynamic = false; collision = false; color = #22c55e; text = true("K") }
-new Point { name = "P"; curve = "hr"; t = 0.75; text = true("M"); pauseOnDrag = false; layer = 60 }
-new Line { name = "p1"; pos = (F1, P); color = #f59e0b }
-new Line { name = "p2"; pos = (F2, P); color = #f59e0b }
-new Line { name = "oa"; pos = (O, A); color = #22c55e }
-new Line { name = "ak"; pos = (A, K); color = #22c55e }
-new Line { name = "ok"; pos = (O, K); color = #22c55e }
-new UI { type = slider; label = "действительная полуось a"; variable = a; min = 1; max = 3.5; step = 0.1; default = 2.5 }
-new UI { type = slider; label = "мнимая полуось b"; variable = b; min = 0.5; max = 3; step = 0.1; default = 2 }
-Function dist(X, Y, U, V) { return sqrt((X - U) * (X - U) + (Y - V) * (Y - V)); }
+description="{info}"
+field width=22;field height=18;camera type=fixed;
+show axes=true;show grid=true;
+float a=3;float b=4;float h=0;float k=0;float ax=1;float ay=0;float c=5;float slope=1.3333333;
+float pick=0;float side=1;string info="";
+Function n(z){if(abs(z)<.000001){return "0,00";}if(z<0){return "−"+format(-z,2);}return format(z,2);}
+Function ch(s){return (exp(s)+exp(-s))/2;}
+Function sh(s){return (exp(s)-exp(-s))/2;}
+Function bx(s,sign){return h+ax*sign*a*ch(s)+ay*b*sh(s);}
+Function by(s,sign){return k+ay*sign*a*ch(s)+ax*b*sh(s);}
+new Curve {name="b1";type=parametric;x="bx(3.5*t-1.75,1)";y="by(3.5*t-1.75,1)";segments=150;color=#2563eb;thickness=4}
+new Curve {name="b2";type=parametric;x="bx(3.5*t-1.75,-1)";y="by(3.5*t-1.75,-1)";segments=150;color=#2563eb;thickness=4}
+new Curve {name="up";type=parametric;x="h+22*t-11";y="k+slope*(22*t-11)";segments=80;color=#7c3aed;thickness=3}
+new Curve {name="down";type=parametric;x="h+22*t-11";y="k-slope*(22*t-11)";segments=80;color=#7c3aed;thickness=3}
+new Point {name="O";pos=(0,0);dynamic=false;collision=false;color=#64748b;text=true("O")}
+new Point {name="F1";pos=(-5,0);dynamic=false;collision=false;color=#ea580c;text=true("F₁")}
+new Point {name="F2";pos=(5,0);dynamic=false;collision=false;color=#ea580c;text=true("F₂")}
+new Point {name="M";pos=(3,0);dynamic=false;collision=false;color=#2563eb;text=true("M")}
+Function updateGeometry(){
+ c=sqrt(a*a+b*b);slope=b/a;if(ay==1){slope=a/b;}
+ O.pos.x=h;O.pos.y=k;
+ F1.pos.x=h-ax*c;F1.pos.y=k-ay*c;F2.pos.x=h+ax*c;F2.pos.y=k+ay*c;
+ M.pos.x=bx(pick,side);M.pos.y=by(pick,side);
+ return 0;
+}
+new Line {name="mf1";pos=(F1,M);interact=false;color=#16a34a;thickness=3}
+new Line {name="mf2";pos=(F2,M);interact=false;color=#16a34a;thickness=3}
+new UI {type=button;label="Правая вершина";action="side=1;pick=0"}
+new UI {type=button;label="Точка справа";action="side=1;pick=log(2)"}
+new UI {type=button;label="Точка слева";action="side=-1;pick=log(2)"}
+new UI {type=button;label="a = 3, b = 4";action="a=3;b=4"}
+new UI {type=button;label="a = 4, b = 3";action="a=4;b=3"}
 Update {
-  c = sqrt(a * a + b * b);
-  float z = 4.9 / b; float w = 7.9 / a;
-  sm = min(log(z + sqrt(z * z + 1)), log(w + sqrt(w * w - 1)));
-  F1.pos.x = -c; F1.pos.y = 0; F2.pos.x = c; F2.pos.y = 0;
-  A.pos.x = a; A.pos.y = 0; K.pos.x = a; K.pos.y = b;
-  float p1 = dist(P.pos.x, P.pos.y, -c, 0); float p2 = dist(P.pos.x, P.pos.y, c, 0);
-  info = "**Фокусы гиперболы** F₁ и F₂ лежат на действительной оси симметрично относительно центра O на расстоянии c = " + format(c, 2) + " от него; для любой точки M кривой модуль разности расстояний до них постоянен и равен длине действительной оси: |MF₁ − MF₂| = |" + format(p1, 2) + " − " + format(p2, 2) + "| = " + format(abs(p1 - p2), 2) + " = 2a.\n\nРасстояние до фокуса связано с полуосями теоремой Пифагора в треугольнике OAK (зелёный) с катетами a = " + format(a, 1) + " и b = " + format(b, 1) + ": c = √(a² + b²) = √(" + format(a * a, 2) + " + " + format(b * b, 2) + ") = " + format(c, 2) + " > a, поэтому фокусы лежат вне отрезка между вершинами.";
+ updateGeometry();
+ float d1=sqrt((M.pos.x-F1.pos.x)^2+(M.pos.y-F1.pos.y)^2);
+ float d2=sqrt((M.pos.x-F2.pos.x)^2+(M.pos.y-F2.pos.y)^2);
+ info="a = "+n(a)+", b = "+n(b)+", c = "+n(c)+". MF₁ = "+n(d1)+"; MF₂ = "+n(d2)+": |MF₁ − MF₂| = "+n(abs(d1-d2))+" = 2a.";
+ if(side>0){info=info+" Справа MF₁ > MF₂.";}
+ else{info=info+" Слева MF₁ < MF₂.";}
 }
 ]
