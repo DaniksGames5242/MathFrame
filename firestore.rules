@@ -73,6 +73,9 @@ service cloud.firestore {
     match /rateLimits/{id} {
       allow read, write: if false;
     }
+    // Short-lived app sign-in pairings are server-only, including for app admins.
+    match /boardSignIn/{id} { allow read, write: if false; }
+    match /boardSignInRate/{id} { allow read, write: if false; }
     // Электронная доска (/board/?b=<id>, assets/js/board.js): общие доски — только для вошедших.
     // Создаёт доску владелец (owner = uid); имя и noSolve (кнопка «Решить» у участников) меняет только он, фон — любой участник.
     // Лимиты (10 досок на пользователя, 5000 объектов / 5 МБ на доску, без лимитов у админов)
