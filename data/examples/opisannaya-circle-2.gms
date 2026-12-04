@@ -53,7 +53,10 @@ Function slide(px, py, nx, ny, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+float shapePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { A.pos.x = -2; A.pos.y = -2; pAx = A.pos.x; pAy = A.pos.y; B.pos.x = 2; B.pos.y = -2; pBx = B.pos.x; pBy = B.pos.y; C.pos.x = -2; C.pos.y = 1; pCx = C.pos.x; pCy = C.pos.y;  shapePreset = 0; }
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);
@@ -88,6 +91,7 @@ Update {
   if (sA < -0.0001 || sB < -0.0001 || sC < -0.0001) { pos = "вне треугольника (он тупоугольный)"; }
   else if (abs(sA) < 0.02 || abs(sB) < 0.02 || abs(sC) < 0.02) { pos = "на середине гипотенузы (треугольник прямоугольный)"; }
 
+  if (abs(degC - 90)<0.00001 || abs((B.pos.x-A.pos.x)*(C.pos.x-A.pos.x)+(B.pos.y-A.pos.y)*(C.pos.y-A.pos.y))<0.00001 || abs((A.pos.x-B.pos.x)*(C.pos.x-B.pos.x)+(A.pos.y-B.pos.y)*(C.pos.y-B.pos.y))<0.00001) { pos = "в середине гипотенузы"; }
   info = "**Центр O** — точка пересечения серединных перпендикуляров сторон, равноудалённая от всех вершин: OA = OB = OC = R = " + format(R, 2) + ".\n\nОн лежит " + pos + ".\n\n**Сторона равна удвоенному радиусу на синус противолежащего угла:** AB = 2R·sin C: " + format(ab.length, 2) + " = 2 · " + format(R, 2) + " · sin " + format(degC, 0) + "°.";
 }
 ]

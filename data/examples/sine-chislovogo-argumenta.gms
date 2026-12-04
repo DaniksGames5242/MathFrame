@@ -1,14 +1,21 @@
 [
 description = "{info}"
-field width = 16; field height = 10;
+field width = 8; field height = 6;
 camera type = fixed;
-float x = 1.57; string info = "";
-func f(t) = sin(t);
-draw Function { name = "gr"; f = "f"; xmin = -8; xmax = 8; grid = true; color = #3b82f6; thickness = 3 }
-new Point { name = "P"; pos = (1.57, 1); graph = "gr"; t = 0.6; color = #f59e0b }
-Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
-Update {
-  x = P.pos.x;
-  info = "**Синус числового аргумента:** sin x — ордината точки единичной окружности, отвечающей углу x радиан.\n\nsin(" + num(x, 2) + ") = " + num(sin(x), 3) + ". Функция периодична с периодом 2π и принимает значения от −1 до 1.";
+string info = "";
+
+float degrot=30;
+new UI { type = slider; label = "поворот в градусах"; variable = degrot; min = -360; max = 360; step = 1; default = 30 }
+new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; text = true("O") }
+new Point { name = "P"; pos = (2, 0); dynamic = false; collision = false; text = true("P"); color = #f59e0b }
+new Point { name = "X"; pos = (1, 0); dynamic = false; collision = false; active = false }
+new Point { name = "Y"; pos = (0, 1); dynamic = false; collision = false; active = false }
+new Curve { name = "unitloop"; type = parametric; x = "2 * cos(2 * pi * t)"; y = "2 * sin(2 * pi * t)"; color = #64748b }
+new Line { name = "op"; pos = (O, P); interact = false; color = #3b82f6 }
+new Line { name = "projx"; pos = (O, X); interact = false; color = #94a3b8 }
+new Line { name = "projy"; pos = (O, Y); interact = false; color = #16a34a }
+Function sgnnum(q, d) { if (q < -0.00001) { return "−" + format(abs(q), d); } return format(abs(q), d); }
+Update { float t = degrot * pi / 180; float cx = cos(t); float sy = sin(t); P.pos.x = 2*cx; P.pos.y = 2*sy; X.pos.x = P.pos.x; Y.pos.y = P.pos.y;
+info = "Угол " + format(abs(degrot),0) + "° по выбранному направлению. y = sin x = " + sgnnum(sy,3) + ", x-координата точки = " + sgnnum(cx,3) + ".";
 }
 ]

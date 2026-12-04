@@ -1,0 +1,216 @@
+{
+  "gms": {
+    "radiannaya-mera-ugla": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 60,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 1
+        }
+      ],
+      "expect": "60°.*1[.,]047 рад.*r = 3.*длина дуги = 3[.,]142",
+      "evidence": "at 60° and radius 3 verified θ≈1.047rad and s≈π"
+    },
+    "sine-chislovogo-argumenta": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 90,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": -90,
+          "index": 0
+        }
+      ],
+      "expect": "90°.*sin x = [−-]1[.,]000",
+      "evidence": "selected a quarter-turn each way and checked sine goes from +1 to −1",
+      "checkpoints": [
+        "90°.*sin x = 1[.,]000",
+        null
+      ]
+    },
+    "cosine-chislovogo-argumenta": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 60,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": -60,
+          "index": 0
+        }
+      ],
+      "expect": "[−-]60°.*cos x = 0[.,]500",
+      "evidence": "checked the cosine stays 0.5 when the angle flips from +60° to −60°",
+      "checkpoints": [
+        "60°.*cos x = 0[.,]500",
+        null
+      ]
+    },
+    "tangent-chislovogo-argumenta": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 45,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 90,
+          "index": 0
+        }
+      ],
+      "expect": "90°.*cos x = 0.*тангенс не определён",
+      "evidence": "verified tan 45° = 1 and tan 90° undefined rather than infinity",
+      "checkpoints": [
+        "45°.*tan x.*1[.,]000",
+        null
+      ]
+    },
+    "cotangent-chislovogo-argumenta": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 90,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        }
+      ],
+      "expect": "0°.*sin x = 0.*котангенс не определён",
+      "evidence": "verified zero at 90° and no cotangent at 0°",
+      "checkpoints": [
+        "90°.*ctg x.*0[.,]000",
+        null
+      ]
+    },
+    "osnovnye-trigonometricheskie-tozhdestva": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2.4,
+          "index": 0
+        }
+      ],
+      "expect": "2[.,]40.*sin²α \\+ cos²α = 1[.,]00",
+      "evidence": "angle 2.40 radians in quadrant II still yields squared sine plus squared cosine equal one"
+    },
+    "osnovnoe-trigonometricheskoe-tozhdestvo-2": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        }
+      ],
+      "expect": "sin²\\(0[.,]00\\) = 0[.,]00.*cos²\\(0[.,]00\\) = 1[.,]00.*сумма = 1[.,]00",
+      "evidence": "at zero radians verified sine squared is zero and cosine squared is one"
+    },
+    "formulas-privedeniya": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 90,
+          "index": 0
+        }
+      ],
+      "expect": "90°.*[−-]sin α = [−-]1[.,]000.*sin\\(π \\+ α\\) = [−-]1[.,]000",
+      "evidence": "α=90° yields both −sin α and sin(π+α) equal −1"
+    },
+    "formulas-dvoynogo-ugla": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 45,
+          "index": 0
+        }
+      ],
+      "expect": "45°.*2·sin α·cos α = 1[.,]000.*sin\\(2α\\) = 1[.,]000",
+      "evidence": "α=45° makes both expressions equal 1"
+    },
+    "formulas-polovinnogo-ugla": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 120,
+          "index": 0
+        }
+      ],
+      "expect": "120°.*sin²\\(α/2\\) = 0[.,]750.*\\(1 [−-] cos α\\)/2 = 0[.,]750",
+      "evidence": "at α=120° both sides equal 3/4"
+    },
+    "formulas-slozheniya": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 60,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 30,
+          "index": 1
+        }
+      ],
+      "expect": "60°.*30°.*1[.,]000.*1[.,]000",
+      "evidence": "α=60°, β=30° makes both the expression from sine addition and sin 90° equal one"
+    },
+    "formulas-summy-i-raznosti-trigonometricheskih-funktsiy": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 60,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 30,
+          "index": 1
+        }
+      ],
+      "expect": "60°.*30°.*1[.,]500.*1[.,]500",
+      "evidence": "angles u=60°, v=30° give sin(u+v)+sin(u−v)=2 sin u cos v=1.5"
+    },
+    "formulas-proizvedeniya-trigonometricheskih-funktsiy": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 60,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 30,
+          "index": 1
+        }
+      ],
+      "expect": "60°.*30°.*0[.,]750.*0[.,]750",
+      "evidence": "with arguments 60° and 30° direct multiplication and the half-sum both equal 0.75"
+    }
+  }
+}

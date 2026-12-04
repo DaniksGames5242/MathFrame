@@ -7,11 +7,13 @@ func f(x) = sin(x) * cos(b);
 func g(x) = 0.5 * (sin(x + b) + sin(x - b));
 draw Function { name = "gf"; f = "f"; xmin = -6.29; xmax = 6.29; grid = true; color = #f59e0b; thickness = 5 }
 draw Function { name = "gg"; f = "g"; xmin = -6.29; xmax = 6.29; color = #3b82f6; thickness = 2 }
-new Point { name = "P"; graph = "gg"; t = 0.65; pauseOnDrag = false; collideWithPoints = false; color = #22c55e }
-new UI { type = slider; label = "β (рад)"; variable = b; min = 0; max = 6.28; step = 0.1; default = 0.7 }
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
+new Point { name = "P"; pos = (0, 0); dynamic = false; collision = false; color = #22c55e }
+float ag = 30; float bg = 0;
+new UI { type = slider; label = "α в градусах"; variable = ag; min = -180; max = 180; step = 1; default = 30 }
+new UI { type = slider; label = "β в градусах"; variable = bg; min = -180; max = 180; step = 1; default = 0 }
+Function num(x, d) { if (x < -0.00001) { return "−" + format(-x, d); } return format(abs(x), d); }
 Update {
-  a = P.pos.x;
-  info = "Произведение в сумму sin α·cos β = ½[sin(α+β) + sin(α−β)]: графики левой и правой части (оранжевый и синий) совпадают при любых α, β — точку тяните по кривой, β меняйте ползунком. При α = " + num(a, 2) + ", β = " + num(b, 2) + ": sin α·cos β = " + num(sin(a) * cos(b), 2) + ", ½[sin(α+β)+sin(α−β)] = " + num(0.5 * (sin(a + b) + sin(a - b)), 2) + " — одно и то же число.";
+  a = ag * pi / 180; b = bg * pi / 180; P.pos.x = a; P.pos.y = g(a);
+  info = "α = " + num(ag, 0) + "°, β = " + num(bg, 0) + "°: первое выражение = " + num(f(a),3) + ", второе выражение = " + num(g(a),3) + ". Два графика выражают равенство произведения и полусуммы.";
 }
 ]

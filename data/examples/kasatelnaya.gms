@@ -9,8 +9,12 @@ float d = 0; float a = 0; float half = 0; string info = "";
 new Point { name = "T"; pos = (3, 0); dynamic = false; collision = false; color = #f59e0b; text = true("T") }
 new Line { name = "ot"; pos = (O, T) }
 new Line { name = "pt"; pos = (P, T); color = #3b82f6; thickness = 3 }
+float shapePreset = 0;
+new UI { type = button; label = "Поставить P на расстояние 5"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { P.pos.x = 5; P.pos.y = 0;  shapePreset = 0; }
   float rmin = 3.05; float dx = P.pos.x - O.pos.x; float dy = P.pos.y - O.pos.y; d = sqrt(dx * dx + dy * dy);
+  if (d < 0.000001) { P.pos.x = rmin; P.pos.y = 0; d = rmin; dx = rmin; dy = 0; }
   if (d < rmin) { P.pos.x = P.pos.x * rmin / d; P.pos.y = P.pos.y * rmin / d; d = rmin; }
   a = atan2(dy, dx); half = acos(3 / d);
   T.pos.x = 3 * cos(a - half); T.pos.y = 3 * sin(a - half);

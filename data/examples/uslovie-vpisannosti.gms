@@ -129,7 +129,10 @@ Start {
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 }
 
+float shapePreset = 0;
+new UI { type = button; label = "Прямоугольник 4 × 3"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { A.pos.x = -2; A.pos.y = -1.5; pax = A.pos.x; pay = A.pos.y; B.pos.x = 2; B.pos.y = -1.5; pbx = B.pos.x; pby = B.pos.y; C.pos.x = 2; C.pos.y = 1.5; pcx = C.pos.x; pcy = C.pos.y; D.pos.x = -2; D.pos.y = 1.5; pdx = D.pos.x; pdy = D.pos.y;  shapePreset = 0; }
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);
   float mC = abs(C.pos.x - pcx) + abs(C.pos.y - pcy);
@@ -180,8 +183,8 @@ Update {
   float dAC = sqrt(ex * ex + ey * ey); float dBD = sqrt(fx * fx + fy * fy);
   float ptol = ab.length * cd.length + bc.length * da.length;
   string verdict = "**Вписанный:** все четыре вершины лежат на одной окружности.";
-  if (abs(sAC - 180) > 0.3) { verdict = "**Не вписанный:** окружность через A, B, C не проходит через D."; }
-  info = "**Условие вписанности — сумма противоположных углов равна 180°:** ∠A + ∠C = " + format(sAC, 1) + "°, ∠B + ∠D = " + format(sBD, 1) + "°. " + verdict
+  if (abs(sAC - 180) > 0.001) { verdict = "**Не вписанный:** окружность через A, B, C не проходит через D."; }
+  info = "**Условие вписанности — сумма противоположных углов равна 180°:** ∠A + ∠C = " + format(sAC, 2) + "°, ∠B + ∠D = " + format(sBD, 2) + "°. " + verdict
     + "\n\n**Равносильно:** сторона AD видна из вершин B и C под одним углом — ∠ABD = " + format(abd, 1) + "°, ∠ACD = " + format(acd, 1) + "°."
     + "\n\n**И равносильно:** произведения отрезков диагоналей равны — PA · PC = " + format(pa * pc, 2) + ", PB · PD = " + format(pb * pd, 2) + " (P — точка пересечения диагоналей)."
     + "\n\n**Теорема Птолемея:** AC · BD = " + format(dAC * dBD, 2) + ", AB · CD + BC · DA = " + format(ptol, 2) + "; равенство выполняется только у вписанного четырёхугольника, у остальных AC · BD меньше.";

@@ -1,18 +1,20 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-float a = 1; string info = "";
-func f(x) = 0.15*x*x*x - x + 1;
-draw Function { name = "gr"; f = "f"; xmin = -10; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
-new Point { name = "R1"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b }
-new UI { type = slider; label = "a"; variable = a; min = -3; max = 3; step = 0.1; default = 1 }
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
-Function pl(x, d) { if (x < 0) { return "− " + format(-x, d); } return "+ " + format(x, d); }
-Function mi(x, d) { if (x < 0) { return "+ " + format(-x, d); } return "− " + format(x, d); }
+field width = 17; field height = 14;
+camera type = fixed; drag smoothing = 0;
+float d = 1;
+string info = "";
+func f(x) = x*x*x - 2*x + 1;
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; grid = true; color = #3b82f6; thickness = 3 }
+new Point { name = "P"; pos = (1, 0); dynamic = false; collision = false; color = #f59e0b }
+new UI { type = slider; label = "делитель x − d, число d"; variable = d; min = -2; max = 2; step = 1; default = 1 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  float b2 = 0.15; float b1 = b2 * a; float b0 = b1 * a - 1; float R = b0 * a + 1;
-  R1.pos.x = a; R1.pos.y = R;
-  info = "**Деление уголком:** P(x) = 0,15x³ − x + 1 делим на (x " + mi(a, 1) + "). Уголком получаем частное Q(x) = 0,15x² " + pl(b1, 2) + "x " + pl(b0, 2) + " и остаток R = " + num(R, 2) + ".\n\nОстаток — значение P(a); отмеченная точка на графике — (a; R).";
+
+float q0 = d*d - 2; float r = d*q0 + 1;
+P.pos.x = d; P.pos.y = r;
+info = "Делим x³ − 2x + 1 на (x" + term(-d,0) + "). 1. Первый член x²: после вычитания остаётся " + num(d,0) + "x² − 2x + 1. 2. Член при x: " + num(d,0) + "x, остаток этого шага " + num(q0,0) + "x + 1. 3. Последний член " + num(q0,0) + ". Частное x²" + term(d,0) + "x" + term(q0,0) + "; остаток " + num(r,0) + ".";
+
 }
 ]

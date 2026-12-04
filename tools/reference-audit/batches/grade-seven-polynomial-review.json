@@ -1,0 +1,287 @@
+{
+  "gms": {
+    "raznost-kubov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3.5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "a³ − b³ = 26[.,]00.*\\(a − b\\)\\(a² \\+ ab \\+ b²\\) = 26[.,]00",
+      "evidence": "При равных аргументах обе стороны 0, при b больше a отрицательны, затем обе стороны равны 26.",
+      "checkpoints": [
+        "a³ − b³ = 0[.,]00.*= 0[.,]00",
+        "a³ − b³ = −15[.,]88.*= −15[.,]88",
+        null
+      ]
+    },
+    "binom-nyutona-obobschenie-formulas-sokraschennogo-umnozheniy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -1
+        }
+      ],
+      "expect": "1; −4; 6; −4; 1.*Сумма = 0.*\\(a\\+b\\)ⁿ = 0",
+      "evidence": "В обоих случаях строка 1,4,6,4,1; при b=1 сумма 16, при b=−1 слагаемые 1;−4;6;−4;1 дают 0.",
+      "checkpoints": [
+        "1, 4, 6, 4, 1.*Сумма = 16",
+        null
+      ]
+    },
+    "triangle-paskalya-sm-teoriya-veroyatnostey-i-statistics-comb": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Строка"
+        }
+      ],
+      "expect": "Сумма строки.*1 \\+ 4 \\+ 6 \\+ 4 \\+ 1.*16",
+      "evidence": "Сумма строки 1+4+6+4+1 равна 2⁴=16."
+    },
+    "razlozhenie-mnogochlena-na-mnozhiteli": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "2x²\\(x\\).*k = 0.*остаётся 2x³",
+      "evidence": "Сначала получаем 2x²(x−3); при k=0 второй член действительно исчезает.",
+      "checkpoints": [
+        "2x²\\(x − 3\\)",
+        null
+      ]
+    },
+    "razlozhenie-po-formulam-sokraschennogo-umnozheniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "expect": "a² − x² = [-−]7[.,]00.*\\(a − x\\)\\(a \\+ x\\) = [-−]7[.,]00",
+      "evidence": "В корне обе формы равны 0, после перехода обе дают −7.",
+      "checkpoints": [
+        "a² − x² = 0[.,]00.*= 0[.,]00",
+        null
+      ]
+    },
+    "razlozhenie-kvadratnogo-trehchlena-na-mnozhiteli": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "При a = 0.*не квадратный трёхчлен",
+      "evidence": "Двойной корень около 1, затем отрицательный дискриминант, затем переход к неквадратному выражению.",
+      "checkpoints": [
+        null,
+        "D = 0.*\\(x − x₁\\)².*x₁ ≈ 1[.,]00",
+        "D = [-−]4[.,]00.*действительных корней нет",
+        null
+      ]
+    },
+    "metod-neopredelennyh-koeffitsientov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        }
+      ],
+      "expect": "p \\+ q = 1[.,]0, pq = [-−]6[.,]0.*Одинаковые коэффициенты.*кривые совпадают",
+      "evidence": "Сравниваем сумму 1 и произведение −6; два графика совпадают."
+    },
+    "delenie-mnogochlena-na-polynomial": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -1
+        }
+      ],
+      "expect": "остаток r = 2[.,]00.*r = P\\([-−]1[.,]0\\)",
+      "evidence": "При делении на x−1 остаток 0; на x+1 — 2.",
+      "checkpoints": [
+        "остаток r = 0[.,]00.*делит P\\(x\\) без остатка",
+        null
+      ]
+    },
+    "delenie-ugolkom": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "вычитания остаётся 2x² − 2x \\+ 1.*этого шага 2x \\+ 1.*Частное x² \\+ 2x \\+ 2; остаток 5",
+      "evidence": "После первого шага 2x²−2x+1, после второго 2x+1; частное x²+2x+2, остаток 5."
+    },
+    "theorem-bezu-dlya-mnogochlenov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "P\\(1\\) = 0.*множителем",
+      "evidence": "Для a=2 остаток 5, для a=1 остаток 0 и x−1 — множитель.",
+      "checkpoints": [
+        "P\\(2\\) = 5.*Деления нацело нет",
+        null
+      ]
+    },
+    "shema-gornera": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "b₂ = 2, b₁ = 4, b₀ = 5, остаток P\\(a\\) = 11.*коэффициенты 2, 4, 5",
+      "evidence": "Цепочка 2,4,5,11; коэффициенты частного 2,4,5."
+    },
+    "root-mnogochlena": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        }
+      ],
+      "expect": "P\\(−1\\) = 0.*x = −1 является корнем",
+      "evidence": "P(1)=−2, это не корень; P(−1)=0, это корень.",
+      "checkpoints": [
+        "P\\(1\\) = −2.*не является корнем",
+        null
+      ]
+    },
+    "kratnost-kornya-mnogochlena": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "корень x = 1[.,]0 имеет кратность 2.*касается оси Ox, не меняя знак",
+      "evidence": "Корень 1 остаётся, при чётной кратности график касается оси и не меняет знак."
+    },
+    "razlozhenie-mnogochlena-na-neprivodimye-mnozhiteli": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -4
+        }
+      ],
+      "expect": "x² − 4 раскладывается на \\(x − √4\\)\\(x \\+ √4\\).*±2[.,]000",
+      "evidence": "При c=0 фактор x²=x·x; при c<0 фактор x²−4 делится на x−2 и x+2.",
+      "checkpoints": [
+        "x² = x·x.*два одинаковых",
+        null
+      ]
+    },
+    "power-s-naturalnym-pokazatelem": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "a = [-−]2[.,]0, n = 4: aⁿ = 16[.,]000",
+      "evidence": "Нечётная степень даёт −8, чётная 16.",
+      "checkpoints": [
+        null,
+        "n = 3: aⁿ = [-−]8[.,]000",
+        null
+      ]
+    }
+  }
+}
