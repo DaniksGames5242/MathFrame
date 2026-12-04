@@ -458,7 +458,7 @@
           if (!c) return null;
           if (MFComplex.hasImaginary(c.ast)) return MFComplex.evalComplex(c.ast, {});
           var v = c.value({});
-          return isFinite(v) || v === Infinity || v === -Infinity ? v : null;
+          return isFinite(v) ? v : null;
         } catch (e) { return null; }
       }
       function isComplexVal(v) { return v !== null && typeof v === 'object'; }
@@ -606,7 +606,11 @@
         var v = safeEval(state.raw);
         if (v === null) {
           // Нечего/нельзя посчитать — дисплей коротко «мотает головой».
-          if (state.raw) { replay(disp, 'mf-disp-err'); }
+          if (state.raw) {
+            traceEl.textContent=pretty(state.raw);
+            mainEl.textContent='Ошибка: выражение не определено';
+            replay(disp, 'mf-disp-err');
+          }
           return;
         }
         if (srcEvt && srcEvt.currentTarget) replay(srcEvt.currentTarget, 'mf-eq-fire');
@@ -1722,7 +1726,7 @@
           badge.textContent = ''; badge.className = 'alg-badge';
           var c = MFMath.compile(spec.expr, 'x');
           if (!c) { el('div', 'err', info, 'не удалось разобрать'); return; }
-          var rs = MFMath.roots(function (x) { return c.at(x); }, -INFO_RANGE, INFO_RANGE, 20000);
+          var rs = MFMath.roots(function (x) { return c.at(x); }, -INFO_RANGE, INFO_RANGE, 20000, false, true);
           var dl = el('dl', 'kv', info);
           el('dt', null, dl, 'корни');
           el('dd', null, dl, rs.length ? nearest(rs, 8).map(function (r) { return fmt(r, 6); }).join(',  ') + (rs.length > 8 ? ' … (всего ' + rs.length + ' на [−' + INFO_RANGE + '; ' + INFO_RANGE + '], показаны ближайшие к нулю)' : '') : 'не найдены на [−' + INFO_RANGE + '; ' + INFO_RANGE + ']');
@@ -1744,7 +1748,7 @@
           badge.textContent = 'Уравнение f(' + spec.v + ') = g(' + spec.v + ') — графический метод'; badge.className = 'alg-badge alg-badge-eq';
           var vars1 = {}; vars1[spec.v] = 0;
           var f = function (t) { vars1[spec.v] = t; try { return MFMath.evalAst(spec.lhsAst, vars1) - MFMath.evalAst(spec.rhsAst, vars1); } catch (e) { return NaN; } };
-          var roots1 = MFMath.roots(f, -INFO_RANGE, INFO_RANGE, 20000);
+          var roots1 = MFMath.roots(f, -INFO_RANGE, INFO_RANGE, 20000, false, true);
           var ren = {}; ren[spec.v] = 'x';
           scene = { curves: [{ ast: spec.lhsAst, kind: 'function', rename: ren, color: PLOT_C1 }, { ast: spec.rhsAst, kind: 'function', rename: ren, color: PLOT_C2 }], marks: [] };
           if (!roots1.length) {
@@ -1869,16 +1873,20 @@
     i.type = 'text'; i.inputMode = 'decimal'; if (val !== undefined) i.value = val;
     return i;
   }
-  function geoNum(input) {
-    var v = parseFloat(String(input.value).replace(',', '.'));
-    return isFinite(v) ? v : null;
+  // Require the whole token. Spaces/NBSP are allowed only as thousands separators.
+  function serviceNumber(raw) {
+    var text = String(raw).trim().replace(/^−/, '-');
+    if (!/^[+-]?(?:(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(text)) return null;
+    var v = Number(text.replace(/[ \u00a0\u202f]/g, '').replace(',', '.'));
+    return Number.isFinite(v) ? v : null;
   }
+  function geoNum(input) { return serviceNumber(input.value); }
   function geoResults(container, pairs) {
     container.innerHTML = '';
     var dl = el('dl', 'kv', container);
     pairs.forEach(function (p) {
       el('dt', null, dl, p[0]);
-      el('dd', null, dl, fmtGeo(p[1]));
+      el('dd', null, dl, typeof p[1] === 'string' ? p[1] : fmtGeo(p[1]));
     });
   }
 
@@ -1892,49 +1900,84 @@
       F[d[0]].addEventListener('input', solve);
     });
     var out = el('div', 'out', container);
-    function num(k) { var v = geoNum(F[k]); return v !== null && v > 0 ? v : null; }
     function solve() {
-      var a = num('a'), b = num('b'), c = num('c'), A = num('A'), B = num('B'), C = num('C');
       out.innerHTML = '';
-      var given = [a, b, c, A, B, C].filter(function (v) { return v !== null; }).length;
-      if (given < 3) { el('div', 'sub', out, 'заполните любые три поля (нужно ещё ' + (3 - given) + ')'); return; }
-      if (a === null && b === null && c === null) {
-        el('div', 'err', out, 'нужна хотя бы одна сторона — по трём углам треугольник определён только с точностью до подобия');
-        return;
+      var keys = ['a','b','c','A','B','C'];
+      var values = keys.map(function (k) { return geoNum(F[k]); });
+      if (values.some(function (x,i) { return F[keys[i]].value.trim() && (x === null || x <= 0 || (i >= 3 && x >= 180)); })) {
+        el('div','err',out,'Стороны должны быть положительными, углы — между 0° и 180°'); return;
       }
-      if (A && B && !C) C = 180 - A - B;
-      if (A && C && !B) B = 180 - A - C;
-      if (B && C && !A) A = 180 - B - C;
-      for (var iter = 0; iter < 6; iter++) {
-        var k = (a && A) ? a / Math.sin(A * D2R) : (b && B) ? b / Math.sin(B * D2R) : (c && C) ? c / Math.sin(C * D2R) : null;
-        if (k) {
-          if (!a && A) a = k * Math.sin(A * D2R);
-          if (!b && B) b = k * Math.sin(B * D2R);
-          if (!c && C) c = k * Math.sin(C * D2R);
-          if (!A && a) A = Math.asin(Math.min(1, a / k)) / D2R;
-          if (!B && b) B = Math.asin(Math.min(1, b / k)) / D2R;
-          if (!C && c) C = Math.asin(Math.min(1, c / k)) / D2R;
-        }
-        if (a && b && C && !c) c = Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(C * D2R));
-        if (a && c && B && !b) b = Math.sqrt(a * a + c * c - 2 * a * c * Math.cos(B * D2R));
-        if (b && c && A && !a) a = Math.sqrt(b * b + c * c - 2 * b * c * Math.cos(A * D2R));
-        if (a && b && c) {
-          if (!A) A = Math.acos((b * b + c * c - a * a) / (2 * b * c)) / D2R;
-          if (!B) B = Math.acos((a * a + c * c - b * b) / (2 * a * c)) / D2R;
-          if (!C) C = Math.acos((a * a + b * b - c * c) / (2 * a * b)) / D2R;
-        }
-        if (A && B && !C) C = 180 - A - B;
-        if (A && C && !B) B = 180 - A - C;
-        if (B && C && !A) A = 180 - B - C;
+      var side = values.slice(0,3), ang = values.slice(3), si=[], ai=[], candidates=[];
+      side.forEach(function (v,i) { if (v !== null) si.push(i); });
+      ang.forEach(function (v,i) { if (v !== null) ai.push(i); });
+      if (si.length + ai.length < 3) { el('div','sub',out,'Нужны три независимых величины, включая хотя бы одну сторону'); return; }
+      if (!si.length) { el('div','err',out,'По трём углам известна форма, но не размеры: укажите сторону'); return; }
+      function close(a,b) { return Math.abs(a-b) <= 1e-7 * Math.max(1e-100,Math.abs(a),Math.abs(b)); }
+      function add(sides, angles) {
+        if (sides.some(function (x) { return !(x > 0 && isFinite(x)); }) ||
+            angles.some(function (x) { return !(x > 0 && x < 180); }) ||
+            !close(angles[0]+angles[1]+angles[2],180) ||
+            ![0,1,2].every(function(i) { return sides[(i+1)%3]+sides[(i+2)%3]>sides[i]; }) ||
+            !si.every(function (i) { return close(sides[i],side[i]); }) ||
+            !ai.every(function (i) { return close(angles[i],ang[i]); })) return;
+        if (!candidates.some(function (c) { return c.sides.every(function (x,i) { return close(x,sides[i]); }); })) candidates.push({sides:sides,angles:angles});
       }
-      if (!(a && b && c && A && B && C)) { el('div', 'err', out, 'этих данных не хватает'); return; }
-      if (a + b <= c || a + c <= b || b + c <= a) { el('div', 'err', out, 'такого треугольника не существует: нарушено неравенство треугольника'); return; }
-      var s = (a + b + c) / 2;
-      var S = Math.sqrt(Math.max(0, s * (s - a) * (s - b) * (s - c)));
-      geoResults(out, [['a', a], ['b', b], ['c', c], ['A°', A], ['B°', B], ['C°', C],
-        ['периметр', a + b + c], ['площадь', S], ['R описанной', a / (2 * Math.sin(A * D2R))], ['r вписанной', S / s]]);
+      function bySides(sides) {
+        var scale=Math.max.apply(null,sides), normalized=sides.map(function(x){return x/scale;});
+        var angles=normalized.map(function(x,i){
+          var y=normalized[(i+1)%3], z=normalized[(i+2)%3];
+          return Math.acos(Math.max(-1,Math.min(1,(y*y+z*z-x*x)/(2*y*z))))/D2R;
+        });
+        add(sides,angles);
+      }
+      function byAngles(angles, i) {
+        var diagonal=side[i]/Math.sin(angles[i]*D2R);
+        add(angles.map(function (a) { return Math.sin(a*D2R)*diagonal; }),angles);
+      }
+      if (si.length === 3) bySides(side);
+      else if (ai.length >= 2) {
+        var a=ang.slice(), missing=a.indexOf(null);
+        if (missing >= 0) a[missing]=180-a[ai[0]]-a[ai[1]];
+        byAngles(a,si[0]);
+      } else {
+        var i=ai[0], j=si[0], k=si[1];
+        if (i !== j && i !== k) {
+          var sides=side.slice(), m=Math.max(side[j],side[k]), u=side[j]/m, w=side[k]/m;
+          sides[i]=m*Math.hypot(u-w,2*Math.sqrt(u*w)*Math.sin(ang[i]*D2R/2));
+          bySides(sides);
+        } else {
+          var other=i===j?k:j, last=3-i-other;
+          var sine=side[other]/side[i]*Math.sin(ang[i]*D2R);
+          if (sine<=1+1e-14) {
+            var principal=Math.asin(Math.min(1,sine))/D2R;
+            [principal,180-principal].forEach(function (x) {
+              var angles=[]; angles[i]=ang[i]; angles[other]=x; angles[last]=180-ang[i]-x;
+              byAngles(angles,i);
+            });
+          }
+        }
+      }
+      if (!candidates.length) { el('div','err',out,'Такого треугольника не существует: данные противоречат друг другу'); return; }
+      candidates.forEach(function (cand,i) {
+        var body=el('div',null,out);
+        if (candidates.length>1) el('div','sub',body,'Два решения: вариант '+(i+1));
+        var a=cand.sides[0], b=cand.sides[1], c=cand.sides[2], A=cand.angles[0], B=cand.angles[1], C=cand.angles[2];
+        var semi=a/2+b/2+c/2, S=b/2*c*Math.sin(A*D2R);
+        var results=el('div',null,body);
+        geoResults(results,[['a',a],['b',b],['c',c],['A°',A],['B°',B],['C°',C],
+          ['периметр',a+b+c],['площадь',S],['R описанной',a/(2*Math.sin(A*D2R))],['r вписанной',S/semi]]);
+      });
     }
     solve();
+  }
+
+  function positiveGeometry(out, values, angle) {
+    out.innerHTML='';
+    if (values.some(function (x) { return x===null; })) return false;
+    if (values.some(function (x) { return !(x>0); }) || angle>=180) {
+      el('div','err',out,'Размеры должны быть положительными; угол меньше 180°'); return false;
+    }
+    return true;
   }
 
   /* ---- четырёхугольники: выбор формы + свои поля ---- */
@@ -1952,16 +1995,16 @@
       var g = el('div', 'grid2', body), out = el('div', 'out', body);
       if (shape === 'square') {
         var iS = geoField(g, 'сторона', '5');
-        function calc() { var s = geoNum(iS); if (s === null) return; geoResults(out, [['площадь', s*s], ['периметр', 4*s], ['диагональ', s*Math.SQRT2]]); }
+        function calc() { var s = geoNum(iS); if (!positiveGeometry(out,[s])) return; geoResults(out, [['площадь', s*s], ['периметр', 4*s], ['диагональ', s*Math.SQRT2]]); }
         iS.addEventListener('input', calc); calc();
       } else if (shape === 'rect') {
         var iW = geoField(g, 'ширина', '4'), iH = geoField(g, 'высота', '3');
-        function calc2() { var w=geoNum(iW), h=geoNum(iH); if (w===null||h===null) return; geoResults(out, [['площадь', w*h], ['периметр', 2*(w+h)], ['диагональ', Math.sqrt(w*w+h*h)]]); }
+        function calc2() { var w=geoNum(iW), h=geoNum(iH); if (!positiveGeometry(out,[w,h])) return; geoResults(out, [['площадь', w*h], ['периметр', 2*(w+h)], ['диагональ', Math.sqrt(w*w+h*h)]]); }
         [iW, iH].forEach(function (i) { i.addEventListener('input', calc2); }); calc2();
       } else if (shape === 'para') {
         var pa = geoField(g, 'сторона a', '5'), pb = geoField(g, 'сторона b', '7'), pt = geoField(g, 'угол между ними, °', '60');
         function calc3() {
-          var a=geoNum(pa), b=geoNum(pb), t=geoNum(pt); if (a===null||b===null||t===null) return;
+          var a=geoNum(pa), b=geoNum(pb), t=geoNum(pt); if (!positiveGeometry(out,[a,b,t],t)) return;
           var rad = t*D2R;
           geoResults(out, [['площадь', a*b*Math.sin(rad)], ['периметр', 2*(a+b)],
             ['диагональ 1', Math.sqrt(a*a+b*b+2*a*b*Math.cos(rad))], ['диагональ 2', Math.sqrt(a*a+b*b-2*a*b*Math.cos(rad))]]);
@@ -1970,7 +2013,7 @@
       } else if (shape === 'rhomb') {
         var rs = geoField(g, 'сторона', '5'), rt = geoField(g, 'угол, °', '60');
         function calc4() {
-          var s=geoNum(rs), t=geoNum(rt); if (s===null||t===null) return;
+          var s=geoNum(rs), t=geoNum(rt); if (!positiveGeometry(out,[s,t],t)) return;
           var rad=t*D2R;
           geoResults(out, [['площадь', s*s*Math.sin(rad)], ['периметр', 4*s],
             ['диагональ 1', 2*s*Math.cos(rad/2)], ['диагональ 2', 2*s*Math.sin(rad/2)]]);
@@ -1980,10 +2023,22 @@
         var ta = geoField(g, 'основание a', '6'), tb = geoField(g, 'основание b', '10'),
             th = geoField(g, 'высота', '4'), tc = geoField(g, 'боковая c'), td = geoField(g, 'боковая d');
         function calc5() {
-          var a=geoNum(ta), b=geoNum(tb), h=geoNum(th); if (a===null||b===null||h===null) return;
+          var a=geoNum(ta), b=geoNum(tb), h=geoNum(th); if (!positiveGeometry(out,[a,b,h])) return;
           var res = [['площадь', (a+b)/2*h]];
           var c=geoNum(tc), d=geoNum(td);
-          if (c!==null && d!==null) res.push(['периметр', a+b+c+d]);
+          if (tc.value.trim() || td.value.trim()) {
+            if ((tc.value.trim() && (c===null || c<h)) || (td.value.trim() && (d===null || d<h))) {
+              out.innerHTML=''; el('div','err',out,'Боковая сторона не может быть меньше высоты'); return;
+            }
+            if (c!==null && d!==null) {
+              var x=Math.sqrt((c-h)*(c+h)), y=Math.sqrt((d-h)*(d+h)), delta=Math.abs(a-b);
+              var slack=1e-8*Math.max(a,b,c,d);
+              if (Math.abs(delta-x-y)>slack && Math.abs(delta-Math.abs(x-y))>slack) {
+                out.innerHTML=''; el('div','err',out,'Основания, высота и боковые стороны несовместимы'); return;
+              }
+              res.push(['периметр', a+b+c+d]);
+            }
+          }
           geoResults(out, res);
         }
         [ta, tb, th, tc, td].forEach(function (i) { i.addEventListener('input', calc5); }); calc5();
@@ -2006,7 +2061,7 @@
     var iV = geoField(g, 'значение', '7');
     var out = el('div', 'out', container);
     function calc() {
-      var v = geoNum(iV); if (v === null || v <= 0) return;
+      var v = geoNum(iV); if (!positiveGeometry(out,[v])) return;
       var kind = kindSel.value, r;
       if (kind === 'r') r = v; else if (kind === 'd') r = v/2; else if (kind === 'C') r = v/(2*Math.PI); else r = Math.sqrt(v/Math.PI);
       geoResults(out, [['радиус', r], ['диаметр', 2*r], ['длина окружности', 2*Math.PI*r], ['площадь', Math.PI*r*r]]);
@@ -2021,8 +2076,9 @@
     var iN = geoField(g, 'число сторон n', '6'), iA = geoField(g, 'сторона a', '1');
     var out = el('div', 'out', container);
     function calc() {
-      var n = Math.round(geoNum(iN)), a = geoNum(iA);
-      if (!n || n < 3 || a === null || a <= 0) { out.innerHTML = ''; el('div','err',out,'n должно быть ≥ 3'); return; }
+      var n = geoNum(iN), a = geoNum(iA);
+      if (!Number.isSafeInteger(n) || n < 3) { out.innerHTML = ''; el('div','err',out,'n должно быть целым числом ≥ 3'); return; }
+      if (!positiveGeometry(out,[a])) return;
       var t = Math.PI / n;
       geoResults(out, [
         ['периметр', n * a], ['площадь', (n * a * a) / (4 * Math.tan(t))],
@@ -2049,31 +2105,31 @@
       var g = el('div', 'grid2', body), out = el('div', 'out', body);
       if (shape === 'cube') {
         var iA = geoField(g, 'сторона', '3');
-        function c() { var a=geoNum(iA); if(a===null) return; geoResults(out,[['объём',a*a*a],['площадь пов-ти',6*a*a],['диагональ',a*Math.sqrt(3)]]); }
+        function c() { var a=geoNum(iA); if(!positiveGeometry(out,[a])) return; geoResults(out,[['объём',a*a*a],['площадь пов-ти',6*a*a],['диагональ',a*Math.sqrt(3)]]); }
         iA.addEventListener('input', c); c();
       } else if (shape === 'box') {
         var bA=geoField(g,'сторона a','2'), bB=geoField(g,'сторона b','3'), bC=geoField(g,'сторона c','4');
-        function c2(){ var a=geoNum(bA),b=geoNum(bB),cc=geoNum(bC); if(a===null||b===null||cc===null) return;
+        function c2(){ var a=geoNum(bA),b=geoNum(bB),cc=geoNum(bC); if(!positiveGeometry(out,[a,b,cc])) return;
           geoResults(out,[['объём',a*b*cc],['площадь пов-ти',2*(a*b+b*cc+cc*a)],['диагональ',Math.sqrt(a*a+b*b+cc*cc)]]); }
         [bA,bB,bC].forEach(function(i){i.addEventListener('input',c2);}); c2();
       } else if (shape === 'sphere') {
         var sR = geoField(g, 'радиус', '3');
-        function c3(){ var r=geoNum(sR); if(r===null) return; geoResults(out,[['объём',4/3*Math.PI*r*r*r],['площадь пов-ти',4*Math.PI*r*r]]); }
+        function c3(){ var r=geoNum(sR); if(!positiveGeometry(out,[r])) return; geoResults(out,[['объём',4/3*Math.PI*r*r*r],['площадь пов-ти',4*Math.PI*r*r]]); }
         sR.addEventListener('input', c3); c3();
       } else if (shape === 'cylinder') {
         var cR=geoField(g,'радиус','2'), cH=geoField(g,'высота','5');
-        function c4(){ var r=geoNum(cR),h=geoNum(cH); if(r===null||h===null) return;
+        function c4(){ var r=geoNum(cR),h=geoNum(cH); if(!positiveGeometry(out,[r,h])) return;
           geoResults(out,[['объём',Math.PI*r*r*h],['боковая пов-ть',2*Math.PI*r*h],['полная пов-ть',2*Math.PI*r*(r+h)]]); }
         [cR,cH].forEach(function(i){i.addEventListener('input',c4);}); c4();
       } else if (shape === 'cone') {
         var knR=geoField(g,'радиус','3'), knH=geoField(g,'высота','4');
-        function c5(){ var r=geoNum(knR),h=geoNum(knH); if(r===null||h===null) return;
+        function c5(){ var r=geoNum(knR),h=geoNum(knH); if(!positiveGeometry(out,[r,h])) return;
           var l=Math.sqrt(r*r+h*h);
           geoResults(out,[['объём',1/3*Math.PI*r*r*h],['образующая',l],['боковая пов-ть',Math.PI*r*l],['полная пов-ть',Math.PI*r*(r+l)]]); }
         [knR,knH].forEach(function(i){i.addEventListener('input',c5);}); c5();
       } else if (shape === 'pyramid') {
         var pA=geoField(g,'сторона основания','6'), pH=geoField(g,'высота','4');
-        function c6(){ var a=geoNum(pA),h=geoNum(pH); if(a===null||h===null) return;
+        function c6(){ var a=geoNum(pA),h=geoNum(pH); if(!positiveGeometry(out,[a,h])) return;
           var l=Math.sqrt(h*h+(a/2)*(a/2));
           geoResults(out,[['объём',1/3*a*a*h],['апофема (образующая)',l],['боковая пов-ть',2*a*l],['полная пов-ть',a*a+2*a*l]]); }
         [pA,pH].forEach(function(i){i.addEventListener('input',c6);}); c6();
@@ -2094,7 +2150,7 @@
     var x1=geoField(g1,'x₁','0'), y1=geoField(g1,'y₁','0'), x2=geoField(g1,'x₂','3'), y2=geoField(g1,'y₂','4');
     var out1 = el('div', 'out', box1);
     function calc1() {
-      var a=geoNum(x1),b=geoNum(y1),c=geoNum(x2),d=geoNum(y2); if([a,b,c,d].some(function(v){return v===null;})) return;
+      out1.innerHTML=''; var a=geoNum(x1),b=geoNum(y1),c=geoNum(x2),d=geoNum(y2); if([a,b,c,d].some(function(v){return v===null;})) return;
       geoResults(out1, [['расстояние', Math.sqrt((c-a)*(c-a)+(d-b)*(d-b))], ['середина x', (a+c)/2], ['середина y', (b+d)/2]]);
     }
     [x1,y1,x2,y2].forEach(function(i){i.addEventListener('input',calc1);}); calc1();
@@ -2105,11 +2161,11 @@
     var ux=geoField(g2,'u, x','1'), uy=geoField(g2,'u, y','0'), vx=geoField(g2,'v, x','0'), vy=geoField(g2,'v, y','1');
     var out2 = el('div', 'out', box2);
     function calc2() {
-      var a=geoNum(ux),b=geoNum(uy),c=geoNum(vx),d=geoNum(vy); if([a,b,c,d].some(function(v){return v===null;})) return;
+      out2.innerHTML=''; var a=geoNum(ux),b=geoNum(uy),c=geoNum(vx),d=geoNum(vy); if([a,b,c,d].some(function(v){return v===null;})) return;
       var mag1=Math.sqrt(a*a+b*b), mag2=Math.sqrt(c*c+d*d), dot=a*c+b*d;
       var cosA = Math.max(-1,Math.min(1, dot/(mag1*mag2)));
-      var res = [['|u|', mag1], ['|v|', mag2], ['u·v', dot], ['угол между ними, °', Math.acos(cosA)/D2R]];
-      if (Math.abs(dot) < 1e-9) res.push(['⊥', 'перпендикулярны']);
+      var res = [['|u|', mag1], ['|v|', mag2], ['u·v', dot], ['угол между ними, °', mag1===0||mag2===0 ? 'не определён' : Math.acos(cosA)/D2R]];
+      if (mag1>0 && mag2>0 && Math.abs(cosA)<1e-10) res.push(['⊥', 'перпендикулярны']);
       geoResults(out2, res);
     }
     [ux,uy,vx,vy].forEach(function(i){i.addEventListener('input',calc2);}); calc2();
@@ -2488,8 +2544,8 @@
     var outBox = el('div', 'conv-output', ioRow);
 
     function recalc() {
-      var v = parseFloat(String(inp.value).replace(',', '.'));
-      if (!isFinite(v)) { outBox.textContent = '—'; return; }
+      var v = serviceNumber(inp.value);
+      if (v===null) { outBox.textContent = '—'; return; }
       outBox.textContent = fmtConv(convertLinear(catKey, v, fromSel.value, toSel.value));
     }
     inp.addEventListener('input', recalc);
@@ -2520,9 +2576,10 @@
     el('span', 'conv-eq', ioRow, '=');
     var outBox = el('div', 'conv-output', ioRow);
     function recalc() {
-      var v = parseFloat(String(inp.value).replace(',', '.'));
-      if (!isFinite(v)) { outBox.textContent = '—'; return; }
-      outBox.textContent = fmtConv(fromCelsius(toCelsius(v, fromSel.value), toSel.value));
+      var v = serviceNumber(inp.value);
+      if (v===null) { outBox.textContent = '—'; return; }
+      var c=toCelsius(v,fromSel.value);
+      outBox.textContent = c < -273.15-1e-10 ? '—' : fmtConv(fromCelsius(Math.max(-273.15,c),toSel.value));
     }
     inp.addEventListener('input', recalc);
     fromSel.addEventListener('change', recalc);
@@ -2654,19 +2711,21 @@
     var out = el('div', 'out', container);
     function conv() {
       out.innerHTML = '';
-      var from = parseInt(iFrom.value, 10), to = parseInt(iTo.value, 10);
+      var from = serviceNumber(iFrom.value), to = serviceNumber(iTo.value);
+      if (!Number.isInteger(from) || !Number.isInteger(to)) { el('div','err',out,'Основания должны быть целыми числами от 2 до 36'); return; }
       if (!(from >= 2 && from <= 36) || !(to >= 2 && to <= 36)) {
         el('div', 'err', out, 'основание должно быть от 2 до 36'); return;
       }
       var raw = String(iVal.value).trim().toLowerCase();
       if (!raw) return;
-      var n = parseInt(raw, from);
-      if (isNaN(n)) { el('div', 'err', out, 'в основании ' + from + ' такой записи нет'); return; }
-      el('div', 'big', out, n.toString(to).toUpperCase());
+      var n = parseBaseNum(raw,from);
+      if (!n) { el('div', 'err', out, 'в основании ' + from + ' такой записи нет'); return; }
+      n.fromBase=from;
+      el('div', 'big', out, formatBaseNum(n,to,40));
       var dl = el('dl', 'kv', out);
       [[2, 'двоичная'], [8, 'восьмеричная'], [10, 'десятичная'], [16, 'шестнадцат.']].forEach(function (b) {
         el('dt', null, dl, b[1]);
-        el('dd', null, dl, n.toString(b[0]).toUpperCase());
+        el('dd', null, dl, formatBaseNum(n,b[0],40));
       });
     }
     conv();
@@ -2674,9 +2733,7 @@
 
   /* ---- дата: разница между датами + добавление/вычитание дней ---- */
   function daysBetween(d1, d2) {
-    var a = Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate());
-    var b = Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate());
-    return Math.round((b - a) / 86400000);
+    return Math.round((d2.getTime()-d1.getTime()) / 86400000);
   }
   function buildDateUI(container) {
     var box1 = el('div', 'conv-block', container);
@@ -2709,12 +2766,13 @@
     var out2 = el('div', 'out', box2);
     function recalc2() {
       out2.innerHTML = '';
-      var n = parseInt(iN.value, 10);
-      if (!d3.valueAsDate || isNaN(n)) return;
+      var n = serviceNumber(iN.value);
+      if (!d3.valueAsDate || !Number.isSafeInteger(n)) return;
       var res = new Date(d3.valueAsDate.getTime());
-      res.setDate(res.getDate() + n);
+      res.setUTCDate(res.getUTCDate() + n);
+      if (!Number.isFinite(res.getTime())) return;
       var WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-      el('div', 'big', out2, res.toLocaleDateString('ru-RU') + ' (' + WD[res.getDay()] + ')');
+      el('div', 'big', out2, res.toLocaleDateString('ru-RU',{timeZone:'UTC'}) + ' (' + WD[res.getUTCDay()] + ')');
     }
     d3.addEventListener('input', recalc2); iN.addEventListener('input', recalc2);
     recalc2();
@@ -2880,15 +2938,30 @@
       var a = moreNum(iA); if (a === null) return;
       var lin = mf.field.expr(); if (!lin.trim()) return;
       var comp = MFMath.compile(lin, 'x'); if (!comp) return;
-      var lim = (function () {
-        var h0 = 0.1, steps = 6;
-        function side(sign) { var v, h = h0; for (var i = 0; i < steps; i++) { v = comp.at(a + sign * h); h /= 10; } return v; }
-        var L = side(-1), R = side(1);
-        var exists = isFinite(L) && isFinite(R) && Math.abs(L - R) < 1e-4 * Math.max(1, Math.abs(L));
-        return { left: L, right: R, exists: exists, value: exists ? (L + R) / 2 : null };
-      })();
-      if (lim.exists) moreResults(out, [['предел', lim.value]]);
-      else { out.innerHTML=''; el('div','err',out,'предел не существует (слева ' + moreFmt(lim.left) + ', справа ' + moreFmt(lim.right) + ')'); }
+      // Several distances are needed: agreement at a single pair is not convergence.
+      function sample(sign) {
+        var vals=[], h=Math.max(1,Math.abs(a))*0.1;
+        for(var i=0;i<7;i++,h/=10) {
+          var x=a+sign*h;
+          if(x!==a) vals.push(comp.at(x));
+        }
+        var last=vals.slice(-3);
+        if(last.length<3||last.some(function(v){return !Number.isFinite(v);})) return {kind:'unknown'};
+        if(last[0]*last[1]>0 && last[1]*last[2]>0 &&
+           Math.abs(last[1])>3*Math.abs(last[0]) && Math.abs(last[2])>3*Math.abs(last[1])) return {kind:'growth',sign:Math.sign(last[2])};
+        var tol=1e-5*Math.max(1,Math.abs(last[2]));
+        if(Math.abs(last[2]-last[1])<=tol && Math.abs(last[1]-last[0])<=10*tol) return {kind:'finite',value:last[2]};
+        return {kind:'unknown'};
+      }
+      var l=sample(-1), r=sample(1);
+      if(l.kind==='growth'&&r.kind==='growth'&&l.sign===r.sign) {
+        moreResults(out,[['по численной оценке, стремится к',l.sign>0?'+∞':'−∞']]);
+      } else if(l.kind==='finite'&&r.kind==='finite'&&Math.abs(l.value-r.value)<=1e-5*Math.max(1,Math.abs(l.value),Math.abs(r.value))) {
+        moreResults(out,[['предел (численная оценка)',l.value/2+r.value/2]]);
+      } else {
+        function describe(side){return side.kind==='finite'?moreFmt(side.value):side.kind==='growth'?(side.sign>0?'+∞':'−∞'):'не определён численно';}
+        el('div','sub',out,'Общий предел не подтверждён численно (слева '+describe(l)+', справа '+describe(r)+')');
+      }
     }
     // числовые поля тоже пересчитывают результат (не только формула)
     c.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', calc); });
@@ -3152,13 +3225,15 @@
     var g = el('div', 'grid2', c);
     var iA = moreField(g, 'a', '7'), iB = moreField(g, 'b (степень)', '128'), iM = moreField(g, 'mod m', '13');
     var out = el('div', 'out', c);
-    function modPowF(base,exp,mod){ base=((base%mod)+mod)%mod; var r=1; while(exp>0){ if(exp&1) r=(r*base)%mod; exp=Math.floor(exp/2); base=(base*base)%mod; } return r; }
+    function modPowF(base,exp,mod){ var m=BigInt(mod), b=(BigInt(base)%m+m)%m, e=BigInt(exp), r=1n%m; while(e>0n){ if(e&1n) r=r*b%m; b=b*b%m; e>>=1n; } return Number(r); }
     // итеративно — рекурсия на огромных/дробных числах переполняла стек
     function extGCD(a,b){ var x0=1,y0=0,x1=0,y1=1; while(b!==0){ var q=Math.floor(a/b), t=a-q*b; a=b; b=t; t=x0-q*x1; x0=x1; x1=t; t=y0-q*y1; y0=y1; y1=t; } return [a,x0,y0]; }
     function calc() {
-      out.innerHTML=''; var a=Math.round(moreNum(iA)), b=Math.round(moreNum(iB)), m=Math.round(moreNum(iM)); if(!a||!m||b===null) return;
-      var res = [['a mod m', ((a%m)+m)%m], ['a^b mod m', modPowF(a,b,m)]];
-      var g2 = extGCD(((a%m)+m)%m, m);
+      out.innerHTML=''; var a=moreNum(iA), b=moreNum(iB), m=moreNum(iM);
+      if ([a,b,m].some(function(v){return v===null;})) return;
+      if (![a,b,m].every(Number.isSafeInteger)||b<0||m<1) { el('div','err',out,'Нужны целые числа, степень ≥ 0 и модуль > 0'); return; }
+      var res = [['a mod m', a%m<0 ? a%m+m : a%m], ['a^b mod m', modPowF(a,b,m)]];
+      var g2 = extGCD(a%m<0 ? a%m+m : a%m, m);
       if (g2[0]===1) res.push(['a⁻¹ mod m', ((g2[1]%m)+m)%m]);
       else res.push(['a⁻¹ mod m', 'не существует (не взаимно просты)']);
       moreResults(out, res);
@@ -3242,15 +3317,22 @@
     var out = el('div', 'out', c);
     function calc() {
       out.innerHTML=''; var pA=moreNum(iPA), pBA=moreNum(iPBA), pBnA=moreNum(iPBnA); if([pA,pBA,pBnA].some(function(v){return v===null;})) return;
+      if ([pA,pBA,pBnA].some(function(v){return v<0||v>1;})) { el('div','err',out,'Вероятность должна быть от 0 до 1'); return; }
       var pB = pBA*pA + pBnA*(1-pA);
-      if (pB===0) return;
+      if (pB===0) { el('div','err',out,'При P(B) = 0 условная вероятность не определена'); return; }
       moreResults(out, [['P(A|B)', pBA*pA/pB], ['P(B) — полная вероятность', pB]]);
     }
     [iPA,iPBA,iPBnA].forEach(function(i){i.addEventListener('input',calc);}); calc();
   }
 
   /* ---------------------------------------------------- 5. Статистика */
-  function parseNumList(str) { return str.split(/[,;\s]+/).map(function(s){return parseFloat(s.replace(',','.'));}).filter(function(v){return isFinite(v);}); }
+  function parseNumList(str) {
+    var text=String(str).trim();
+    if (!text) return [];
+    // Semicolon/newline delimit lists with decimal commas; keep existing CSV input.
+    var tokens=/[;\n]/.test(text) ? text.split(/[;\n]+/) : text.split(/[,\s]+/);
+    return tokens.map(serviceNumber);
+  }
   function buildDescStatsUI(c) {
     var g = el('div', null, c);
     var iData = document.createElement('textarea'); iData.className = 'more-textarea';
@@ -3259,6 +3341,7 @@
     var out = el('div', 'out', c);
     function calc() {
       out.innerHTML=''; var arr = parseNumList(iData.value); if (arr.length < 2) return;
+      if(arr.indexOf(null)>=0){el('div','err',out,'Разделяйте числа точкой с запятой, если используете десятичную запятую');return;}
       var m = arr.reduce(function(a,b){return a+b;},0)/arr.length;
       var sorted = arr.slice().sort(function(a,b){return a-b;});
       var med = sorted.length%2 ? sorted[(sorted.length-1)/2] : (sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
@@ -3275,6 +3358,7 @@
     var out = el('div', 'out', c);
     function calc() {
       out.innerHTML=''; var xs=parseNumList(iX.value), ys=parseNumList(iY.value);
+      if(xs.indexOf(null)>=0||ys.indexOf(null)>=0){el('div','err',out,'Не удалось прочитать число в списке');return;}
       if (xs.length<2 || xs.length!==ys.length) { el('div','err',out,'нужно поровну значений x и y (минимум 2)'); return; }
       var n=xs.length, mx=xs.reduce(function(a,b){return a+b;},0)/n, my=ys.reduce(function(a,b){return a+b;},0)/n;
       var sxy=0, sxx=0, syy=0;
@@ -3305,7 +3389,8 @@
     var g = el('div', 'grid2', c);
     var iA1=moreField(g,'a₁','2'), iD=moreField(g,'d (разность)','3'), iN=moreField(g,'n','10');
     var out = el('div', 'out', c);
-    function calc() { out.innerHTML=''; var a1=moreNum(iA1),d=moreNum(iD),n=Math.round(moreNum(iN)); if([a1,d].some(function(v){return v===null;})||!n) return;
+    function calc() { out.innerHTML=''; var a1=moreNum(iA1),d=moreNum(iD),n=moreNum(iN); if([a1,d,n].some(function(v){return v===null;})) return;
+      if(!Number.isSafeInteger(n)||n<1){el('div','err',out,'Номер члена — положительное целое число');return;}
       moreResults(out, [['aₙ', a1+(n-1)*d], ['сумма первых n', n/2*(2*a1+(n-1)*d)]]); }
     [iA1,iD,iN].forEach(function(i){i.addEventListener('input',calc);}); calc();
   }
@@ -3314,7 +3399,8 @@
     var iA1=moreField(g,'a₁','1'), iQ=moreField(g,'q (знаменатель)','0.5'), iN=moreField(g,'n','10');
     var out = el('div', 'out', c);
     function calc() {
-      out.innerHTML=''; var a1=moreNum(iA1),q=moreNum(iQ),n=Math.round(moreNum(iN)); if([a1,q].some(function(v){return v===null;})||!n) return;
+      out.innerHTML=''; var a1=moreNum(iA1),q=moreNum(iQ),n=moreNum(iN); if([a1,q,n].some(function(v){return v===null;})) return;
+      if(!Number.isSafeInteger(n)||n<1){el('div','err',out,'Номер члена — положительное целое число');return;}
       var res = [['aₙ', a1*Math.pow(q,n-1)], ['сумма первых n', Math.abs(q-1)<1e-12 ? a1*n : a1*(1-Math.pow(q,n))/(1-q)]];
       if (Math.abs(q) < 1) res.push(['сумма при n→∞', a1/(1-q)]);
       moreResults(out, res);
@@ -3730,7 +3816,8 @@
     var steps = el('div', 'alg-check', c);
     function conv() {
       out.innerHTML = ''; steps.innerHTML = ''; steps.hidden = true;
-      var from = parseInt(iFrom.value, 10), to = parseInt(iTo.value, 10);
+      var from = serviceNumber(iFrom.value), to = serviceNumber(iTo.value);
+      if (!Number.isInteger(from) || !Number.isInteger(to)) { el('div','err',out,'Основания должны быть целыми числами от 2 до 36'); return; }
       if (!(from >= 2 && from <= 36) || !(to >= 2 && to <= 36)) { el('div', 'err', out, 'основание должно быть от 2 до 36'); return; }
       var v = parseBaseNum(iVal.value, from);
       if (!iVal.value.trim()) return;

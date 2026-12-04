@@ -1,0 +1,15 @@
+# Mini-services browser regression
+
+From this directory on Linux with Node.js 24:
+
+```sh
+npm ci
+MFA_RESULT=desktop-results.json node catalog-browser.mjs
+MFA_RESULT=mobile-results.json node catalog-browser.mjs --mobile
+```
+
+Use the generated JSON for the expected and actual UI text for each check. The
+test exits nonzero when a check fails. This uses the checkout's actual page and
+its scripts/styles, mocked at the network boundary; Firebase, currency, and AI
+services are not contacted. Mobile mode emulates Chromium touch input and a
+390px viewport, rather than a physical handset.

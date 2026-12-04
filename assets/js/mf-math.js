@@ -511,7 +511,7 @@
   // Отдельно ловим ТОЧНОЕ попадание в узел сетки: там prev*cur == 0, а не < 0,
   // и обычная проверка на смену знака такой корень пропускает (например,
   // x² − 4 на [−5, 5] при шаге 0.005 даёт ровно 0 в точках ±2).
-  function roots(f, a, b, steps, signOnly) {
+  function roots(f, a, b, steps, signOnly, strictResidual) {
     steps = steps || 2000;
     var out = [], h = (b - a) / steps, prev = f(a), px = a;
     function push(r) {
@@ -550,7 +550,15 @@
             if (Math.abs(f(m1)) < Math.abs(f(m2))) Rr = m2; else L = m1;
           }
           var tr = (L + Rr) / 2, tf = f(tr);
-          if (isFinite(tf) && Math.abs(tf) < 1e-9 * Math.max(1, Math.abs(prev), Math.abs(nf))) push(Math.abs(tr - Math.round(tr * 1e6) / 1e6) < 1e-7 ? Math.round(tr * 1e6) / 1e6 : tr);
+          // For graph markers, compare residual to the nearby function scale. An
+          // absolute tolerance alone invents roots at small positive minima.
+          var tolerance = strictResidual
+            ? 1e-12 * Math.max(Math.abs(prev), Math.abs(nf))
+            : 1e-9 * Math.max(1, Math.abs(prev), Math.abs(nf));
+          if (isFinite(tf) && Math.abs(tf) <= tolerance) {
+            var rounded = Math.round(tr * 1e6) / 1e6;
+            push(!strictResidual && Math.abs(tr - rounded) < 1e-7 ? rounded : tr);
+          }
         }
       }
       prev = cur; px = x;
