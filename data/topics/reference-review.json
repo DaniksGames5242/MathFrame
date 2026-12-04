@@ -32,6 +32,12 @@
       "title": "Закон больших чисел: вероятность и частота (9 класс)",
       "status": "closed",
       "evidence": "ФРП 5–9 (база), с. 93: добавлено школьное объяснение zakon-bolshih-chisel-shkola, связанное ссылкой с существующей строгой теоремой Чебышёва. В браузере проверено моделирование частоты на двух компьютерных сериях."
+    },
+    {
+      "key": "grade-8-pythagoras-discovery",
+      "title": "Теорема Пифагора в фильтре 8 класса",
+      "status": "closed",
+      "evidence": "ФРП 5–9 (база), с. 71: канонические темы theorem-pifagora и obratnaya-theorem-pifagora перенесены из 7 в 8 класс; проверена навигация к основной теореме и сохранены исходные ID."
     }
   ],
   "descriptions": {},
@@ -1114,6 +1120,180 @@
       "gms": {
         "sha256": "64747f58eae5a8dff87b81f87222535f136181504456c7cb0c13b2b37060b100",
         "evidence": "Chromium desktop and mobile: increase 200 by one quarter: add 50 and obtain 250"
+      }
+    },
+    "sokraschenie-algebraicheskih-drobey": {
+      "gms": {
+        "sha256": "56d05bfa452873a24830dcbc520d886172c38f6ddb18f6037988219edf8f15f0",
+        "evidence": "Chromium desktop and mobile: set a=3; the missing point x=3 remains excluded after canceling the factor"
+      }
+    },
+    "arifmeticheskiy-quadratic-root": {
+      "gms": {
+        "sha256": "22d38edbb33c3c17e54a5a940f09e2070244c45d520244c1c64b7a822af2747c",
+        "evidence": "Chromium desktop and mobile: test negative −1 has no real square root, then verify √9=3"
+      }
+    },
+    "properties-arifmeticheskogo-kvadratnogo-kornya": {
+      "gms": {
+        "sha256": "515bb2c4ae23eea6b2450227b12bbd852854170220fdb3bac78276ad5ae99268",
+        "evidence": "Chromium desktop and mobile: verify both sides remain zero at a=0 and b=4"
+      }
+    },
+    "vynesenie-mnozhitelya-iz-pod-znaka-kornya": {
+      "gms": {
+        "sha256": "05dc0073c593aed79370e15c498be7f166494e5c717ee11dc764eba6098f438b",
+        "evidence": "Chromium desktop and mobile: set b=4 with a=3, verify both sides are 6"
+      }
+    },
+    "ravnosilnye-equations": {
+      "gms": {
+        "sha256": "5e891ad97a41d8dc8fb9947578512b089477825d01412e7313644f1e7fc9e1d7",
+        "evidence": "Chromium desktop and mobile: at a=0 and b≠c both equations have no roots; at b=c every real x solves both"
+      }
+    },
+    "linear-equation-s-odnoy-peremennoy": {
+      "gms": {
+        "sha256": "0ded5a3d915c1a7bfa387e7297f0e3267f44f63a2189e4a8fa743c25ccfdecd4",
+        "evidence": "Chromium desktop and mobile: a=0 and b≠0 has no solutions, then 0x=0 admits all real x"
+      }
+    },
+    "quadratic-equation": {
+      "gms": {
+        "sha256": "683a8a415573966b7e4a4abe235d51ffb6b1dc68af3a31a3ad4d161281329eff",
+        "evidence": "Chromium desktop and mobile: a=0 does not silently reset the leading coefficient; no quadratic root markers"
+      }
+    },
+    "diskriminant": {
+      "gms": {
+        "sha256": "482c17ef89b6fc86f5344a31e79c6ffa859713fd3efd3d10ca9ec5b080d3a8b2",
+        "evidence": "Chromium desktop and mobile: put b=c=0 with a=1; discriminant zero gives only x=0"
+      }
+    },
+    "drobno-ratsionalnoe-equation": {
+      "gms": {
+        "sha256": "5a5040c9b237990a5449c1df13ca05c9d4f42f5243006e2289ec94a73d633ebd",
+        "evidence": "Chromium desktop and mobile: b=0 gives no solution rather than division by zero or a substituted b"
+      }
+    },
+    "irratsionalnoe-equation": {
+      "gms": {
+        "sha256": "68d2b8e8313673fa25556aa8ff6480a5e8dc755a2b3528b44fefe6f8448b3895",
+        "evidence": "Chromium desktop and mobile: with b=−2, squaring creates x=4, correctly rejected"
+      }
+    },
+    "postroenie-grafika-kvadratichnoy-function": {
+      "gms": {
+        "sha256": "81269b9d1af2028d13b953c8d3d2f47f1a454dd854c8eadf8d810cef934b075c",
+        "evidence": "Chromium desktop and mobile: at a=0 display the non-parabolic limit"
+      }
+    },
+    "stepennaya-function": {
+      "gms": {
+        "sha256": "210a976c5023475538322658d65a1576985161d1019d0336dc57959351d3b4e9",
+        "evidence": "Chromium desktop and mobile: set exponent to −1, changing the function from square to reciprocal"
+      }
+    },
+    "slozhenie-obyknovennyh-drobey": {
+      "gms": {
+        "sha256": "a06ee5c7f557fa3e624d945822ce5a9c64b5ad9db6fdf7fc664c3fdd34b135ee",
+        "evidence": "Chromium desktop and mobile: verify one half plus two fourths is four fourths"
+      }
+    },
+    "okruglenie-desyatichnyh-drobey": {
+      "gms": {
+        "sha256": "35520dd197d9596275956d0fdd21afc9d06c1eaae8ab780351e52771c4863bd3",
+        "evidence": "Chromium desktop and mobile: switch 7.049 from tenths to hundredths; digit 9 rounds to 7.05"
+      }
+    },
+    "otnoshenie-dvuh-chisel": {
+      "gms": {
+        "sha256": "b96187bf3fcff174d4ae06462adcfed9b3eefbd135004c1cb536ab7f4362e4ad",
+        "evidence": "Chromium desktop and mobile: reduce 9:12 to 3:4 and check decimal 0.75"
+      }
+    },
+    "srednee-arifmeticheskoe": {
+      "gms": {
+        "sha256": "5576f6d390683ed2e38302e80adc2b40e31537fb5f10ded560afc2d7e3b07a5c",
+        "evidence": "Chromium desktop and mobile: change first input to 200; verify mean equals 250"
+      }
+    },
+    "theorem-pifagora": {
+      "gms": {
+        "sha256": "f41d536efcce4b5394dd6de09f2e91bbf0eb323792422ca72c35715417cdbd6b",
+        "evidence": "Chromium desktop and mobile: lengthen the vertical cathetus from 4 to about 6; both displayed areas remain equal at about 52"
+      }
+    },
+    "osobye-pryamougolnye-triangles": {
+      "gms": {
+        "sha256": "efa45c74bfe9f456c72ad227f0d38d28028133bf048af0ce17914dca44c52a1d",
+        "evidence": "Chromium desktop and mobile: switch to 30–60–90 shape and inspect the half-hypotenuse relationship"
+      }
+    },
+    "summa-vnutrennih-uglov": {
+      "gms": {
+        "sha256": "7f09ac99a1f4ea70c36db980a221dc174d3fe2ff5af76b6e2cd7bf5d0cc77636",
+        "evidence": "Chromium desktop and mobile: move apex to change all measured angles; invariant sum remains 180"
+      }
+    },
+    "inequality-treugolnika": {
+      "gms": {
+        "sha256": "1052cb2fb1e2295091f2a69dbdd3a4027226563c773c3c5e08e1f861f17ae7d6",
+        "evidence": "Chromium desktop and mobile: make longest side 9 equal to 4+5; the construction degenerates"
+      }
+    },
+    "pervyy-priznak": {
+      "gms": {
+        "sha256": "634f8ef4aa487c545d5ddce0caf8949513fa3fb2c375a5ecf4467a36a8123bcf",
+        "evidence": "Chromium desktop and mobile: choose included angle 90 degrees; congruent triangle updates to matching right-angle case"
+      }
+    },
+    "tretiy-priznak": {
+      "gms": {
+        "sha256": "db4a923e1011b8fbffef74dbac2214e6ad4c0bf7da59feb27150c1b309814381",
+        "evidence": "Chromium desktop and mobile: lengthen side AC to 4 while both triangles have all three corresponding sides equal"
+      }
+    },
+    "pervyy-priznak-2": {
+      "gms": {
+        "sha256": "71cef9a578154d91a4d8677ead9501389529e087a85eeca2d536b9020e52bf79",
+        "evidence": "Chromium desktop and mobile: set similarity coefficient to 2; corresponding sides double, angles unchanged"
+      }
+    },
+    "srednyaya-liniya-treugolnika": {
+      "gms": {
+        "sha256": "64a94bf25a2ff96ba0f2ea5babf9ff1b4e98e849258c9fe943d0707fcac2fa2e",
+        "evidence": "Chromium desktop and mobile: move the third vertex and verify the corresponding side still equals twice the midline"
+      }
+    },
+    "theorem-o-bissektrise-ugla-treugolnika": {
+      "gms": {
+        "sha256": "728f101bbc7c033b6026616a0bcaf005f45c11ee1cd69c0a67df76c0653517ac",
+        "evidence": "Chromium desktop and mobile: drag A to change lengths, both displayed ratios remain equal"
+      }
+    },
+    "theorem-kosinusov": {
+      "gms": {
+        "sha256": "5720c5f18dd0f03dff5f18bcb39e68d81d0fa9a79aa2e6c14b8754612c4c895a",
+        "evidence": "Chromium desktop and mobile: move vertex A; direct squared side and value from cosine theorem still agree"
+      }
+    },
+    "property-kasatelnoy-perpendikulyarna-radiusu-v-tochke-kasani": {
+      "gms": {
+        "sha256": "93df9b8fe3f1812eb9ee425b5d96e7ece22a9b49b7fd7d638204d05ae16cbaf7",
+        "evidence": "Chromium desktop and mobile: drag T along circumference and verify tangent stays perpendicular in its new position"
+      }
+    },
+    "rasstoyanie-mezhdu-tochkami": {
+      "gms": {
+        "sha256": "dad434fcc84ea16bf45182bdb0d381b5f9656b930aa6d052d437d3e00e07c056",
+        "evidence": "Chromium desktop and mobile: move B onto same horizontal as A at x=1; distance is about 4"
+      }
+    },
+    "coordinates-serediny-otrezka": {
+      "gms": {
+        "sha256": "810c9edc14a44d9262bd65f231006796e3afdff049e8cbb4a5429c12464bd525",
+        "evidence": "Chromium desktop and mobile: take B near (2,2); midpoint with A=(−4,−2) becomes approximately (−1,0)"
       }
     }
   }

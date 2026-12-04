@@ -10,6 +10,6 @@ Function bar(k, x, v, c) { addNode(g, k + "0", [x, -3]); addNode(g, k + "1", [x,
 Update {
   g = newGraph(); bar("a", -2, a, "#3b82f6"); bar("b", 2, b, "#f59e0b");
   float d = gcd(a, b); if (d < 1) { d = 1; }
-  info = "**Отношение a к b: " + format(a, 0) + " : " + format(b, 0) + " = " + format(a / d, 0) + " : " + format(b / d, 0) + "** (сократили на общий делитель " + format(d, 0) + ") = " + format(a / b, 2) + ".";
+  info = "**Отношение a к b: " + format(a, 0) + " : " + format(b, 0) + " = " + format(a / d, 0) + " : " + format(b / d, 0) + "** (сократили на общий делитель " + format(d, 0) + ")" + (abs(a/b-round(a/b*100)/100)<0.0000001 ? " = " : " ≈ ") + format(a / b, 2) + ".";
 }
 ]

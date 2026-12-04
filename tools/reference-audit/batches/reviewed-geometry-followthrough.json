@@ -1,0 +1,227 @@
+{
+  "gms": {
+    "theorem-pifagora": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            24,
+            18
+          ],
+          "from": [
+            -2,
+            2
+          ],
+          "to": [
+            -2,
+            4
+          ]
+        }
+      ],
+      "expect": "a² \\+ b² = (5[12][.,]\\d).*c² = \\1",
+      "evidence": "lengthen the vertical cathetus from 4 to about 6; both displayed areas remain equal at about 52",
+      "grade": "8"
+    },
+    "osobye-pryamougolnye-triangles": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "30° · 60° · 90°"
+        }
+      ],
+      "expect": "меньший катет.*вдвое короче гипотенузы",
+      "evidence": "switch to 30–60–90 shape and inspect the half-hypotenuse relationship"
+    },
+    "summa-vnutrennih-uglov": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            -1,
+            3
+          ],
+          "to": [
+            0,
+            2
+          ]
+        }
+      ],
+      "expect": "A \\+ B \\+ C = 180°",
+      "evidence": "move apex to change all measured angles; invariant sum remains 180"
+    },
+    "inequality-treugolnika": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 9
+        }
+      ],
+      "expect": "Равенство, а не строгое неравенство",
+      "evidence": "make longest side 9 equal to 4+5; the construction degenerates"
+    },
+    "pervyy-priznak": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 90
+        }
+      ],
+      "expect": "угол A = угол A₂ = 90°.*третьи стороны",
+      "evidence": "choose included angle 90 degrees; congruent triangle updates to matching right-angle case"
+    },
+    "tretiy-priznak": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "AC = A₂C₂ = 4[.,]0.*Все три пары сторон равны",
+      "evidence": "lengthen side AC to 4 while both triangles have all three corresponding sides equal"
+    },
+    "pervyy-priznak-2": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        }
+      ],
+      "expect": "k = 2[.,]0.*стороны|пропорциональны.*k = 2[.,]0",
+      "evidence": "set similarity coefficient to 2; corresponding sides double, angles unchanged"
+    },
+    "srednyaya-liniya-treugolnika": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            12
+          ],
+          "from": [
+            -1,
+            4
+          ],
+          "to": [
+            0,
+            3
+          ]
+        }
+      ],
+      "expect": "BC / MN = 2[.,]00",
+      "evidence": "move the third vertex and verify the corresponding side still equals twice the midline"
+    },
+    "theorem-o-bissektrise-ugla-treugolnika": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            20,
+            12
+          ],
+          "from": [
+            -2,
+            4
+          ],
+          "to": [
+            1,
+            3
+          ]
+        }
+      ],
+      "expect": "BD/DC = AB/AC.* = ([\\d.,]+), AB/AC = .* = \\1",
+      "evidence": "drag A to change lengths, both displayed ratios remain equal"
+    },
+    "theorem-kosinusov": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            12
+          ],
+          "from": [
+            -1,
+            4
+          ],
+          "to": [
+            0,
+            3
+          ]
+        }
+      ],
+      "expect": "AB² = ([\\d.,]+), CA².* = \\1",
+      "evidence": "move vertex A; direct squared side and value from cosine theorem still agree"
+    },
+    "property-kasatelnoy-perpendikulyarna-radiusu-v-tochke-kasani": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            14,
+            10
+          ],
+          "from": [
+            1.76,
+            2.43
+          ],
+          "to": [
+            3,
+            0
+          ]
+        }
+      ],
+      "expect": "∠OTP = 90°.*Точка T сейчас",
+      "evidence": "drag T along circumference and verify tangent stays perpendicular in its new position"
+    },
+    "rasstoyanie-mezhdu-tochkami": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            4,
+            3
+          ],
+          "to": [
+            1,
+            -2
+          ]
+        }
+      ],
+      "expect": "≈ (?:3[.,]9[89]|4[.,]0[0-3])",
+      "evidence": "move B onto same horizontal as A at x=1; distance is about 4"
+    },
+    "coordinates-serediny-otrezka": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            5,
+            3
+          ],
+          "to": [
+            2,
+            2
+          ]
+        }
+      ],
+      "expect": "M\\(−1[.,]0; 0[.,]0\\)",
+      "evidence": "take B near (2,2); midpoint with A=(−4,−2) becomes approximately (−1,0)"
+    }
+  }
+}

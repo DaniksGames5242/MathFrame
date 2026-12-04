@@ -21,6 +21,7 @@ new UI { type = slider; label = "A"; variable = ba; min = 20; max = 100; step = 
 new UI { type = slider; label = "B"; variable = bb; min = 20; max = 150 - ba; step = 1; default = 65 }
 new UI { type = slider; label = "k"; variable = k; min = 0.5; max = 2; step = 0.1; default = 1.6 }
 Update {
+  if (bb > 150 - ba) { bb = 150 - ba; }
   float ra = ba * pi / 180; float rb = bb * pi / 180; float c = 3.3; float m = c * sin(rb) / sin((ba + bb) * pi / 180);
   B1.pos.x = A1.pos.x + c; B1.pos.y = A1.pos.y; C1.pos.x = A1.pos.x + m * cos(ra); C1.pos.y = A1.pos.y + m * sin(ra);
   B2.pos.x = A2.pos.x + c * k; B2.pos.y = A2.pos.y; C2.pos.x = A2.pos.x + m * k * cos(ra); C2.pos.y = A2.pos.y + m * k * sin(ra);

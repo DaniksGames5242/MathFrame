@@ -11,9 +11,9 @@ new UI { type = slider; label = "b"; variable = b; min = -6; max = 6; step = 0.2
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function term(x, d) { if (x < 0) { return " − " + format(-x, d); } return " + " + format(x, d); }
 Update {
-  if (abs(a) < 0.05) { a = 0.2; }
-  x_root = -b / a;
-  if (abs(a) >= 0.05) { R1.pos.x = x_root; R1.pos.y = 0; info = "Уравнение " + format(a, 1) + "x" + term(b, 1) + " = 0. Корень x = " + num(x_root, 2) + "."; }
-  else { info = "Коэффициент a близок к нулю — уравнение вырождается."; }
+
+  if (abs(a) >= 0.05) { x_root = -b / a; R1.pos.x = x_root; R1.pos.y = 0; info = "Уравнение " + format(a, 1) + "x" + term(b, 1) + " = 0. Корень x = " + num(x_root, 2) + "."; }
+  else if (abs(b)<0.0001) { info = "0x = 0. Любое действительное x подходит."; }
+  else { info = "При a = 0 и b ≠ 0 решений нет."; }
 }
 ]

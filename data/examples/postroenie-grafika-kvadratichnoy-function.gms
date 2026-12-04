@@ -11,9 +11,11 @@ new UI { type = slider; label = "c"; variable = c; min = -6; max = 6; step = 0.1
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function term(x, d) { if (x < 0) { return " − " + format(-x, d); } return " + " + format(x, d); }
 Update {
-  if (abs(a) < 0.05) { a = 0.1; }
+  if (abs(a) < 0.0001) { info = "При a = 0 график — прямая, вершины параболы нет."; }
+  else {
   float xsym = -b / (2 * a);
   float yver = a * xsym * xsym + b * xsym + c;
   info = "y = " + num(a, 1) + "·x²" + term(b, 1) + "·x" + term(c, 1) + ": вершина (" + format(xsym, 1) + ", " + format(yver, 1) + "), ось x = " + format(xsym, 1) + ".";
+  }
 }
 ]

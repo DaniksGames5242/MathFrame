@@ -1,0 +1,211 @@
+{
+  "gms": {
+    "sokraschenie-algebraicheskih-drobey": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "expect": "при x ≠ 3[.,]0.*не определена",
+      "evidence": "set a=3; the missing point x=3 remains excluded after canceling the factor"
+    },
+    "arifmeticheskiy-quadratic-root": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 9
+        }
+      ],
+      "expect": "√9 = 3",
+      "evidence": "test negative −1 has no real square root, then verify √9=3",
+      "checkpoints": [
+        "действительного квадратного корня нет",
+        null
+      ]
+    },
+    "properties-arifmeticheskogo-kvadratnogo-kornya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "√a · √b = 0[.,]000 и √\\(a · b\\) = 0[.,]000",
+      "evidence": "verify both sides remain zero at a=0 and b=4"
+    },
+    "vynesenie-mnozhitelya-iz-pod-znaka-kornya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "expect": "6[.,]000.*6[.,]000.*равны",
+      "evidence": "set b=4 with a=3, verify both sides are 6"
+    },
+    "ravnosilnye-equations": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 3
+        }
+      ],
+      "expect": "каждое действительное x — решение обоих",
+      "evidence": "at a=0 and b≠c both equations have no roots; at b=c every real x solves both",
+      "checkpoints": [
+        "решений нет ни у одного",
+        null
+      ]
+    },
+    "linear-equation-s-odnoy-peremennoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "Любое действительное x подходит",
+      "evidence": "a=0 and b≠0 has no solutions, then 0x=0 admits all real x",
+      "checkpoints": [
+        "решений нет",
+        null
+      ]
+    },
+    "quadratic-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "уравнение не квадратное",
+      "evidence": "a=0 does not silently reset the leading coefficient; no quadratic root markers"
+    },
+    "diskriminant": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        }
+      ],
+      "expect": "один действительный корень.*x = 0[.,]00",
+      "evidence": "put b=c=0 with a=1; discriminant zero gives only x=0"
+    },
+    "drobno-ratsionalnoe-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "решений нет: дробь с числителем 1",
+      "evidence": "b=0 gives no solution rather than division by zero or a substituted b"
+    },
+    "irratsionalnoe-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        }
+      ],
+      "expect": "x = 4[.,]00.*посторонний",
+      "evidence": "with b=−2, squaring creates x=4, correctly rejected"
+    },
+    "postroenie-grafika-kvadratichnoy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "график — прямая, вершины параболы нет",
+      "evidence": "at a=0 display the non-parabolic limit"
+    },
+    "stepennaya-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        }
+      ],
+      "expect": "показателем b = -?−?1[.,]0",
+      "evidence": "set exponent to −1, changing the function from square to reciprocal"
+    },
+    "slozhenie-obyknovennyh-drobey": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "2/4 \\+ 2/4 = 4/4",
+      "evidence": "verify one half plus two fourths is four fourths"
+    },
+    "okruglenie-desyatichnyh-drobey": {
+      "actions": [
+        {
+          "kind": "select",
+          "label": "До сотых"
+        }
+      ],
+      "expect": "Исходное число 7[.,]049.*9.*Результат: 7[.,]05",
+      "evidence": "switch 7.049 from tenths to hundredths; digit 9 rounds to 7.05"
+    },
+    "otnoshenie-dvuh-chisel": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 9
+        }
+      ],
+      "expect": "3 : 4.*0[.,]75",
+      "evidence": "reduce 9:12 to 3:4 and check decimal 0.75"
+    },
+    "srednee-arifmeticheskoe": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 200
+        }
+      ],
+      "expect": "\\(200 \\+ 300\\)/2 = 250[.,]0",
+      "evidence": "change first input to 200; verify mean equals 250"
+    }
+  }
+}
