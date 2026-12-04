@@ -2985,7 +2985,9 @@
     var out = el('div', 'out', c);
     function calc() {
       out.innerHTML = '';
-      var n = Math.round(moreNum(iN)); if (!n || n < 1 || n > 8) return;
+      if(!iN.value.trim())return;
+      var n=discreteValue(iN);
+      if(n===null||n<1||n>8){el('div','err',out,'Введите целый порядок от 1 до 8.');return;}
       var lin = mf.field.expr(); if (!lin.trim()) return;
       var ast; try { ast = MFMath.parse(lin); } catch (e) { return; }
       var vars = MFMath.varsIn(ast).filter(function(v){ return MFMath.CONSTS[v]===undefined; });
@@ -3218,13 +3220,20 @@
     var iN = moreField(g, 'число', '360');
     var out = el('div', 'out', c);
     function calc() {
-      out.innerHTML=''; var n=Math.round(moreNum(iN)); if(!n) return;
-      var orig=n, factors=[], d=2;
-      while (d*d<=n) { while(n%d===0){factors.push(d);n/=d;} d++; }
-      if (n>1) factors.push(n);
-      el('div','big',out, orig + ' = ' + factors.join(' × '));
-      var counts={}; factors.forEach(function(f){counts[f]=(counts[f]||0)+1;});
-      el('div','sub',out, Object.keys(counts).map(function(k){return counts[k]>1?k+'^'+counts[k]:k;}).join(' · '));
+      out.innerHTML='';
+      if(!iN.value.trim())return;
+      var m=window.MFSchool,n=m.integer(iN.value);
+      if(n===null){el('div','err',out,'Введите целое число.');return;}
+      var r=m.factorize(n);
+      if(r.error){el('div','err',out,r.error==='zero'?'Ноль нельзя разложить на простые множители.':'Разложение поддерживает числа с модулем до 10¹².');return;}
+      if(!r.factors.length){el('div','sub',out,'У '+n+' нет простых множителей.');return;}
+      var show=(r.negative?[-1]:[]).concat(r.factors);
+      schoolResult(out,n+' = '+show.join(' × '));
+      var counts=new Map();
+      r.factors.forEach(function(f){counts.set(f,(counts.get(f)||0)+1);});
+      var terms=r.negative?['-1']:[];
+      counts.forEach(function(count,f){terms.push(count>1?f+'^'+count:String(f));});
+      el('div','sub',out).textContent=terms.join(' · ');
     }
     iN.addEventListener('input', calc); calc();
   }
@@ -3232,13 +3241,18 @@
     var g = el('div', 'grid2', c);
     var iN = moreField(g, 'число N (проверка) или предел (список)', '997');
     var out = el('div', 'out', c);
-    function isPrimeF(n){ n=Math.round(n); if(n<2) return false; if(n<4) return true; if(n%2===0) return false; for(var i=3;i*i<=n;i+=2) if(n%i===0) return false; return true; }
     function calc() {
-      out.innerHTML=''; var n=Math.round(moreNum(iN)); if(!n) return;
-      el('div','big',out, n + (isPrimeF(n) ? ' — простое' : ' — составное'));
-      if (n <= 1000) {
-        var primes=[]; for (var i=2;i<=n;i++) if(isPrimeF(i)) primes.push(i);
-        el('div','sub',out, 'простых до ' + n + ': ' + primes.length + (primes.length<=30 ? ' → ' + primes.join(', ') : ''));
+      out.innerHTML='';
+      if(!iN.value.trim())return;
+      var m=window.MFSchool,n=m.integer(iN.value);
+      if(n===null){el('div','err',out,'Введите целое число.');return;}
+      if(n<2n){schoolResult(out,n+' — ни простое, ни составное число.');return;}
+      var result=m.isPrime64(n);
+      if(result===null){el('div','err',out,'Проверка поддерживает числа до 2⁶⁴ − 1.');return;}
+      schoolResult(out,n+(result?' — простое':' — составное'));
+      if(n<=1000n){
+        var primes=[];for(var i=2n;i<=n;i++)if(m.isPrime64(i))primes.push(i);
+        el('div','sub',out).textContent='простых до '+n+': '+primes.length+(primes.length<=30?' → '+primes.join(', '):'');
       }
     }
     iN.addEventListener('input', calc); calc();
@@ -3247,18 +3261,15 @@
     var g = el('div', 'grid2', c);
     var iA = moreField(g, 'a', '7'), iB = moreField(g, 'b (степень)', '128'), iM = moreField(g, 'mod m', '13');
     var out = el('div', 'out', c);
-    function modPowF(base,exp,mod){ var m=BigInt(mod), b=(BigInt(base)%m+m)%m, e=BigInt(exp), r=1n%m; while(e>0n){ if(e&1n) r=r*b%m; b=b*b%m; e>>=1n; } return Number(r); }
-    // итеративно — рекурсия на огромных/дробных числах переполняла стек
-    function extGCD(a,b){ var x0=1,y0=0,x1=0,y1=1; while(b!==0){ var q=Math.floor(a/b), t=a-q*b; a=b; b=t; t=x0-q*x1; x0=x1; x1=t; t=y0-q*y1; y0=y1; y1=t; } return [a,x0,y0]; }
     function calc() {
-      out.innerHTML=''; var a=moreNum(iA), b=moreNum(iB), m=moreNum(iM);
-      if ([a,b,m].some(function(v){return v===null;})) return;
-      if (![a,b,m].every(Number.isSafeInteger)||b<0||m<1) { el('div','err',out,'Нужны целые числа, степень ≥ 0 и модуль > 0'); return; }
-      var res = [['a mod m', a%m<0 ? a%m+m : a%m], ['a^b mod m', modPowF(a,b,m)]];
-      var g2 = extGCD(a%m<0 ? a%m+m : a%m, m);
-      if (g2[0]===1) res.push(['a⁻¹ mod m', ((g2[1]%m)+m)%m]);
-      else res.push(['a⁻¹ mod m', 'не существует (не взаимно просты)']);
-      moreResults(out, res);
+      out.innerHTML='';
+      if(!iA.value.trim()||!iB.value.trim()||!iM.value.trim())return;
+      var m=window.MFSchool,a=m.integer(iA.value),b=m.integer(iB.value),mod=m.integer(iM.value);
+      if(a===null||b===null||mod===null){el('div','err',out,'Введите целые числа (до 200 цифр).');return;}
+      var r=m.modular(a,b,mod);
+      if(r.error){el('div','err',out,'Степень должна быть неотрицательной, а модуль положительным.');return;}
+      schoolDetails(out,[['a mod m',String(r.residue)],['a^b mod m',String(r.power)],
+        ['a⁻¹ mod m',r.inverse===null?(mod===1n?'не определён при m = 1':'не существует (числа не взаимно просты)'):String(r.inverse)]]);
     }
     [iA,iB,iM].forEach(function(i){i.addEventListener('input',calc);}); calc();
   }
@@ -3640,20 +3651,24 @@
     var iN = moreField(g, 'число', '28');
     var out = el('div', 'out', c);
     function calc() {
-      out.innerHTML=''; var n0 = moreNum(iN); if (n0 === null) return;
-      if (!Number.isInteger(n0) || n0 < 1) { el('div','err',out,'нужно натуральное число'); return; }
-      if (n0 > 1e12) { el('div','err',out,'слишком большое число: делители ищутся для чисел до 10¹²'); return; }
-      var n = n0;
-      var divs = [];
-      for (var i = 1; i*i <= n; i++) if (n % i === 0) { divs.push(i); if (i !== n/i) divs.push(n/i); }
-      divs.sort(function(a,b){return a-b;});
-      var sum = divs.reduce(function(a,b){return a+b;}, 0);
-      el('div','big',out, divs.join(', '));
-      var isPerfect = (sum - n) === n;
-      el('div','sub',out, 'сумма делителей (с самим числом): ' + sum + ' · сумма собственных делителей: ' + (sum-n) +
-        (isPerfect ? '  →  число совершенное!' : ''));
+      out.innerHTML='';
+      if(!iN.value.trim())return;
+      var m=window.MFSchool,n=m.integer(iN.value);
+      if(n===null||n<1n){el('div','err',out,'Введите натуральное число.');return;}
+      var d=m.divisors(n);
+      if(d.error){el('div','err',out,'Делители ищутся для чисел до 10¹².');return;}
+      schoolResult(out,d.values.join(', '));
+      el('div','sub',out).textContent='сумма делителей (с самим числом): '+d.sum+
+        ' · сумма собственных делителей: '+d.properSum+(d.properSum===n?' → число совершенное!':'');
     }
     iN.addEventListener('input', calc); calc();
+  }
+
+  function discreteValue(input){
+    var value=window.MFSchool.decimal(input.value);
+    if(!value||value.d!==1n)return null;
+    var asNumber=Number(value.n);
+    return Number.isSafeInteger(asNumber)?asNumber:null;
   }
 
   /* ---- доп. генераторы случайных чисел ---- */
@@ -3708,10 +3723,11 @@
     var genBtn = el('button', 'mini', c, 'Бросить снова'); genBtn.type = 'button';
     function gen() {
       out.innerHTML = '';
-      var n = Math.round(moreNum(iN)), sides = Math.round(moreNum(iSides));
-      if (!n || n < 1) return;
+      if(!iN.value.trim()||!iSides.value.trim())return;
+      var n=discreteValue(iN), sides=discreteValue(iSides);
+      if(n===null||n<1){el('div','err',out,'Введите целое число кубиков от 1 до 100.');return;}
       if (n > 100) { el('div', 'err', out, 'не больше 100 кубиков за раз'); return; }
-      if (!sides || sides < 2) { el('div', 'err', out, 'граней должно быть хотя бы 2'); return; }
+      if(sides===null||sides<2||sides>1e9){el('div','err',out,'Введите целое число граней от 2 до 1 000 000 000.');return;}
       var rolls = []; for (var i = 0; i < n; i++) rolls.push(1 + Math.floor(Math.random() * sides));
       var sum = rolls.reduce(function (a, b) { return a + b; }, 0);
       el('div', 'big', out, rolls.join('  +  ') + (rolls.length > 1 ? '  =  ' + sum : ''));
@@ -3721,7 +3737,7 @@
     genBtn.addEventListener('click', function () {
       gen();
       var big = out.querySelector('.big');
-      var n = Math.round(moreNum(iN)), sides = Math.round(moreNum(iSides));
+      var n=discreteValue(iN), sides=discreteValue(iSides);
       if (!big || !n || !sides) return;
       rollText(big, function () {
         var r = []; for (var i = 0; i < n; i++) r.push(1 + Math.floor(Math.random() * sides));
@@ -3737,12 +3753,12 @@
     var genBtn = el('button', 'mini', c, 'Подбросить снова'); genBtn.type = 'button';
     function gen() {
       out.innerHTML = '';
-      var n = Math.round(moreNum(iN));
-      if (!n || n < 1) return;
+      if(!iN.value.trim())return;
+      var n=discreteValue(iN);
+      if(n===null||n<1){el('div','err',out,'Введите целое число подбрасываний от 1 до 5000.');return;}
       if (n > 5000) { el('div', 'err', out, 'не больше 5000 за раз'); return; }
-      var results = []; var heads = 0;
-      for (var i = 0; i < n; i++) { var r = Math.random() < 0.5; results.push(r ? 'орёл' : 'решка'); if (r) heads++; }
-      if (n === 1) el('div', 'big', out, results[0]);
+      var heads=0;for(var i=0;i<n;i++)if(Math.random()<.5)heads++;
+      if(n===1)el('div','big',out,heads?'орёл':'решка');
       else { moreResults(out, [['орёл', heads], ['решка', n - heads]]); }
     }
     iN.addEventListener('input', gen);
@@ -3777,8 +3793,10 @@
       if (!items.length) return;
       var shuffled = shuffle(items);
       var kRaw = String(iK.value).trim();
-      var k = kRaw ? Math.min(items.length, Math.max(1, Math.round(parseFloat(kRaw)))) : items.length;
-      el('div', 'big', out, shuffled.slice(0, k).join(', '));
+      var k=kRaw?discreteValue(iK):items.length;
+      if(k===null||k<1){el('div','err',out,'Введите целое число элементов от 1.');return;}
+      if(k>items.length){el('div','err',out,'В списке можно выбрать не больше '+items.length+' элементов.');return;}
+      schoolResult(out,shuffled.slice(0,k).join(', '));
     }
     iList.addEventListener('input', gen);
     iK.addEventListener('input', gen);
@@ -3804,8 +3822,8 @@
   var DIGITS36 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   // Число в системе base (2..36) → { sign, int: BigInt, frac: [цифры] }; null при ошибке.
   function parseBaseNum(raw, base) {
-    var s = String(raw).trim().toUpperCase().replace(/\s|_/g, '').replace(',', '.');
-    if (!s) return null;
+    var s=String(raw).trim().toUpperCase().replace(/^−/,'-').replace(/\s|_/g,'').replace(',','.');
+    if(!s||s.length>4096)return null;
     var sign = 1;
     if (s[0] === '-' || s[0] === '+') { if (s[0] === '-') sign = -1; s = s.slice(1); }
     var parts = s.split('.');
@@ -3910,8 +3928,8 @@
     var out = el('div', 'out', c);
     function calc() {
       out.innerHTML = '';
-      var base = parseInt(iBase.value, 10);
-      if (!(base >= 2 && base <= 36)) { el('div', 'err', out, 'основание должно быть от 2 до 36'); return; }
+      var base=discreteValue(iBase);
+      if(base===null||base<2||base>36){el('div','err',out,'Основание должно быть целым числом от 2 до 36.');return;}
       var a = parseBaseNum(iA.value, base), b = parseBaseNum(iB.value, base);
       if (!a || !b || a.frac.length || b.frac.length) { el('div', 'err', out, 'введите целые числа в системе с основанием ' + base); return; }
       var A = a.int * BigInt(a.sign), Bv = b.int * BigInt(b.sign), r, extra = null;
@@ -3919,7 +3937,7 @@
         case '+': r = A + Bv; break;
         case '-': r = A - Bv; break;
         case '*': r = A * Bv; break;
-        case '/': if (!Bv) { el('div', 'err', out, 'деление на ноль'); return; } r = A / Bv; extra = A % Bv; break;
+        case '/': if (!Bv) { el('div', 'err', out, 'деление на ноль'); return; } r=A/Bv;extra=A%Bv;if(extra<0n){extra+=Bv<0n?-Bv:Bv;r+=Bv<0n?1n:-1n;}break;
         case '&': r = A & Bv; break;
         case '|': r = A | Bv; break;
         case '^': r = A ^ Bv; break;

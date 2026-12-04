@@ -4,19 +4,31 @@
 //   recognizePhoto(file, mode)   → текст примера/задачи с фотографии.
 // Модели выбирает сервер; ключ сайта в браузер не попадает.
 
-async function authHeader() {
+async function requireAuth() {
+  let header;
   try {
-    const u = window.Auth && window.Auth.getCurrentUser && window.Auth.getCurrentUser();
-    if (u) return { authorization: 'Bearer ' + (await u.getIdToken()) };
-  } catch (e) { /* без входа — тоже можно, с меньшим лимитом */ }
-  return {};
+    const auth=window.Auth;
+    if (!auth) throw new Error('Launched without Auth');
+    if (typeof auth.authHeader==='function') header=await auth.authHeader();
+    else {
+      const user=auth.getCurrentUser && auth.getCurrentUser();
+      if(user)header={authorization:'Bearer '+await user.getIdToken()};
+    }
+  } catch (e) {
+    throw new Error('Не удалось проверить вход. Перезагрузите страницу и попробуйте снова.');
+  }
+  if(!header || !(header.Authorization||header.authorization)){
+    throw new Error('Войдите в аккаунт MathFrame, чтобы пользоваться функциями нейросети.');
+  }
+  return header;
 }
 
-async function post(body) {
-  const r = await fetch('/api/ai-task', {
-    method: 'POST',
-    headers: Object.assign({ 'content-type': 'application/json' }, await authHeader()),
-    body: JSON.stringify(body),
+async function post(body, checkedAuth) {
+  const headers=checkedAuth || await requireAuth();
+  const r=await fetch('/api/ai-task/', {
+    method:'POST',
+    headers:Object.assign({'content-type':'application/json'},headers),
+    body:JSON.stringify(body),
   });
   const d = await r.json().catch(() => null);
   if (!r.ok) throw new Error((d && d.error) || ('ошибка сервера (' + r.status + ')'));
@@ -38,15 +50,21 @@ export function fileToDataUrl(file, maxSide) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-      const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(img, 0, 0, w, h);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/jpeg', 0.86));
+      try {
+        const k=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+        const w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
+        const canvas=document.createElement('canvas');
+        canvas.width=w;canvas.height=h;
+        const ctx=canvas.getContext('2d');
+        if(!ctx)throw new Error('не удалось подготовить картинку');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg',.86));
+      } catch (e) {
+        reject(new Error('не удалось подготовить картинку'));
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('не удалось открыть картинку')); };
     img.src = url;
@@ -54,8 +72,9 @@ export function fileToDataUrl(file, maxSide) {
 }
 
 export async function recognizePhoto(file, mode) {
-  const image = await fileToDataUrl(file, 2000);
-  const d = await post({ task: 'ocr', mode: mode === 'geometry' ? 'geometry' : 'algebra', image });
+  const headers=await requireAuth();
+  const image=await fileToDataUrl(file,2000);
+  const d=await post({task:'ocr',mode:mode==='geometry'?'geometry':'algebra',image},headers);
   const text = String(d.text || '').trim();
   if (!text) throw new Error('на фото не нашлось ' + (mode === 'geometry' ? 'условия задачи' : 'примера'));
   return text;

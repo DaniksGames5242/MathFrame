@@ -14,10 +14,10 @@ if (base.includes('127.0.0.1')) {
  await page.setRequestInterception(true);
  page.on('request',async r=>{
     if(r.url().startsWith('data:')||r.url().startsWith('blob:'+new URL(base).origin+'/'))return r.continue();
-    if(r.url()===new URL('/api/ai-task',base).href && mockPlan.length){
+    if([new URL('/api/ai-task',base).href,new URL('/api/ai-task/',base).href].includes(r.url())){
       let body={};try{body=JSON.parse(r.postData()||'{}');}catch(e){}
       mockObserved.push({task:body.task,mode:body.mode,jpeg:/^data:image\/jpeg;base64,/.test(body.image||'')});
-      let next=mockPlan.shift();
+      let next=mockPlan.shift()||{status:500,data:{error:'Unexpected AI request in local test'}};
       return r.respond({status:next.status||200,contentType:'application/json',body:JSON.stringify(next.data)});
     }
     if(!r.url().startsWith(new URL(base).origin+'/')) return r.abort();
@@ -180,10 +180,37 @@ try {
  await math('eigen no real eigenvalues','нет действительных', '#work .matrix-cell',['0','-1','1','0'],/нет действительных/i);
  await sv('numtheory','gcdlcm');await math('GCD/LCM 18,24','НОД=6, НОК=72',fld,['18','24'],/6[\s\S]*72/);
  await sv('numtheory','factorize');await math('factorize 84','2²·3·7',fld,['84'],/2[\s\S]*3[\s\S]*7/);
+ await sv('other','basearith');
+ await math('base arithmetic rejects fractional radix','основание целое',fld,['101','1','2.5'],/цел.*числ/i);
+ await page.$eval('#work select',e=>{e.value='/';e.dispatchEvent(new Event('change',{bubbles:true}));});
+ await math('base arithmetic Euclidean remainder','−7 = 3·(−3) + 2',fld,['-7','3','10'],/^-3[\s\S]*остаток 2/);
+ await sv('calc2','nthderiv');
+ await math('nth derivative rejects a fractional order','порядок целый',fld,['2.1'],/цел.*порядок/i);
  await sv('numtheory','prime');await math('prime 97','простое',fld,['97'],/простое/);
  await math('prime 91','составное',fld,['91'],/составное/);
  await sv('numtheory','modarith');await math('−1 mod 5','нормализованный остаток 4',fld,['-1','1','5'],/a mod m\s*4/);
  await math('0 mod 5','0',fld,['0','1','5'],/a mod m\s*0/);
+ await math('modular exact large integer','9007199254740993 mod 3 = 0',fld,['9007199254740993','1','3'],/a mod m\s*0/);
+ await math('modular inverse modulo 1','отсутствует при m=1',fld,['7','2','1'],/не определён при m = 1/);
+ await sv('numtheory','prime');
+ await math('one is neither prime nor composite','явная классификация 1',fld,['1'],/ни простое.*ни составное/i);
+ await math('prime check rejects a fractional number','сообщение о целом числе',fld,['7.3'],/цел.*числ/i);
+ await math('large integer prime stays exact','2305843009213693951 — простое',fld,['2305843009213693951'],/^2305843009213693951.*простое/i);
+ await sv('numtheory','factorize');
+ await math('negative factorization keeps minus unit','−60 = −1 × 2 × 2 × 3 × 5',fld,['−60'],/^-60\s*=\s*-1\s*×\s*2\s*×\s*2\s*×\s*3\s*×\s*5/);
+ await math('zero factorization is undefined','0 нельзя разложить',fld,['0'],/ноль|0.*не/i);
+ await math('factorization rejects a fractional number','сообщение о целом числе',fld,['60.2'],/цел.*числ/i);
+ await sv('numtheory','divisors');
+ await math('positive divisors of 28','1,2,4,7,14,28; совершенное',fld,['28'],/1, 2, 4, 7, 14, 28[\s\S]*совершенное/i);
+ await sv('random','dice');
+ await math('dice rejects fractional number of rolls','целое число кубиков',fld,['2.5','6'],/цел.*числ.*кубик/i);
+ await math('dice rejects fractional number of sides','целое число граней',fld,['2','6.5'],/цел.*числ.*гран/i);
+ await sv('random','coin');
+ await math('coin rejects fractional number of flips','целое число подбрасываний',fld,['1.5'],/цел.*числ.*подбрасыван/i);
+ await sv('random','shuffle');
+ await opts('#work textarea',['А, Б, В']);
+ await math('sample larger than the source reports input error','не больше 3',fld,['4'],/не больше 3/i);
+ await math('sample count cannot be silently rounded','сообщение о целом количестве',fld,['1.5'],/цел.*числ/i);
  await sv('combin','combinatorics');await math('combinatorics 5,2','P=120,A=20,C=10',fld,['5','2'],/120[\s\S]*20[\s\S]*10/);
  await sv('combin','binomprob');await math('binomial n=2,k=1,p=0.5','0.5',fld,['2','1','0.5'],/0[.]5/);
  await sv('stats','descstats');
@@ -277,6 +304,7 @@ try {
      input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));
    });
    await open('calc');
+   await page.evaluate(()=>{window.Auth={authHeader:async()=>({Authorization:'Bearer offline-regression-fixture'})};});
    mockPlan.push({data:{text:'№ 1. $2+3$\n---\n№ 2. $7-2$\n---\n№ 3. $\\sqrt{16}$'}});
    await acceptPhoto();
    await page.waitForFunction(()=>document.querySelectorAll('#work .alg-photo-item').length===3,{timeout:12000});
@@ -295,6 +323,13 @@ try {
    await page.waitForFunction(()=>!document.querySelector('#work .gp-photo-btn')?.disabled&&document.querySelector('#work .gp-status')?.textContent.includes('Лимит'),{timeout:12000});
    const status=await raw('#work .gp-status');
    rec('OCR mock: rate limit surfaces and unlocks retry','понятное сообщение и кнопка снова доступна',status,/лимит распознавания/i.test(status??''));
+   const previous=mockObserved.length;
+   await page.evaluate(()=>{window.Auth={authHeader:async()=>({})};});
+   await acceptPhoto();
+   await page.waitForFunction(()=>!document.querySelector('#work .gp-photo-btn')?.disabled&&document.querySelector('#work .gp-status')?.textContent.includes('Войдите'),{timeout:12000});
+   const signedOut=await raw('#work .gp-status');
+   rec('OCR signed-out: no upload before sign-in','сообщение о входе, ни одного нового запроса',signedOut,
+      /войдите в аккаунт/i.test(signedOut??'')&&mockObserved.length===previous);
  }
  rec('horizontal overflow', 'scrollWidth ≤ viewport',await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]),await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 } catch(e){rec('HARNESS','завершить',e.stack,false);}

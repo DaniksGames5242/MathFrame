@@ -155,7 +155,71 @@
     if(!Number.isFinite(q)||!Number.isFinite(other)||(!q&&!!det.n)||(!other&&!!det.n))return {error:'range'};
     return {values:[Math.max(q,other),Math.min(q,other)],trace:trace,determinant:det};
   }
+  function mod(n,m){var r=n%m;return r<0n?r+m:r;}
+  function powerMod(a,e,m){
+    var base=mod(a,m), ans=1n%m;
+    while(e){if(e&1n)ans=ans*base%m;e>>=1n;if(e)base=base*base%m;}
+    return ans;
+  }
+  function modular(a,e,m){
+    if(m<1n||e<0n)return {error:'range'};
+    var residue=mod(a,m), inverse=null;
+    if(m>1n){
+      var x=m,y=residue,u=0n,v=1n;
+      while(y){var div=x/y,r=x%y,t=u-div*v;x=y;y=r;u=v;v=t;}
+      if(x===1n)inverse=mod(u,m);
+    }
+    return {residue:residue,power:powerMod(residue,e,m),inverse:inverse};
+  }
+  var maxPrime=(1n<<64n)-1n;
+  function isPrime64(n){
+    if(n<2n)return false;
+    if(n>maxPrime)return null;
+    var small=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+    for(var i=0;i<small.length;i++)if(n%small[i]===0n)return n===small[i];
+    var d=n-1n,s=0;
+    while((d&1n)===0n){d>>=1n;s++;}
+    // This finite witness set is deterministic on 0 <= n < 2^64.
+    var witnesses=[2n,325n,9375n,28178n,450775n,9780504n,1795265022n];
+    for(var w of witnesses){
+      if(w%n===0n)continue;
+      var x=powerMod(w,d,n),pass=x===1n||x===n-1n;
+      for(var r=1;r<s&&!pass;r++){x=x*x%n;if(x===n-1n)pass=true;}
+      if(!pass)return false;
+    }
+    return true;
+  }
+  function factorize(n){
+    var max=1000000000000n, out=[];
+    if(n===0n)return {error:'zero'};
+    if(abs(n)>max)return {error:'range'};
+    // Under the explicit 10^12 bound, all trials and products d*d
+    // are safe integers; avoid a trial loop on unchecked input.
+    var k=Number(abs(n));
+    function pull(f){while(k%f===0){out.push(f);k/=f;}}
+    if(k>1){
+      pull(2);pull(3);
+      for(var d=5;d*d<=k;d+=6){pull(d);pull(d+2);}
+      if(k>1)out.push(k);
+    }
+    return {negative:n<0n,factors:out};
+  }
+  function divisors(n){
+    if(n<1n)return {error:'range'};
+    var r=factorize(n);
+    if(r.error)return r;
+    var values=[1n], i=0;
+    while(i<r.factors.length){
+      var base=BigInt(r.factors[i]), power=1n, prev=values.slice();
+      do{power*=base;prev.forEach(function(x){values.push(x*power);});i++;}
+      while(i<r.factors.length&&base===BigInt(r.factors[i]));
+    }
+    values.sort(function(a,b){return a<b?-1:a>b?1:0;});
+    var sum=values.reduce(function(s,x){return s+x;},0n);
+    return {values:values,sum:sum,properSum:sum-n};
+  }
   return {gcd:gcd,rational:rational,decimal:decimal,fraction:fraction,operate:operate,
     fractionText:fractionText,decimalText:decimalText,exactText:exactText,proportion:proportion,rounding:rounding,
-    integer:integer,matrix:matrix,eigen2:eigen2};
+    integer:integer,matrix:matrix,eigen2:eigen2,
+    modular:modular,isPrime64:isPrime64,factorize:factorize,divisors:divisors};
 });
