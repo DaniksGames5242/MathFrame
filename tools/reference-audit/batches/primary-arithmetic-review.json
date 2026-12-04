@@ -1,0 +1,331 @@
+{
+  "gms": {
+    "schet": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 20,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        }
+      ],
+      "expect": "Предметов нет. Количество: 0.*Последнего номера нет",
+      "evidence": "Count 20 then remove all objects.",
+      "checkpoints": [
+        "Количество: 20.*номер 20",
+        null
+      ]
+    },
+    "numeratsiya": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 20,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 16,
+          "index": 0
+        }
+      ],
+      "expect": "Число 16: десятков 1, единиц 6.*16 = 10 \\+ 6",
+      "evidence": "Two whole bundled tens at 20, one bundle and six loose sticks at 16.",
+      "checkpoints": [
+        "Число 20: десятков 2, единиц 0",
+        null
+      ]
+    },
+    "sravnenie-naturalnyh-chisel": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 12,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 19,
+          "index": 0
+        }
+      ],
+      "expect": "19 > 12: большему числу соответствует более высокий столбик",
+      "evidence": "Equality at 12 and a strict greater-than for 19.",
+      "checkpoints": [
+        "12 = 12: одинаковые числа",
+        null
+      ]
+    },
+    "slozhenie-naturalnyh-chisel": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 6,
+          "index": 1
+        }
+      ],
+      "expect": "12 \\+ 6 = (?:\\*\\*)?18",
+      "evidence": "Zero leaves 12 unchanged, then add 6 to give 18.",
+      "checkpoints": [
+        "12 \\+ 0 = (?:\\*\\*)?12",
+        null
+      ]
+    },
+    "peremestitelnoe-property-slozheniya": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 200,
+          "index": 0
+        }
+      ],
+      "expect": "200 \\+ 100 = 300.*100 \\+ 200 = 300",
+      "evidence": "Switch positions of 200 and 100: both sums are 300."
+    },
+    "sochetatelnoe-property-slozheniya": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 170,
+          "index": 0
+        }
+      ],
+      "expect": "\\(170\\+150\\)\\+80 = 400.*170\\+\\(150\\+80\\) = 400",
+      "evidence": "Regroup identical summands and observe 400 both ways."
+    },
+    "slozhenie-stolbikom": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 2
+        },
+        {
+          "kind": "range",
+          "value": 6,
+          "index": 3
+        }
+      ],
+      "expect": "58 \\+ 67 = 125.*8\\+7=15, перенос в десятки: 1.*12, перенос в сотни: 1",
+      "evidence": "Show and count both carries, including the formerly lost hundreds digit."
+    },
+    "vychitanie-naturalnyh-chisel": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 16,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 17,
+          "index": 1
+        }
+      ],
+      "expect": "16 − 17: нельзя убрать.*Не хватает 1",
+      "evidence": "Equal gives 0, then seven­teen cannot be removed from sixteen; input is not clamped.",
+      "checkpoints": [
+        "16 − 16 = 0",
+        null
+      ]
+    },
+    "properties-vychitaniya": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 100,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 180,
+          "index": 1
+        }
+      ],
+      "expect": "100 − 180: столько убрать нельзя.*180 − 100 = 80",
+      "evidence": "Swapping two unequal numbers does not produce the same nonnegative difference.",
+      "checkpoints": [
+        "100 − 100 = 0",
+        null
+      ]
+    },
+    "vychitanie-stolbikom": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 3
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 2
+        },
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 2
+        }
+      ],
+      "expect": "83 − 77 = 6.*единиц стало 13, десятков осталось 7.*6 \\+ 77 = 83",
+      "evidence": "Borrow from tens and verify both 83−27 and 83−77.",
+      "checkpoints": [
+        null,
+        null,
+        "83 − 27 = 56.*единиц стало 13",
+        null
+      ]
+    },
+    "umnozhenie-naturalnyh-chisel": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 1
+        }
+      ],
+      "expect": "4 × 0 = 0.*множителей равен нулю",
+      "evidence": "Zero groups give no objects."
+    },
+    "peremestitelnoe-property-umnozheniya": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 1
+        }
+      ],
+      "expect": "3 × 4 = 12.*4 × 3 = 12",
+      "evidence": "Rotated array keeps the same product."
+    },
+    "sochetatelnoe-property-umnozheniya": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 1
+        }
+      ],
+      "expect": "\\(2×5\\)×4 = 40.*2×\\(5×4\\) = 40",
+      "evidence": "Both grouping orders give 40."
+    },
+    "raspredelitelnoe-property-umnozheniya": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 2
+        }
+      ],
+      "expect": "4×\\(10\\+2\\) = 48 = 4×10 \\+ 4×2 = 40 \\+ 8 = 48",
+      "evidence": "Each addend is multiplied: 40 plus 8."
+    },
+    "tablitsa-umnozheniya": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 1
+        }
+      ],
+      "expect": "3 × 7 = 21.*3 строк и 7 столбцов",
+      "evidence": "Three rows of seven display 21 points."
+    },
+    "umnozhenie-stolbikom": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 24,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 1
+        }
+      ],
+      "expect": "24 × 43 = 24×\\(40\\+3\\).*96×10 \\+ 72 = (?:\\*\\*)?1032",
+      "evidence": "Use 40 not 10 in expansion; 96 shifted one decimal place."
+    },
+    "poryadok-deystviy-prioritet-arifmeticheskih-operatsiy": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Со скобками"
+        },
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 0
+        }
+      ],
+      "expect": "\\(5 \\+ 3\\) × 4 = 32.*сложение в скобках: 5 \\+ 3 = 8",
+      "evidence": "Adding parentheses changes 2+3×4=14 to 20, then 5+3 in parentheses is done first.",
+      "checkpoints": [
+        "\\(2 \\+ 3\\) × 4 = 20",
+        null
+      ]
+    }
+  }
+}

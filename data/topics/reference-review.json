@@ -68,8 +68,8 @@
   "interactions": {
     "slozhenie-naturalnyh-chisel": {
       "gms": {
-        "sha256": "c6ddd68d5495f4c94039da036f480c648ec2600f72ccc9fb52c48b1739ffc41a",
-        "evidence": "В справочнике Chromium старый ползунок изменил сумму 300 → 330."
+        "sha256": "5e67d96140b13d6b8b39721071d504f991a0d09105ef44d13d7b3ee65e57e702",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Zero leaves 12 unchanged, then add 6 to give 18."
       }
     },
     "vpisannyy-angle": {
@@ -2710,6 +2710,102 @@
       "gms": {
         "sha256": "daae3b87fbe7391c1654412483988bcb7295503980c17fa68e130842634f8204",
         "evidence": "Chromium desktop and mobile, actual reference viewer: Вспомогательные корни −1 и 6; по условию t ≥ 0 обратно подставляется только 6, откуда x=±√6."
+      }
+    },
+    "schet": {
+      "gms": {
+        "sha256": "cba2bfde092e7dfdda38b155332adaed7de95a6b835de153eeb294ee24dad7e2",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Count 20 then remove all objects."
+      }
+    },
+    "numeratsiya": {
+      "gms": {
+        "sha256": "426f1ac8ba302ab4cec9af9be05df6d04460950b76723b0987cb1af64a400995",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Two whole bundled tens at 20, one bundle and six loose sticks at 16."
+      }
+    },
+    "sravnenie-naturalnyh-chisel": {
+      "gms": {
+        "sha256": "82f59fe4cd0e5df0cfe0c95b598ca59cebcca7025572eea7bebd474df425f609",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Equality at 12 and a strict greater-than for 19."
+      }
+    },
+    "peremestitelnoe-property-slozheniya": {
+      "gms": {
+        "sha256": "3b0295a72a5001edd67fc370aeded74a64a5c70ec054c8687885f0a949cb16d3",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Switch positions of 200 and 100: both sums are 300."
+      }
+    },
+    "sochetatelnoe-property-slozheniya": {
+      "gms": {
+        "sha256": "b81e1ce020dffa8623a6577ae0dfe13a1a5b43a344036b4d31dc68a12ff4d410",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Regroup identical summands and observe 400 both ways."
+      }
+    },
+    "slozhenie-stolbikom": {
+      "gms": {
+        "sha256": "445943d355190d52cd9c1e9d1f071b70e860901ac92b2ac63f1cd7c03f321fca",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Show and count both carries, including the formerly lost hundreds digit."
+      }
+    },
+    "vychitanie-naturalnyh-chisel": {
+      "gms": {
+        "sha256": "c3cad6ce8e889020d23158b7a89c64dedb74034aa47ce2eec9226d68c0e25d05",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Equal gives 0, then seven­teen cannot be removed from sixteen; input is not clamped."
+      }
+    },
+    "properties-vychitaniya": {
+      "gms": {
+        "sha256": "16f684b1b8f925b34bf674e902fce6f8bfe3f014d7f0838715dc260198832dfd",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Swapping two unequal numbers does not produce the same nonnegative difference."
+      }
+    },
+    "vychitanie-stolbikom": {
+      "gms": {
+        "sha256": "2f09781883f6a1b756f9974e581dcb3978426ceafc177f3a0dea336b1bcd8755",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Borrow from tens and verify both 83−27 and 83−77."
+      }
+    },
+    "umnozhenie-naturalnyh-chisel": {
+      "gms": {
+        "sha256": "4a41fdd05d24130536c9f0674ffa5e596a0ffb4fb1979e43eac3f61eeed72fdf",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Zero groups give no objects."
+      }
+    },
+    "peremestitelnoe-property-umnozheniya": {
+      "gms": {
+        "sha256": "36116bdb3422fcfd8becae8d3f3df2e6dd68cf82aeeaab7d8c0c2b527add878a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Rotated array keeps the same product."
+      }
+    },
+    "sochetatelnoe-property-umnozheniya": {
+      "gms": {
+        "sha256": "b65aea7e0ebe614bf9a1cba56789fb2f45f124bcc3b2db4094345af2fdac0375",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Both grouping orders give 40."
+      }
+    },
+    "raspredelitelnoe-property-umnozheniya": {
+      "gms": {
+        "sha256": "f199d2b308c355d06248cb79ec122dddb9162f73229f22a3124aec61d3913416",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Each addend is multiplied: 40 plus 8."
+      }
+    },
+    "tablitsa-umnozheniya": {
+      "gms": {
+        "sha256": "ef2d98137119a85f49be61f150cb0980c94a32035bc1250ab34340e643b1d770",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Three rows of seven display 21 points."
+      }
+    },
+    "umnozhenie-stolbikom": {
+      "gms": {
+        "sha256": "c2fa4f096e5bdacc7a219240f3065f3f45efc11c13660def5d59977a835c9e5e",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Use 40 not 10 in expansion; 96 shifted one decimal place."
+      }
+    },
+    "poryadok-deystviy-prioritet-arifmeticheskih-operatsiy": {
+      "gms": {
+        "sha256": "e99e1e268e6d4ff5e881720d370510c6ec7d9b253cb8f5b9d296d198b02081aa",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Adding parentheses changes 2+3×4=14 to 20, then 5+3 in parentheses is done first."
       }
     }
   }

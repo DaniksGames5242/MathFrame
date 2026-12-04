@@ -16,6 +16,6 @@ Update {
   float s1 = (a + b) + c;
   float s2 = a + (b + c);
   g = newGraph(); bar("a", -3, s1, "#3b82f6"); bar("b", 0, s2, "#f59e0b"); bar("c", 3, s1, "#22c55e");
-  info = "(" + format(a, 0) + "+" + format(b, 0) + ")+80 = " + format(s1, 0) + " и " + format(a, 0) + "(+" + format(b, 0) + "+80) = " + format(s2, 0) + " — **одинаково**.";
+  info = "(" + format(a, 0) + "+" + format(b, 0) + ")+80 = " + format(s1, 0) + " и " + format(a, 0) + "+(" + format(b, 0) + "+80) = " + format(s2, 0) + " — **одинаково**.";
 }
 ]
