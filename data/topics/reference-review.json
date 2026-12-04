@@ -1295,6 +1295,258 @@
         "sha256": "810c9edc14a44d9262bd65f231006796e3afdff049e8cbb4a5429c12464bd525",
         "evidence": "Chromium desktop and mobile: take B near (2,2); midpoint with A=(−4,−2) becomes approximately (−1,0)"
       }
+    },
+    "odnochlen": {
+      "gms": {
+        "sha256": "87c3a9e28f6917c9afc76e7b3319ca409a36f5615795ba6a6c67c9bfb0539568",
+        "evidence": "Chromium desktop and mobile: Сцена меняет выражение на −2x²; при x=2 его значение −8."
+      }
+    },
+    "standartnyy-vid-odnochlena": {
+      "gms": {
+        "sha256": "c6070233e634ea08e0f8d1caa1d005cd0d1bb1b4808c73eaa5f3c2376d69ce4b",
+        "evidence": "Chromium desktop and mobile: zero coefficient remains zero; standard form is the zero monomial"
+      }
+    },
+    "slozhenie-podobnyh-odnochlenov": {
+      "gms": {
+        "sha256": "982ba8ac9e8ce44ecb7bb7457dbbeb07e291a9d2d4c068f53e0d0ff00e3ee60c",
+        "evidence": "Chromium desktop and mobile: Модель оставляет третий член отдельно и показывает −2x²y + 4xy² вместо объединения всех членов."
+      }
+    },
+    "umnozhenie-odnochlenov": {
+      "gms": {
+        "sha256": "0e70bd5693bfeecaf56892637c0f49551884c21ecae3b252574c5a3194e574ca",
+        "evidence": "Chromium desktop and mobile: Сцена показывает (2x²)·(3x²)=6x⁴, показатели 2+2=4, при x=2 результат 96."
+      }
+    },
+    "vozvedenie-odnochlena-v-power": {
+      "gms": {
+        "sha256": "382bd2c8479108bf0ee09874e14f9b1fd061540375ea23eeed2df033101c028e",
+        "evidence": "Chromium desktop and mobile: Коэффициент возведён в квадрат и даёт 4, показатель 2×2=4; при x=2 значение 64."
+      }
+    },
+    "polynomial": {
+      "gms": {
+        "sha256": "f35ecba42a343b40ef7f3717c5151e28fb8f05f9153727c3fdad0d7e9ef13145",
+        "evidence": "Chromium desktop and mobile: remove the quadratic coefficient; remaining nonzero x term makes the degree 1"
+      }
+    },
+    "standartnyy-vid-mnogochlena": {
+      "gms": {
+        "sha256": "b4ffd1b0d54672d9ee148b3ebf753a292622b5a9209c09f8884ee940fe35b9b6",
+        "evidence": "Chromium desktop and mobile: set second quadratic coefficient to −3; zero quadratic term is omitted"
+      }
+    },
+    "vychitanie-mnogochlenov": {
+      "gms": {
+        "sha256": "1eedd37f5b4f4ef73ab5cf661704ad810636548a75971965a14758efa9df4370",
+        "evidence": "Chromium desktop and mobile: Зелёный график показывает разность x²−7x: коэффициенты 2−1=1 и −3−4=−7."
+      }
+    },
+    "umnozhenie-mnogochlenov": {
+      "gms": {
+        "sha256": "b7365793d87123078cb1b7a4574024c3aee7faeccb706805fc2e6fb1cc920446",
+        "evidence": "Chromium desktop and mobile: Получается 2x²+3x−2: 2·1, 2·2−1·1, −1·2."
+      }
+    },
+    "square-summy": {
+      "gms": {
+        "sha256": "c07b5f0e259557025c34ad5bfe5b81c90d2cd01503a210f82ffb1715666dd901",
+        "evidence": "Chromium desktop and mobile: Подпись показывает a²=4, 2ab=8, b²=4; сумма 16."
+      }
+    },
+    "square-raznosti": {
+      "gms": {
+        "sha256": "837e1c61d0d576f24b49e8ca582644a1cca35cf93a3dd196b30caeeaf4e646f9",
+        "evidence": "Chromium desktop and mobile: В подписи обе части совпадают: (3−1)²=4,00 и 9−6+1=4,00."
+      }
+    },
+    "raznost-kvadratov": {
+      "gms": {
+        "sha256": "a2a1cc157b6c30b1d6e0bd6c1a08bbad1fbce6cdc79f75a6f4e89563c49caaeb",
+        "evidence": "Chromium desktop and mobile: Подпись показывает a²=9, b²=4 и разность 5; вручную (3−2)(3+2)=5."
+      }
+    },
+    "vynesenie-obschego-mnozhitelya-za-skobki": {
+      "gms": {
+        "sha256": "53783e2ab6d934885019877ac46189f695cb490648f4811ef0f3c8f0a4e5ec9a",
+        "evidence": "Chromium desktop and mobile: set k=0, zero middle term omitted and 3x² factors as 3x times x"
+      }
+    },
+    "sposob-gruppirovki": {
+      "gms": {
+        "sha256": "f6e32a8a855f4a5c7a8700bb15b89ee3ff167e4191be27d4a3420018d1299a0b",
+        "evidence": "Chromium desktop and mobile: Подпись: группы a(x+y) и b(x+y), затем (a+b)(x+y); в этом состоянии (4+3)(3+2)=35."
+      }
+    },
+    "properties-power-s-naturalnym-pokazatelem": {
+      "gms": {
+        "sha256": "c87c7d70726a99f7f18fab53480f4773da32795f08d466ef9ba005e14a39da8b",
+        "evidence": "Chromium desktop and mobile: Левая часть 2¹·2³ и правая 2⁴ дают 16,00; подпись указывает итоговый показатель 4."
+      }
+    },
+    "power-s-tselym-pokazatelem": {
+      "gms": {
+        "sha256": "73252830955784c4c419193c6e639b3db068862f900acdcb85252132f9a4ce0e",
+        "evidence": "Chromium desktop and mobile: При n=−3 значение 0,1250, при n=0 равно 1,000. Сцена ограничена положительным ненулевым основанием."
+      }
+    },
+    "elementy-i-perimeter": {
+      "gms": {
+        "sha256": "b8c1f585e6bc0afd641c38cb2afaa880816a4c38e799f54ef60d17bda45c2e7a",
+        "evidence": "Chromium desktop and mobile: перетащили C, связи между сторонами и противоположными вершинами сохранились"
+      }
+    },
+    "perimeter": {
+      "gms": {
+        "sha256": "88bc79ad9fe3d327c9dfe1c2f71eaa66239ca363d3090a2b743ecbdf3e7f9752",
+        "evidence": "Chromium desktop and mobile: подняли вершину на единицу и проверили рост суммы трёх сторон"
+      }
+    },
+    "equality-treugolnikov": {
+      "gms": {
+        "sha256": "a846e12e89c7bdfe93660d18dd87be8b8a65b9eb1418a9a8b5ab50dae7b00439",
+        "evidence": "Chromium desktop and mobile: включили отражение и проверили формулировку движения и соответствие всех сторон"
+      }
+    },
+    "similarity-treugolnikov": {
+      "gms": {
+        "sha256": "5a9e23862431d9380b90c72afd275ee84994fc62bad026f069feb5495fe9592d",
+        "evidence": "Chromium desktop and mobile: set scaling factor to 1.4 within the displayed bounds; area ratio is 1.96"
+      }
+    },
+    "vtoroy-priznak-2": {
+      "gms": {
+        "sha256": "071a39619acdfc1f45b3e796c02ba00fc848f95acb489f37bd86cdccceec3edb",
+        "evidence": "Chromium desktop and mobile: изменили масштаб до 1,7 и сопоставили длину третьей стороны с расчётом"
+      }
+    },
+    "tretiy-priznak-2": {
+      "gms": {
+        "sha256": "43f1dd058c86d62d913f8d8e0c7314054d3febe8856162c5883d14dfdee0fc9b",
+        "evidence": "Chromium desktop and mobile: уменьшили копию и проверили три отношения сторон"
+      }
+    },
+    "ravnobedrennyy": {
+      "gms": {
+        "sha256": "aa27e6065b9526bc4a9ab78e7cf78523abf9bed8b1006227e42759c5b9b45fb3",
+        "evidence": "Chromium desktop and mobile: удлинили основание и проверили сохранение двух равных сторон и углов"
+      }
+    },
+    "angles-pri-osnovanii": {
+      "gms": {
+        "sha256": "4b2cef49b9b9e9349ce7ab220319bd3fcaf3cd36c78ab75b610afb75fe7d177c",
+        "evidence": "Chromium desktop and mobile: изменили основание и проверили равенство двух отображаемых углов"
+      }
+    },
+    "median-k-osnovaniyu": {
+      "gms": {
+        "sha256": "fc5ec756272c99a4b719b819068ccb11e7bb9581a1aba5bbe5d7042c1600e817",
+        "evidence": "Chromium desktop and mobile: удлинили основание и проверили совпадение медианы, высоты и биссектрисы"
+      }
+    },
+    "priznaki": {
+      "gms": {
+        "sha256": "6d30ae201a763d6171204211104ba4449c0b3b986098dfcaba2f99500941877a",
+        "evidence": "Chromium desktop and mobile: сменили вкладки и увидели, как отсутствие совпадения отражено в модели"
+      }
+    },
+    "ravnostoronniy": {
+      "gms": {
+        "sha256": "34f90e34a3e1e44dfc9e3e46a417132300066dca6c597d2622e59aab1e46caa0",
+        "evidence": "Chromium desktop and mobile: переключили модель на центр и проверили отношение радиусов"
+      }
+    },
+    "sootnoshenie-mezhdu-storonami-i-uglami": {
+      "gms": {
+        "sha256": "b28008b5693a023aa6ff6b9b05e5f7273bd399693f5853166c541748dd7fd367",
+        "evidence": "Chromium desktop and mobile: перетащили C и проверили пары стороны с противоположными углами"
+      }
+    },
+    "proportsionalnye-otrezki-v-pryamougolnom-treugolnike": {
+      "gms": {
+        "sha256": "8b2e29d5ddd5bb2c08f2d98886c259679f89b68682aa63c68f8b9936529c833a",
+        "evidence": "Chromium desktop and mobile: сместили вершину C по полуокружности и сравнили два произведения с квадратами"
+      }
+    },
+    "obobschennaya-theorem-o-proportsionalnyh-otrezkah": {
+      "gms": {
+        "sha256": "e9516718dbc3961df092af0e9b5864dd673d19488437bdc1516f8579e3886091",
+        "evidence": "Chromium desktop and mobile: place middle parallel line halfway between outer ones, checking the same 1:1 interval ratio on both rays"
+      }
+    },
+    "delitel": {
+      "gms": {
+        "sha256": "994e1c93425c6ea034e0e0b3edcf778a6079e1f9af4d13012d8bf45045c9b5d0",
+        "evidence": "Chromium desktop and mobile: data/examples/delitel.gms, блок Update и вывод info."
+      }
+    },
+    "kratnoe": {
+      "gms": {
+        "sha256": "5949c2edda7ecad615d6414265cb7cbc540bc414af86a2a415eff672ac288700",
+        "evidence": "Chromium desktop and mobile: data/examples/kratnoe.gms, блок Update и вывод info."
+      }
+    },
+    "priznak-delimosti-na-2": {
+      "gms": {
+        "sha256": "0fc2f9ad55e58ba7ca12ded6cb610b774b980310c910d1e08b448f867c3a83e8",
+        "evidence": "Chromium desktop and mobile: data/examples/priznak-delimosti-na-2.gms, блок Update и вывод info."
+      }
+    },
+    "priznak-delimosti-na-3": {
+      "gms": {
+        "sha256": "cb9596ee4938bd7a89201bef8a1205be9058600d6ef10495bbcdf90df3571ee3",
+        "evidence": "Chromium desktop and mobile: data/examples/priznak-delimosti-na-3.gms, блок Update и вывод info."
+      }
+    },
+    "priznak-delimosti-na-4": {
+      "gms": {
+        "sha256": "c52550f469286adf4a86f0f53e5518b86d119c87bf10353f236ddc59581e3717",
+        "evidence": "Chromium desktop and mobile: data/examples/priznak-delimosti-na-4.gms, блок Update и вывод info."
+      }
+    },
+    "priznak-delimosti-na-5": {
+      "gms": {
+        "sha256": "284452437ed046fdacb889050e5d738c89231a2123730a5e0f035de89f035526",
+        "evidence": "Chromium desktop and mobile: data/examples/priznak-delimosti-na-5.gms, блок Update и вывод info."
+      }
+    },
+    "priznak-delimosti-na-6": {
+      "gms": {
+        "sha256": "b42f8b69d8f76161d6b531f129eff09b5a53082a690421c29301b0cd6c9b5019",
+        "evidence": "Chromium desktop and mobile: data/examples/priznak-delimosti-na-6.gms, блок Update и вывод info."
+      }
+    },
+    "priznak-delimosti-na-9": {
+      "gms": {
+        "sha256": "d3636b11624becc47960c92a6bbc7a57f53186137d9369975d30576759fd2a2d",
+        "evidence": "Chromium desktop and mobile: data/examples/priznak-delimosti-na-9.gms, блок Update и вывод info."
+      }
+    },
+    "priznak-delimosti-na-10": {
+      "gms": {
+        "sha256": "0308939d5374c37abfb395dcc9bbf8517c836693be5a598c9c9fc9e516056517",
+        "evidence": "Chromium desktop and mobile: data/examples/priznak-delimosti-na-10.gms, блок Update и вывод info."
+      }
+    },
+    "sostavnoe-number": {
+      "gms": {
+        "sha256": "dedfc25cb4142216b44b624b4e84f058b7e4a243acdef4dfaf66a4f0db020251",
+        "evidence": "Chromium desktop and mobile: data/examples/sostavnoe-number.gms, блок Update и вывод info."
+      }
+    },
+    "naibolshiy-obschiy-delitel-nod": {
+      "gms": {
+        "sha256": "223623a9daaf2079a823aed94dadccb5b5174e08d3038a42e695714bd6cf6850",
+        "evidence": "Chromium desktop and mobile: data/examples/naibolshiy-obschiy-delitel-nod.gms, блок Update и вывод info."
+      }
+    },
+    "naimenshee-obschee-kratnoe-nok": {
+      "gms": {
+        "sha256": "d17af7da3bfc51de095ad7904ab1ed009112e870568050bd460226a1f5d88cee",
+        "evidence": "Chromium desktop and mobile: data/examples/naimenshee-obschee-kratnoe-nok.gms, блок Update и вывод info."
+      }
     }
   }
 }

@@ -1,0 +1,219 @@
+{
+  "gms": {
+    "elementy-i-perimeter": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            0,
+            4
+          ],
+          "to": [
+            2,
+            3
+          ]
+        }
+      ],
+      "expect": "AB лежит против вершины C.*BC — против A.*CA",
+      "evidence": "перетащили C, связи между сторонами и противоположными вершинами сохранились"
+    },
+    "perimeter": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            1,
+            3
+          ],
+          "to": [
+            1,
+            4
+          ]
+        }
+      ],
+      "expect": "AB\\s*=\\s*8[.,]0.*P\\s*=\\s*AB\\s*\\+\\s*BC\\s*\\+\\s*CA\\s*=\\s*24[.,][12]",
+      "evidence": "подняли вершину на единицу и проверили рост суммы трёх сторон"
+    },
+    "equality-treugolnikov": {
+      "actions": [
+        {
+          "kind": "select",
+          "label": "с отражением"
+        }
+      ],
+      "expect": "отражением, поворотом и переносом.*AB = A'B'.*BC = B'C'.*CA = C'A'",
+      "evidence": "включили отражение и проверили формулировку движения и соответствие всех сторон"
+    },
+    "similarity-treugolnikov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1.4
+        }
+      ],
+      "expect": "коэффициентом k = 1[.,]40.*Отношение площадей равно k² ≈ 1[.,]96",
+      "evidence": "set scaling factor to 1.4 within the displayed bounds; area ratio is 1.96"
+    },
+    "vtoroy-priznak-2": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 1.7,
+          "index": 0
+        }
+      ],
+      "expect": "одному и тому же k = 1[.,]70.*B₂C₂ = ([\\d.,]+) ≈ k·BC = \\1",
+      "evidence": "изменили масштаб до 1,7 и сопоставили длину третьей стороны с расчётом"
+    },
+    "tretiy-priznak-2": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.8,
+          "index": 0
+        }
+      ],
+      "expect": "AB₂/AB = AC₂/AC = B₂C₂/BC = 0[.,]80",
+      "evidence": "уменьшили копию и проверили три отношения сторон"
+    },
+    "ravnobedrennyy": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            12
+          ],
+          "from": [
+            -4,
+            -2
+          ],
+          "to": [
+            -5,
+            -2
+          ]
+        }
+      ],
+      "expect": "AB = CA = [\\d.,]+.*∠B = ∠C",
+      "evidence": "удлинили основание и проверили сохранение двух равных сторон и углов"
+    },
+    "angles-pri-osnovanii": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            12
+          ],
+          "from": [
+            -4,
+            -2
+          ],
+          "to": [
+            -5,
+            -2
+          ]
+        }
+      ],
+      "expect": "Углы при основании равны.*∠B = ∠C = [\\d.,]+°.*AB = CA",
+      "evidence": "изменили основание и проверили равенство двух отображаемых углов"
+    },
+    "median-k-osnovaniyu": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            12
+          ],
+          "from": [
+            -4,
+            -2
+          ],
+          "to": [
+            -5,
+            -2
+          ]
+        }
+      ],
+      "expect": "совпадает с высотой и биссектрисой.*AMB = 90°, BM = MC",
+      "evidence": "удлинили основание и проверили совпадение медианы, высоты и биссектрисы"
+    },
+    "priznaki": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Высота и медиана"
+        },
+        {
+          "kind": "button",
+          "label": "Биссектриса и высота"
+        }
+      ],
+      "expect": "Биссектриса AD и высота AH не совпадают.*Стороны различны",
+      "evidence": "сменили вкладки и увидели, как отсутствие совпадения отражено в модели"
+    },
+    "ravnostoronniy": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Центр и окружности"
+        }
+      ],
+      "expect": "центр описанной и вписанной окружностей.*R = 2r",
+      "evidence": "переключили модель на центр и проверили отношение радиусов"
+    },
+    "sootnoshenie-mezhdu-storonami-i-uglami": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            2,
+            3
+          ],
+          "to": [
+            0,
+            3
+          ]
+        }
+      ],
+      "expect": "BC = [\\d.,]+ против A = [\\d.,]+°.*CA = [\\d.,]+ против B = [\\d.,]+°.*AB = 9[.,]0 против C",
+      "evidence": "перетащили C и проверили пары стороны с противоположными углами"
+    },
+    "proportsionalnye-otrezki-v-pryamougolnom-treugolnike": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 1.4,
+          "index": 0
+        }
+      ],
+      "expect": "CA² = ([\\d.,]+) ≈ AB·AH = \\1.*CH² = ([\\d.,]+) ≈ AH·HB = \\2",
+      "evidence": "сместили вершину C по полуокружности и сравнили два произведения с квадратами"
+    },
+    "obobschennaya-theorem-o-proportsionalnyh-otrezkah": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.55
+        }
+      ],
+      "expect": "1[.,]00",
+      "evidence": "place middle parallel line halfway between outer ones, checking the same 1:1 interval ratio on both rays"
+    }
+  }
+}

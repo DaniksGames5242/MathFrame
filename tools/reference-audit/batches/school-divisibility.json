@@ -1,0 +1,212 @@
+{
+  "gms": {
+    "delitel": {
+      "actions": [
+        {
+          "values": {
+            "N": 18,
+            "d": 6
+          },
+          "expect": "N = d × 3"
+        },
+        {
+          "values": {
+            "d": 7
+          },
+          "expect": "остаток 4"
+        }
+      ],
+      "evidence": "data/examples/delitel.gms, блок Update и вывод info."
+    },
+    "kratnoe": {
+      "actions": [
+        {
+          "values": {
+            "b": 4,
+            "k": 3
+          },
+          "expect": "b = 4 (оранжевый отрезок), k = 3 ⇒ a = 4 × 3 = 12"
+        },
+        {
+          "values": {
+            "k": 5
+          },
+          "expect": "b = 4 (оранжевый отрезок), k = 5 ⇒ a = 4 × 5 = 20"
+        }
+      ],
+      "evidence": "data/examples/kratnoe.gms, блок Update и вывод info."
+    },
+    "priznak-delimosti-na-2": {
+      "actions": [
+        {
+          "values": {
+            "N": 138
+          },
+          "expect": "последняя цифра 8 — N делится на 2"
+        },
+        {
+          "values": {
+            "N": 139
+          },
+          "expect": "последняя цифра 9 — N не делится на 2"
+        }
+      ],
+      "evidence": "data/examples/priznak-delimosti-na-2.gms, блок Update и вывод info."
+    },
+    "priznak-delimosti-na-3": {
+      "actions": [
+        {
+          "values": {
+            "N": 123
+          },
+          "expect": "сумма цифр = 6 — N делится на 3"
+        },
+        {
+          "values": {
+            "N": 124
+          },
+          "expect": "сумма цифр = 7 — N не делится на 3"
+        }
+      ],
+      "evidence": "data/examples/priznak-delimosti-na-3.gms, блок Update и вывод info."
+    },
+    "priznak-delimosti-na-4": {
+      "actions": [
+        {
+          "values": {
+            "N": 132
+          },
+          "expect": "последние две цифры = 32 — N делится на 4"
+        },
+        {
+          "values": {
+            "N": 134
+          },
+          "expect": "последние две цифры = 34 — N не делится на 4"
+        }
+      ],
+      "evidence": "data/examples/priznak-delimosti-na-4.gms, блок Update и вывод info."
+    },
+    "priznak-delimosti-na-5": {
+      "actions": [
+        {
+          "values": {
+            "N": 115
+          },
+          "expect": "последняя цифра 5 — N делится на 5"
+        },
+        {
+          "values": {
+            "N": 116
+          },
+          "expect": "последняя цифра 6 — N не делится на 5"
+        }
+      ],
+      "evidence": "data/examples/priznak-delimosti-na-5.gms, блок Update и вывод info."
+    },
+    "priznak-delimosti-na-6": {
+      "actions": [
+        {
+          "values": {
+            "N": 42
+          },
+          "expect": "на 2 — да, на 3 — да ⇒ N делится на 6"
+        },
+        {
+          "values": {
+            "N": 45
+          },
+          "expect": "на 2 — нет, на 3 — да ⇒ N не делится на 6"
+        }
+      ],
+      "evidence": "data/examples/priznak-delimosti-na-6.gms, блок Update и вывод info."
+    },
+    "priznak-delimosti-na-9": {
+      "actions": [
+        {
+          "values": {
+            "N": 126
+          },
+          "expect": "сумма цифр = 9 — N делится на 9"
+        },
+        {
+          "values": {
+            "N": 123
+          },
+          "expect": "сумма цифр = 6 — N не делится на 9"
+        }
+      ],
+      "evidence": "data/examples/priznak-delimosti-na-9.gms, блок Update и вывод info."
+    },
+    "priznak-delimosti-na-10": {
+      "actions": [
+        {
+          "values": {
+            "N": 150
+          },
+          "expect": "последняя цифра 0 — N делится на 10"
+        },
+        {
+          "values": {
+            "N": 155
+          },
+          "expect": "последняя цифра 5 — N не делится на 10"
+        }
+      ],
+      "evidence": "data/examples/priznak-delimosti-na-10.gms, блок Update и вывод info."
+    },
+    "sostavnoe-number": {
+      "actions": [
+        {
+          "values": {
+            "N": 21
+          },
+          "expect": "N = 3 × 7"
+        },
+        {
+          "values": {
+            "N": 23
+          },
+          "expect": "N = 23 не составное"
+        }
+      ],
+      "evidence": "data/examples/sostavnoe-number.gms, блок Update и вывод info."
+    },
+    "naibolshiy-obschiy-delitel-nod": {
+      "actions": [
+        {
+          "values": {
+            "a": 18,
+            "b": 24
+          },
+          "expect": "a = 18 и b = 24 равен 6"
+        },
+        {
+          "values": {
+            "a": 16
+          },
+          "expect": "a = 16 и b = 24 равен 8"
+        }
+      ],
+      "evidence": "data/examples/naibolshiy-obschiy-delitel-nod.gms, блок Update и вывод info."
+    },
+    "naimenshee-obschee-kratnoe-nok": {
+      "actions": [
+        {
+          "values": {
+            "a": 4,
+            "b": 6
+          },
+          "expect": "a = 4 и b = 6 равно 12"
+        },
+        {
+          "values": {
+            "a": 5
+          },
+          "expect": "a = 5 и b = 6 равно 30"
+        }
+      ],
+      "evidence": "data/examples/naimenshee-obschee-kratnoe-nok.gms, блок Update и вывод info."
+    }
+  }
+}

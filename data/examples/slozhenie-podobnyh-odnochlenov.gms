@@ -16,7 +16,7 @@ draw Text { name = "t3"; pos = (-7.6, 1); text = mono(c3, p3); size = 1.2; align
 draw Text { name = "r1"; pos = (-7.6, -1.6); text = "= " + res1; size = 1.2; align = left }
 
 new UI { name = "sP"; type = select; label = "буквенная часть"; variable = part; options = ("x", "ab", "x²y"); labels = ("x", "ab", "x²y"); default = "x²y" }
-new UI { name = "sS"; type = select; label = "третий одночлен"; variable = sim; options = ("sim", "non"); labels = ("подобен первым двум", "не подобен"); default = "sim" }
+new UI { name = "sStyle"; type = select; label = "третий одночлен"; variable = sim; options = ("sim", "non"); labels = ("подобен первым двум", "не подобен"); default = "sim" }
 new UI { name = "s1"; type = slider; label = "c₁"; variable = c1; min = -9; max = 9; step = 1; default = 3 }
 new UI { name = "s2"; type = slider; label = "c₂"; variable = c2; min = -9; max = 9; step = 1; default = -5 }
 new UI { name = "s3"; type = slider; label = "c₃"; variable = c3; min = -9; max = 9; step = 1; default = 4 }
@@ -25,7 +25,7 @@ new UI { name = "s3"; type = slider; label = "c₃"; variable = c3; min = -9; ma
 string part = "x²y"; string sim = "sim"; string p3 = "x²y";
 float c1 = 3; float c2 = -5; float c3 = 4;
 float cnt = 0; float key = -1; float sS = 0;
-string res1 = ""; string string info = "";
+string res1 = ""; string info = "";
 
 Function num(q) { if (q < 0) { return "−" + format(-q, 0); } return format(q, 0); }
 Function mono(q, p) { if (q == 0) { return "0"; } if (q == 1) { return p; } if (q == -1) { return "−" + p; } return num(q) + p; }

@@ -1,0 +1,185 @@
+{
+  "gms": {
+    "odnochlen": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "значение равно [−-]8",
+      "evidence": "Сцена меняет выражение на −2x²; при x=2 его значение −8."
+    },
+    "standartnyy-vid-odnochlena": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "нулевой одночлен.*значение.*0",
+      "evidence": "zero coefficient remains zero; standard form is the zero monomial"
+    },
+    "slozhenie-podobnyh-odnochlenov": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 1,
+          "label": "не подобен"
+        }
+      ],
+      "expect": "неподобные одночлены.*[−-]2x²y.*4xy²",
+      "evidence": "Модель оставляет третий член отдельно и показывает −2x²y + 4xy² вместо объединения всех членов."
+    },
+    "umnozhenie-odnochlenov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "6x⁴.*равно 96",
+      "evidence": "Сцена показывает (2x²)·(3x²)=6x⁴, показатели 2+2=4, при x=2 результат 96."
+    },
+    "vozvedenie-odnochlena-v-power": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "получая 4.*2 × 2 = 4.*равно 64",
+      "evidence": "Коэффициент возведён в квадрат и даёт 4, показатель 2×2=4; при x=2 значение 64."
+    },
+    "polynomial": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "старший ненулевой член имеет степень 1",
+      "evidence": "remove the quadratic coefficient; remaining nonzero x term makes the degree 1"
+    },
+    "standartnyy-vid-mnogochlena": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -3
+        }
+      ],
+      "expect": "Стандартный вид: y = 2[.,]0x",
+      "evidence": "set second quadratic coefficient to −3; zero quadratic term is omitted"
+    },
+    "vychitanie-mnogochlenov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        }
+      ],
+      "expect": "разность.*1[,.]0x².*[−-]\\s*7[,.]0x",
+      "evidence": "Зелёный график показывает разность x²−7x: коэффициенты 2−1=1 и −3−4=−7."
+    },
+    "umnozhenie-mnogochlenov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 2
+        }
+      ],
+      "expect": "2[,.]0x².*3[,.]0x.*[−-]\\s*2[,.]0",
+      "evidence": "Получается 2x²+3x−2: 2·1, 2·2−1·1, −1·2."
+    },
+    "square-summy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "2ab\\s*=\\s*8[,.]0.*сумма\\s*=\\s*16[,.]0",
+      "evidence": "Подпись показывает a²=4, 2ab=8, b²=4; сумма 16."
+    },
+    "square-raznosti": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "\\(a\\s*[−-]\\s*b\\)²\\s*=\\s*4[,.]00.*4[,.]00",
+      "evidence": "В подписи обе части совпадают: (3−1)²=4,00 и 9−6+1=4,00."
+    },
+    "raznost-kvadratov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "a²\\s*=\\s*9[,.]0.*b²\\s*=\\s*4[,.]0.*разность\\s*=\\s*5[,.]0",
+      "evidence": "Подпись показывает a²=9, b²=4 и разность 5; вручную (3−2)(3+2)=5."
+    },
+    "vynesenie-obschego-mnozhitelya-za-skobki": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "3x² = 3x·x",
+      "evidence": "set k=0, zero middle term omitted and 3x² factors as 3x times x"
+    },
+    "sposob-gruppirovki": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "при a\\s*=\\s*4.*\\(a\\s*\\+\\s*b\\)\\(x\\s*\\+\\s*y\\)",
+      "evidence": "Подпись: группы a(x+y) и b(x+y), затем (a+b)(x+y); в этом состоянии (4+3)(3+2)=35."
+    },
+    "properties-power-s-naturalnym-pokazatelem": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "16[,.]00.*a в степени 4.*16[,.]00",
+      "evidence": "Левая часть 2¹·2³ и правая 2⁴ дают 16,00; подпись указывает итоговый показатель 4."
+    },
+    "power-s-tselym-pokazatelem": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -3
+        }
+      ],
+      "expect": "значение\\s*=\\s*0[,.]1250",
+      "evidence": "При n=−3 значение 0,1250, при n=0 равно 1,000. Сцена ограничена положительным ненулевым основанием."
+    }
+  }
+}
