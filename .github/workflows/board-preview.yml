@@ -54,7 +54,8 @@ jobs:
           retention-days: 7
 
   android:
-    runs-on: ubuntu-latest
+    # Hosted Ubuntu 24.04 already includes Android platform 34 and build-tools.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -66,8 +67,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Verify the runner Android SDK
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK is not available}}"
+          test -r "$sdk/platforms/android-34/android.jar"
+          test -x "$sdk/build-tools/34.0.0/aapt2"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
