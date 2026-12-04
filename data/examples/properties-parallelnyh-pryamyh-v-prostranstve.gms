@@ -57,7 +57,10 @@ Start {
   pmx = M.pos.x; pmy = M.pos.y; pmz = M.pos.z; pnx = N.pos.x; pny = N.pos.y; pnz = N.pos.z;
 }
 
+float sampleScene = 0;
+new UI { type = button; label = "Три параллельные прямые"; action = "sampleScene = 1" }
 Update {
+  if (sampleScene == 1) { A.pos.x = -3; A.pos.y = 0; A.pos.z = 0; B.pos.x = 3; B.pos.y = 0; B.pos.z = 0; M.pos.x = 0; M.pos.y = 2; M.pos.z = 0; N.pos.x = 0; N.pos.y = 0; N.pos.z = 3; sampleScene = 0; }
   // Точки не выходят за поле (движок в 3D их не удерживает): лишнее срезается по осям.
   if (abs(A.pos.x) > 4.3 || abs(A.pos.y) > 4.3 || abs(A.pos.z) > 4.3) { A.pos.x = cl4(A.pos.x); A.pos.y = cl4(A.pos.y); A.pos.z = cl4(A.pos.z); }
   if (abs(B.pos.x) > 4.3 || abs(B.pos.y) > 4.3 || abs(B.pos.z) > 4.3) { B.pos.x = cl4(B.pos.x); B.pos.y = cl4(B.pos.y); B.pos.z = cl4(B.pos.z); }

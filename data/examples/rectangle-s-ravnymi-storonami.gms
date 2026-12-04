@@ -30,6 +30,7 @@ new Line { name = "ob"; pos = (O, B); active = false; interact = false }
 new Angle { name = "angDiag"; lines = (oc, ob) }
 draw Angle { name = "arcDiag"; angle = "angDiag"; measure = false }
 
+new UI { name = "btnPreset"; type = button; label = "Стороны 6 и 6"; action = "C.pos.x = 3; C.pos.y = 3" }
 string info = "";
 
 Update {
@@ -46,7 +47,7 @@ Update {
   D.pos.x = -px; D.pos.y = py;
 
   float w = px * 2; float h = py * 2;
-  if (abs(w - h) < 0.05) {
+  if (abs(w - h) < 0.000001) {
     info = "**Стороны равны:** AB = CD = " + format(w, 2) + ", BC = DA = " + format(h, 2) + " — прямоугольник стал квадратом.\n\n**Диагонали равны и перпендикулярны:** AC = BD = " + format(ac.length, 2) + ", угол между ними " + format(angDiag.measure, 0) + "°.";
   } else {
     info = "**Стороны прямоугольника:** AB = CD = " + format(w, 2) + ", BC = DA = " + format(h, 2) + ".\n\n**Диагонали равны, но не перпендикулярны:** AC = BD = " + format(ac.length, 2) + ", угол между ними " + format(angDiag.measure, 0) + "°. Угол становится 90° ровно тогда, когда стороны равны.";

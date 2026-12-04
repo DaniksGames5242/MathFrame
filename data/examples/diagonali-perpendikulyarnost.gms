@@ -22,6 +22,6 @@ Update {
   float vax = C.pos.x - A.pos.x; float vay = C.pos.y - A.pos.y;
   float vbx = D.pos.x - B.pos.x; float vby = D.pos.y - B.pos.y;
   float ang = acos((vax * vbx + vay * vby) / (ac.length * bd.length)) * 57.2958;
-  info = "**Диагонали ромба ABCD** AC (синяя) и BD (оранжевая) пересекаются под прямым углом: " + format(ang, 0) + "°.\n\nЭто следует из симметрии ромба: каждая диагональ — ось симметрии, делящая противоположные углы пополам.";
+  info = "**Диагонали ромба ABCD** AC (синяя) и BD (оранжевая) пересекаются под прямым углом: " + format(ang, 0) + "°. AC = " + format(ac.length, 2) + ", BD = " + format(bd.length, 2) + ".\n\nЭто следует из симметрии ромба: каждая диагональ — ось симметрии, делящая противоположные углы пополам.";
 }
 ]

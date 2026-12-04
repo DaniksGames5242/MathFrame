@@ -24,6 +24,8 @@ new UI { name = "sPhi"; type = slider; label = "поворот φ°"; variable =
 
 // ---- Логика ----
 float phi = 30;
+float align = 0;
+new UI { name = "btnAlign"; type = button; label = "Совместить плоскости"; action = "align = 1" }
 string info = "";
 float pmx = 0; float pmy = 0; float pmz = 0;
 float pnx = 0; float pny = 0; float pnz = 0;
@@ -106,6 +108,7 @@ Update {
   float phiK = atan2(wb, wa) * 57.29578;
   if (phiK < 0) { phiK = phiK + 180; }
   if (phiK >= 180) { phiK = phiK - 180; }
+  if (align > 0.5) { phi = phiK; align = 0; }
   float c = cos(phi / 57.29578); float s = sin(phi / 57.29578);
   T.pos.x = M.pos.x + 2.5 * (c * e1x + s * e2x);
   T.pos.y = M.pos.y + 2.5 * (c * e1y + s * e2y);
@@ -116,10 +119,10 @@ Update {
   float h = area2(M.pos.x, M.pos.y, M.pos.z, N.pos.x, N.pos.y, N.pos.z, K.pos.x, K.pos.y, K.pos.z) / dl;
 
   info = "**Следствие 1:** через прямую MN и точку K, не лежащую на ней, проходит ровно одна плоскость. Расстояние от K до прямой MN равно " + format(h, 2) + " > 0, поэтому точки M, N, K не лежат на одной прямой, и плоскость MNK (синяя) определена аксиомой о трёх точках.\n\n**Пробная плоскость** (жёлтая) содержит прямую MN при любом повороте φ = " + format(phi, 0) + "°, ";
-  if (diff < 2.5) {
-    info = info + "и сейчас она совпала с плоскостью MNK: содержит и прямую, и точку K. Такое положение единственное.";
+  if (diff < 0.0000001) {
+    info = info + "и сейчас она совпала с плоскостью MNK: содержит и прямую, и точку K. Такая плоскость единственная; поворот на 180° задаёт то же положение плоскости.";
   } else {
-    info = info + "но точку K она не содержит: до совпадения с плоскостью MNK остаётся поворот на " + format(diff, 0) + "°. Плоскость MNK получается при φ ≈ " + format(phiK, 0) + "°, и только при нём.";
+    info = info + "но точку K она не содержит: до совпадения с плоскостью MNK остаётся поворот на " + format(diff, 2) + "°. Плоскость MNK получается при φ ≈ " + format(phiK, 2) + "° с точностью до добавления 180°.";
   }
 }
 ]

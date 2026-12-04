@@ -50,7 +50,10 @@ Start {
   pcx = C.pos.x; pcy = C.pos.y; pcz = C.pos.z; pdx = D.pos.x; pdy = D.pos.y; pdz = D.pos.z;
 }
 
+float sampleScene = 0;
+new UI { type = button; label = "Перпендикулярные направления"; action = "sampleScene = 1" }
 Update {
+  if (sampleScene == 1) { A.pos.x = -3; A.pos.y = 0; A.pos.z = 0; B.pos.x = 3; B.pos.y = 0; B.pos.z = 0; C.pos.x = 0; C.pos.y = -2; C.pos.z = 2; D.pos.x = 0; D.pos.y = 2; D.pos.z = 2; O.pos.x = 0; O.pos.y = 0; O.pos.z = 0; sampleScene = 0; }
   // Точки не выходят за поле (движок в 3D их не удерживает): лишнее срезается по осям.
   if (abs(A.pos.x) > 4.3 || abs(A.pos.y) > 4.3 || abs(A.pos.z) > 4.3) { A.pos.x = cl4(A.pos.x); A.pos.y = cl4(A.pos.y); A.pos.z = cl4(A.pos.z); }
   if (abs(B.pos.x) > 4.3 || abs(B.pos.y) > 4.3 || abs(B.pos.z) > 4.3) { B.pos.x = cl4(B.pos.x); B.pos.y = cl4(B.pos.y); B.pos.z = cl4(B.pos.z); }
@@ -74,7 +77,7 @@ Update {
   float vx = d2x / l2; float vy = d2y / l2; float vz = d2z / l2;
   float nx = d1y * d2z - d1z * d2y; float ny = d1z * d2x - d1x * d2z; float nz = d1x * d2y - d1y * d2x;
   float nl = sqrt(nx * nx + ny * ny + nz * nz);
-  par = 0; nopar = 1; if (nl < 0.02 * l1 * l2) { par = 1; nopar = 0; }
+  par = 0; nopar = 1; if (nl < 0.00001 * l1 * l2) { par = 1; nopar = 0; }
   float mixed = (C.pos.x - A.pos.x) * nx + (C.pos.y - A.pos.y) * ny + (C.pos.z - A.pos.z) * nz;
   float dist = 0; if (par < 0.5) { dist = abs(mixed) / nl; }
 
@@ -92,7 +95,7 @@ Update {
   U.pos.x = O.pos.x + ux; U.pos.y = O.pos.y + uy; U.pos.z = O.pos.z + uz;
   V.pos.x = O.pos.x + sg * vx; V.pos.y = O.pos.y + sg * vy; V.pos.z = O.pos.z + sg * vz;
 
-  info = "**Угол между скрещивающимися прямыми** AB и CD — угол между прямыми, проведёнными через любую точку O параллельно им (точку O можно двигать — угол не меняется). Он равен углу между направляющими векторами и всегда острый или прямой.\n\n";
+  info = "**Угол между скрещивающимися прямыми** AB и CD — угол между прямыми, проведёнными через любую точку O параллельно им (точку O можно двигать — угол не меняется). Выбираем меньший угол между перенесёнными прямыми; он не превышает 90°.\n\n";
   info = info + "AB = (" + num(d1x, 1) + "; " + num(d1y, 1) + "; " + num(d1z, 1) + "), CD = (" + num(d2x, 1) + "; " + num(d2y, 1) + "; " + num(d2z, 1) + "). cos φ = |AB · CD| / (|AB| · |CD|) = |" + num(dot, 2) + "| / (" + num(l1, 2) + " · " + num(l2, 2) + ") = " + num(cs, 3) + ", откуда **φ = " + num(phi, 1) + "°**.";
   if (par > 0.5) {
     info = info + "\n\nНаправляющие коллинеарны: прямые параллельны, φ = 0°.";

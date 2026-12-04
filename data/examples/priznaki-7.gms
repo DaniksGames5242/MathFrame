@@ -165,7 +165,7 @@ Update {
   if (ct != C.t) { C.t = ct; }
   ptc = ct;
   float isIso = 0;
-  if (abs(da.length - bc.length) < 0.01) { isIso = 1; }
+  if (abs(da.length - bc.length) < 0.000001) { isIso = 1; }
   if (isIso != wasIso) { eqMarks.active = isIso > 0.5; wasIso = isIso; }
   info = "**Углы при основании AB:** ∠A = " + format(angA.measure, 1) + "°, ∠B = " + format(angB.measure, 1) + "°.\n\n**Диагонали:** AC = " + format(ac.length, 2) + ", BD = " + format(bd.length, 2) + ".\n\n**Боковые стороны:** AD = " + format(da.length, 2) + ", BC = " + format(bc.length, 2) + ".\n\n";
   if (isIso > 0.5) { info = info + "**Все три равенства выполнены вместе:** углы при основании равны, диагонали равны, боковые стороны равны — трапеция равнобедренная."; }

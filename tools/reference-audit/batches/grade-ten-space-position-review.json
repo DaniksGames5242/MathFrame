@@ -1,0 +1,176 @@
+{
+  "gms": {
+    "peresekayuschiesya-pryamye": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.8,
+          "index": 0
+        }
+      ],
+      "expect": "O.*0[.,]80.*угол между прямыми",
+      "evidence": "moved intersection O to 0.80 along the segment and verified it remains common to the two lines"
+    },
+    "parallelnye-pryamye-v-prostranstve": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.7,
+          "index": 0
+        }
+      ],
+      "expect": "0[.,]70.*расстояние между ними постоянно.*([0-9]+[.,][0-9]+).*\\1",
+      "evidence": "moved X to 0.70 along the first line and verified the displayed perpendicular retains the same length"
+    },
+    "properties-parallelnyh-pryamyh-v-prostranstve": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Три параллельные прямые"
+        }
+      ],
+      "expect": "расстояние от a до b равно 2[.,]00, от a до c — 3[.,]00.*расстояние между b и c — 3[.,]61",
+      "evidence": "preset makes distinct parallel lines in three transverse positions, with offsets 2, 3 and √13"
+    },
+    "priznak-skreschivayuschihsya-pryamyh": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Прямые пересекаются"
+        },
+        {
+          "kind": "button",
+          "label": "Прямые скрещиваются"
+        }
+      ],
+      "expect": "не равен нулю.*AB и CD скрещиваются",
+      "evidence": "switching from intersecting to skew lines moves one whole line out of the plane and makes the scalar triple product nonzero",
+      "checkpoints": [
+        "равен нулю.*AB и CD пересекаются",
+        null
+      ]
+    },
+    "angle-mezhdu-skreschivayuschimisya-pryamymi": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Перпендикулярные направления"
+        }
+      ],
+      "expect": "cos φ.*0[.,]000.*φ = 90[.,]0°",
+      "evidence": "preset makes skew directions perpendicular; the translated angle is 90°"
+    },
+    "parallelnost-pryamoy-i-ploskosti": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Пересечение"
+        },
+        {
+          "kind": "button",
+          "label": "Прямая в плоскости"
+        },
+        {
+          "kind": "button",
+          "label": "Параллельная прямая"
+        }
+      ],
+      "expect": "a ∥ α.*общих точек нет.*от A — 2[.,]00.*от B — 2[.,]00",
+      "evidence": "three presets demonstrate one, infinitely many and zero common points with the plane",
+      "checkpoints": [
+        "пересекает плоскость.*в одной точке",
+        "лежит в плоскости.*бесконечно много",
+        null
+      ]
+    },
+    "priznak-parallelnosti-pryamoy-i-ploskosti": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 30,
+          "index": 0
+        }
+      ],
+      "expect": "под углом 30°.*нет прямой, параллельной.*пересекает",
+      "evidence": "tilted the line 30° out of the plane and verified the witness can no longer exist"
+    },
+    "properties-parallelnosti-pryamoy-i-ploskosti": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": -3,
+          "index": 1
+        }
+      ],
+      "expect": "Y.*[−-]3[.,]0.*от A до α — ([0-9]+[.,][0-9]+), от Y до α — \\1",
+      "evidence": "moving Y along the line preserves equal distances from A and Y to the plane"
+    },
+    "parallelnost-ploskostey": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 0
+        }
+      ],
+      "expect": "расстояние между плоскостями.*равны 3[.,]00",
+      "evidence": "zero shift makes planes identical; shifting three units gives equal perpendiculars of length three",
+      "checkpoints": [
+        "h = 0.*совпали",
+        null
+      ]
+    },
+    "priznak-parallelnosti-ploskostey": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 35,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 25,
+          "index": 1
+        }
+      ],
+      "expect": "Ни одна пара не параллельна.*пересекаются под углом",
+      "evidence": "tilting one pair and then the second verifies one common direction does not make planes parallel",
+      "checkpoints": [
+        "Параллельна только одна пара.*плоскости пересекаются",
+        null
+      ]
+    },
+    "properties-parallelnyh-ploskostey": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 1
+        }
+      ],
+      "expect": "A₁B₁ = A₂B₂ = 3[.,]00.*отрезки равны расстоянию между плоскостями h = 3[.,]0",
+      "evidence": "set plane gap to three and removed tilt: both segments become perpendiculars of length three"
+    }
+  }
+}

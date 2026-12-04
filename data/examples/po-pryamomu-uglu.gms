@@ -97,7 +97,10 @@ Start {
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 }
 
+float shapePreset = 0;
+new UI { type = button; label = "Прямоугольник 6 × 4"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { A.pos.x = -3; A.pos.y = -2; pax = A.pos.x; pay = A.pos.y; B.pos.x = 3; B.pos.y = -2; pbx = B.pos.x; pby = B.pos.y; C.pos.x = 3; C.pos.y = 2; pcx = C.pos.x; pcy = C.pos.y; D.pos.x = -3; D.pos.y = 2; pdx = D.pos.x; pdy = D.pos.y; shapePreset = 0; }
   // Смещения вершин за кадр.
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);
@@ -159,7 +162,7 @@ Update {
   if (abs(mco) < 0.0000001) {
     info = "**Один угол прямой:** ∠A = 90°.\n\nПротиволежащий угол равен ему: ∠C = ∠A = 90°. Смежные углы дополняют друг друга до 180°: ∠B = ∠D = 180° − 90° = 90°.\n\n**Все четыре угла прямые — параллелограмм оказался прямоугольником.** " + angs;
   } else {
-    info = "**Пока ∠A = " + format(angA.measure, 0) + "° — не прямой:** ∠C = ∠A = " + format(angA.measure, 0) + "°, а смежные углы дополняют до 180°: ∠B = ∠D = 180° − " + format(angA.measure, 0) + "° = " + format(180 - round(angA.measure), 0) + "°.\n\nЭто общий параллелограмм. Стоит сделать один угол прямым, как остальные три станут прямыми автоматически. Угол ∠A притягивается к 90°.";
+    info = "**Пока ∠A = " + format(angA.measure, 2) + "° — не прямой:** ∠C = ∠A = " + format(angA.measure, 2) + "°, а смежные углы дополняют до 180°: ∠B = ∠D = 180° − " + format(angA.measure, 2) + "° = " + format(180 - angA.measure, 2) + "°.\n\nЭто общий параллелограмм. Стоит сделать один угол прямым, как остальные три станут прямыми автоматически. Угол ∠A притягивается к 90°.";
   }
 }
 ]

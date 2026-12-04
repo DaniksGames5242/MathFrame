@@ -75,7 +75,10 @@ Start {
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 }
 
+float shapePreset = 0;
+new UI { type = button; label = "Ромб с диагоналями 8 и 6"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { A.pos.x = -4; A.pos.y = 0; pax = A.pos.x; pay = A.pos.y; B.pos.x = 0; B.pos.y = -3; pbx = B.pos.x; pby = B.pos.y; C.pos.x = 4; C.pos.y = 0; pcx = C.pos.x; pcy = C.pos.y; D.pos.x = 0; D.pos.y = 3; pdx = D.pos.x; pdy = D.pos.y; shapePreset = 0; }
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);
   float mC = abs(C.pos.x - pcx) + abs(C.pos.y - pcy);
@@ -110,7 +113,7 @@ Update {
   pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y;
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 
-  isRh = 0; if (abs(ab.length - bc.length) < 0.03) { isRh = 1; }
+  isRh = 0; if (abs(ab.length - bc.length) < 0.00001) { isRh = 1; }
   clRh.active = isRh > 0.5;
   clPar.active = isRh < 0.5;
 

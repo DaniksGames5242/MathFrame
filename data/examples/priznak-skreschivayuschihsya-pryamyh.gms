@@ -42,7 +42,12 @@ Start {
   pcx = C.pos.x; pcy = C.pos.y; pcz = C.pos.z; pdx = D.pos.x; pdy = D.pos.y; pdz = D.pos.z;
 }
 
+float sampleScene = 0;
+new UI { type = button; label = "Прямые пересекаются"; action = "sampleScene = 1" }
+new UI { type = button; label = "Прямые скрещиваются"; action = "sampleScene = 2" }
 Update {
+  if (sampleScene == 1) { A.pos.x = -3; A.pos.y = 0; A.pos.z = 0; B.pos.x = 3; B.pos.y = 0; B.pos.z = 0; C.pos.x = 0; C.pos.y = -2; C.pos.z = 0; D.pos.x = 0; D.pos.y = 2; D.pos.z = 0; sampleScene = 0; }
+  if (sampleScene == 2) { A.pos.x = -3; A.pos.y = 0; A.pos.z = 0; B.pos.x = 3; B.pos.y = 0; B.pos.z = 0; C.pos.x = 0; C.pos.y = -2; C.pos.z = 2; D.pos.x = 0; D.pos.y = 2; D.pos.z = 2; sampleScene = 0; }
   // Точки не выходят за поле (движок в 3D их не удерживает): лишнее срезается по осям.
   if (abs(A.pos.x) > 4.3 || abs(A.pos.y) > 4.3 || abs(A.pos.z) > 4.3) { A.pos.x = cl4(A.pos.x); A.pos.y = cl4(A.pos.y); A.pos.z = cl4(A.pos.z); }
   if (abs(B.pos.x) > 4.3 || abs(B.pos.y) > 4.3 || abs(B.pos.z) > 4.3) { B.pos.x = cl4(B.pos.x); B.pos.y = cl4(B.pos.y); B.pos.z = cl4(B.pos.z); }
@@ -62,22 +67,24 @@ Update {
   float nl = sqrt(nx * nx + ny * ny + nz * nz);
   float l1 = sqrt(d1x * d1x + d1y * d1y + d1z * d1z); float l2 = sqrt(d2x * d2x + d2y * d2y + d2z * d2z);
   float mixed = rx * nx + ry * ny + rz * nz;
-  float par = 0; if (nl < 0.02 * l1 * l2) { par = 1; }
+  float par = 0; if (nl < 0.00001 * l1 * l2) { par = 1; }
   float dist = 0; if (par < 0.5) { dist = abs(mixed) / nl; } else { dist = sqrt((ry * d1z - rz * d1y) * (ry * d1z - rz * d1y) + (rz * d1x - rx * d1z) * (rz * d1x - rx * d1z) + (rx * d1y - ry * d1x) * (rx * d1y - ry * d1x)) / l1; }
-  float skew = 0; if (par < 0.5 && dist > 0.15) { skew = 1; }
+  float skew = 0; if (par < 0.5 && dist > 0.00001) { skew = 1; }
 
   showP = 0; showF = 0;
   if (par < 0.5) {
     showP = 1;
     E.pos.x = A.pos.x + d2x; E.pos.y = A.pos.y + d2y; E.pos.z = A.pos.z + d2z;
     F.pos.x = C.pos.x - mixed * nx / (nl * nl); F.pos.y = C.pos.y - mixed * ny / (nl * nl); F.pos.z = C.pos.z - mixed * nz / (nl * nl);
-    if (abs(F.pos.x) < 4.3 && abs(F.pos.y) < 4.3 && abs(F.pos.z) < 4.3 && dist > 0.15) { showF = 1; }
+    if (abs(F.pos.x) < 4.3 && abs(F.pos.y) < 4.3 && abs(F.pos.z) < 4.3 && dist > 0.00001) { showF = 1; }
   }
 
   info = "**Признак скрещивающихся прямых.** Прямые AB и CD скрещиваются, если они не компланарны: смешанное произведение [AC, AB, CD] ≠ 0. Тогда они не пересекаются и не параллельны — и то и другое означало бы, что прямые лежат в одной плоскости.\n\n";
   info = info + "Сейчас AC = (" + num(rx, 1) + "; " + num(ry, 1) + "; " + num(rz, 1) + "), AB = (" + num(d1x, 1) + "; " + num(d1y, 1) + "; " + num(d1z, 1) + "), CD = (" + num(d2x, 1) + "; " + num(d2y, 1) + "; " + num(d2z, 1) + "), [AC, AB, CD] = " + num(mixed, 2) + ".\n\n";
   if (skew > 0.5) {
     info = info + "Определитель не равен нулю — **AB и CD скрещиваются**. Плоскость α через AB, параллельная CD (синяя), не пересекает CD; расстояние от C до α (пунктир) — " + num(dist, 2) + " — это расстояние между прямыми.";
+  } else if (par > 0.5 && dist < 0.00001) {
+    info = info + "Прямые совпадают: направления коллинеарны, расстояние равно нулю.";
   } else if (par > 0.5) {
     info = info + "Направляющие векторы коллинеарны: **AB ∥ CD**, прямые лежат в одной плоскости — признак не выполнен, прямые не скрещиваются.";
   } else {

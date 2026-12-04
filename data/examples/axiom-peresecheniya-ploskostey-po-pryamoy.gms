@@ -24,6 +24,9 @@ new Point3D { name = "L2"; pos = (0, 0, 0); dynamic = false; collision = false; 
 new Line3D { name = "lineX"; pos = (L1, L2); interact = false; thickness = 4; color = #22c55e; active = showL > 0.5 }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "Совпадающие плоскости"; action = "A.pos.x = -3; A.pos.y = 0; A.pos.z = -2; pax = -3; pay = 0; paz = -2; B.pos.x = 3; B.pos.y = 0; B.pos.z = -2; pbx = 3; pby = 0; pbz = -2; C.pos.x = 0; C.pos.y = 0; C.pos.z = 3; pcx = 0; pcy = 0; pcz = 3; P.pos.x = -2; P.pos.y = 0; P.pos.z = -1; pdx = -2; pdy = 0; pdz = -1; Q.pos.x = 2; Q.pos.y = 0; Q.pos.z = -1; pex = 2; pey = 0; pez = -1; R.pos.x = 0; R.pos.y = 0; R.pos.z = 2; pfx = 0; pfy = 0; pfz = 2" }
+new UI { name = "btnCross"; type = button; label = "Пересечение по прямой"; action = "A.pos.x = -3; A.pos.y = 0; A.pos.z = -2; pax = -3; pay = 0; paz = -2; B.pos.x = 3; B.pos.y = 0; B.pos.z = -2; pbx = 3; pby = 0; pbz = -2; C.pos.x = 0; C.pos.y = 0; C.pos.z = 3; pcx = 0; pcy = 0; pcz = 3; P.pos.x = -2; P.pos.y = -2; P.pos.z = 0; pdx = -2; pdy = -2; pdz = 0; Q.pos.x = 2; Q.pos.y = -2; Q.pos.z = 0; pex = 2; pey = -2; pez = 0; R.pos.x = 0; R.pos.y = 3; R.pos.z = 0; pfx = 0; pfy = 3; pfz = 0" }
+new UI { name = "btnParallel"; type = button; label = "Параллельные разные"; action = "A.pos.x = -3; A.pos.y = 0; A.pos.z = -2; pax = -3; pay = 0; paz = -2; B.pos.x = 3; B.pos.y = 0; B.pos.z = -2; pbx = 3; pby = 0; pbz = -2; C.pos.x = 0; C.pos.y = 0; C.pos.z = 3; pcx = 0; pcy = 0; pcz = 3; P.pos.x = -2; P.pos.y = 1; P.pos.z = -1; pdx = -2; pdy = 1; pdz = -1; Q.pos.x = 2; Q.pos.y = 1; Q.pos.z = -1; pex = 2; pey = 1; pez = -1; R.pos.x = 0; R.pos.y = 1; R.pos.z = 2; pfx = 0; pfy = 1; pfz = 2" }
 string info = "";
 float showL = 0;
 float pax = 0; float pay = 0; float paz = 0;
@@ -54,6 +57,7 @@ Start {
   pfx = R.pos.x; pfy = R.pos.y; pfz = R.pos.z;
 }
 
+Function signed(v) { if (v < 0) { return "−" + format(-v,2); } return format(v,2); }
 Update {
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay) + abs(A.pos.z - paz);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby) + abs(B.pos.z - pbz);
@@ -86,9 +90,12 @@ Update {
   float dx = n1y * n2z - n1z * n2y; float dy = n1z * n2x - n1x * n2z; float dz = n1x * n2y - n1y * n2x;
   float dl = sqrt(dx * dx + dy * dy + dz * dz);
 
-  if (dl < 0.15) {
+  float l1 = sqrt(n1x*n1x+n1y*n1y+n1z*n1z); float l2 = sqrt(n2x*n2x+n2y*n2y+n2z*n2z);
+  if (dl < 0.0000000001*l1*l2) {
     showL = 0;
-    info = "**Аксиома:** если две различные плоскости имеют общую точку, то множество их общих точек — прямая.\n\nСейчас плоскости ABC и PQR почти параллельны (их нормали почти совпадают по направлению) — общих точек нет, пересекать нечего.";
+    float offset = abs(n1x*(P.pos.x-A.pos.x)+n1y*(P.pos.y-A.pos.y)+n1z*(P.pos.z-A.pos.z))/l1;
+    if (offset < 0.00000001) { info = "**Плоскости совпадают.** Их общая часть — вся плоскость, а не только прямая."; }
+    else { info = "**Различные параллельные плоскости.** Общих точек нет."; }
   } else {
     // Точка на линии пересечения — стандартная формула для точки, ближайшей к началу
     // координат, на прямой n1·X = k1, n2·X = k2, где d = n1 × n2:
@@ -109,12 +116,16 @@ Update {
     if (abs(ux) > 0.000001) { lo = max(lo, min((-hh - px) / ux, (hh - px) / ux)); hi = min(hi, max((-hh - px) / ux, (hh - px) / ux)); }
     if (abs(uy) > 0.000001) { lo = max(lo, min((-hh - py) / uy, (hh - py) / uy)); hi = min(hi, max((-hh - py) / uy, (hh - py) / uy)); }
     if (abs(uz) > 0.000001) { lo = max(lo, min((-hh - pz) / uz, (hh - pz) / uz)); hi = min(hi, max((-hh - pz) / uz, (hh - pz) / uz)); }
+    if ((abs(ux) < 0.000001 && abs(px) > hh) || (abs(uy) < 0.000001 && abs(py) > hh) || (abs(uz) < 0.000001 && abs(pz) > hh)) { hi = lo - 1; }
     if (hi - lo > 0.3) {
       L1.pos.x = px + ux * lo; L1.pos.y = py + uy * lo; L1.pos.z = pz + uz * lo;
       L2.pos.x = px + ux * hi; L2.pos.y = py + uy * hi; L2.pos.z = pz + uz * hi;
       showL = 1;
     } else { showL = 0; }
-    info = "**Аксиома:** если две различные плоскости имеют общую точку, то множество всех их общих точек образует прямую.\n\nПлоскости ABC (синяя) и PQR (жёлтая) пересекаются по прямой (зелёная) — она содержит все точки, общие для обеих плоскостей: пересечение не может быть отдельной точкой или более сложной фигурой.";
+    info = "**Аксиома:** если две различные плоскости имеют общую точку, то множество всех их общих точек образует прямую.\n\nПлоскости ABC (синяя) и PQR (жёлтая) пересекаются по прямой — она содержит все точки, общие для обеих плоскостей: пересечение не может быть отдельной точкой или более сложной фигурой.";
+    if (showL > 0.5) { info = info + " Видимая часть прямой выделена зелёным."; } else { info = info + " Прямая существует, даже если в текущей области рисунка её не видно."; }
+    if (ux < -0.00000001 || (abs(ux) < 0.00000001 && uy < -0.00000001) || (abs(ux) < 0.00000001 && abs(uy) < 0.00000001 && uz < 0)) { ux = -ux; uy = -uy; uz = -uz; }
+    info = info + " Единичное направление прямой: (" + signed(ux) + "; " + signed(uy) + "; " + signed(uz) + ").";
   }
 }
 ]

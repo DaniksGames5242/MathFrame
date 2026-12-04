@@ -96,7 +96,10 @@ Start {
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 }
 
+float shapePreset = 0;
+new UI { type = button; label = "Прямоугольник 6 × 4"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { A.pos.x = -3; A.pos.y = -2; pax = A.pos.x; pay = A.pos.y; B.pos.x = 3; B.pos.y = -2; pbx = B.pos.x; pby = B.pos.y; C.pos.x = 3; C.pos.y = 2; pcx = C.pos.x; pcy = C.pos.y; D.pos.x = -3; D.pos.y = 2; pdx = D.pos.x; pdy = D.pos.y; ox = (A.pos.x + C.pos.x) / 2; oy = (A.pos.y + C.pos.y) / 2; pox = ox; poy = oy; shapePreset = 0; }
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);
   float mC = abs(C.pos.x - pcx) + abs(C.pos.y - pcy);
@@ -154,6 +157,6 @@ Update {
   pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y;
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 
-  info = "**Любой из трёх признаков одинаково делает параллелограмм прямоугольником**, и здесь верны все сразу: диагонали равны (AC = BD = " + format(diagAC.length, 2) + "), один угол прямой (∠A = " + format(angA.measure, 0) + "°), все четыре угла равны между собой (" + format(angA.measure, 0) + "° = " + format(angB.measure, 0) + "° = " + format(angC.measure, 0) + "° = " + format(angD.measure, 0) + "°).";
+  info = "**У параллелограмма достаточно равных диагоналей или одного прямого угла; у любого простого четырёхугольника достаточно четырёх равных углов**, и здесь верны все сразу: диагонали равны (AC = BD = " + format(diagAC.length, 2) + "), один угол прямой (∠A = " + format(angA.measure, 0) + "°), все четыре угла равны между собой (" + format(angA.measure, 0) + "° = " + format(angB.measure, 0) + "° = " + format(angC.measure, 0) + "° = " + format(angD.measure, 0) + "°).";
 }
 ]
