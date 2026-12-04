@@ -1,0 +1,93 @@
+{
+  "sharedGrades": {
+    "razryady-numbers": {
+      "grades": [
+        "2",
+        "3",
+        "4"
+      ],
+      "excluded": "1"
+    }
+  },
+  "gms": {
+    "razryady-numbers": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 100
+        },
+        {
+          "kind": "button",
+          "label": "До 1000"
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1000
+        },
+        {
+          "kind": "button",
+          "label": "До миллиона"
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 42
+        },
+        {
+          "kind": "button",
+          "label": "Ровно миллион"
+        },
+        {
+          "kind": "button",
+          "label": "Вернуть число из тысяч и остатка"
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "Число 100 = 100.*Цифра десятков: 0.*Полных десятков: 10",
+        "405 = 400 \\+ 5",
+        "1000 = 1000",
+        "3002 = 3000 \\+ 2",
+        "3042 = 3000 \\+ 40 \\+ 2.*Цифра десятков: 4.*Полных десятков: 304",
+        "1000000 = 1000000",
+        "3042 = 3000 \\+ 40 \\+ 2",
+        "42 = 40 \\+ 2",
+        null
+      ],
+      "expect": "Число 0 = 0.*Цифра десятков: 0.*Полных десятков: 0",
+      "visual": [
+        {
+          "stage": 7,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 8,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        }
+      ],
+      "evidence": "Uses one canonical article in grades 2–4, keeps interior zero placeholders, breaks at 100 and 1000, reaches one million, and distinguishes digit of tens from number of tens"
+    }
+  }
+}

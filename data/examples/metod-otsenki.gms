@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 20;
 field height = 12;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Доказываем ∑ 1/k² < 2 оценкой: 1/k² < 1/(k−1) − 1/k (k ≥ 2).
 // Сверху — частичные суммы Sₖ (зелёные) и оценка 2 − 1/k (жёлтые), снизу — слагаемые
@@ -17,7 +17,7 @@ draw Graph { name = "vX"; graph = "gX"; edgeColor = #3b82f688; edgeWidth = 1; no
 draw Graph { name = "vL"; graph = "gL"; nodeRadius = 0; labels = true; interactive = false; showWeights = false; layer = 6 }
 draw Text { name = "t1"; pos = (-9.7, 5.75); text = "Sₖ и оценка 2 − 1/k"; size = 0.9; align = left }
 draw Text { name = "t2"; pos = (-9.7, 2.6); text = "1/k² и мажоранта"; size = 0.9; align = left }
-new UI { name = "sN"; type = slider; label = "n"; variable = N; min = 2; max = 20; step = 1; default = 10 }
+new UI { name = "sN"; type = slider; label = "n"; variable = N; min = 1; max = 20; step = 1; default = 10 }
 
 Function px(k) { return -9.2 + 18.4 * (k - 0.5) / 20; }
 
@@ -42,7 +42,9 @@ Update {
     key = N;
   }
   float S = 0; repeat (N) { S = S + 1 / ((i + 1) * (i + 1)); }
-  info = "**Метод оценки:** чтобы доказать ∑ₖ₌₁ⁿ 1/k² < 2, каждое слагаемое при k ≥ 2 заменяют бо́льшим, но уже «сворачивающимся»: 1/k² < 1/(k(k − 1)) = 1/(k − 1) − 1/k.\n\n"
-    + "Складывая, получаем 1 + (1 − ½) + (½ − ⅓) + … + (1/(n − 1) − 1/n) = 2 − 1/n. Цепочка при n = " + format(N, 0) + ": **" + format(S, 4) + " < " + format(2 - 1 / N, 4) + " < 2**. Оценка достаточно точна: мажоранта отличается от слагаемого немного, а сумма мажорант — одно число, меньшее 2.";
+  if(N==1) { info = "n = 1: S₁ = 1 = 2 − 1/1 < 2. Оценка совпадает с суммой; строгой замены пока нет."; }
+  else { info = "**Метод оценки:** чтобы доказать ∑ₖ₌₁ⁿ 1/k² < 2, каждое слагаемое при k ≥ 2 заменяют бо́льшим, но уже «сворачивающимся»: 1/k² < 1/(k(k − 1)) = 1/(k − 1) − 1/k.\n\n"
+    + "Складывая, получаем 1 + (1 − ½) + (½ − ⅓) + … + (1/(n − 1) − 1/n) = 2 − 1/n. Цепочка при n = " + format(N, 0) + ": **" + format(S, 4) + " < " + format(2 - 1 / N, 4) + " < 2**. Сумма мажорант меньше 2; равенства при n ≥ 2 нет.";
+  }
 }
 ]

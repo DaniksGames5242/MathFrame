@@ -1,0 +1,186 @@
+{
+  "gms": {
+    "minuty-i-sekundy-na-shkale": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 80
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 59
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 120
+        },
+        {
+          "kind": "button",
+          "label": "Представить второй результат минутами и секундами"
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "Время одинаковое",
+        "Второй быстрее на 39 с",
+        "Первый быстрее на 21 с",
+        "Первый быстрее на 61 с",
+        "120 с = 2 мин 0 с",
+        "0 с = 0 мин 0 с.*Второй быстрее на 59 с",
+        null
+      ],
+      "expect": "Первый: 0 мин 0 с = 0 с.*Второй: 0 с = 0 мин 0 с.*Время одинаковое",
+      "evidence": "Compares two seconds bars on one axis, switches between 59 and 120, shows exact multiples of 60 and removes zero lengths",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 5,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 6,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": false
+        }
+      ]
+    },
+    "rubli-i-kopeyki-bez-drobey": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 135
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 99
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 100
+        },
+        {
+          "kind": "button",
+          "label": "Разменять вторую сумму на рубли и копейки"
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 105
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "Суммы равны",
+        "Вторая больше на 100 к",
+        "Вторая больше на 36 к",
+        "Вторая больше на 1 к",
+        "100 к\\. = 1 р\\. 0 к",
+        "105 к\\. = 1 р\\. 5 к",
+        "Первая: 0 р\\. 0 к\\. = 0 к",
+        null
+      ],
+      "expect": "Вторая: 0 к\\. = 0 р\\. 0 к\\. Суммы равны",
+      "evidence": "Compares coincident values and 99 versus 100, regroups 105 into 1 ruble and 5 kopecks, and renders zero as no length",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 6,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": false
+        },
+        {
+          "stage": 7,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        }
+      ]
+    }
+  }
+}

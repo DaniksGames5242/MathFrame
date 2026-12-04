@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 10;
 field height = 8;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Три уравнения, сводящиеся к квадратному заменой t: биквадратное (t = x²), показательное
 // (t = 2ˣ) и возвратное (t = x + 1/x). Синяя кривая — левая часть f(x); зелёные точки — корни
@@ -12,10 +12,12 @@ string kd = "bi"; float p = 5; float q = 4; float key = -1; string info = "";
 Function f(x) {
   if (kd == "bi") { return pow(x, 4) - p * x * x + q; }
   if (kd == "exp") { return exp(2 * x * log(2)) - p * exp(x * log(2)) + q; }
-  if (abs(x) < 0.0001) { return 1000; }
+  if (abs(x) < 0.04) { return sqrt(-1); }
   return x * x + 1 / (x * x) - p * (x + 1 / x) + q;
 }
-draw Function { name = "gr"; f = "f"; xmin = -5; xmax = 5; grid = true; color = #3b82f6; thickness = 3 }
+draw Function { name = "gr"; f = "f"; xmin = -5; xmax = 5; segments = 260; grid = true; color = #3b82f6; thickness = 3; active = kd != "rec" }
+draw Function { name = "leftBranch"; f = "f"; xmin = -5; xmax = -0.05; segments = 250; color = #3b82f6; thickness = 3; active = kd == "rec" }
+draw Function { name = "rightBranch"; f = "f"; xmin = 0.05; xmax = 5; segments = 250; color = #3b82f6; thickness = 3; active = kd == "rec" }
 draw Graph { name = "gRoot"; graph = "groot"; nodeColor = #22c55e; nodeRadius = 6; labels = false; interactive = false; showWeights = false; layer = 8 }
 new UI { type = select; label = "уравнение"; variable = kd; options = ("bi", "exp", "rec"); labels = ("x⁴ − px² + q = 0", "4ˣ − p·2ˣ + q = 0", "x² + 1/x² − p(x + 1/x) + q = 0"); default = "bi" }
 new UI { type = slider; label = "p"; variable = p; min = -6; max = 6; step = 0.5; default = 5 }
@@ -36,7 +38,7 @@ Function xr(t, j) {
 }
 Function why(t) {
   if (kd == "bi") { return "t < 0: x² = t корней не имеет"; }
-  if (kd == "exp") { return "t ≤ 0: 2ˣ > 0, посторонний корень"; }
+  if (kd == "exp") { return "t ≤ 0: t = 2ˣ всегда положительно, обратной замены нет"; }
   return "|t| < 2: x + 1/x = t корней не имеет";
 }
 
@@ -71,6 +73,6 @@ Update {
     }
   }
   key = kk;
-  info = head + tl + "Число корней исходного уравнения: **" + format(cnt, 0) + "**. Каждый подходящий корень t даёт по обратной замене нуль, один или два значения x, а проверка ОДЗ отсекает посторонние корни.";
+  info = head + tl + "Число корней исходного уравнения: **" + format(cnt, 0) + "**. Каждый подходящий корень t даёт по обратной замене нуль, один или два значения x, ограничение на t проверяется перед обратной заменой; в возвратном случае x = 0 не входит в ОДЗ.";
 }
 ]
