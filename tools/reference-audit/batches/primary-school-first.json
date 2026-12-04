@@ -1,0 +1,81 @@
+{
+  "gms": {
+    "raspolozhenie-predmetov-na-risunke": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "range",
+          "value": -4
+        },
+        {
+          "kind": "range",
+          "value": -3
+        },
+        {
+          "kind": "range",
+          "value": 4
+        },
+        {
+          "kind": "select",
+          "label": "Глубина"
+        },
+        {
+          "kind": "range",
+          "value": -4
+        }
+      ],
+      "checkpoints": [
+        "Книга между мячом и кубиком",
+        "Мяч и книга на одном месте",
+        "Мяч справа от книги и кубика. Кубик между книгой и мячом",
+        "Мяч дальше всех от наблюдателя: он за книгой и кубиком",
+        null
+      ],
+      "expect": "Мяч ближе всех к наблюдателю: он перед книгой и кубиком",
+      "evidence": "Compare left, coincident horizontal position, and right, then change viewpoint to depth and compare farther and closer than both."
+    },
+    "povtoryayuschiesya-ryady-shkola": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8
+        },
+        {
+          "kind": "select",
+          "label": "Круг, квадрат"
+        }
+      ],
+      "checkpoints": [
+        "Группа из 3 фигур. Показано 8.*Следующая фигура: квадрат",
+        null
+      ],
+      "expect": "Группа из 2 фигур. Показано 8.*Следующая фигура: круг",
+      "evidence": "Position 9 is a square in circle/circle/square and a circle in circle/square."
+    },
+    "uznaem-ploskie-figury-shkola": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Квадрат"
+        },
+        {
+          "kind": "range",
+          "value": 45
+        },
+        {
+          "kind": "select",
+          "label": "Отрезок"
+        }
+      ],
+      "checkpoints": [
+        null,
+        "Квадрат: четыре стороны равной длины, четыре прямых угла.*Поворот: 45°",
+        null
+      ],
+      "expect": "Отрезок: два конца. Он не окружает область.*Поворот: 45°",
+      "evidence": "Rotate a square by 45 degrees and retain four equal sides/right angles, then switch to an open segment."
+    }
+  }
+}

@@ -38,6 +38,30 @@
       "title": "Теорема Пифагора в фильтре 8 класса",
       "status": "closed",
       "evidence": "ФРП 5–9 (база), с. 71: канонические темы theorem-pifagora и obratnaya-theorem-pifagora перенесены из 7 в 8 класс; проверена навигация к основной теореме и сохранены исходные ID."
+    },
+    {
+      "key": "grade1-horizontal-location",
+      "title": "Положение предметов слева, справа и между",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 6–7, 21: https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21 raspolozhenie-predmetov-na-risunke, браузер проверяет левый, совпадающий и правый случаи."
+    },
+    {
+      "key": "grade1-repeating-pattern",
+      "title": "Повторяющийся узор",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 6–7, 21: https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21 povtoryayuschiesya-ryady-shkola, браузер проверяет следующий элемент в двух узорах."
+    },
+    {
+      "key": "grade1-shape-recognition",
+      "title": "Узнавание плоских фигур в первом классе",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 21: https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21. uznaem-ploskie-figury-shkola. В браузере смена фигуры и поворот на 45° демонстрируют признаки квадрата и отрезка."
+    },
+    {
+      "key": "grade1-front-and-behind",
+      "title": "Спереди и сзади относительно направления взгляда",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 21: https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21. raspolozhenie-predmetov-na-risunke. В браузере при смене вида на глубину и движении мяча проверены обе позиции относительно наблюдателя."
     }
   ],
   "descriptions": {},
@@ -1960,6 +1984,288 @@
       "gms": {
         "sha256": "cec4e077f0d22dd665722c769eebad6b6968514079ac99a96fa34c012151ffa7",
         "evidence": "Chromium desktop and mobile, actual reference viewer: A 15% reduction from 240 subtracts 36 and leaves 204."
+      }
+    },
+    "raspolozhenie-predmetov-na-risunke": {
+      "gms": {
+        "sha256": "0bfc17b65a93f76eed449cc991c148262d75fa8485fe689ed8114d5cbb07796a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Compare left, coincident horizontal position, and right, then change viewpoint to depth and compare farther and closer than both."
+      }
+    },
+    "povtoryayuschiesya-ryady-shkola": {
+      "gms": {
+        "sha256": "af99078e78cfb35d0be462b59bd7b463312dd656dc08e0248a3c3da01c746d24",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Position 9 is a square in circle/circle/square and a circle in circle/square."
+      }
+    },
+    "uznaem-ploskie-figury-shkola": {
+      "gms": {
+        "sha256": "7f1157766322220cfe2d4516d9189b4daef05cdf5fcd2cd4d05f4f2c178dce8f",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Rotate a square by 45 degrees and retain four equal sides/right angles, then switch to an open segment."
+      }
+    },
+    "postroenie-otrezka-ravnogo-dannomu": {
+      "gms": {
+        "sha256": "6489ecba25ba5e83f191aea66aa8e6199fb6061fe3a63bbbc5f05c4b24cd4cd9",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: исходный отрезок стал около 4,00; засечка переносит ту же длину"
+      }
+    },
+    "postroenie-ugla-ravnogo-dannomu": {
+      "gms": {
+        "sha256": "27124ab9d02b3145eb7a2bc1c4bcc4050fcd984941e8946802d7fb4459c5d8e3",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: перетащили B, угол изменился примерно до 60°, совпадение обеих измеренных мер сохранилось"
+      }
+    },
+    "postroenie-bissektrisy-ugla": {
+      "gms": {
+        "sha256": "94b28bccfd2dfef673c28701c62cc18f8647b2368535c5f19d0cae7a85b9465e",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: изменённый угол снова разделён на две одинаковые половины"
+      }
+    },
+    "postroenie-seredinnogo-perpendikulyara": {
+      "gms": {
+        "sha256": "4b5ece53614759b9e02ee2f0481f75323dc4af8efa86ab03e19f59c1826fd8a8",
+        "evidence": "Chromium desktop, actual reference viewer: Есть две засечки при r=5,50 и половине AB около 4,74."
+      }
+    },
+    "postroenie-perpendikulyara-k-pryamoy": {
+      "gms": {
+        "sha256": "70c24dbb0d60b0a87343766e0fa3658ffceef41ae5932ebfcf85f40ed2556d9d",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: после сдвига PF = 3,88, скалярное произведение направлений равно нулю"
+      }
+    },
+    "postroenie-parallelnoy-pryamoy": {
+      "gms": {
+        "sha256": "e69397888a02262357108096abc1bfd25e6ff5ae32f7f7e08e91803445ee8517",
+        "evidence": "Chromium desktop, actual reference viewer: После изменения секущей отмеченные накрест лежащие углы имеют одно значение."
+      }
+    },
+    "postroenie-treugolnika-po-trem-elementam": {
+      "gms": {
+        "sha256": "40259deb38ca4980f4f5c564ce5b7c5a2021f563fbb33a5b53aa2ce739ffd1b3",
+        "evidence": "Chromium desktop, actual reference viewer: Получился треугольник с катетами 3 и 4 и гипотенузой 5."
+      }
+    },
+    "postroenie-kasatelnoy-k-okruzhnosti": {
+      "gms": {
+        "sha256": "d8b10277adbaca2d6b6cdf1d61c06d88e8f00e89d82d8806f7d871c8cc1c33c7",
+        "evidence": "Chromium desktop, actual reference viewer: При новом радиусе обе касательные построены; угол OT₁P остаётся прямым."
+      }
+    },
+    "delenie-otrezka-na-ravnye-chasti-2": {
+      "gms": {
+        "sha256": "1cfffff64781bc7cb3f31de89dedcf23d557b6f24660398b226af97ee43da2f5",
+        "evidence": "Chromium desktop, actual reference viewer: Отрезок длиной около 12,65 разделён на четыре части по 3,16."
+      }
+    },
+    "postroenie-srednego-proportsionalnogo-otrezka": {
+      "gms": {
+        "sha256": "6ff8e647f9ad3079ab5ba52024d1189181687ccca356aba11adefbd1e3815db9",
+        "evidence": "Chromium desktop, actual reference viewer: Высота к гипотенузе равна 2,00 для частей 4 и 1."
+      }
+    },
+    "circle-i-circle": {
+      "gms": {
+        "sha256": "aa841c041c55e8a0f6fc3d825f24b2962e6ccca03e0a189f86844a75c940b17a",
+        "evidence": "Chromium desktop, actual reference viewer: Радиус снизился до 2,5, граница и внутренняя область остаются разными объектами."
+      }
+    },
+    "radius-3": {
+      "gms": {
+        "sha256": "f9bccf544b751709f3d2249df374142138e9b4481f6c0bf71cab978fd324d7dd",
+        "evidence": "Chromium desktop, actual reference viewer: Обозначенные радиусы OA и OB оба стали 3,5."
+      }
+    },
+    "diametr": {
+      "gms": {
+        "sha256": "6f5b2d7c6919c6ec639ebab8ea914c8f7b100773b3964b17a8a36021d26f8bca",
+        "evidence": "Chromium desktop, actual reference viewer: При радиусе 3 диаметр 6,0."
+      }
+    },
+    "kasatelnaya-i-sekuschaya": {
+      "gms": {
+        "sha256": "6082756a6e1aaaac98456e9491fac1823b7cdb3c173225b5e739782a4eb8b55f",
+        "evidence": "Chromium desktop, actual reference viewer: Горизонталь была секущей (d=2), вертикаль оказалась внешней (d=5)."
+      }
+    },
+    "theorem-o-kasatelnoy-i-sekuschey": {
+      "gms": {
+        "sha256": "80a8695698ad3c6726a0e330023491dca8d3f795881662c6d56f089539c8f710",
+        "evidence": "Chromium desktop, actual reference viewer: После изменения длин квадрат касательной равен произведению отрезков секущей."
+      }
+    },
+    "priblizhennye-vychisleniya": {
+      "gms": {
+        "sha256": "538e341a5384caca7c247fa988827657be2680ee7ca099ac0857169bb75394dd",
+        "evidence": "Chromium desktop, actual reference viewer: В режиме умножения результат лежит от 14,260 до 17,820. Это точные границы для заданных независимых диапазонов; простое сложение относительных погрешностей даёт только оценку для малых погрешностей."
+      }
+    },
+    "priblizhennoe-znachenie-numbers": {
+      "gms": {
+        "sha256": "b29f914f3f1e578cc0dbd3c33c53373906ed5c8e8cc80861a29f728743d74ccf",
+        "evidence": "Chromium desktop, actual reference viewer: При значении 1,414 модель выводит отличие около 0,0002."
+      }
+    },
+    "absolyutnaya-pogreshnost": {
+      "gms": {
+        "sha256": "9ca6355177831420a40c37deeab5c1bd52bc67c8ec4b253f1891439b0590f4da",
+        "evidence": "Chromium desktop, actual reference viewer: Два положения ползунка 7 и 8 дают одну абсолютную погрешность 0,5."
+      }
+    },
+    "otnositelnaya-pogreshnost": {
+      "gms": {
+        "sha256": "4f08b175fb14a6146c6d68e0597dc7eb62c0f81a55c93d140681676f1533ca47",
+        "evidence": "Chromium desktop, actual reference viewer: При 45 и известном точном 50 сцена показывает 10%, отдельно от приближённой оценки 11,11%."
+      }
+    },
+    "tochnoe-number": {
+      "gms": {
+        "sha256": "9e6d1306b1ec3d7b209fb67f5019a1c86ee23d402a2a9975ecb2d5895b659c1b",
+        "evidence": "Chromium desktop, actual reference viewer: При числителе 2 и знаменателе 3 точное 2/3 отделено от округлённого 0,6667."
+      }
+    },
+    "priblizhennoe-number": {
+      "gms": {
+        "sha256": "7f5a371be6edbf0be9279406133c16cf6c2307b2ec4b9b86e301a895c1563ee6",
+        "evidence": "Chromium desktop, actual reference viewer: Для 5 ± 0,20 сцена показывает диапазон от 4,80 до 5,20."
+      }
+    },
+    "znachaschie-tsifry": {
+      "gms": {
+        "sha256": "68be7083f6fa0832d7ccb349a9c0d8ea6fc8957b5fb6d2a2585f519fe8eb63b6",
+        "evidence": "Chromium desktop, actual reference viewer: При округлении 1234 до двух значащих цифр модель показывает 1,2 × 10^3 и обычное значение 1200."
+      }
+    },
+    "srednee-znachenie": {
+      "gms": {
+        "sha256": "45f13c4693b8192cdea832e0850445ae95d0599625058acd8af2c3e99691cf5a",
+        "evidence": "Chromium desktop, actual reference viewer: При значениях 150 и 250 ползунки дают среднее 200."
+      }
+    },
+    "srednevzveshennoe-vzveshennoe-srednee": {
+      "gms": {
+        "sha256": "68f0d42f654ff0abe59926e1b6603de1a00f9812b03c8cbe9ae8e5e65781e6aa",
+        "evidence": "Chromium desktop, actual reference viewer: При весах 3 и 1 для значений 100 и 200 сцена показывает 125."
+      }
+    },
+    "srednee-geometricheskoe-elementarnyy-sluchay": {
+      "gms": {
+        "sha256": "84e5057c8631df105bede9fd47fbe88b385fe53c168729644cfa8efd2555523f",
+        "evidence": "Chromium desktop, actual reference viewer: Для 100 и 250 модель выводит корень из 25000 и значение 158,1."
+      }
+    },
+    "srednee-garmonicheskoe-elementarnyy-sluchay-problems-na-dviz": {
+      "gms": {
+        "sha256": "5c6cb585bfadc51438df5a22a4483742a17e2794d019a8bb079c8f660c67a5d6",
+        "evidence": "Chromium desktop, actual reference viewer: При 60 и 30 км/ч на двух равных участках модель выводит 40 км/ч."
+      }
+    },
+    "dlina-otrezka": {
+      "gms": {
+        "sha256": "6c601aff9c1b8686c61a2351d758436d99bf755a00d42e61012f76aac1de053d",
+        "evidence": "Chromium desktop, actual reference viewer: При сдвиге B на одну клетку влево горизонтальный шаг становится 6, вертикальный остаётся 3. Длина меняется примерно с 7,62 до 6,71."
+      }
+    },
+    "dlina-lomanoy": {
+      "gms": {
+        "sha256": "9841091d044e2db300c184346b38aee80a30baaf8352f00c51c7ae79f09e623f",
+        "evidence": "Chromium desktop, actual reference viewer: При перемещении конца E из (6; −2) в (6; −1) первые три звена сохраняются; последнее меняется примерно с 5,39 до 4,47, а сумма становится около 21,84."
+      }
+    },
+    "dlina-okruzhnosti": {
+      "gms": {
+        "sha256": "6ff046d21edce0561192134bc8f60414b5d14cdce1ae1212dd4d6c3950c6c2c9",
+        "evidence": "Chromium desktop, actual reference viewer: Радиус 4 даёт длину примерно 25,13."
+      }
+    },
+    "dlina-dugi": {
+      "gms": {
+        "sha256": "00fe1711d417326363deabead06b9a0792a8afa65b8a0fdeeb3174c0a9f728ad",
+        "evidence": "Chromium desktop, actual reference viewer: При радиусе 3 и угле 180° модель даёт 9,42."
+      }
+    },
+    "priznaki-delimosti": {
+      "gms": {
+        "sha256": "969598d8042eeb9be2a310764c3c90c1ff365bcbb0d76c31c93471aedc14a092",
+        "evidence": "Chromium desktop, actual reference viewer: Последняя цифра 6, сумма цифр 9; делимость на 2, 3, 9 подтверждена, на 5 и 10 отрицается."
+      }
+    },
+    "priznak-delimosti-na-11": {
+      "gms": {
+        "sha256": "931928acb35bb4cc8703f20ee555fff8f733fe98ab6e9218815b7decfa5a0499",
+        "evidence": "Chromium desktop, actual reference viewer: Модель показывает 2728, сумму 8−2+7−2=11 и частное 248."
+      }
+    },
+    "priznak-delimosti-na-25": {
+      "gms": {
+        "sha256": "aecdf87c7615e6a9e5c3f25a39a6aeae3d1970c20ddf89c8dd8ba8db062bb3fd",
+        "evidence": "Chromium desktop, actual reference viewer: При 124 конечные цифры 24 и делимости нет. При 125 последние цифры 25, делимость подтверждается."
+      }
+    },
+    "prostoe-number-sm-algebra-teoriya-chisel": {
+      "gms": {
+        "sha256": "077665e54a3f5b3a98f443855a067e4e91b43292f0de49af37e4a63b7a02dbce",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Модель вычисляет 2·3·5+1=31, называет 31 простым и показывает, что его нет в списке."
+      }
+    },
+    "razlozhenie-numbers-na-prostye-mnozhiteli": {
+      "gms": {
+        "sha256": "51d58d049bbd8b5fda560c410b1323afe809a4ea79b78ce2ec981f46590a589e",
+        "evidence": "Chromium desktop, actual reference viewer: Сцена показывает разложение 84 = 2² × 3 × 7."
+      }
+    },
+    "nahozhdenie-nod-razlozheniem-na-prostye-mnozhiteli": {
+      "gms": {
+        "sha256": "78aeb29d84e7d393095d6c4822ead701184a942a5144b83ca9686b11cf0230db",
+        "evidence": "Chromium desktop, actual reference viewer: Подпись показывает НОД(84, 70) = 2 · 7 = 14; 3 и 5 в НОД не входят."
+      }
+    },
+    "vzaimno-prostye-numbers": {
+      "gms": {
+        "sha256": "ee041f4f5b3879e63e32407df0d0c2e85ea71ff5a245955af1892a262ba62f51",
+        "evidence": "Chromium desktop, actual reference viewer: При b=12 НОД равен 4 и числа не взаимно просты. При b=21 НОД равен 1 и числа взаимно просты."
+      }
+    },
+    "nahozhdenie-nok-razlozheniem-na-prostye-mnozhiteli": {
+      "gms": {
+        "sha256": "916a5cab273e6a0c45e5e86e84706607ab35ccf026f455862690d42de4885b6a",
+        "evidence": "Chromium desktop, actual reference viewer: Подпись показывает НОК(12, 20) = 2² · 3 · 5 = 60; 5·12=3·20."
+      }
+    },
+    "obyknovennye-fractions": {
+      "gms": {
+        "sha256": "37e600f97acb500e121efcf4f4d8198e0548d4ba86dea61783ee409fa2542d71",
+        "evidence": "Chromium desktop, actual reference viewer: Нет закрашенных клеток; подпись показывает 0/8, сокращение на 8 и 0/1."
+      }
+    },
+    "smeshannoe-number": {
+      "gms": {
+        "sha256": "dc380d73588ff40048834ad1310b4ca4940eca1a22dd924424eed9dc478015da",
+        "evidence": "Chromium desktop, actual reference viewer: Подпись объясняет, что дробная часть нулевая и значение равно целому числу 2."
+      }
+    },
+    "vzaimno-obratnye-fractions": {
+      "gms": {
+        "sha256": "ff71b4e79a3048e8728efe1160a2df0fa23fb4daf7536674b944e451bd8c493f",
+        "evidence": "Chromium desktop, actual reference viewer: Сцена показывает 3/8 и 8/3; их произведение 1,00."
+      }
+    },
+    "egipetskie-fractions-predstavlenie-v-vide-summy-razlichnyh-d": {
+      "gms": {
+        "sha256": "33e800d4abe524d69cdc3509633098e64df33490339f677420e17e76c5541ecb",
+        "evidence": "Chromium desktop, actual reference viewer: Сцена даёт 4/5 = 1/2 + 1/4 + 1/20."
+      }
+    },
+    "beskonechnye-desyatichnye-fractions": {
+      "gms": {
+        "sha256": "c3203caf90bdd3b4daf8ca18df2243cc5170f636254cfaae73db4a9d89011931",
+        "evidence": "Chromium desktop, actual reference viewer: При n=8 точное 0,125, без многоточия. При n=6 начало 0,16666666… и бесконечная периодическая дробь."
+      }
+    },
+    "neperiodicheskaya-desyatichnaya-fraction": {
+      "gms": {
+        "sha256": "762003a201f05564e9a8237682b086b349f2d7fa3a557af487673be8c7e01a0f",
+        "evidence": "Chromium desktop, actual reference viewer: Сцена показывает начало √3 ≈ 1,73205… и объясняет непериодичность иррациональностью, а не просмотром цифр."
       }
     }
   }

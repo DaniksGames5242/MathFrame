@@ -11,9 +11,10 @@ draw Arc { name = "arc1"; type = CenterRadius; center = O; radius = R; from = B;
 new UI { type = slider; label = "радиус R"; variable = R; min = 1; max = 4.5; step = 0.1; default = 3 }
 new UI { type = slider; label = "угол, °"; variable = deg; min = 5; max = 355; step = 1; default = 90 }
 Update {
-  float rad = deg * 3.1416 / 180;
+  float rad = deg * pi / 180;
+  A.pos.x = R;
   B.pos.x = R * cos(rad); B.pos.y = R * sin(rad);
   float len = R * rad;
-  info = "**Длина дуги** AB окружности радиуса R = " + format(R, 1) + " при центральном угле θ = " + format(deg, 0) + "° (" + format(rad, 2) + " рад) равна l = Rθ = " + format(R, 1) + " × " + format(rad, 2) + " ≈ " + format(len, 2) + ".";
+  info = "**Длина дуги** AB окружности радиуса R = " + format(R, 1) + " при центральном угле θ = " + format(deg, 0) + "° (" + format(rad, 2) + " рад) равна l = 2πR × θ / 360° = 2π × " + format(R, 1) + " × " + format(deg, 0) + " / 360" + " ≈ " + format(len, 2) + ".";
 }
 ]

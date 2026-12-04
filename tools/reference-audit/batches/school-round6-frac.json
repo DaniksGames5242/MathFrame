@@ -1,0 +1,190 @@
+{
+  "gms": {
+    "priznaki-delimosti": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 126
+        }
+      ],
+      "expect": "N\\s*=\\s*126.*последняя цифра 6.*сумма цифр 9.*на 2\\s*[—-]\\s*да.*на 3\\s*[—-]\\s*да.*на 5\\s*[—-]\\s*нет.*на 9\\s*[—-]\\s*да.*на 10\\s*[—-]\\s*нет",
+      "evidence": "Последняя цифра 6, сумма цифр 9; делимость на 2, 3, 9 подтверждена, на 5 и 10 отрицается."
+    },
+    "priznak-delimosti-na-11": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Пример 2728"
+        }
+      ],
+      "expect": "N\\s*=\\s*2728.*8\\s*[−-]\\s*2\\s*\\+\\s*7\\s*[−-]\\s*2\\s*=\\s*11.*11\\s*·\\s*248",
+      "evidence": "Модель показывает 2728, сумму 8−2+7−2=11 и частное 248."
+    },
+    "priznak-delimosti-na-25": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 124
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 125
+        }
+      ],
+      "expect": "125.*две цифры\\s*=\\s*25.*N делится на 25",
+      "evidence": "При 124 конечные цифры 24 и делимости нет. При 125 последние цифры 25, делимость подтверждается.",
+      "checkpoints": [
+        "124.*две цифры\\s*=\\s*24.*не делится"
+      ]
+    },
+    "prostoe-number-sm-algebra-teoriya-chisel": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Простых бесконечно много"
+        }
+      ],
+      "expect": "31.*простое.*нет в списке",
+      "evidence": "Модель вычисляет 2·3·5+1=31, называет 31 простым и показывает, что его нет в списке."
+    },
+    "razlozhenie-numbers-na-prostye-mnozhiteli": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 84
+        }
+      ],
+      "expect": "84\\s*=\\s*2²\\s*×\\s*3\\s*×\\s*7",
+      "evidence": "Сцена показывает разложение 84 = 2² × 3 × 7."
+    },
+    "nahozhdenie-nod-razlozheniem-na-prostye-mnozhiteli": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 70
+        }
+      ],
+      "expect": "НОД\\(84,\\s*70\\)\\s*=\\s*2\\s*·\\s*7\\s*=\\s*14",
+      "evidence": "Подпись показывает НОД(84, 70) = 2 · 7 = 14; 3 и 5 в НОД не входят."
+    },
+    "vzaimno-prostye-numbers": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 12
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 21
+        }
+      ],
+      "expect": "НОД\\(a, b\\)\\s*=\\s*1.*b\\s*=\\s*21.*взаимно просты",
+      "evidence": "При b=12 НОД равен 4 и числа не взаимно просты. При b=21 НОД равен 1 и числа взаимно просты.",
+      "checkpoints": [
+        "НОД\\(a, b\\)\\s*=\\s*4.*наибольший общий делитель равен 4"
+      ]
+    },
+    "nahozhdenie-nok-razlozheniem-na-prostye-mnozhiteli": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 20
+        }
+      ],
+      "expect": "НОК\\(12,\\s*20\\)\\s*=\\s*2²\\s*·\\s*3\\s*·\\s*5\\s*=\\s*60",
+      "evidence": "Подпись показывает НОК(12, 20) = 2² · 3 · 5 = 60; 5·12=3·20."
+    },
+    "obyknovennye-fractions": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "0/8.*сократимая на 8.*0/1",
+      "evidence": "Нет закрашенных клеток; подпись показывает 0/8, сокращение на 8 и 0/1."
+    },
+    "smeshannoe-number": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        }
+      ],
+      "expect": "дробная часть равна нулю.*целому числу 2",
+      "evidence": "Подпись объясняет, что дробная часть нулевая и значение равно целому числу 2."
+    },
+    "vzaimno-obratnye-fractions": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 8
+        }
+      ],
+      "expect": "3/8.*8/3.*произведение.*1[,.]00",
+      "evidence": "Сцена показывает 3/8 и 8/3; их произведение 1,00."
+    },
+    "egipetskie-fractions-predstavlenie-v-vide-summy-razlichnyh-d": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "4/5\\s*=\\s*1/2\\s*\\+\\s*1/4\\s*\\+\\s*1/20",
+      "evidence": "Сцена даёт 4/5 = 1/2 + 1/4 + 1/20."
+    },
+    "beskonechnye-desyatichnye-fractions": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 8
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 6
+        }
+      ],
+      "expect": "1/6\\s*=\\s*0,16666666….*бесконечная периодическая",
+      "evidence": "При n=8 точное 0,125, без многоточия. При n=6 начало 0,16666666… и бесконечная периодическая дробь.",
+      "checkpoints": [
+        "1/8\\s*=\\s*0,125\\s*[—-]\\s*конечная"
+      ]
+    },
+    "neperiodicheskaya-desyatichnaya-fraction": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "√3\\s*≈\\s*1,73205.*иррационально.*нельзя установить отсутствие периода",
+      "evidence": "Сцена показывает начало √3 ≈ 1,73205… и объясняет непериодичность иррациональностью, а не просмотром цифр."
+    }
+  }
+}
