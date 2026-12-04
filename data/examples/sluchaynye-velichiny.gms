@@ -38,6 +38,8 @@ Update {
   if (abs(W.pos.x - cx(a)) > 0.0001 || abs(W.pos.y - cy(b)) > 0.0001) { W.pos.x = cx(a); W.pos.y = cy(b); }
   float x0 = xv(a, b);
   float ck = a * 100 + b * 10 + vmin() + nv();
+  if (ck != key) {
+  key = ck;
   gC = newGraph(); gP = newGraph(); gB = newGraph(); gO = newGraph(); gX = newGraph(); gL = newGraph();
   addNode(gX, "u", [-0.9, -4.4]); addNode(gX, "w", [9.6, -4.4]); addEdge(gX, "u", "w");
   float cm = 1; repeat (nv()) { cm = max(cm, cnt(vmin() + i)); }
@@ -56,5 +58,6 @@ Update {
   string nm = "a + b"; if (sx == "max") { nm = "max(a; b)"; } if (sx == "dif") { nm = "|a − b|"; }
   info = "**Случайная величина** — функция X: Ω → ℝ, которая каждому исходу ω случайного эксперимента ставит число X(ω). Здесь Ω — 36 исходов броска двух костей, X = " + nm + ".\n\n"
     + "Исход ω = (" + format(a, 0) + "; " + format(b, 0) + "), X(ω) = **" + format(x0, 0) + "**. Прообраз X⁻¹({" + format(x0, 0) + "}) — исходы с таким значением (жёлтые): их **" + format(cnt(x0), 0) + "**, поэтому P(X = " + format(x0, 0) + ") = " + format(cnt(x0), 0) + "/36 ≈ " + format(cnt(x0) / 36, 3) + ". Так X переносит вероятность с Ω на числовую прямую — это и есть распределение X.";
+  }
 }
 ]

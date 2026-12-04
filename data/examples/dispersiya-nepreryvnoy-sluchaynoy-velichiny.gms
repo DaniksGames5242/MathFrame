@@ -11,8 +11,8 @@ draw Graph { name = "gAx"; graph = "gax"; edgeColor = #3b82f688; edgeWidth = 1; 
 draw Graph { name = "gFill"; graph = "gfill"; edgeColor = #22c55e; edgeWidth = 6; edgeCap = butt; nodeRadius = 0; labels = false; interactive = false; showWeights = false; layer = 8 }
 draw Graph { name = "gD"; graph = "gd"; edgeColor = #3b82f6; edgeWidth = 3; nodeRadius = 0; labels = false; interactive = false; showWeights = false; layer = 10 }
 draw Graph { name = "gMk"; graph = "gmk"; edgeColor = #f59e0b; edgeWidth = 3; nodeRadius = 0; labels = false; interactive = false; showWeights = false; layer = 20 }
-draw Text { name = "lf"; pos = (-7.6, 4.5); text = "y = f(y)"; size = 1; align = left }
-draw Text { name = "lg"; pos = (-7.6, -0.9); text = "y = (y − E)²·f(y)"; size = 1; align = left }
+draw Text { name = "lf"; pos = (-7.6, 4.5); text = "Плотность f(y)"; size = 1; align = left }
+draw Text { name = "lg"; pos = (-7.6, -0.9); text = "(y − E)²·f(y)"; size = 1; align = left }
 new Point { name = "Mn"; pos = (0, 0.9); text = true("E"); dynamic = false; collision = false; color = #f59e0b }
 
 new UI { type = select; label = "распределение X"; variable = dist; options = ("mix", "exp", "uni", "norm"); labels = ("смесь двух нормальных", "показательное", "равномерное", "нормальное"); default = "mix" }
@@ -35,9 +35,11 @@ Function fy(y) { return dens((y - kc) / ka) / ka; }
 
 Update {
   if (dist != kd) {
-    mX = 0; m2X = 0;
-    repeat (321) { float x = -8 + i * 0.05; mX = mX + 0.05 * x * dens(x); m2X = m2X + 0.05 * x * x * dens(x); }
-    DX = m2X - mX * mX; kd = dist;
+    mX = 0; DX = 2.842;
+    if (dist == "exp") { mX = -1.05 + 1 / 1.2; DX = 1 / (1.2 * 1.2); }
+    if (dist == "uni") { DX = 4.1 * 4.1 / 12; }
+    if (dist == "norm") { DX = 1.3 * 1.3; }
+    m2X = DX + mX * mX; kd = dist;
   }
   float EY = ka * mX + kc; float DY = ka * ka * DX; float sd = sqrt(DY);
   if (key != ka * 100 + kc * 10 + len(dist) * 1000 + DX) {
@@ -60,6 +62,6 @@ Update {
   }
   info = "**Дисперсия непрерывной случайной величины** D(X) = E[(X − E(X))²] = ∫ (x − E(X))²·f(x) dx по (−∞; +∞): квадрат отклонения от центра, усреднённый с весом f. Она неотрицательна и равна E(X²) − (E(X))².\n\n";
   info = info + "Для X: E(X) = " + num(mX, 3) + ", E(X²) = " + num(m2X, 3) + ", D(X) = " + num(m2X, 3) + " − (" + num(mX, 3) + ")² = " + num(DX, 3) + ".\n\n";
-  info = info + "Для Y = aX + c (a = " + num(ka, 1) + ", c = " + num(kc, 1) + "): E(Y) = " + num(EY, 3) + ", D(Y) = a²·D(X) = " + num(DY, 3) + ", σ(Y) = " + num(sd, 3) + " — зелёная площадь снизу. Сдвиг c дисперсию не меняет, растяжение в a раз меняет её в a² раз.";
+  info = info + "Для Y = aX + c (a = " + num(ka, 1) + ", c = " + num(kc, 1) + "): E(Y) = " + num(EY, 3) + ", D(Y) = a²·D(X) = " + num(DY, 3) + ", σ(Y) = " + num(sd, 3) + ". Зелёная площадь снизу соответствует D(Y), а её корень — σ(Y). Хвосты могут выходить за рамку. Сдвиг c дисперсию не меняет, растяжение в a раз меняет её в a² раз.";
 }
 ]

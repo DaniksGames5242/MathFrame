@@ -31,7 +31,8 @@ new Point { name = "D6"; pos = (6, 1.4); pauseOnDrag = false; collision = false;
 new UI { type = slider; label = "расстояние между пиками"; variable = dd; min = 0; max = 6; step = 0.1; default = 4 }
 new UI { type = slider; label = "вес левого пика"; variable = ww; min = 0.2; max = 0.8; step = 0.05; default = 0.6 }
 
-float dd = 4; float ww = 0.6; float key = -1; float key2 = -1; string info = ""; string i1 = ""; string i2 = "";
+new UI {type = button; label = "Выделить одну дискретную моду"; action = "preset = 1"}
+float preset = 0; float dd = 4; float ww = 0.6; float key = -1; float key2 = -1; string info = ""; string i1 = ""; string i2 = "";
 
 Function num(x, d) { float v = x; if (abs(v) < 0.5 * pow(10, -d)) { v = 0; } if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
 Function gauss(x, m, s) { return exp(-(x - m) * (x - m) / (2 * s * s)) / (s * 2.5066282746); }
@@ -47,6 +48,7 @@ Function hd(k) {
 }
 
 Update {
+  if (preset == 1) { D3.pos.y = 4.35; preset = 0; }
   if (abs(D0.pos.x - (-6)) > 0.0001) { D0.pos.x = -6; }
   if (D0.pos.y < 1.1) { D0.pos.y = 1.1; }
   if (abs(D1.pos.x - (-4)) > 0.0001) { D1.pos.x = -4; }
@@ -69,7 +71,7 @@ Update {
     addNode(gax, "c", [-8, -4.2]); addNode(gax, "d", [8, -4.2]); addEdge(gax, "c", "d");
     i1 = ""; float nm = 0;
     repeat (7) {
-      string col = "#3b82f6"; if (hd(i) > mh - 0.06) { col = "#f59e0b"; nm = nm + 1; if (i1 != "") { i1 = i1 + ", "; } i1 = i1 + format(i + 1, 0); }
+      string col = "#3b82f6"; if (abs(hd(i) - mh) < 0.000001) { col = "#f59e0b"; nm = nm + 1; if (i1 != "") { i1 = i1 + ", "; } i1 = i1 + format(i + 1, 0); }
       addNode(gb, "p" + format(i, 0), [-6 + 2 * i, 1]); addNode(gb, "q" + format(i, 0), [-6 + 2 * i, 1 + hd(i)]); addEdge(gb, "p" + format(i, 0), "q" + format(i, 0), 1, col);
     }
     if (nm < 1.5) { i1 = "мода k = " + i1 + " (единственная)"; }
@@ -89,17 +91,17 @@ Update {
     repeat (799) {
       float x = -7.98 + i * 0.02;
       if (f(x) > f(x - 0.02) && f(x) >= f(x + 0.02)) {
-        string cl = "#22c55e"; if (f(x) > fm - 0.0005) { cl = "#f59e0b"; n2 = n2 + 1; if (i2 != "") { i2 = i2 + " и "; } i2 = i2 + num(x, 2); } else { nl = nl + 1; }
+        string cl = "#22c55e"; if (f(x) > fm - 0.0005) { cl = "#0f766e"; n2 = n2 + 1; if (i2 != "") { i2 = i2 + " и "; } i2 = i2 + num(x, 2); } else { nl = nl + 1; }
         addNode(gm, "m" + format(i, 0), [x, -4.2]); addNode(gm, "n" + format(i, 0), [x, -4.2 + sc * f(x)]); addEdge(gm, "m" + format(i, 0), "n" + format(i, 0), 1, cl);
       }
     }
     if (n2 < 0.5) { i2 = "максимума нет"; }
-    if (n2 > 0.5 && n2 < 1.5) { i2 = "мода x = " + i2; if (nl > 0.5) { i2 = i2 + "; второй (зелёный) пик — лишь локальный максимум, модой он не является"; } else { i2 = i2 + " (единственная, плотность унимодальна)"; } }
+    if (n2 > 0.5 && n2 < 1.5) { i2 = "мода x = " + i2; if (nl > 0.5) { i2 = i2 + "; второй (зелёный) пик — лишь локальный максимум, модой он не является"; } else { i2 = i2 + " (один пик на сетке)"; } }
     if (n2 > 1.5) { i2 = "моды x = " + i2 + " — два одинаковых максимума"; }
     key2 = dd * 100 + ww;
   }
   info = "**Мода** — значение, при котором распределение достигает максимума: у дискретной величины это самая вероятная точка, у непрерывной — точка максимума плотности. Она может быть не единственной, а для симметричного унимодального распределения совпадает с E(X) и медианой.\n\n";
   info = info + "Дискретная: вероятности pₖ = высота / сумма высот, наибольшая p = " + format(mh / sh, 3) + "; " + i1 + ".\n\n";
-  info = info + "Непрерывная: смесь двух нормальных плотностей с весами " + format(ww, 2) + " и " + format(1 - ww, 2) + "; " + i2 + ". Здесь E(X) = " + num(-ww * dd / 2 + (1 - ww) * dd / 2, 2) + ".";
+  info = info + "Непрерывная: смесь двух нормальных плотностей с весами " + format(ww, 2) + " и " + format(1 - ww, 2) + "; " + i2 + " (положения приблизительны). Здесь E(X) = " + num(-ww * dd / 2 + (1 - ww) * dd / 2, 2) + ".";
 }
 ]

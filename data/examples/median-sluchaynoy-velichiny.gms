@@ -36,9 +36,12 @@ draw Text { name = "h1"; pos = (-7.6, 5.75); text = "P(X = k)"; size = 0.85; ali
 draw Text { name = "h2"; pos = (-7.6, -0.4); text = "F(x) = P(X ≤ x)"; size = 0.85; align = left }
 draw Text { name = "h3"; pos = (7.6, -3.1); text = "½"; size = 0.85; align = right }
 
+new UI {type = button; label = "Поровну в 1 и 7"; action = "preset = 1"}
+new UI {type = button; label = "Три четверти в 1"; action = "preset = 2"}
+new UI {type = button; label = "Вся масса в 4"; action = "preset = 3"}
 // ---- Логика ----
 list m = (10, 15, 20, 25, 15, 10, 5); list o = (0, 0, 0, 0, 0, 0, 0);
-float key = -1; string info = "";
+float key = -1; float preset = 0; string info = "";
 Function yb(v) { return 0.6 + 5 * v / 100; }
 Function xv(k) { return -6 + 2 * k; }
 Function fy(f) { return -5.4 + 4.6 * f / 100; }
@@ -50,6 +53,14 @@ Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(
 Function bar(g, k, h, c) { addNode(g, "a" + k, [xv(k), 0.6]); addNode(g, "b" + k, [xv(k), 0.6 + h]); addEdge(g, "a" + k, "b" + k, 1, c); return 0; }
 
 Update {
+  if (preset > 0) {
+    repeat (7) { m[i] = 0; }
+    if (preset == 1) { m[0] = 50; m[6] = 50; }
+    if (preset == 2) { m[0] = 75; m[6] = 25; }
+    if (preset == 3) { m[3] = 100; }
+    repeat (7) { sety(i, yb(m[i])); }
+    preset = 0;
+  }
   // какая точка сдвинута (по наибольшему смещению) — её вероятность становится новой, остальные масштабируются
   float dk = -1; float dd = 0.005;
   repeat (7) { float d = abs(py(i) - yb(m[i])); if (d > dd) { dd = d; dk = i; } }
@@ -83,7 +94,7 @@ Update {
     addNode(gc, "n" + format(cnt + 1, 0), [7.5, fy(100)]); addEdge(gc, "n" + format(cnt, 0), "n" + format(cnt + 1, 0));
     // отметка медианы на уровне ½
     addNode(gm, "m1", [xv(lo), -5.4]); addNode(gm, "m2", [xv(lo), fy(50)]); addEdge(gm, "m1", "m2");
-    if (hi > lo) { addNode(gm, "m3", [xv(hi), -5.4]); addNode(gm, "m4", [xv(hi), fy(50)]); addEdge(gm, "m3", "m4"); addEdge(gm, "m2", "m4"); }
+    if (hi > lo) { addNode(gm, "m3", [xv(hi), -5.4]); addNode(gm, "m4", [xv(hi), fy(50)]); addEdge(gm, "m3", "m4"); addEdge(gm, "m2", "m4", 1, "#0f766e"); }
     addNode(ga, "g1", [-7.5, 0.6]); addNode(ga, "g2", [7.5, 0.6]); addEdge(ga, "g1", "g2");
     addNode(ga, "g3", [-7.5, -5.4]); addNode(ga, "g4", [7.5, -5.4]); addEdge(ga, "g3", "g4");
     addNode(ga, "g5", [-7.5, fy(50)]); addNode(ga, "g6", [7.5, fy(50)]); addEdge(ga, "g5", "g6");
@@ -91,7 +102,7 @@ Update {
     // среднее абсолютное отклонение от медианы и от среднего
     float d1 = 0; float d2 = 0; repeat (7) { d1 = d1 + abs(i - lo) * m[i] / 100; d2 = d2 + abs(i + 1 - ex) * m[i] / 100; }
     info = "**Медиана** — число m, для которого P(X ≤ m) ≥ ½ и P(X ≥ m) ≥ ½: вероятностная масса делится пополам.\n\n";
-    if (hi > lo) { info = info + "**Здесь медиана неединственна:** F(x) = ½ на всём отрезке между x = " + format(lo + 1, 0) + " и x = " + format(hi + 1, 0) + " (P(X ≤ " + format(lo + 1, 0) + ") = ½), поэтому медианой служит любая точка отрезка [" + format(lo + 1, 0) + "; " + format(hi + 1, 0) + "].\n\n"; }
+    if (hi > lo) { info = info + "**Здесь медиана неединственна:** F(x) = ½ слева от следующего скачка, начиная с x = " + format(lo + 1, 0) + " и не включая x = " + format(hi + 1, 0) + " (P(X ≤ " + format(lo + 1, 0) + ") = ½), поэтому медианой служит любая точка отрезка [" + format(lo + 1, 0) + "; " + format(hi + 1, 0) + "].\n\n"; }
     else { info = info + "**Здесь m = " + format(lo + 1, 0) + ":** P(X ≤ " + format(lo + 1, 0) + ") = " + format(fl / 100, 2) + " ≥ ½ и P(X ≥ " + format(lo + 1, 0) + ") = " + format(1 - pl / 100, 2) + " ≥ ½.\n\n"; }
     info = info + "Среднее E X = " + format(ex, 2) + " зависит от величины значений в «хвосте», а медиана — лишь от того, по какую сторону они лежат. Среднее абсолютное отклонение E|X − c| минимально при c = медиана: " + format(d1, 3) + " (при c = E X оно " + format(d2, 3) + ").";
   }

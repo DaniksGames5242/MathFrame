@@ -1,60 +1,44 @@
 [
 description = "{info}"
-field width = 16; field height = 10;
-camera type = fixed;
-show axes = true; show grid = true;
+field width = 17; field height = 13; camera type = fixed; drag smoothing = 0;
 string info = "";
-float p1x = 99; float p1y = 99; float p2x = 99; float p2y = 99;
-float rz = 2; float rp = 3;
+Function ns(v,d) { if(v < -0.0000001) {return "−"+format(-v,d);} return format(abs(v),d); }
+Function xy(x,y) {return "("+ns(x,2)+"; "+ns(y,2)+")";}
 
-new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; active = false }
-new Point { name = "one"; pos = (1, 0); text = true("1"); dynamic = false; collision = false }
-new Point { name = "z"; pos = (2, 1); text = true("z"); pauseOnDrag = false; collideWithPoints = false; color = #3b82f6 }
-new Point { name = "w"; pos = (0.8, 1.2); text = true("w"); pauseOnDrag = false; collideWithPoints = false; color = #f59e0b }
-new Point { name = "p"; pos = (0.4, 2.8); text = true("zw"); dynamic = false; collision = false; color = #22c55e }
-new Line { name = "oz"; pos = (O, z); interact = false; color = #3b82f6; thickness = 3 }
-new Line { name = "ow"; pos = (O, w); interact = false; color = #f59e0b; thickness = 3 }
-new Line { name = "op"; pos = (O, p); interact = false; color = #22c55e; thickness = 3 }
-new Line { name = "w1"; pos = (one, w); interact = false; color = #f59e0b }
-new Line { name = "zp"; pos = (z, p); interact = false; color = #22c55e }
-new Circle { name = "cz"; center = O; radius = rz; interact = false; color = #3b82f6 }
-new Circle { name = "cp"; center = O; radius = rp; interact = false; color = #22c55e }
-
-Function num(v) { if (v < 0) { return "−" + format(-v, 1); } return format(v, 1); }
-Function num2(v) { if (v < 0) { return "−" + format(-v, 2); } return format(v, 2); }
-Function term(v) { if (v < 0) { return " − " + format(-v, 1); } return " + " + format(v, 1); }
-Function cx(a, b) { return num(a) + term(b) + "i"; }
-Function deg(a, b) { return atan2(b, a) * 57.29578; }
-
+float ax=2;float ay=1;float wx=0;float wy=1;
+new UI { type = slider; label = "Re z"; variable = ax; min = -3; max = 3; step = 1; default = 2 }
+new UI { type = slider; label = "Im z"; variable = ay; min = -3; max = 3; step = 1; default = 1 }
+new UI { type = slider; label = "Re w"; variable = wx; min = -3; max = 3; step = 1; default = 0 }
+new UI { type = slider; label = "Im w"; variable = wy; min = -3; max = 3; step = 1; default = 1 }
+show axes=true; show grid=true;
+Function angleDeg(x,y){if(x==0 && y==0){return 0;}if(x<0 && y==0){return 180;}return atan2(y,x)*180/pi;}
+new Point {name="Origin"; pos=(0,0); color=#94a3b8; collision=false; dynamic=false; text=true("0")}
+new Point {name="Base"; pos=(0,0); color=#f97316; collision=false; dynamic=false; text=true("z")}
+new Point {name="Result"; pos=(0,0); color=#a3e635; collision=false; dynamic=false; text=true("zw")}
+new Line {name="BaseRay"; pos=(Origin,Base); color=#f97316; thickness=3}
+new Line {name="ResultRay"; pos=(Origin,Result); color=#a3e635; thickness=3}
+string row0 = "";
+draw Text { name = "Row0"; pos = (0,5); text = row0; size = 1.15; color = #cbd5e1 }
+string row1 = "";
+draw Text { name = "Row1"; pos = (0,4.1); text = row1; size = 1.15; color = #cbd5e1 }
+string row2 = "";
+draw Text { name = "Row2"; pos = (0,3.2); text = row2; size = 1.15; color = #22c55e }
 Update {
-  float R = min(fieldMaxX, fieldMaxY);
-  float r1 = hypot(z.pos.x, z.pos.y); float r2 = hypot(w.pos.x, w.pos.y);
-  // не даём числам стать нулём: у нуля нет направления
-  if (r1 < 0.4) { if (r1 < 0.0001) { z.pos.x = 0.4; } else { z.pos.x = z.pos.x * 0.4 / r1; z.pos.y = z.pos.y * 0.4 / r1; } }
-  if (r2 < 0.4) { if (r2 < 0.0001) { w.pos.x = 0.4; } else { w.pos.x = w.pos.x * 0.4 / r2; w.pos.y = w.pos.y * 0.4 / r2; } }
-  r1 = hypot(z.pos.x, z.pos.y); r2 = hypot(w.pos.x, w.pos.y);
-  // модуль произведения не должен выходить за поле: сдвинутая точка сжимается к началу координат
-  if (r1 * r2 > R) {
-    float m1 = abs(z.pos.x - p1x) + abs(z.pos.y - p1y);
-    float m2 = abs(w.pos.x - p2x) + abs(w.pos.y - p2y);
-    float k = R / (r1 * r2);
-    if (m1 >= m2) { z.pos.x = z.pos.x * k; z.pos.y = z.pos.y * k; }
-    else { w.pos.x = w.pos.x * k; w.pos.y = w.pos.y * k; }
-  }
-  if (abs(z.pos.x - p1x) > 0.00001 || abs(z.pos.y - p1y) > 0.00001 || abs(w.pos.x - p2x) > 0.00001 || abs(w.pos.y - p2y) > 0.00001) {
-    p1x = z.pos.x; p1y = z.pos.y; p2x = w.pos.x; p2y = w.pos.y;
-    p.pos.x = p1x * p2x - p1y * p2y; p.pos.y = p1x * p2y + p1y * p2x;
-    rz = hypot(p1x, p1y); rp = hypot(p.pos.x, p.pos.y);
-  }
-  float a = p1x; float b = p1y; float c = p2x; float d = p2y;
-  float re = a * c - b * d; float im = a * d + b * c;
-  float rw = hypot(c, d);
-  info = "**Умножение на w** — это поворот радиус-вектора z вокруг начала координат на угол arg w и растяжение относительно него в |w| раз. Треугольники O·1·w и O·z·zw подобны: единица переходит в w, а z — в zw.\n\n";
-  info = info + "z = " + cx(a, b) + ", w = " + cx(c, d) + ", zw = " + cx(re, im) + ".\n\n";
-  info = info + "Угол поворота arg w = " + num(deg(c, d)) + "°: arg z + arg w = " + num(deg(a, b)) + "° + " + num(deg(c, d)) + "° ≡ " + num(deg(re, im)) + "° = arg zw (mod 360°).\n\n";
-  string kind = "растяжение";
-  if (rw < 0.995) { kind = "сжатие"; }
-  if (abs(rw - 1) <= 0.005) { kind = "длина не меняется — чистый поворот"; }
-  info = info + "Коэффициент растяжения |w| = " + format(rw, 2) + " (" + kind + "): |zw| = |z|·|w| = " + format(hypot(a, b), 2) + "·" + format(rw, 2) + " = " + format(hypot(re, im), 2) + ".";
+
+float px=ax*wx-ay*wy;float py=ax*wy+ay*wx;
+float mz=sqrt(ax*ax+ay*ay);float mw=sqrt(wx*wx+wy*wy);
+float mwp=sqrt(px*px+py*py);
+float scaleView=min(1,4.2/max(1,max(abs(px),abs(py))));
+Base.pos.x=ax*scaleView;Base.pos.y=ay*scaleView;
+Result.pos.x=px*scaleView;Result.pos.y=py*scaleView;
+BaseRay.active=mz>0;ResultRay.active=mwp>0;
+row0="z = "+"("+ns(ax,0)+"; "+ns(ay,0)+")"+"; w = "+"("+ns(wx,0)+"; "+ns(wy,0)+")"+"; zw = "+"("+ns(px,0)+"; "+ns(py,0)+")"+".";
+row1="Длины: "+ns(mz,3)+" × "+ns(mw,3)+" = "+ns(mwp,3)+".";
+row2="Угол поворота: "+ns(angleDeg(wx,wy),0)+"°.";
+if(scaleView<1){row1=row1+" Изображение уменьшено пропорционально.";}
+if(mw==0){row2="Множитель w нулевой: поворот не определён.";}
+if(mz==0 && mw>0){row2="Исходный вектор нулевой: у результата нет направления.";}
+
+info=row0+" "+row1+" "+row2;
 }
 ]

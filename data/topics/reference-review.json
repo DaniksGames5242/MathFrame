@@ -9599,6 +9599,144 @@
         "sha256": "48b8bc7e32ad6e2b9e21fec411a09ee78f8186d38cc17be0c8fa6ff955d29084",
         "evidence": "Desktop and mobile Chromium: changes actually drawn icon counts and legends, showing reversal of the raw-icon ordering and a hidden tie"
       }
+    },
+    "properties-kompleksnogo-sopryazheniya": {
+      "gms": {
+        "sha256": "38d87725a9edd846de0851d93b6c93cbc9a69fd7ee07de5661d9ac3c51877559",
+        "evidence": "Desktop and mobile Chromium: Порядки сопряжения сравниваются для всех четырёх операций; при нулевом знаменателе результат и его отражение исчезают."
+      }
+    },
+    "properties-modulya-kompleksnogo-numbers": {
+      "gms": {
+        "sha256": "7b451852539707530940f4ce30563c297cef3776a07cad7192246c3b44e7fca0",
+        "evidence": "Desktop and mobile Chromium: Треугольник вырождается в один луч, противоположный луч или ноль; произведение и модуль обратного считаются отдельно."
+      }
+    },
+    "geometricheskiy-smysl-modulya-rasstoyanie-do-nachala-koordin": {
+      "gms": {
+        "sha256": "f8648e439af2df76949fbe30b06467cd62b61b075e5397c1ec5f9e07fa47cd6a",
+        "evidence": "Desktop and mobile Chromium: Различены расстояние к началу, к другому центру и совпадение ненулевых точек."
+      }
+    },
+    "izobrazhenie-kompleksnogo-numbers-tochkoy-i-vektorom": {
+      "gms": {
+        "sha256": "cd7ea3060277959a02e470545c38848bf0fd8294367bddf585602e4d18225665",
+        "evidence": "Desktop and mobile Chromium: Вертикальное направление, разворот и отсутствие направления у нуля; при удвоении вывод не обрезается."
+      }
+    },
+    "geometricheskiy-smysl-slozheniya-kompleksnyh-chisel": {
+      "gms": {
+        "sha256": "8e712d99dd1bb480f3e47072cdd97997683b45e55c0ed054570253bd93563abf",
+        "evidence": "Desktop and mobile Chromium: Сумма и середина отвечают на разные вопросы: обратный шаг, сложение с нулём и удвоение проверены на одной сцене."
+      }
+    },
+    "geometricheskiy-smysl-umnozheniya-kompleksnyh-chisel-povorot": {
+      "gms": {
+        "sha256": "e270ca1a9237602e6de8b9685f195eab6f32551abbe53db335fc026a2c4aae95",
+        "evidence": "Desktop and mobile Chromium: Поворот по и против часовой, положительный действительный множитель, масштаб свыше поля и нуль в каждом множителе."
+      }
+    },
+    "glavnoe-znachenie-argumenta": {
+      "gms": {
+        "sha256": "14d79a34749a3bda6b8fa5f9f7ce88cd25170279cd89c98101beee029428923a",
+        "evidence": "Desktop and mobile Chromium: Отрицательная ось отдаёт π; под ней отрицательный угол; в начале координат аргумент отсутствует."
+      }
+    },
+    "roots-n-y-power-iz-edinitsy": {
+      "gms": {
+        "sha256": "f1d15cae0dbebb48a0fce137af679899a8b995aaafa1aedd1adb53a0afca4244",
+        "evidence": "Desktop and mobile Chromium: Повтор k=n равен корню k=0, n=1 даёт ровно один корень, у n=6 проверяется конкретная точка во второй четверти."
+      }
+    },
+    "pokazatelnaya-forma-kompleksnogo-numbers-formula-eylera": {
+      "gms": {
+        "sha256": "39880b2e810cb29efb15d2d353513d345022f5c55cfc7fbe6c907a80a89a36c5",
+        "evidence": "Desktop and mobile Chromium: Угол с дополнительным оборотом оставляет 2i; два угла при нулевом радиусе не дают аргумента; отрицательный угол при r=3 даёт −3i."
+      }
+    },
+    "theorem-viviani": {
+      "gms": {
+        "sha256": "6b479a983b6c03be12d24413124bbc772e617d613500221892623de12c151e01",
+        "evidence": "Desktop and mobile Chromium: Три видимых перпендикуляра меняют длины; на стороне один становится нулевым; снаружи обычная сумма возрастает, а знаковая остаётся высотой."
+      }
+    },
+    "theorem-pompeyyu": {
+      "gms": {
+        "sha256": "50f07a7ff02cc3378446615304cf586e54383d95260f70526df68b49dd6b1c52",
+        "evidence": "Desktop and mobile Chromium: После изменения P виден треугольник длин 3,3,3; на окружности его оранжевые стороны ложатся на одну прямую; снаружи он снова невырожден."
+      }
+    },
+    "theorem-styuarta": {
+      "gms": {
+        "sha256": "b37d30eac9a082a96a6588dabb61e36affc9a95a87ea5d647bbd9f2ee39b5926",
+        "evidence": "Desktop and mobile Chromium: Реальная чевиана перемещается при BD=5, затем к обоим концам стороны; проверены обе части равенства и граничные случаи."
+      }
+    },
+    "theorem-morli": {
+      "gms": {
+        "sha256": "d0c402d7c44f3aa4b77623a543815da7bdb471a1cf52b89d8255dd643265dbca",
+        "evidence": "Desktop and mobile Chromium: Перемещение C меняет измеряемые углы и действительный нарисованный треугольник Морли; все три его длины остаются равны с точностью вывода."
+      }
+    },
+    "izogonalnoe-sopryazhenie": {
+      "gms": {
+        "sha256": "b8776775e24605d6e7b882ea219d80bc018276bdf85a141ff9e67a0dac45c807",
+        "evidence": "Desktop and mobile Chromium: Синие и оранжевые чевианы меняются; произведение отношений 25/41, инцентр фиксирован и видимые лучи совмещаются."
+      }
+    },
+    "izotomicheskoe-sopryazhenie": {
+      "gms": {
+        "sha256": "6e12b42becd62fb852ffd2383698d7d59e5174bc0f3b213dfa5058960d581d2d",
+        "evidence": "Desktop and mobile Chromium: Синие и оранжевые следы зеркальны относительно середин сторон; отношение 4 и 1/4, в центре тяжести все чертежи совпадают."
+      }
+    },
+    "sluchaynye-velichiny": {
+      "gms": {
+        "sha256": "3b8ef585ab66b87a6ae58273942e4e5509ccc7fe67a78c6123275876a0c951be",
+        "evidence": "Desktop and mobile Chromium: selects two different random-variable maps on one outcome, counts actual preimages and highlights them without rebuilding an unchanged canvas"
+      }
+    },
+    "srednee-kvadraticheskoe-otklonenie": {
+      "gms": {
+        "sha256": "6f453612d9ae7a734fda28e86e9c90787ecfb0970d77477de10f5367c97feda7",
+        "evidence": "Desktop and mobile Chromium: collapses the transformed support to a single probability-one bar and tests reflection and shift separately"
+      }
+    },
+    "median-sluchaynoy-velichiny": {
+      "gms": {
+        "sha256": "cdc639148f745e8829641ff962608655e89f063d91f18a07899d8981d0a0c289",
+        "evidence": "Desktop and mobile Chromium: preserves free drag, adds exact half-mass and degenerate examples, and highlights the full median interval without claiming the CDF plateau includes its next jump"
+      }
+    },
+    "momenty-sluchaynoy-velichiny": {
+      "gms": {
+        "sha256": "413e9fd11f7db4540d7437354e1aae96262131642b098e7c41cd9b1dd5dac7a7",
+        "evidence": "Desktop and mobile Chromium: checks central cancellation, variance and absolute moments with real contribution colors, and corrects excess kurtosis by subtracting three"
+      }
+    },
+    "matematicheskoe-ozhidanie-nepreryvnoy-sluchaynoy-velichiny": {
+      "gms": {
+        "sha256": "951a12aed24299895982833e4ef0b08d41203f8a6351aac66dcea900d9c21838",
+        "evidence": "Desktop and mobile Chromium: repositions the exact expectation marker as density changes, distinguishes a midpoint and a tilted density, and retains signed area drawing"
+      }
+    },
+    "dispersiya-nepreryvnoy-sluchaynoy-velichiny": {
+      "gms": {
+        "sha256": "ce9fb8793494a7ea1cc17fd0608ffc59691495adb082e299371cfaaf75c46215",
+        "evidence": "Desktop and mobile Chromium: uses analytic moments, plots a real location and scale change, and distinguishes drawn variance area from its square root"
+      }
+    },
+    "properties-dispersii": {
+      "gms": {
+        "sha256": "7d83c6d10848e4d28cf0dc1146bf7ff5681e869d63cc765830c7fb54a376885c",
+        "evidence": "Desktop and mobile Chromium: preserves affine controls and adds actual independent, identical and reflected coupling histograms with different variances"
+      }
+    },
+    "moda-sluchaynoy-velichiny": {
+      "gms": {
+        "sha256": "205356ae20539c8e672ac31434521f1bffa9a681d3cb9eef83ebe1bfebdbaeaa",
+        "evidence": "Desktop and mobile Chromium: changes real mixture weights and peak separation, then raises one discrete bar above an exact tie while preserving free-drag controls"
+      }
     }
   }
 }

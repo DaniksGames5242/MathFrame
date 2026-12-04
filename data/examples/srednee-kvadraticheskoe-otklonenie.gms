@@ -46,9 +46,14 @@ Update {
       float sc = 1; float sh = 0; if (r == 1) { sc = ka; sh = kb; }
       float e = 1.5 * (sc * EX + sh); float sg = 1.5 * abs(sc) * SX;
       addNode(ga, "a" + format(r, 0), [-7.5, y0]); addNode(ga, "b" + format(r, 0), [7.5, y0]); addEdge(ga, "a" + format(r, 0), "b" + format(r, 0));
+      if (abs(sc) < 0.000001) {
+        addNode(gb, "mass0", [1.5 * sh, y0]); addNode(gb, "mass1", [1.5 * sh, y0 + 3.4]);
+        addEdge(gb, "mass0", "mass1", 1, "#be123c");
+      } else {
       repeat (5) {
         float k = i; float xv = 1.5 * (sc * (k - 2) + sh);
         addNode(gb, "p" + format(r * 5 + k, 0), [xv, y0]); addNode(gb, "q" + format(r * 5 + k, 0), [xv, y0 + 3.4 * p(k, s)]); addEdge(gb, "p" + format(r * 5 + k, 0), "q" + format(r * 5 + k, 0));
+      }
       }
       addNode(gm, "m" + format(r, 0), [e, y0 - 0.2]); addNode(gm, "n" + format(r, 0), [e, y0 + 3.3]); addEdge(gm, "m" + format(r, 0), "n" + format(r, 0), 1, "#f59e0b");
       addNode(gm, "l" + format(r, 0), [e - sg, y0 - 0.7]); addNode(gm, "r" + format(r, 0), [e + sg, y0 - 0.7]); addEdge(gm, "l" + format(r, 0), "r" + format(r, 0), 1, "#22c55e");
@@ -60,6 +65,8 @@ Update {
   info = "**Среднее квадратическое отклонение** σ(X) = √D(X) — корень из дисперсии D(X) = E[(X − E(X))²]; оно измеряется в тех же единицах, что и X.\n\n";
   info = info + "E(X) = " + num(EX, 2) + ", D(X) = " + num(DX, 2) + ", σ(X) = " + num(SX, 2) + ".";
   if (SX < 0.005) { info = info + " Вся вероятность сосредоточена в одной точке: величина постоянна, σ = 0."; }
+  if (s < 0.5) { info = info + " При нулевых весах используется показанное равномерное распределение."; }
+  if (abs(ka) < 0.000001) { info = info + " У Y вся масса 1 находится в точке b."; }
   info = info + "\n\n**Однородность и сдвиг.** Для Y = aX + b: σ(Y) = |a|·σ(X) = " + num(abs(ka), 1) + " · " + num(SX, 2) + " = " + num(abs(ka) * SX, 2) + "; D(Y) = a²·D(X) = " + num(ka * ka * DX, 2) + ". Сдвиг b на разброс не влияет, растяжение в |a| раз меняет σ в |a| раз.";
 }
 ]
