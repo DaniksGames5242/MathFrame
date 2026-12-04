@@ -188,104 +188,104 @@
     },
     "krugovaya-diagramma-shkola": {
       "demo": {
-        "sha256": "2a24994497871126814f824df18290df9e848bbd1fe75216d571ba360174db47",
-        "evidence": "Chromium desktop and mobile: set sector to 40%; output shows 144°."
+        "sha256": "68058c4dcb0b10ca485961834b1af16d0f344137bc510bda0c2aec11ea59a2ed",
+        "evidence": "Chromium desktop and mobile: set sector to 40%; output shows 144°. Replay after bar-language change in both Chromium profiles."
       }
     },
     "stolbchataya-diagramma-shkola": {
       "demo": {
-        "sha256": "11d16c8209a3a4737fa48b7cd309a3024c741bd5574331435787a2b58aaf1b2f",
-        "evidence": "Chromium desktop and mobile: through static fallback, set group Б to 8; output shows Б − А = 2."
+        "sha256": "91beeb9217909e26ff5d50668a9b803fc8d2a982dde0acacf8b5ca97b4bfb94c",
+        "evidence": "Desktop and mobile Chromium: changed recorded membership in group Б to 4, 6, 10. Checked proportional lengths and words fewer, equal, more; primary-school grade links reuse the canonical model."
       }
     },
     "derevo-veroyatnostey-shkola": {
       "demo": {
-        "sha256": "842f4294d624f4c3c58d1b374c33f17c4efef1c8a345beca241bc68e5d6ced70",
-        "evidence": "Chromium desktop and mobile: with replacement, four second branch weights 2/3, 1/3, 2/3, 1/3 yield leaves 4/9, 2/9, 2/9, 1/9. Without replacement, weights 1/2, 1/2, 1, 0 yield 1/3, 1/3, 1/3, 0. Both rendered trees show all branches and leaves."
+        "sha256": "5c0a36eddc068f1379619a89fa389519c53858049cdaf34b38a77e75e0fa1c47",
+        "evidence": "Chromium desktop and mobile: with replacement, four second branch weights 2/3, 1/3, 2/3, 1/3 yield leaves 4/9, 2/9, 2/9, 1/9. Without replacement, weights 1/2, 1/2, 1, 0 yield 1/3, 1/3, 1/3, 0. Both rendered trees show all branches and leaves. Replay after bar-language change in both Chromium profiles."
       }
     },
     "shkolnye-tablitsy-dannyh": {
       "demo": {
-        "sha256": "183cd3cd54f97a8662617c612ff8e1aa37d40ab08e89dda479a01fcbd7184769",
-        "evidence": "Chromium desktop and mobile: highlight the fantasy column; cells 4 and 9 total 13. Select Tuesday; 5 and 9 total 14."
+        "sha256": "8a3d2200f317dd59ff40983a60824fe68c3577592845ef78a0bb454b6f05a1b1",
+        "evidence": "Chromium desktop and mobile: highlight the fantasy column; cells 4 and 9 total 13. Select Tuesday; 5 and 9 total 14. Replay after bar-language change in both Chromium profiles."
       }
     },
     "lineynaya-diagramma-shkola": {
       "demo": {
-        "sha256": "16e855926d2c021227454205c5232a69852595acd5ddbc9e551f35303c056bc5",
-        "evidence": "Chromium desktop and mobile: set noon to 6°C; the polyline moves and changes read −2°C then +4°C."
+        "sha256": "84cd0a5e936458c8525cc03f5e07657acf2d39c6f531a20cd937668eadf75b33",
+        "evidence": "Chromium desktop and mobile: set noon to 6°C; the polyline moves and changes read −2°C then +4°C. Replay after bar-language change in both Chromium profiles."
       }
     },
     "chestnaya-shkala-diagrammy": {
       "demo": {
-        "sha256": "a569c5944acb07a81b9d33f4469cfb1655669e76ebc56968a0038ba0caaad56d",
-        "evidence": "Chromium desktop and mobile: switch axis baseline from 0 to 96; visible height ratio changes from about 1.02 to 2 with the same difference of 2 people."
+        "sha256": "91924229492339d8a2ef53836cdb8ffde8f3e4966b9fe4701b2f04fc985956ea",
+        "evidence": "Chromium desktop and mobile: switch axis baseline from 0 to 96; visible height ratio changes from about 1.02 to 2 with the same difference of 2 people. Replay after bar-language change in both Chromium profiles."
       }
     },
     "vliyaniye-vybrosa-na-srednee": {
       "demo": {
-        "sha256": "148ef36980097ce3adc762247b7b6dd7df4ea37977d2169baa51df8242e4025b",
-        "evidence": "Chromium desktop and mobile: change fifth trip from 14 to 70 minutes; mean moves from 12 to 23.2 minutes, median stays 12."
+        "sha256": "cae5393bb9924c498aac1d279982041f273b0e0de9ac23ebc59c33eaf0f8dca8",
+        "evidence": "Chromium desktop and mobile: change fifth trip from 14 to 70 minutes; mean moves from 12 to 23.2 minutes, median stays 12. Replay after bar-language change in both Chromium profiles."
       }
     },
     "schyot-ishodov-dlya-dvuh-kubikov": {
       "demo": {
-        "sha256": "1be4e173fc7426dfaa49875ab044dd1a5796d165dff91ddb8cad49b42dea3418",
-        "evidence": "Chromium desktop and mobile: sum 7 highlights 6 of 36 pairs; sums 2 and 12 each highlight exactly one pair."
+        "sha256": "ea0035840aa5e015be803b833de6414c35b4b5ca93f1dc3a8de885519c51a1e1",
+        "evidence": "Chromium desktop and mobile: sum 7 highlights 6 of 36 pairs; sums 2 and 12 each highlight exactly one pair. Replay after bar-language change in both Chromium profiles."
       }
     },
     "osnovnye-ponyatiya-teorii-grafov": {
       "demo": {
-        "sha256": "0800f7a421ec1bd3e7fe02da7acbfac19b3c778595167f1d13b09af871da6b5b",
-        "evidence": "Chromium desktop and mobile: no → 4 вершины; 4 vertices drawn | yes → 5 вершин.*через X; 5 vertices drawn"
+        "sha256": "51e19f1994da634a90a8ca643ca7ee2aaeec99d159a9dc3db596445d6afa110d",
+        "evidence": "Chromium desktop and mobile: no → 4 вершины; 4 vertices drawn | yes → 5 вершин.*через X; 5 vertices drawn Replay after bar-language change in both Chromium profiles."
       }
     },
     "vershina-grafa": {
       "demo": {
-        "sha256": "0800f7a421ec1bd3e7fe02da7acbfac19b3c778595167f1d13b09af871da6b5b",
-        "evidence": "Chromium desktop and mobile: no → из A в B пути нет; 4 vertices drawn | yes → через X; 5 vertices drawn"
+        "sha256": "51e19f1994da634a90a8ca643ca7ee2aaeec99d159a9dc3db596445d6afa110d",
+        "evidence": "Chromium desktop and mobile: no → из A в B пути нет; 4 vertices drawn | yes → через X; 5 vertices drawn Replay after bar-language change in both Chromium profiles."
       }
     },
     "rebro-grafa": {
       "demo": {
-        "sha256": "07417309cd6258efabd4e08367fd54bb9cfb480b06585169f48503d8423d5339",
-        "evidence": "Chromium desktop and mobile: no → 2 ребра.*B → A → C; 3 vertices drawn | yes → 3 ребра.*напрямую; 3 vertices drawn"
+        "sha256": "0c6559b4aa7d14ffefd0bfaa664bbddc015a6e4bd1abcb05fa62aaf2823fa969",
+        "evidence": "Chromium desktop and mobile: no → 2 ребра.*B → A → C; 3 vertices drawn | yes → 3 ребра.*напрямую; 3 vertices drawn Replay after bar-language change in both Chromium profiles."
       }
     },
     "svyaznost-grafa": {
       "demo": {
-        "sha256": "8015f4a72f32ce8bbcd66cc3cd19cc45f8f1d1a1a73926b2ef2bc7d230c883ee",
-        "evidence": "Chromium desktop and mobile: closed → 2 компоненты.*не добраться; 5 vertices drawn | open → 1 компонента.*A → C → D → E; 5 vertices drawn"
+        "sha256": "1d685649f4a519c741f636354e32e60069544def2298682f9e11c35d79462a31",
+        "evidence": "Chromium desktop and mobile: closed → 2 компоненты.*не добраться; 5 vertices drawn | open → 1 компонента.*A → C → D → E; 5 vertices drawn Replay after bar-language change in both Chromium profiles."
       }
     },
     "put-v-grafe": {
       "demo": {
-        "sha256": "c4a9216030ed09aaea89e6a0d6adaabc8632411532c404609f8b1b0b833f4d02",
-        "evidence": "Chromium desktop and mobile: D → A → C → D.*Длина пути: 2; 5 vertices drawn | E → A → C → D → E.*Длина пути: 3; 5 vertices drawn"
+        "sha256": "72791b3b81fa64cbf0362f14e599f11cbc3ceaed77364b1ab490c2a43826f0b4",
+        "evidence": "Chromium desktop and mobile: D → A → C → D.*Длина пути: 2; 5 vertices drawn | E → A → C → D → E.*Длина пути: 3; 5 vertices drawn Replay after bar-language change in both Chromium profiles."
       }
     },
     "tsikl-v-grafe": {
       "demo": {
-        "sha256": "51a50e50d821980bb29e8eb79df42c5bbb863f3eb1395d3d2a79ecb8d12a8ec1",
-        "evidence": "Chromium desktop and mobile: no → Цикла нет; 4 vertices drawn | yes → A → B → D → C → A: 4 ребра; 4 vertices drawn"
+        "sha256": "e669229a4557a1144eb014bdbe7da6ed6d3bc75134b979a8226a773d87af6240",
+        "evidence": "Chromium desktop and mobile: no → Цикла нет; 4 vertices drawn | yes → A → B → D → C → A: 4 ребра; 4 vertices drawn Replay after bar-language change in both Chromium profiles."
       }
     },
     "eylerov-put": {
       "demo": {
-        "sha256": "cb438658f362fc625d7578e7f4091b1d0c12bb9f131707b566781f382b55a3d9",
-        "evidence": "Chromium desktop and mobile: no → Нечётных вершин: 2.*D → B → A → D → E; 4 vertices drawn | yes → Нечётных вершин: 4.*обхода.*нет; 5 vertices drawn"
+        "sha256": "4b6da3927dca575c8b7f20bc22122bdb689d6ac1fb101a245a66dda486427dd3",
+        "evidence": "Chromium desktop and mobile: no → Нечётных вершин: 2.*D → B → A → D → E; 4 vertices drawn | yes → Нечётных вершин: 4.*обхода.*нет; 5 vertices drawn Replay after bar-language change in both Chromium profiles."
       }
     },
     "orientirovannyy-graf": {
       "demo": {
-        "sha256": "c8c618ad841782f572d18afa2d3dc1da66ba9799429ac69b8a9293cafb9e66ae",
-        "evidence": "Chromium desktop and mobile: forward → Есть путь A → B → D; 3 vertices drawn | back → Из D в A пути нет; 3 vertices drawn"
+        "sha256": "ada415a93ccd22b011ee5dca67ceb3b382f7a3eeb5fb3863af6b3ed6ead639dc",
+        "evidence": "Chromium desktop and mobile: forward → Есть путь A → B → D; 3 vertices drawn | back → Из D в A пути нет; 3 vertices drawn Replay after bar-language change in both Chromium profiles."
       }
     },
     "derevo-graf-bez-tsiklov": {
       "demo": {
-        "sha256": "a374325177336cc722b30ffdcd66716c717c3a3ee48deffa46546b41b4ff43ae",
-        "evidence": "Chromium desktop and mobile: base → 5 вершин, 4 ребра.*Листья B и E; 5 vertices drawn | add → 5 вершин, 5 рёбер.*цикл; 5 vertices drawn | remove → 5 вершин, 3 ребра.*две компоненты; 5 vertices drawn"
+        "sha256": "7b007b40b2b7eee970712cd6f20e28455469535682a05a9fb22a99cd55a41fa0",
+        "evidence": "Chromium desktop and mobile: base → 5 вершин, 4 ребра.*Листья B и E; 5 vertices drawn | add → 5 вершин, 5 рёбер.*цикл; 5 vertices drawn | remove → 5 вершин, 3 ребра.*две компоненты; 5 vertices drawn Replay after bar-language change in both Chromium profiles."
       }
     },
     "power-vershiny": {
@@ -326,8 +326,8 @@
     },
     "diagramma-rasseivaniya-shkola": {
       "demo": {
-        "sha256": "5b4bc77115eae79ceb8eaa893c2bb9a58e735c75f91655072853bf267b7734d6",
-        "evidence": "Chromium desktop and mobile: grade 8 filter shows the topic. Verified all five SVG coordinate pairs in increasing, decreasing, and shuffled modes, preserving the y values and changing their associations. Interpretation changes accordingly."
+        "sha256": "c2f2e385511f1cc8f50d41095c2db8da06db10ca05b52e4168bd0fa65cf3b63a",
+        "evidence": "Chromium desktop and mobile: grade 8 filter shows the topic. Verified all five SVG coordinate pairs in increasing, decreasing, and shuffled modes, preserving the y values and changing their associations. Interpretation changes accordingly. Replay after bar-language change in both Chromium profiles."
       }
     },
     "gistogramma": {
@@ -5248,6 +5248,390 @@
       "gms": {
         "sha256": "9e8f6d3b207c704f57ef2c3007dad516345d083d4377e3fc60ce71b3084fffa9",
         "evidence": "Desktop and mobile Chromium: При переносе Z на другое место первой прямой расстояние OZ меняется, но плоскости OZW и OXY остаются одной и той же."
+      }
+    },
+    "limit-posledovatelnosti": {
+      "gms": {
+        "sha256": "ff7c9d1e387dd6fdca2bd359fb35d8637d77e36a9874925ddd0e0538ffba1c27",
+        "evidence": "Desktop and mobile Chromium: displayed twentieth term 1/20=0.05, still nonzero while sequence tends to zero"
+      }
+    },
+    "opredelenie-predela-posledovatelnosti": {
+      "gms": {
+        "sha256": "4876a7aabc6213aee9d27df49ece877d652ee002d5d087827cbf69bac64ccd93",
+        "evidence": "Desktop and mobile Chromium: at ε=0.25, 1/4 is excluded by strict inequality and N=5 is the first accepted term"
+      }
+    },
+    "properties-predelov-posledovatelnostey": {
+      "gms": {
+        "sha256": "0f07ac71ccc9dc8b262e4864b25cf00a9604600ef3b55c732128e5fde5881f1b",
+        "evidence": "Desktop and mobile Chromium: term 20 shows 2.050 + 0.900 = 2.950, near the sum of limits 3"
+      }
+    },
+    "limit-function": {
+      "gms": {
+        "sha256": "0e84be5542205807dfae846e13434321ee85ac8b9c56c27ef9bca4403672303a",
+        "evidence": "Desktop and mobile Chromium: kept neighboring f(1.1)=2.1 while separately changing f(1) to 3; limit stays 2"
+      }
+    },
+    "odnostoronnie-predely": {
+      "gms": {
+        "sha256": "4211b7d6a3f86a52b1f4f8ca40ba4a87deb98b227c3ecdaca59f5b67d1ec2eea",
+        "evidence": "Desktop and mobile Chromium: compared x=−0.1 and +0.1 with distinct target values −1 and 2"
+      }
+    },
+    "opredelenie-predela-function-po-koshi": {
+      "gms": {
+        "sha256": "ec2f9ba7399c94caf71534b3e9333bc87d08708fa623cea551e6263e863e3211",
+        "evidence": "Desktop and mobile Chromium: confirmed x=a is excluded and for ε=0.5 δ=0.090 and a halfway point satisfies both strict bands"
+      }
+    },
+    "opredelenie-predela-function-po-geyne": {
+      "gms": {
+        "sha256": "c4d1335b0176ca5b5db39da64f2af7d6cbfa0e493729e9eacfde5887fc521cef",
+        "evidence": "Desktop and mobile Chromium: at n=5 checked one explicitly shown approach gives x=2.2 and f(x)=4.84, not a proof for all paths"
+      }
+    },
+    "theorems-i-shema-bernulli": {
+      "gms": {
+        "sha256": "bcbd02d923c8fbcecd08ac657c8ac08e7f1b04a87872e88d7498da36a2a0e916",
+        "evidence": "Desktop and mobile Chromium: used n=3, p=0.5 and k=2; verified the binomial mass is 3/8 and mean is 1.5"
+      }
+    },
+    "theorems-o-veroyatnostyah-sobytiy": {
+      "gms": {
+        "sha256": "48a2e6995229a8c3c04aa5debdb43bf551959cfc8e6ebc6489b7cb0005ff59ab",
+        "evidence": "Desktop and mobile Chromium: switched from unions to intersections and verified the model uses P(B|A) rather than blindly multiplying marginals"
+      }
+    },
+    "formula-polnoy-veroyatnosti": {
+      "gms": {
+        "sha256": "fadcee46c483affb2bc15c3a97f8cbaefdb704b1d45c10fc32a402c563f5ad96",
+        "evidence": "Desktop and mobile Chromium: with weights 0.6/0.4 and conditional probabilities 0.2/0.8 the model shows 0.12 + 0.32 = 0.44"
+      }
+    },
+    "formula-bayesa": {
+      "gms": {
+        "sha256": "8cf1529f194072b9db2a36706f0ac4dcaaad51137182428d868a3feb25f3bf40",
+        "evidence": "Desktop and mobile Chromium: observing an impossible event is not defined; with prior 0.4 and likelihoods 0.3/0.2 the posterior is 0.5"
+      }
+    },
+    "naiveroyatneyshee-number-uspehov": {
+      "gms": {
+        "sha256": "f2315ff26b3b14fb43e5225edb877ea95764e1ad992eb1c4bb46686815357f0e",
+        "evidence": "Desktop and mobile Chromium: n=5 and p=0.5 yield tied modes 2 and 3, each probability 0.3125"
+      }
+    },
+    "lokalnaya-theorem-muavra-laplasa": {
+      "gms": {
+        "sha256": "15f1308e8981626f34d2c0b1594174278e132df947608fa652423500b2be9d1e",
+        "evidence": "Desktop and mobile Chromium: checked n=100,p=0.5,k=50: exact 0.07959 vs normal approximation 0.07979"
+      }
+    },
+    "integralnaya-theorem-muavra-laplasa": {
+      "gms": {
+        "sha256": "c7090dbc9d1941b16db35a44a44a1d849c7e58cfbb0ca0858c3fa39673ccfc61",
+        "evidence": "Desktop and mobile Chromium: n=100, p=0.5, normalized [−1,1] sums inclusive k=45–55: 0.7287 vs normal 0.6827"
+      }
+    },
+    "pokazatelnoe-equation": {
+      "gms": {
+        "sha256": "2739eaf26a53fe02640e268b3c3864e6ed596b5397627ac904ea9885b840e6c1",
+        "evidence": "Desktop and mobile Chromium: При базе 0,5 корень −1; при 1=1 любое x; при неположительном основании стандартная функция не задана."
+      }
+    },
+    "metod-uravnivaniya-pokazateley": {
+      "gms": {
+        "sha256": "31b032a6fbf6a71079272b2b5587b9e4a498b94360b9bff2621a1335352158e8",
+        "evidence": "Desktop and mobile Chromium: Убывание не мешает уравнять показатели и получить x=2; при 1 подходят все x."
+      }
+    },
+    "metod-vvedeniya-novoy-peremennoy": {
+      "gms": {
+        "sha256": "7f4f1d47a9853a24f1ca0e61199a6c1403578f352de74c600a4945ada2e7b9e6",
+        "evidence": "Desktop and mobile Chromium: При положительном двойном t=1 есть один x=0; при двойном t=0 решений нет."
+      }
+    },
+    "logarifmicheskoe-equation": {
+      "gms": {
+        "sha256": "54eee55f093f69564480aa7041807e85537447914b5d30623a8f86494f9bd087",
+        "evidence": "Desktop and mobile Chromium: При c=3 кандидат −2 исключён, корень 4; при a=1 логарифм не определён."
+      }
+    },
+    "pokazatelnoe-inequality": {
+      "gms": {
+        "sha256": "7f5088c74df92cab4e43d0cafaf552b356b8ae9e5524019e9d0fd9e27d7385b9",
+        "evidence": "Desktop and mobile Chromium: Граница −1, неравенство x<−1; при пороге 0 подходят все x."
+      }
+    },
+    "logarifmicheskoe-inequality": {
+      "gms": {
+        "sha256": "1327c1c5663638a664b3f4b51933e44dbfe7711724e029593b2754a1b162cd74",
+        "evidence": "Desktop and mobile Chromium: Получаем строгий интервал от 1 до 1,5 при убывании; для 1 основание недопустимо."
+      }
+    },
+    "logarithm": {
+      "gms": {
+        "sha256": "b24697f2f10a64cd1327512de3b7f9829cda06d0cdfe5a51ced39322ce09604e",
+        "evidence": "Desktop and mobile Chromium: Логарифм 4 по основанию 0,5 равен −2; затем аргумент 0 и основание 1 отклоняются."
+      }
+    },
+    "ponyatie-logarifma": {
+      "gms": {
+        "sha256": "ebb36f5403587b3686ceca9f1172fbaffa828ebcae8a14fe01c95d4c0240fc9f",
+        "evidence": "Desktop and mobile Chromium: Зеркальные точки (2;0,25) и (0,25;2)."
+      }
+    },
+    "properties-logarifmov": {
+      "gms": {
+        "sha256": "7ba0b06f6aeb11bade190d68262468c306a25d3361c120babe498ddd5e309f87",
+        "evidence": "Desktop and mobile Chromium: Для положительных аргументов обе стороны равны 4; для двух отрицательных преобразование недопустимо несмотря на положительное произведение."
+      }
+    },
+    "desyatichnyy-logarithm": {
+      "gms": {
+        "sha256": "793eb107b320927c8d7f3e2631eb801c36142517373e3031a9b5ee8b30ee11dc",
+        "evidence": "Desktop and mobile Chromium: Получаем lg(0,01)=−2 и lg(100)=2."
+      }
+    },
+    "natural-logarithm": {
+      "gms": {
+        "sha256": "676d359cd904a9920a5abaaaa9422c4bdef9e8f4356a45c4601cebeac5a6cd9d",
+        "evidence": "Desktop and mobile Chromium: Положительные аргументы e⁻¹≈0,368 и e≈2,718 дают ровно −1 и 1."
+      }
+    },
+    "formula-perehoda-k-novomu-osnovaniyu": {
+      "gms": {
+        "sha256": "60aaa66562f7049672f5cc5d34278657f81652a66aaa1be64bb47af09ff5a84a",
+        "evidence": "Desktop and mobile Chromium: Получаем отношение −2/−1=2; основание 1 отклоняется."
+      }
+    },
+    "logarifmicheskaya-function": {
+      "gms": {
+        "sha256": "e668d5c761b4aee602ffc31d46c479da897f1cb6482294e6711f72ebdd462eb8",
+        "evidence": "Desktop and mobile Chromium: Опорная точка (3;1) при D: x>2; при единице функции нет."
+      }
+    },
+    "properties-logarifmicheskoy-function": {
+      "gms": {
+        "sha256": "2d16cb15950999e202021c25918d16acbd231b70245c2a5d4146d7243be9ed9d",
+        "evidence": "Desktop and mobile Chromium: Убывание: f(0,5)=1, f(1)=0, f(2)=−1."
+      }
+    },
+    "graph-logarifmicheskoy-function": {
+      "gms": {
+        "sha256": "4e1419a1338289598e660da2dbd5522524064f494174a7addbacbbfdfadce541",
+        "evidence": "Desktop and mobile Chromium: Опорные точки (1;0), (0,5;1), (2;−1); асимптота x=0."
+      }
+    },
+    "perpendikulyarnost-pryamoy-i-ploskosti": {
+      "gms": {
+        "sha256": "e1a6a6e3c020b1d84a7d412ecdd3cd83c2211de1cef786dee8f5db78c2a7ce52",
+        "evidence": "Desktop and mobile Chromium: Установите наклон l в 0°, затем поверните m до 80°. Все три измеренных угла останутся равными 90°."
+      }
+    },
+    "properties-perpendikulyarnosti-pryamoy-i-ploskosti": {
+      "gms": {
+        "sha256": "c70c4605fa8dc20fa53f262103bb0f583b66206ecf5587805450718d9f2b101b",
+        "evidence": "Desktop and mobile Chromium: Установите наклон плоскости 0°, раздвиньте основания K₁ и K₂ на 4 единицы. Расстояние меняется, зелёные прямые остаются параллельными."
+      }
+    },
+    "perpendikulyar-i-naklonnaya": {
+      "gms": {
+        "sha256": "64a2d4059a853d2d2498c33b3946e656e65ca9e4dd9635193420d7da1022583d",
+        "evidence": "Desktop and mobile Chromium: Установите высоту 3 и проекции 4 и 2. Длины наклонных равны 5 и примерно 3,61."
+      }
+    },
+    "theorem-o-treh-perpendikulyarah": {
+      "gms": {
+        "sha256": "e56a056db98ffe84cf08e657525f3a11022f4f8cb589ce6cb84c00bee79a5cee",
+        "evidence": "Desktop and mobile Chromium: Установите направление OB в 25°, направление линии в 114°, затем в 115°. Только при 115° оба угла прямые."
+      }
+    },
+    "angle-mezhdu-pryamoy-i-ploskostyu": {
+      "gms": {
+        "sha256": "056cc42c4b14c6a0fb7a3c8dd7f91d361573b54d9f4138c793ee641520884f41",
+        "evidence": "Desktop and mobile Chromium: Сравните наклон 0° и 90°: в первом положении прямая лежит в плоскости модели, во втором её проекция сжимается в точку."
+      }
+    },
+    "dvugrannyy-angle": {
+      "gms": {
+        "sha256": "6cc2925f8ec186df1cb2835b04d7bd0a31b779d74b03b19d182c9f5fa83f9632",
+        "evidence": "Desktop and mobile Chromium: Выберите угол №2 и передвиньте точку M по ребру. Линейный угол остаётся 115°, соседний — 65°."
+      }
+    },
+    "linear-angle-dvugrannogo-ugla": {
+      "gms": {
+        "sha256": "c5762a942d33b0328b9334c8384f412ab3008b1941dee17f4a320232a087acf0",
+        "evidence": "Desktop and mobile Chromium: Установите двугранный угол 90° и отклоните один луч на 30°. Между лучами всё ещё 90°, но один луч больше не перпендикулярен ребру."
+      }
+    },
+    "perpendikulyarnost-ploskostey": {
+      "gms": {
+        "sha256": "4e0031cc1ad935a9beccd8585f2a6011e2883b5635b61e966102110b6b3a952a",
+        "evidence": "Desktop and mobile Chromium: Уберите поворот и наклон. Перпендикулярные плоскости сохраняют линейный угол 90°, скалярное произведение нормалей остаётся нулём."
+      }
+    },
+    "priznak-perpendikulyarnosti-ploskostey": {
+      "gms": {
+        "sha256": "d911d952fa5de30c3a82446600911fe70f6e38f41373551b812f608212fa697d",
+        "evidence": "Desktop and mobile Chromium: Отклоните прямую от нормали на 30°. В этой конструкции линейный угол станет 60°, условие признака больше не выполнено."
+      }
+    },
+    "properties-perpendikulyarnyh-ploskostey": {
+      "gms": {
+        "sha256": "99411d324934bbb61164aaefbc2443b0c6364da0aabf12b0209dbb5e628dbcd1",
+        "evidence": "Desktop and mobile Chromium: Установите OM = 2 и ω = 45°. Оба перпендикуляра равны √2 ≈ 1,41."
+      }
+    },
+    "rasstoyaniya-v-prostranstve": {
+      "gms": {
+        "sha256": "421d673668f4bed6ff803ab39542cc2309483340d68b881c22b2cfbb3b56c499",
+        "evidence": "Desktop and mobile Chromium: Переключите модель с «Точка — прямая» на «Скрещивающиеся прямые». В первом случае короткий отрезок опускается из точки, во втором он перпендикулярен сразу двум прямым."
+      }
+    },
+    "rasstoyanie-ot-tochki-do-ploskosti": {
+      "gms": {
+        "sha256": "7bc80f096a6cfca43f1de6f994b9940625d108f1de0b1777bd012baebe51a480",
+        "evidence": "Desktop and mobile Chromium: Задайте A, B и C равными нулю: при D ≠ 0 решений нет, а при D = 0 уравнение задаёт всё пространство. Ни в одном случае это не уравнение плоскости."
+      }
+    },
+    "rasstoyanie-ot-tochki-do-pryamoy-v-prostranstve": {
+      "gms": {
+        "sha256": "ec2b396f64d7d9614acea5947b51fa76f4925afa22aacf4656e9674a7fd1e41f",
+        "evidence": "Desktop and mobile Chromium: Передвиньте X к H, задав HX = 0. Теперь PX совпадает с перпендикуляром PH."
+      }
+    },
+    "rasstoyanie-mezhdu-parallelnymi-pryamymi-v-prostranstve": {
+      "gms": {
+        "sha256": "87c47993d98012f1a0730dcb27d46b0f7ffc643133de61aca40c25c9f9ac8354",
+        "evidence": "Desktop and mobile Chromium: Сместите X вдоль прямой на 1,5. Длина нового перпендикуляра X X′ совпадает с длиной HM."
+      }
+    },
+    "rasstoyanie-mezhdu-skreschivayuschimisya-pryamymi": {
+      "gms": {
+        "sha256": "dc398211d6ff3907a5a775c4fbacf173b9fdbc7dd15652d305ad20d888daae11",
+        "evidence": "Desktop and mobile Chromium: Передвиньте X к P, установив PX = 0. Расстояние до второй прямой совпадает с длиной общего перпендикуляра PQ."
+      }
+    },
+    "rasstoyanie-mezhdu-parallelnymi-ploskostyami": {
+      "gms": {
+        "sha256": "df02310773081754b5604c1cf96c94508a936f7b6dc341d4ac1232a56ab2e143",
+        "evidence": "Desktop and mobile Chromium: Сдвиньте X к вершине A двумя ползунками. Новый перпендикуляр по числу совпадает с прежним MH."
+      }
+    },
+    "rasstoyanie-mezhdu-pryamoy-i-parallelnoy-ey-ploskostyu": {
+      "gms": {
+        "sha256": "090da67875958d7241e30c7475a9f3f49601ca752daa317f500d648b4a74521b",
+        "evidence": "Desktop and mobile Chromium: Поверните направление прямой до 90° и передвиньте X к M. Длина MH по-прежнему даёт расстояние от всей прямой до плоскости."
+      }
+    },
+    "izobrazhenie-prostranstvennyh-figur": {
+      "gms": {
+        "sha256": "0811bab1d4aebc22bdbe1280bd760a240d685d71fea3fe8303009e885e9fdd0d",
+        "evidence": "Desktop and mobile Chromium: Построить проекцию с половинной глубиной под 45°. Передняя грань не искажена; уходящие рёбра изображены в половину истинной длины."
+      }
+    },
+    "parallelnoe-proektirovanie": {
+      "gms": {
+        "sha256": "47f9328470aec4dee8b9ca417c32ab83acb4258ee156c58442a4127df27db5f5",
+        "evidence": "Desktop and mobile Chromium: Установить угол лучей 90°. Ортогональный образ AB имеет длину около 2,43 вместо 2,47."
+      }
+    },
+    "properties-parallelnogo-proektirovaniya": {
+      "gms": {
+        "sha256": "b60a6bc07f87319c6dc301a662a72504fb732e7bf8d97c3841395f978fc09bb2",
+        "evidence": "Desktop and mobile Chromium: Установить AM/AB=0,75, попробовать CD/AB=1,25 и затем поставить 0,60. Модель явно сообщает ограничение 0,75 вместо 1,25; при допустимом значении сохраняет деление 3:1 и отношение 0,60."
+      }
+    },
+    "pravila-izobrazheniya-mnogogrannikov": {
+      "gms": {
+        "sha256": "a4805247f52cd115af87a0034f42197aa610ce441e27b91fef2c0b7e171bb57a",
+        "evidence": "Desktop and mobile Chromium: Выбрать треугольную призму. На чертеже остаются все 9 рёбер; видимые и скрытые различаются стилем."
+      }
+    },
+    "pravila-izobrazheniya-tel-vrascheniya": {
+      "gms": {
+        "sha256": "5c260fdcaca2cb802f356303eac39d3a7039d5dab574fde3d07110e4149a4a3a",
+        "evidence": "Desktop and mobile Chromium: Установить угол взгляда 90° для цилиндра. Основание выглядит окружностью с равными полуосями 2,30, образующая схлопывается в точку."
+      }
+    },
+    "area-poverhnosti-prizmy": {
+      "gms": {
+        "sha256": "598e60353c9de2e3647ec70ce8ce846fd9890a42ea888dd760fe392b85c95f44",
+        "evidence": "Desktop and mobile Chromium: Задать квадратное основание радиуса 2, высоту 4 и нулевой наклон. Два основания дают 16, боковая площадь 45,25 и полная 61,25."
+      }
+    },
+    "area-bokovoy-poverhnosti-prizmy": {
+      "gms": {
+        "sha256": "8099252b768a6738c91f931c0fa1346ee6cd41cc551482587fc675f66f324973",
+        "evidence": "Desktop and mobile Chromium: Задать квадратное основание радиуса 2, высоту 4 и нулевой наклон. Четыре прямоугольника одинаковой площади; сумма и произведение P·h дают 45,25."
+      }
+    },
+    "area-polnoy-poverhnosti-prizmy": {
+      "gms": {
+        "sha256": "078a4288982c87742d46ad4b99dee2c7a8fafd0db54e9028db383d16981948b0",
+        "evidence": "Desktop and mobile Chromium: Задать квадратное основание радиуса 2, высоту 4 и нулевой наклон. Полная поверхность 61,25, вклад оснований 16."
+      }
+    },
+    "volume-pryamoy-prizmy": {
+      "gms": {
+        "sha256": "0f09c453773d4c814e6895c24fdc480079f590b4803e4dda8b6f7c35a9fa4d2b",
+        "evidence": "Desktop and mobile Chromium: Задать квадратное основание радиуса 2 и высоту 4. Четыре треугольника дают основание площадью 8, умножаем на высоту и получаем 32."
+      }
+    },
+    "pyramid": {
+      "gms": {
+        "sha256": "a5eb4e6883a8ec93a86624115bfbbaf39e4e2bc0f38e42234517b01de9177187",
+        "evidence": "Desktop and mobile Chromium: Задать 6 сторон основания. 6 боковых треугольников, 6 боковых и 12 рёбер всего."
+      }
+    },
+    "base-piramidy": {
+      "gms": {
+        "sha256": "c8dfe66f581572c314701e99d1c8366b0fe78fd12371183636b367f7d6929c7f",
+        "evidence": "Desktop and mobile Chromium: Задать квадратное основание радиуса 2 и сечение на 0,75 высоты от вершины. Отношение площадей 0,75²=0,5625; площадь сечения 4,50."
+      }
+    },
+    "bokovye-grani-piramidy": {
+      "gms": {
+        "sha256": "ac03f4aafa076fe0f9d46fdd623622d3b6d9b13b4d97bedd34446e33ba5ee137",
+        "evidence": "Desktop and mobile Chromium: Выбрать квадратное основание радиуса 2, грань №2 и высоту 3. Высота грани √11≈3,32; площадь 4,69, боковая поверхность 18,76."
+      }
+    },
+    "apofema-piramidy": {
+      "gms": {
+        "sha256": "9f3870176132d18892be632712afe54ffceaad11db0818870f4c4e4ea7f92bab",
+        "evidence": "Desktop and mobile Chromium: Выбрать квадратное основание радиуса 2 и высоту 3. Три отрезка образуют прямоугольный треугольник: 11=9+2."
+      }
+    },
+    "treugolnaya-pyramid-tetraedr": {
+      "gms": {
+        "sha256": "181e92c3506faf728395cb21c12b405b53c6e392f7eea372f074d891b7f827d8",
+        "evidence": "Desktop and mobile Chromium: Назначить грань BCD основанием. Вершиной стала A, объём остался 11,20."
+      }
+    },
+    "pravilnaya-pyramid": {
+      "gms": {
+        "sha256": "c3563fb4d50728bfe468906a0bd2c1f60b35aab6b8878ce25dbc8ed32a6975a6",
+        "evidence": "Desktop and mobile Chromium: Выбрать квадратное основание радиуса 2 и высоту 3. Ребро √13≈3,61 длиннее апофемы √11≈3,32, боковая площадь 18,76."
+      }
+    },
+    "usechennaya-pyramid": {
+      "gms": {
+        "sha256": "bd650b917c4949a828b57351ace9636e679a65168d38cd71f4113cc1679c16e2",
+        "evidence": "Desktop and mobile Chromium: Выбрать квадрат радиуса 2, полную высоту 4, коэффициент сечения 0,5. Верхнее основание имеет четверть площади нижнего, высота усечённой части 2, объём 9,33."
+      }
+    },
+    "area-poverhnosti-piramidy": {
+      "gms": {
+        "sha256": "d164f7bf22f8976e33a831df09e5561b02d0e1bb686ad1f1fd9b8832d791dcf4",
+        "evidence": "Desktop and mobile Chromium: Выбрать квадратное основание радиуса 2 и высоту 3. Складываются одно основание 8 и боковые треугольники 18,76; полная площадь 26,76."
+      }
+    },
+    "volume-piramidy": {
+      "gms": {
+        "sha256": "a3ca5549da609d01da51a3fc781c29e3808ccc0f08bf4245e78aa0cd3c58e3a6",
+        "evidence": "Desktop and mobile Chromium: Поставить высоту 3, сместить вершину на 2, взять сечение на половине высоты. Объём 11,52, в три раза меньше призмы; промежуточное сечение имеет площадь 2,88."
       }
     }
   }

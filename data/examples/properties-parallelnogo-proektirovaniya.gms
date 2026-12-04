@@ -41,7 +41,7 @@ draw InfPlane { name = "pi"; points = (G1, G2, G3); size = 4.4; opacity = 0.12; 
 new UI { name = "sTh"; type = slider; label = "угол лучей с плоскостью π, °"; variable = th; min = 50; max = 90; step = 1; default = 62 }
 new UI { name = "sPh"; type = slider; label = "азимут лучей, °"; variable = ph; min = 0; max = 359; step = 1; default = 35 }
 new UI { name = "sLa"; type = slider; label = "точка M на AB: AM/AB"; variable = la; min = 0.1; max = 0.9; step = 0.05; default = 0.4 }
-new UI { name = "sMu"; type = slider; label = "длина CD / длина AB"; variable = mu; min = 0.4; max = 1.6; step = 0.05; default = 0.8 }
+new UI { name = "sMu"; type = slider; label = "желаемое CD / AB (в пределах поля)"; variable = mu; min = 0.4; max = 1.6; step = 0.05; default = 0.8 }
 
 string info = "";
 float th = 62; float ph = 35; float la = 0.4; float mu = 0.8;
@@ -103,11 +103,12 @@ Update {
   float phi = degrees(asin(min(1, sinf)));
 
   info = "**Свойства параллельного проектирования.** Отрезок AB, точка M ∈ AB и отрезок CD ∥ AB (синие) проектируются на плоскость π параллельными лучами; жёлтые A'B', M', C'D' — образы.\n\n";
-  if (lab1 < 0.05) {
+  if (me < mu - 0.000001) { info = info + "Поле ограничило CD / AB до " + num(me, 2) + " (запрошено " + num(mu, 2) + ").\n\n"; }
+  if (lab1 < 0.000001) {
     info = info + "**Проекция прямой.** AB параллельна направлению проектирования, поэтому вся прямая AB проецируется в **одну точку**: A' = B' = M'. Если прямая не параллельна лучам, её образ — прямая.";
   } else {
     float cr = abs((B1.pos.x - A1.pos.x) * (D1.pos.z - C1.pos.z) - (B1.pos.z - A1.pos.z) * (D1.pos.x - C1.pos.x));
-    info = info + "**Параллельность.** AB ∥ CD ⟹ A'B' ∥ C'D': их направляющие векторы пропорциональны, определитель равен " + num(cr, 2) + ".\n\n";
+    info = info + "**Параллельность.** AB ∥ CD: образы лежат на параллельных или совпадающих прямых, их направляющие векторы пропорциональны, определитель равен " + num(cr, 2) + ".\n\n";
     info = info + "**Отношение отрезков.** AM : MB = " + num(la, 2) + " : " + num(1 - la, 2) + " = " + num(la / (1 - la), 2) + ", и A'M' : M'B' = " + num(lam, 2) + " : " + num(lmb, 2) + " = " + num(lam / lmb, 2) + ". Для параллельных отрезков CD : AB = " + num(me, 2) + ", C'D' : A'B' = " + num(lcd1, 2) + " : " + num(lab1, 2) + " = " + num(lcd1 / lab1, 2) + ".\n\n";
     if (th > 89.5) {
       info = info + "**Длина.** Перпендикулярное проектирование: A'B' = AB · cos φ, где φ = " + num(phi, 0) + "° — угол AB с плоскостью π: " + num(lab, 2) + " · " + num(cos(radians(phi)), 2) + " = " + num(lab1, 2) + ".";

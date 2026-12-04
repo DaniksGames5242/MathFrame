@@ -1,19 +1,26 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-float a = 2; float k = 1; float b = 2; string info = "";
-func f(x) = k * log(x) / log(a) - b;
-draw Function { name = "gr"; f = "f"; xmin = 0.001; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
-new Point { name = "R1"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b; active = true }
-new UI { type = slider; label = "a (основание)"; variable = a; min = 1.1; max = 5; step = 0.1; default = 2 }
-new UI { type = slider; label = "k"; variable = k; min = 0.5; max = 3; step = 0.1; default = 1 }
-new UI { type = slider; label = "b (число)"; variable = b; min = 1; max = 10; step = 0.5; default = 2 }
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
+field width = 17; field height = 14;
+camera type = fixed; drag smoothing = 0;
+float a = 2; float c = 1; float ok = 0;
+string info = "";
+func f(x) = x > 2 && a > 0 && a != 1 ? (log(x)+log(x-2))/log(a) : sqrt(-1);
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; segments = 1200; grid = true; color = #3b82f6; thickness = 3 }
+func g(x) = c;
+ draw Function { name = "g1"; f = "g"; xmin = -12; xmax = 12; segments = 240; grid = false; color = #f59e0b; thickness = 3 }
+new Point { name = "P"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b ; active = ok > 0.5 }
+new UI { type = slider; label = "основание a"; variable = a; min = -1; max = 4; step = 0.5; default = 2 }
+new UI { type = slider; label = "правая часть c"; variable = c; min = -2; max = 3; step = 1; default = 1 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  if (abs(a - 1) < 0.05) { a = 1.1; }
-  float x = 0.01; float prev = f(0.01);
-  while (x <= 10) { float curr = f(x); if (prev * curr < 0) { R1.pos.x = x - 0.025; R1.pos.y = 0; } prev = curr; x = x + 0.05; }
-  info = "Логарифмическое уравнение: k · logₐ x = " + format(b, 1) + " (a = " + format(a, 2) + "). Корень x = a в степени (b/k) = " + num(pow(a, b / k), 2) + ".";
+
+ok = 0;
+if (a <= 0 || a == 1) { info = "Логарифм с таким основанием не определён: требуется a > 0 и a ≠ 1."; }
+else {
+  float y = pow(a,c); float s = sqrt(1+y); float p = 1+s; float q = 1-s;
+  P.pos.x = p; P.pos.y = c; ok = 1;
+  info = "ОДЗ: x > 2. После объединения логарифмов x(x−2) = aᶜ ≈ " + num(y,3) + ". Кандидат x ≈ " + num(q,3) + " исключается; корень x ≈ " + num(p,3) + ".";
+}
 }
 ]

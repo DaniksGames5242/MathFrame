@@ -21,7 +21,7 @@ new Line3D { name = "px"; pos = (P, X); interact = false; thickness = 2; color =
 draw Punctir { name = "punPx"; edge = "px" }
 draw InfPlane { name = "pl"; points = (P, Q, R); size = 3.2; opacity = 0.14; color = #f59e0b }
 
-new UI { name = "sS"; type = slider; label = "положение X на прямой: HX"; variable = s; min = -4; max = 4; step = 0.05; default = 2 }
+new UI { name = "sS"; type = slider; label = "смещение X от H вдоль прямой"; variable = s; min = -4; max = 4; step = 0.05; default = 2 }
 
 string info = "";
 float s = 2;
@@ -83,7 +83,7 @@ Update {
 
   info = "**Расстояние от точки P до прямой a = QR** — длина перпендикуляра PH, опущенного из P на a. Точка вне прямой и сама прямая лежат в единственной плоскости (жёлтая), а в ней перпендикуляр из точки на прямую единствен.\n\n";
   info = info + "QP = (" + num(rx, 1) + "; " + num(ry, 1) + "; " + num(rz, 1) + "), QR = (" + num(dx, 1) + "; " + num(dy, 1) + "; " + num(dz, 1) + "): PH = |QP × QR| / |QR| = " + num(cl, 2) + " / " + num(l, 2) + " = **" + num(d, 2) + "**. Проверка по координатам H: PH = " + num(d2, 2) + ".\n\n";
-  if (abs(se) < 0.05) {
+  if (abs(se) < 0.00000001) {
     info = info + "**Минимальность.** X совпала с H: PX = PH = " + num(d, 2) + " — меньше не бывает.";
   } else {
     info = info + "**Минимальность.** Для другой точки X прямой в прямоугольном треугольнике PHX отрезок PX — гипотенуза, HX = " + num(abs(se), 2) + ": PX = √(" + num(d, 2) + "² + " + num(abs(se), 2) + "²) = " + num(px, 2) + " > PH = " + num(d, 2) + ".";

@@ -1,0 +1,289 @@
+{
+  "gms": {
+    "perpendikulyarnost-pryamoy-i-ploskosti": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "slider",
+          "index": 2,
+          "value": 80
+        }
+      ],
+      "expect": "m₁\\) = 90[.,]0°.*m₂\\) = 90[.,]0°.*m\\) = 90[.,]0°.*Все углы прямые",
+      "evidence": "Установите наклон l в 0°, затем поверните m до 80°. Все три измеренных угла останутся равными 90°."
+    },
+    "properties-perpendikulyarnosti-pryamoy-i-ploskosti": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "slider",
+          "index": 2,
+          "value": 4
+        }
+      ],
+      "expect": "параллельны.*K₁K₂ = 4[.,]00",
+      "evidence": "Установите наклон плоскости 0°, раздвиньте основания K₁ и K₂ на 4 единицы. Расстояние меняется, зелёные прямые остаются параллельными."
+    },
+    "perpendikulyar-i-naklonnaya": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "slider",
+          "index": 2,
+          "value": 2
+        }
+      ],
+      "expect": "AB = .* = 5[.,]00, AC = .* = 3[.,]61.*AB длиннее AC",
+      "evidence": "Установите высоту 3 и проекции 4 и 2. Длины наклонных равны 5 и примерно 3,61."
+    },
+    "theorem-o-treh-perpendikulyarah": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 2,
+          "value": 25
+        },
+        {
+          "kind": "slider",
+          "index": 3,
+          "value": 114
+        },
+        {
+          "kind": "slider",
+          "index": 3,
+          "value": 115
+        }
+      ],
+      "expect": "проекцией OB — 90[.,]0°.*наклонной AB — 90[.,]0°.*l′ ⊥ OB, и одновременно l′ ⊥ AB",
+      "evidence": "Установите направление OB в 25°, направление линии в 114°, затем в 115°. Только при 115° оба угла прямые.",
+      "checkpoints": [
+        null,
+        "не перпендикулярна OB"
+      ]
+    },
+    "angle-mezhdu-pryamoy-i-ploskostyu": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 90
+        }
+      ],
+      "expect": "угол равен 90°.*проекция — точка O",
+      "evidence": "Сравните наклон 0° и 90°: в первом положении прямая лежит в плоскости модели, во втором её проекция сжимается в точку.",
+      "checkpoints": [
+        "лежит в плоскости"
+      ]
+    },
+    "dvugrannyy-angle": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "slider",
+          "index": 3,
+          "value": 1
+        }
+      ],
+      "expect": "№2.*115°.*тупой.*Смежный.*65°.*вертикальный.*115°",
+      "evidence": "Выберите угол №2 и передвиньте точку M по ребру. Линейный угол остаётся 115°, соседний — 65°."
+    },
+    "linear-angle-dvugrannogo-ugla": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 90
+        },
+        {
+          "kind": "slider",
+          "index": 3,
+          "value": 30
+        }
+      ],
+      "expect": "отклонён на 30°.*90[.,]0°.*Численно равен.*это не линейный угол",
+      "evidence": "Установите двугранный угол 90° и отклоните один луч на 30°. Между лучами всё ещё 90°, но один луч больше не перпендикулярен ребру."
+    },
+    "perpendikulyarnost-ploskostey": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "линейный угол при M равен 90°.*n₁·n₂ = .* = 0",
+      "evidence": "Уберите поворот и наклон. Перпендикулярные плоскости сохраняют линейный угол 90°, скалярное произведение нормалей остаётся нулём."
+    },
+    "priznak-perpendikulyarnosti-ploskostey": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 30
+        }
+      ],
+      "expect": "отклонена.*30°.*60°.*а не 90°",
+      "evidence": "Отклоните прямую от нормали на 30°. В этой конструкции линейный угол станет 60°, условие признака больше не выполнено."
+    },
+    "properties-perpendikulyarnyh-ploskostey": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 45
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "MH.*1[.,]41.*MG.*1[.,]41.*45°.*45°",
+      "evidence": "Установите OM = 2 и ω = 45°. Оба перпендикуляра равны √2 ≈ 1,41."
+    },
+    "rasstoyaniya-v-prostranstve": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Точка — прямая"
+        },
+        {
+          "kind": "button",
+          "label": "Скрещивающиеся прямые"
+        }
+      ],
+      "expect": "общий перпендикуляр HK существует и единствен.*объём параллелепипеда",
+      "evidence": "Переключите модель с «Точка — прямая» на «Скрещивающиеся прямые». В первом случае короткий отрезок опускается из точки, во втором он перпендикулярен сразу двум прямым.",
+      "checkpoints": [
+        "Точка — прямая.*основание перпендикуляра.*3[.,]59"
+      ]
+    },
+    "rasstoyanie-ot-tochki-do-ploskosti": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "slider",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "slider",
+          "index": 3,
+          "value": 0
+        }
+      ],
+      "expect": "0 = 0.*всё пространство.*Плоскость не задана",
+      "evidence": "Задайте A, B и C равными нулю: при D ≠ 0 решений нет, а при D = 0 уравнение задаёт всё пространство. Ни в одном случае это не уравнение плоскости.",
+      "checkpoints": [
+        null,
+        null,
+        "решений нет.*Плоскость не задана"
+      ]
+    },
+    "rasstoyanie-ot-tochki-do-pryamoy-v-prostranstve": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "X совпала с H.*PX = PH = [0-9]+[.,][0-9]+.*меньше не бывает",
+      "evidence": "Передвиньте X к H, задав HX = 0. Теперь PX совпадает с перпендикуляром PH."
+    },
+    "rasstoyanie-mezhdu-parallelnymi-pryamymi-v-prostranstve": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 1.5
+        }
+      ],
+      "expect": "HX = MX.*1[.,]50.*XX.* = HM = [0-9]+[.,][0-9]+",
+      "evidence": "Сместите X вдоль прямой на 1,5. Длина нового перпендикуляра X X′ совпадает с длиной HM."
+    },
+    "rasstoyanie-mezhdu-skreschivayuschimisya-pryamymi": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "PQ = ([0-9]+[.,][0-9]+).*PX = 0(?:[.,]00)?.*до прямой b — \\1.*минимум достигнут",
+      "evidence": "Передвиньте X к P, установив PX = 0. Расстояние до второй прямой совпадает с длиной общего перпендикуляра PQ."
+    },
+    "rasstoyanie-mezhdu-parallelnymi-ploskostyami": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "перпендикуляр MH = ([0-9]+[.,][0-9]+).*XX.* = \\1.*общие перпендикуляры параллельны и равны",
+      "evidence": "Сдвиньте X к вершине A двумя ползунками. Новый перпендикуляр по числу совпадает с прежним MH."
+    },
+    "rasstoyanie-mezhdu-pryamoy-i-parallelnoy-ey-ploskostyu": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 90
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "длина перпендикуляра MH.*X совпала с M: расстояние от неё до α — [0-9]+[.,][0-9]+",
+      "evidence": "Поверните направление прямой до 90° и передвиньте X к M. Длина MH по-прежнему даёт расстояние от всей прямой до плоскости."
+    }
+  }
+}

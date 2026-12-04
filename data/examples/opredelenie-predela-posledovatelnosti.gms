@@ -13,9 +13,9 @@ Update {
   addNode(gb, "b3", [-9, -4.5*eps]); addNode(gb, "b4", [9, -4.5*eps]); addEdge(gb, "b3", "b4");
   float step = 17.6 / 60; goodN = 0;
   repeat (60) { float k = i + 1; float v = 1 / k; float x = -8.8 + step*(k - 0.5);
-    if (v < eps) { addNode(gin, "p" + format(k,0), [x, 4.5*v]); } if (v >= eps) { addNode(gout, "p" + format(k,0), [x, 4.5*v]); goodN = k; }
+    if (v < eps - 0.00000001) { addNode(gin, "p" + format(k,0), [x, 4.5*v]); } if (v >= eps - 0.00000001) { addNode(gout, "p" + format(k,0), [x, 4.5*v]); goodN = k; }
   }
-  goodN = goodN + 1;
-  info = "**Определение предела по Коши:** aₙ = 1/n → 0, если для любого ε > 0 найдётся номер N такой, что при n > N выполняется |aₙ| < ε (зелёная полоса).\n\nПри ε = " + format(eps,2) + " подходит N = " + format(goodN,0) + " (синие точки — |aₙ| < ε, оранжевые — ещё нет).";
+  goodN = floor(1 / eps + 0.0000001) + 1;
+  info = "**Определение предела по Коши:** aₙ = 1/n → 0, если для любого ε > 0 найдётся номер N такой, что при n ≥ N выполняется |aₙ| < ε (зелёная полоса).\n\nПри ε = " + format(eps,2) + " первый подходящий номер N = " + format(goodN,0) + "; при n ≥ N выполняется строгое неравенство (синие точки — |aₙ| < ε, оранжевые — ещё нет).";
 }
 ]

@@ -1,0 +1,142 @@
+{
+  "gms": {
+    "theorems-i-shema-bernulli": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0.5,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 2
+        }
+      ],
+      "expect": "При k = 2.*0[.,]3750.*Среднее число успехов np = 1[.,]50",
+      "evidence": "used n=3, p=0.5 and k=2; verified the binomial mass is 3/8 and mean is 1.5"
+    },
+    "theorems-o-veroyatnostyah-sobytiy": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "умножение вероятностей"
+        }
+      ],
+      "expect": "Умножение вероятностей.*P\\(A ∩ B\\) = P\\(A\\) · P\\(B \\| A\\).*зелёные исходы",
+      "evidence": "switched from unions to intersections and verified the model uses P(B|A) rather than blindly multiplying marginals"
+    },
+    "formula-polnoy-veroyatnosti": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.6,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0.2,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 0.8,
+          "index": 2
+        }
+      ],
+      "expect": "P\\(A\\) = 0[.,]120 \\+ 0[.,]320 = 0[.,]440",
+      "evidence": "with weights 0.6/0.4 and conditional probabilities 0.2/0.8 the model shows 0.12 + 0.32 = 0.44"
+    },
+    "formula-bayesa": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 2
+        },
+        {
+          "kind": "range",
+          "value": 0.3,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 0.2,
+          "index": 2
+        }
+      ],
+      "expect": "P\\(H1\\|A\\) = 0[.,]120 / 0[.,]240 = 0[.,]500",
+      "evidence": "observing an impossible event is not defined; with prior 0.4 and likelihoods 0.3/0.2 the posterior is 0.5",
+      "checkpoints": [
+        null,
+        "P\\(A\\) = 0.*не определена",
+        null,
+        null
+      ]
+    },
+    "naiveroyatneyshee-number-uspehov": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 0
+        }
+      ],
+      "expect": "n = 5.*два наиболее вероятных числа: 2 и 3.*0[.,]3125",
+      "evidence": "n=5 and p=0.5 yield tied modes 2 and 3, each probability 0.3125"
+    },
+    "lokalnaya-theorem-muavra-laplasa": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 100,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0.5,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 2
+        }
+      ],
+      "expect": "n = 100.*k = 50.*точное Pₙ\\(k\\) = 0[.,]07959.*0[.,]07979",
+      "evidence": "checked n=100,p=0.5,k=50: exact 0.07959 vs normal approximation 0.07979"
+    },
+    "integralnaya-theorem-muavra-laplasa": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 100,
+          "index": 0
+        },
+        {
+          "kind": "button",
+          "label": "Границы −1 и 1"
+        }
+      ],
+      "expect": "n = 100.*a = [−-]1[.,]00, b = 1[.,]00.*точная вероятность.*0[.,]7287.*0[.,]6827",
+      "evidence": "n=100, p=0.5, normalized [−1,1] sums inclusive k=45–55: 0.7287 vs normal 0.6827"
+    }
+  }
+}

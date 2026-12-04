@@ -44,7 +44,7 @@ draw Text { name = "tK"; pos = (7.9, -4.15); text = "k"; size = 0.85; align = ri
 
 new UI { name = "sN"; type = slider; label = "n"; variable = n; min = 2; max = 60; step = 1; default = 20 }
 new UI { name = "sP"; type = slider; label = "p"; variable = p; min = 0.05; max = 0.95; step = 0.05; default = 0.3 }
-new UI { name = "sK"; type = slider; label = "k"; variable = k; min = 0; max = n; step = 1; default = 6 }
+new UI { name = "sK"; type = slider; label = "k"; variable = k; min = 0; max = 60; step = 1; default = 6 }
 new UI { name = "sA"; type = select; label = "приближение"; variable = ap; options = ("none", "poi", "nrm"); labels = ("нет", "Пуассона", "Муавра — Лапласа"); default = "none" }
 
 Function px(j) { return -6.6 + 14 * (j + 0.5) / (n + 1); }
@@ -77,6 +77,7 @@ Update {
     }
     mo = floor((n + 1) * p + 0.0000001);
   }
+  if (k > n) { info = "k = " + format(k,0) + " больше n = " + format(n,0) + ": ровно столько успехов быть не может, вероятность равна нулю."; } else {
   float q = 1 - p; float pkk = pk(n, k); float mu = n * p; float sig = sqrt(n * p * q);
   string s = "**Схема Бернулли:** " + format(n, 0) + " независимых испытаний, в каждом успех с вероятностью p = " + format(p, 2) + " (неудача с q = " + format(q, 2) + "). Вероятность ровно k успехов — Pₙ(k) = C(n, k) · pᵏ · qⁿ⁻ᵏ.\n\n";
   s = s + "При k = " + format(k, 0) + ": Pₙ(k) = ";
@@ -88,6 +89,6 @@ Update {
   if (ap == "poi") { s = s + "\n\n**Приближение Пуассона** (оранжевое): при большом n и малом p биномиальное распределение близко к P(k) ≈ λᵏ · exp(−λ) / k!, где λ = np = " + format(mu, 2) + ". При k = " + format(k, 0) + ": " + format(poi(k), 4) + " против точного " + format(pkk, 4) + ".";
   }
   if (ap == "nrm") { s = s + "\n\n**Приближение Муавра — Лапласа** (оранжевое): при большом n и фиксированном p значение Pₙ(k) ≈ φ(x) / σ, где σ = √(npq) = " + format(sig, 2) + ", x = (k − np)/σ = " + sg((k - mu) / sig, 2) + ", φ — плотность стандартного нормального закона. При k = " + format(k, 0) + ": " + format(nrm(k), 4) + " против точного " + format(pkk, 4) + "."; }
-  info = s;
+  info = s; }
 }
 ]

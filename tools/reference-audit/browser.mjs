@@ -38,10 +38,16 @@ page.on('request',async r=>{
 });
 const wait=fn=>page.waitForFunction(fn,{timeout:15000});
 const title=()=>page.$eval('#sprTitle',e=>e.textContent);
+let viewerStarted=false;
 const go=async id=>{
  const before=requests.length;
- await page.goto(origin+'/spravochnik/?b='+requests.length+'#'+id,{waitUntil:'domcontentloaded',timeout:25000});
- await page.waitForFunction(t=>document.querySelector('#sprTitle')?.textContent===t,{timeout:20000},byId.get(id).title);
+ if(viewerStarted&&!failApi){
+   await page.evaluate(id=>{location.hash=id;},id);
+ }else{
+   await page.goto(origin+'/spravochnik/?b='+requests.length+'#'+id,{waitUntil:'domcontentloaded',timeout:25000});
+   viewerStarted=true;
+ }
+ await page.waitForFunction(t=>document.querySelector('#sprTitle')?.textContent===t,{timeout:25000},byId.get(id).title);
  return requests.slice(before);
 };
 const results=[];
@@ -162,8 +168,10 @@ try{
    },value);
    const setGrade=async grade=>page.select('#sprClassFilter',grade);
    const t=byId.get(id);
-   await go(id); await setGrade('all'); await find(t.title);
-   await page.waitForFunction(title=>Array.from(document.querySelectorAll('#sprSearchList button span')).some(e=>e.textContent===title),{timeout:10000},t.title);
+   await go(id); await setGrade('all');
+   await page.evaluate(()=>{for(const selector of ['#sprOptDescription','#sprOptFuzzy','#sprOptKeywords']) {const x=document.querySelector(selector);if(x)x.checked=false;}});
+   await find(t.title);
+   await page.waitForFunction(title=>Array.from(document.querySelectorAll('#sprSearchList button span')).some(e=>e.textContent===title),{timeout:25000},t.title);
    for(const grade of grades){
      await setGrade(grade);
      assert.equal((await page.$$(topicSelector)).length,1,id+' grade '+grade+' should use one article');
@@ -175,7 +183,7 @@ try{
    await setGrade('all'); await find('');
  };
  if(!process.argv.includes('--cases-only')){
-   await verifySharedGrade('krugovaya-diagramma-shkola',['7','8','9','11'],'6');
+   await verifySharedGrade('krugovaya-diagramma-shkola',['6','7','8','9','11'],'5');
    await verifySharedGrade('uslovnaya-probability',['8','10'],'6');
    await verifySharedGrade('formula-bernulli',['9','10','11'],'6');
    record('shared topics preserve one canonical URL across grades in navigation and search');
@@ -293,10 +301,14 @@ try{
  const localCalls=await go('stolbchataya-diagramma-shkola');
  assert.ok(localCalls.includes('/data/topics/config.json'));
  assert.ok(localCalls.includes('/data/topics/teaching.json'));
- await page.$eval('#sprDemo input[type=range]',e=>{e.value='8';e.dispatchEvent(new Event('input',{bubbles:true}));});
- assert.match(await page.$eval('#sprDemo output',e=>e.textContent),/группа Б: 8.*Разность Б − А: 2/);
+ for(const [n,words] of [[4,'на 2 человека меньше'],[6,'поровну участников'],[10,'на 4 человека больше']]){
+   await page.$eval('#sprDemo input[type=range]',(e,n)=>{e.value=String(n);e.dispatchEvent(new Event('input',{bubbles:true}));},n);
+   assert.match(await page.$eval('#sprDemo output',e=>e.textContent),new RegExp('группа Б: '+n+'.*'+words));
+   const width=await page.$$eval('#sprDemo .spr-demo-bars > div > div',bars=>parseFloat(bars[1].style.inlineSize));
+   assert.ok(Math.abs(width-100*n/12)<0.001,'bar length matches the recorded value');
+ }
  await expectNoQuiz();
- await verifySharedGrade('stolbchataya-diagramma-shkola',['7','8','9','11'],'6');
+ await verifySharedGrade('stolbchataya-diagramma-shkola',['3','4','7','8','9','11'],'2');
  record('static fallback preserves new topics, experiments and shared grade navigation');
  }
  assert.equal(exceptions.filter(x=>!/firebase is not defined/i.test(x)).length,0,exceptions.join('\n'));

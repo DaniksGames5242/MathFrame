@@ -9,14 +9,14 @@ camera start zoom = 1.15;
 // Плоскость α: Ax + By + Cz + D = 0 (коэффициенты — ползунки), точка P перетаскивается.
 // H — основание перпендикуляра PH (зелёный); X — точка плоскости на расстоянии r от H (жёлтая наклонная PX).
 new Point3D { name = "P"; pos = (1.5, 2.5, 1); text = true("P"); pauseOnDrag = false }
-new Point3D { name = "H"; pos = (0, 0, 0); dynamic = false; collision = false; text = true("H") }
+new Point3D { name = "H"; pos = (0, 0, 0); dynamic = false; collision = false; text = true("H"); active = hasPlane }
 new Point3D { name = "X"; pos = (0, 0, 0); dynamic = false; collision = false; text = true("X"); active = showX }
 new Point3D { name = "Pa"; pos = (2, 0, 0); dynamic = false; collision = false; active = false }
 new Point3D { name = "Pb"; pos = (-1, 0, 1.7); dynamic = false; collision = false; active = false }
 new Point3D { name = "Pc"; pos = (-1, 0, -1.7); dynamic = false; collision = false; active = false }
 
-draw InfPlane { name = "alpha"; points = (Pa, Pb, Pc); size = 3.6; opacity = 0.2; color = #3b82f6 }
-new Line3D { name = "perp"; pos = (P, H); interact = false; thickness = 4; color = #22c55e }
+draw InfPlane { name = "alpha"; points = (Pa, Pb, Pc); size = 3.6; opacity = 0.2; active = hasPlane; color = #3b82f6 }
+new Line3D { name = "perp"; pos = (P, H); interact = false; thickness = 4; active = hasPlane; color = #22c55e }
 new Line3D { name = "obl"; pos = (P, X); interact = false; thickness = 3; color = #f59e0b; active = showX }
 new Line3D { name = "inpl"; pos = (H, X); interact = false; thickness = 2; active = showX }
 new Angle3D { name = "rt"; type = pointAngle; vertex = H; point1 = P; point2 = X; radius = 0.6; active = showX }
@@ -29,7 +29,7 @@ new UI { name = "sR"; type = slider; label = "расстояние HX в пло�
 
 string info = "";
 float ca = 1; float cb = 2; float cc = 1; float cd = -1; float rr = 1.5; float showX = 1;
-float hx = 4.3; float ppx = 1.5; float ppy = 2.5; float ppz = 1;
+float hasPlane = 1; float hx = 4.3; float ppx = 1.5; float ppy = 2.5; float ppz = 1;
 
 Function num(x, d) { if (abs(x) < 0.005) { return "0"; } if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function sgn(x) { if (x < 0) { return "− "; } return "+ "; }
@@ -40,9 +40,15 @@ Update {
   } else {
     P.pos.x = ppx; P.pos.y = ppy; P.pos.z = ppz;
   }
-  // Нормаль (A, B, C); при нулевом наборе берём (0, 1, 0), в тексте это оговорено.
-  float a = ca; float b = cb; float c = cc; float zero = 0;
-  if (a * a + b * b + c * c < 0.5) { b = 1; zero = 1; }
+  float a = ca; float b = cb; float c = cc;
+  hasPlane = 1;
+  if (a == 0 && b == 0 && c == 0) {
+    hasPlane = 0; showX = 0;
+    H.pos.x = P.pos.x; H.pos.y = P.pos.y; H.pos.z = P.pos.z;
+    X.pos.x = P.pos.x; X.pos.y = P.pos.y; X.pos.z = P.pos.z;
+    if (cd == 0) { info = "**0 = 0** описывает всё пространство. Плоскость не задана."; }
+    else { info = "**" + num(cd, 0) + " = 0** — решений нет. Плоскость не задана."; }
+  } else {
   float n2 = a * a + b * b + c * c; float nl = sqrt(n2);
   float nx = a / nl; float ny = b / nl; float nz = c / nl;
   // Базис плоскости: e1 ⟂ n, e2 = n × e1.
@@ -67,15 +73,14 @@ Update {
 
   info = "**Расстояние от точки до плоскости** — длина перпендикуляра PH, опущенного из точки P на плоскость α; H — ортогональная проекция P на α.\n\n";
   info = info + "α: " + num(a, 0) + "x " + sgn(b) + format(abs(b), 0) + "y " + sgn(c) + format(abs(c), 0) + "z " + sgn(cd) + format(abs(cd), 0) + " = 0";
-  if (zero > 0.5) { info = info + " (A, B, C не все нули; при нулевом наборе взята нормаль (0; 1; 0))"; }
   info = info + ", P(" + num(P.pos.x, 2) + "; " + num(P.pos.y, 2) + "; " + num(P.pos.z, 2) + ").\n\n";
   info = info + "**d = |Ax₀ + By₀ + Cz₀ + D| / √(A² + B² + C²) = |" + num(num0, 2) + "| / " + format(nl, 2) + " = " + format(d, 2) + "**.\n\n";
-  if (d < 0.05) {
+  if (d < 0.00000001) {
     info = info + "Точка лежит на плоскости: расстояние равно нулю.";
   } else {
-    string cmp = " > ";
-    if (px < d + 0.0005) { cmp = " = "; }
-    info = info + "Любая наклонная PX длиннее перпендикуляра: при HX = " + format(rr, 1) + " получаем PX = √(d² + HX²) = " + format(px, 2) + cmp + format(d, 2) + ". Знак " + num(sg, 2) + " показывает, по какую сторону от плоскости лежит P.";
+    if (rr == 0) { info = info + "X совпадает с H: PX = PH."; }
+    else { info = info + "Так как HX = " + format(rr, 1) + " > 0, наклонная PX = √(d² + HX²) ≈ " + format(px, 2) + " строго длиннее PH даже тогда, когда округлённые длины совпадают."; }
+  }
   }
 }
 ]

@@ -8,7 +8,8 @@ camera type = fixed;
 // Столбики — биномиальные вероятности P(Sₙ = k) в нормированных координатах z = (k − np)/√(npq);
 // кривая — плотность стандартного нормального закона. Границы a и b тянутся по оси.
 float n = 40; float p = 0.5; float sx = 1.5; float ky = 20; float y0 = -4.5;
-float key = -1; float pa = -1.5; float pb = 1.5; float ex = 0; float ap = 0;
+string key = ""; float centered = 0;
+new UI { type = button; label = "Границы −1 и 1"; action = "centered = 1" } float pa = -1.5; float pb = 1.5; float ex = 0; float ap = 0;
 string info = "";
 
 func dens(x) = y0 + ky * exp(-(x / sx) * (x / sx) / 2) / sqrt(2 * pi);
@@ -26,6 +27,7 @@ new UI { type = slider; label = "p (вероятность успеха)"; varia
 
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
+  if (centered == 1) { A.pos.x = -sx; B.pos.x = sx; pa = -sx; pb = sx; centered = 0; }
   if (abs(A.pos.y - y0) > 0.0001) { A.pos.y = y0; }
   if (abs(B.pos.y - y0) > 0.0001) { B.pos.y = y0; }
   if (A.pos.x > B.pos.x - 0.6) {
@@ -34,7 +36,8 @@ Update {
   pa = A.pos.x; pb = B.pos.x;
   float za = A.pos.x / sx; float zb = B.pos.x / sx;
   float q = 1 - p; float sg = sqrt(n * p * q);
-  if (key != n * 1000 + p * 100 + round(A.pos.x * 40) * 0.001 + round(B.pos.x * 40) * 0.000001) {
+  string sigkey = format(n,0) + "|" + format(p,4) + "|" + num(A.pos.x,6) + "|" + num(B.pos.x,6);
+  if (key != sigkey) {
     ga = newGraph(); gb = newGraph(); gc = newGraph(); gx = newGraph();
     addNode(gx, "l1", [-10, y0]); addNode(gx, "l2", [10, y0]); addEdge(gx, "l1", "l2");
     ex = 0;
@@ -52,7 +55,7 @@ Update {
       }
     }
     ap = 0.5 * (erf(zb / sqrt(2)) - erf(za / sqrt(2)));
-    key = n * 1000 + p * 100 + round(A.pos.x * 40) * 0.001 + round(B.pos.x * 40) * 0.000001;
+    key = sigkey;
   }
   info = "**Интегральная теорема Муавра — Лапласа.** Для схемы Бернулли (n = **" + format(n, 0) + "**, p = **" + format(p, 2) + "**) число успехов Sₙ имеет среднее np = " + format(n * p, 2) + " и σ = √(npq) = " + format(sg, 3) + ". При n → ∞ вероятность P(a ≤ (Sₙ − np)/σ ≤ b) стремится к Φ(b) − Φ(a) = ∫ от a до b от (1/√(2π))·e^(−x²/2) dx.\n\n";
   info = info + "Границы: a = **" + num(za, 2) + "**, b = **" + num(zb, 2) + "**. Точная вероятность (зелёные столбики) P = **" + format(ex, 4) + "**, приближение Φ(b) − Φ(a) = **" + format(ap, 4) + "**, разность " + format(abs(ex - ap), 4) + ". При n → ∞ она стремится к нулю.";

@@ -23,8 +23,8 @@ new Line3D { name = "mh"; pos = (M, H); interact = false; thickness = 4; color =
 new Line3D { name = "xy"; pos = (X, Y); interact = false; thickness = 2; color = #3b82f6 }
 draw InfPlane { name = "alpha"; points = (A, B, C); size = 3.6; opacity = 0.14; color = #3b82f6 }
 
-new UI { name = "sPhi"; type = slider; label = "направление прямой a в плоскости α, °"; variable = phi; min = 0; max = 180; step = 1; default = 30 }
-new UI { name = "sS"; type = slider; label = "положение X на прямой a: MX"; variable = s; min = -4; max = 4; step = 0.05; default = 2.5 }
+new UI { name = "sPhi"; type = slider; label = "направление a, параллельное плоскости α, °"; variable = phi; min = 0; max = 180; step = 1; default = 30 }
+new UI { name = "sS"; type = slider; label = "смещение X от M вдоль прямой a"; variable = s; min = -4; max = 4; step = 0.05; default = 2.5 }
 
 string info = "";
 float phi = 30; float s = 2.5;
@@ -96,9 +96,9 @@ Update {
   float p0 = A.pos.x * ex + A.pos.y * ey + A.pos.z * ez;
   float r0 = M.pos.x * ex + M.pos.y * ey + M.pos.z * ez;
 
-  info = "**Расстояние между прямой a и параллельной ей плоскостью α.** Прямая a (жёлтая) проходит через M и параллельна α (синей): её направляющий вектор лежит в α, направляющий вектор · нормаль = " + num(un, 2) + ". Общих точек нет, все точки a удалены от α на одно и то же расстояние.\n\n";
+  info = "**Расстояние между прямой a и параллельной ей плоскостью α.** Прямая a (жёлтая) проходит через M и параллельна α (синей): её направление лежит вдоль α, направляющий вектор · нормаль = " + num(un, 2) + ". Общих точек нет, все точки a удалены от α на одно и то же расстояние.\n\n";
   info = info + "Нормальное уравнение α: n = (" + num(ex, 2) + "; " + num(ey, 2) + "; " + num(ez, 2) + "), p = " + num(p0, 2) + ". Для точки M: |r₀ · n − p| = |" + num(r0, 2) + " − " + (p0 < 0 ? "(" + num(p0, 2) + ")" : num(p0, 2)) + "| = **" + num(abs(r0 - p0), 2) + "** — длина перпендикуляра MH.\n\n";
-  if (abs(se) < 0.05) {
+  if (abs(se) < 0.00000001) {
     info = info + "**Не зависит от точки.** X совпала с M: расстояние от неё до α — " + num(abs(dx), 2) + ".";
   } else {
     info = info + "**Не зависит от точки.** Для X ∈ a (MX = " + num(abs(se), 2) + ") перпендикуляр XX' ∥ MH, XX' = " + num(xy, 2) + ", расстояние от X до α — " + num(abs(dx), 2) + ": смещение вдоль a его не меняет.";

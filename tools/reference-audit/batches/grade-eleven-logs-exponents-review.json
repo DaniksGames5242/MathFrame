@@ -1,0 +1,343 @@
+{
+  "gms": {
+    "pokazatelnoe-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "a ≤ 0: стандартная действительная показательная функция не задана",
+      "evidence": "При базе 0,5 корень −1; при 1=1 любое x; при неположительном основании стандартная функция не задана.",
+      "checkpoints": [
+        null,
+        null,
+        "logₐ\\(b\\)/k ≈ −1[.,]000",
+        null,
+        "решения — все x",
+        null
+      ]
+    },
+    "metod-uravnivaniya-pokazateley": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "При a = 1.*любой действительный x",
+      "evidence": "Убывание не мешает уравнять показатели и получить x=2; при 1 подходят все x.",
+      "checkpoints": [
+        null,
+        "убывает.*x = 2[.,]0",
+        null
+      ]
+    },
+    "metod-vvedeniya-novoy-peremennoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "двойной корень t ≈ 0[.,]000.*Нет положительных t",
+      "evidence": "При положительном двойном t=1 есть один x=0; при двойном t=0 решений нет.",
+      "checkpoints": [
+        null,
+        "двойной корень t ≈ 1[.,]000.*x ≈ 0[.,]000",
+        null,
+        null
+      ]
+    },
+    "logarifmicheskoe-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "основанием не определён.*a > 0 и a ≠ 1",
+      "evidence": "При c=3 кандидат −2 исключён, корень 4; при a=1 логарифм не определён.",
+      "checkpoints": [
+        "x > 2.*Кандидат x ≈ −2[.,]000 исключается; корень x ≈ 4[.,]000",
+        null
+      ]
+    },
+    "pokazatelnoe-inequality": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "b ≤ 0 подходят все действительные x",
+      "evidence": "Граница −1, неравенство x<−1; при пороге 0 подходят все x.",
+      "checkpoints": [
+        "≈ −1[.,]000.*знак меняется: x < logₐ\\(b\\)",
+        null
+      ]
+    },
+    "logarifmicheskoe-inequality": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "Основание недопустимо.*a > 0 и a ≠ 1",
+      "evidence": "Получаем строгий интервал от 1 до 1,5 при убывании; для 1 основание недопустимо.",
+      "checkpoints": [
+        "1 < x < 1 \\+ aᵇ.*граница ≈ 1[.,]500",
+        null
+      ]
+    },
+    "logarithm": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "Основание недопустимо.*a > 0 и a ≠ 1",
+      "evidence": "Логарифм 4 по основанию 0,5 равен −2; затем аргумент 0 и основание 1 отклоняются.",
+      "checkpoints": [
+        "logₐ\\(u\\) ≈ −2[.,]000.*a = 0[.,]5.*≈ 4[.,]000",
+        "Аргумент u ≤ 0.*не определён",
+        null
+      ]
+    },
+    "ponyatie-logarifma": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        }
+      ],
+      "expect": "\\(2; 0[.,]250\\) зеркальна логарифмической \\(0[.,]250; 2\\)",
+      "evidence": "Зеркальные точки (2;0,25) и (0,25;2)."
+    },
+    "properties-logarifmov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -4
+        }
+      ],
+      "expect": "u > 0 и v > 0.*Даже если uv положительно",
+      "evidence": "Для положительных аргументов обе стороны равны 4; для двух отрицательных преобразование недопустимо несмотря на положительное произведение.",
+      "checkpoints": [
+        null,
+        "logₐ u \\+ logₐ v ≈ 4[.,]000, logₐ\\(uv\\) ≈ 4[.,]000",
+        null,
+        null
+      ]
+    },
+    "desyatichnyy-logarithm": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "10ⁿ при n = 2 равно 100[.,]000.*lg\\(100[.,]000\\) = 2",
+      "evidence": "Получаем lg(0,01)=−2 и lg(100)=2.",
+      "checkpoints": [
+        "lg\\(0[.,]010\\) = −2",
+        null
+      ]
+    },
+    "natural-logarithm": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "t = 1 приблизительно 2[.,]718.*ln\\(eᵗ\\) = t даёт значение 1",
+      "evidence": "Положительные аргументы e⁻¹≈0,368 и e≈2,718 дают ровно −1 и 1.",
+      "checkpoints": [
+        "t = −1 приблизительно 0[.,]368.*значение −1",
+        null
+      ]
+    },
+    "formula-perehoda-k-novomu-osnovaniyu": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "Оба основания должны быть положительными и отличными от 1",
+      "evidence": "Получаем отношение −2/−1=2; основание 1 отклоняется.",
+      "checkpoints": [
+        "logₐ x ≈ 2[.,]000.*logᵦ x ≈ −2[.,]000, logᵦ a ≈ −1[.,]000; их частное ≈ 2[.,]000",
+        null
+      ]
+    },
+    "logarifmicheskaya-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "основание недопустимо: логарифмической функции нет",
+      "evidence": "Опорная точка (3;1) при D: x>2; при единице функции нет.",
+      "checkpoints": [
+        null,
+        "Область определения: x > 2.*Область значений: ℝ.*\\(3; 1\\)",
+        null
+      ]
+    },
+    "properties-logarifmicheskoy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        }
+      ],
+      "expect": "a = 0[.,]5 функция убывает.*f\\(0,5\\) ≈ 1[.,]000.*f\\(1\\) = 0.*f\\(2\\) ≈ −1[.,]000",
+      "evidence": "Убывание: f(0,5)=1, f(1)=0, f(2)=−1."
+    },
+    "graph-logarifmicheskoy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        }
+      ],
+      "expect": "\\(1; 0\\), \\(0[.,]50; 1\\), \\(2[.,]00; −1\\).*вертикальная асимптота x = 0",
+      "evidence": "Опорные точки (1;0), (0,5;1), (2;−1); асимптота x=0."
+    }
+  }
+}

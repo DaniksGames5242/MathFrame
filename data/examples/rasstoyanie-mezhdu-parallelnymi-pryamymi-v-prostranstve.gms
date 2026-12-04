@@ -25,7 +25,7 @@ new Line3D { name = "hm"; pos = (H, M); interact = false; thickness = 4; color =
 new Line3D { name = "xy"; pos = (X, Y); interact = false; thickness = 2; color = #3b82f6 }
 draw InfPlane { name = "pl"; points = (A, B, M); size = 3.2; opacity = 0.14; color = #f59e0b }
 
-new UI { name = "sS"; type = slider; label = "положение X на прямой a: HX"; variable = s; min = -4; max = 4; step = 0.05; default = 2 }
+new UI { name = "sS"; type = slider; label = "смещение X от H вдоль прямой a"; variable = s; min = -4; max = 4; step = 0.05; default = 2 }
 
 string info = "";
 float s = 2;
@@ -92,7 +92,7 @@ Update {
 
   info = "**Расстояние между параллельными прямыми a = AB и b** (b ∥ a, проходит через M) — длина их общего перпендикуляра. Параллельные прямые лежат в одной плоскости (жёлтая), поэтому задача планиметрическая.\n\n";
   info = info + "AM = (" + num(rx, 1) + "; " + num(ry, 1) + "; " + num(rz, 1) + "), s = AB = (" + num(dx, 1) + "; " + num(dy, 1) + "; " + num(dz, 1) + "): d = |AM × s| / |s| = **" + num(d, 2) + "** — это перпендикуляр HM из точки M на прямую a.\n\n";
-  if (abs(se) < 0.05) {
+  if (abs(se) < 0.00000001) {
     info = info + "**Все общие перпендикуляры равны.** X совпала с H: XX' — это сам HM, XX' = " + num(xy, 2) + ".";
   } else {
     info = info + "**Все общие перпендикуляры равны.** Отрезок XX' с концами на a и b перпендикулярен обеим (XX' · s = " + num(dot, 2) + "); HXX'M — прямоугольник (HX = MX' = " + num(abs(se), 2) + "), поэтому XX' = HM = " + num(xy, 2) + ".";

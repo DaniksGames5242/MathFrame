@@ -1,20 +1,29 @@
 [
 description = "{info}"
-field width = 10; field height = 8;
-camera type = fixed;
-float a = 3; float b = 10; float x = 27; string info = "";
-draw Graph { name = "gb"; graph = "g"; nodeRadius = 0; edgeWidth = 30; labels = false; interactive = false }
-draw Text { name = "l1"; pos = (-2, -3.6); text = "logₐ x"; size = 0.9 }
-draw Text { name = "l2"; pos = (2, -3.6); text = "logᵦ x / logᵦ a"; size = 0.85 }
-new UI { type = slider; label = "основание a"; variable = a; min = 2; max = 10; step = 0.5; default = 3 }
-new UI { type = slider; label = "основание b"; variable = b; min = 2; max = 10; step = 0.5; default = 10 }
-new UI { type = slider; label = "число x"; variable = x; min = 1; max = 50; step = 1; default = 27 }
-Function bar(k, px, v, c) { addNode(g, k + "0", [px, -3]); addNode(g, k + "1", [px, -3 + 5 * v / 4]); addEdge(g, k + "0", k + "1", 1, c); }
+field width = 17; field height = 14;
+camera type = fixed; drag smoothing = 0;
+float a = 2; float b = 2; float x = 4; float ok = 0;
+string info = "";
+func f(x) = 0;
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; segments = 240; grid = true; color = #3b82f6; thickness = 3 }
+new Point { name = "P"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b ; active = ok > 0.5 }
+new Point { name = "Q"; pos = (0, 1); dynamic = false; collision = false; color = #22c55e; active = ok > 0.5 }
+new UI { type = slider; label = "основание a"; variable = a; min = -1; max = 4; step = 0.5; default = 2 }
+new UI { type = slider; label = "новое основание b"; variable = b; min = -1; max = 4; step = 0.5; default = 2 }
+new UI { type = slider; label = "аргумент x"; variable = x; min = -1; max = 8; step = 0.5; default = 4 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  if (abs(b - 1) < 0.2) { b = 1.3; }
-  float v1 = log(x) / log(a);
-  float v2 = (log(x) / log(b)) / (log(a) / log(b));
-  g = newGraph(); bar("p", -2, v1, "#3b82f6"); bar("q", 2, v2, "#f59e0b");
-  info = "**Формула перехода к новому основанию:** logₐ x = logᵦ x / logᵦ a.\n\nПри a = " + format(a, 1) + ", b = " + format(b, 1) + ", x = " + format(x, 0) + ": logₐ x = " + format(v1, 3) + ", а logᵦ x / logᵦ a = " + format(v2, 3) + " — те же самое число, посчитанное через другое основание.";
+
+ok = 0;
+if (a <= 0 || a == 1 || b <= 0 || b == 1) { info = "Оба основания должны быть положительными и отличными от 1."; }
+else {
+  if (x <= 0) { info = "Аргумент x должен быть положительным."; }
+  else {
+    float l = log(x)/log(a); float p = log(x)/log(b); float q = log(a)/log(b);
+    ok = 1; P.pos.x = l; Q.pos.x = p/q;
+    info = "logₐ x ≈ " + num(l,3) + ". При новом основании b = " + num(b,1) + ": logᵦ x ≈ " + num(p,3) + ", logᵦ a ≈ " + num(q,3) + "; их частное ≈ " + num(p/q,3) + ".";
+  }
+}
 }
 ]
