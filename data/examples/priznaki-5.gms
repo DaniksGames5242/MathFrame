@@ -100,7 +100,10 @@ Start {
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 }
 
+float shapePreset = 0;
+new UI { type = button; label = "Ромб с диагоналями 8 и 6"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { A.pos.x = -4; A.pos.y = 0; pax = A.pos.x; pay = A.pos.y; B.pos.x = 0; B.pos.y = -3; pbx = B.pos.x; pby = B.pos.y; C.pos.x = 4; C.pos.y = 0; pcx = C.pos.x; pcy = C.pos.y; D.pos.x = 0; D.pos.y = 3; pdx = D.pos.x; pdy = D.pos.y; shapePreset = 0; }
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);
   float mC = abs(C.pos.x - pcx) + abs(C.pos.y - pcy);
@@ -135,20 +138,20 @@ Update {
   pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y;
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 
-  isRh = 0; if (abs(ab.length - bc.length) < 0.03) { isRh = 1; }
+  isRh = 0; if (abs(ab.length - bc.length) < 0.00001) { isRh = 1; }
   clRh.active = isRh > 0.5;
   clPar.active = tab == 1 && isRh < 0.5;
-  isPerp = 0; if (abs(angO.measure - 90) < 1) { isPerp = 1; }
-  isBis = 0; if (abs(angDAC.measure - angBAC.measure) < 1) { isBis = 1; }
+  isPerp = 0; if (abs(angO.measure - 90) < 0.00001) { isPerp = 1; }
+  isBis = 0; if (abs(angDAC.measure - angBAC.measure) < 0.00001) { isBis = 1; }
 
   if (tab == 1) {
     info = "**Признак по сторонам:** в параллелограмме AB = CD = " + format(ab.length, 2) + ", BC = DA = " + format(bc.length, 2) + " всегда. Равенство смежных AB и BC по транзитивности даёт равенство всех четырёх сторон — тогда параллелограмм становится ромбом.\n\n";
     if (isRh > 0.5) { info = info + "**AB = BC — все стороны равны, это ромб.**"; } else { info = info + "Сейчас AB ≠ BC — не ромб."; }
   } else if (tab == 2) {
-    info = "**Признак по перпендикулярности диагоналей:** диагонали AC и BD делятся точкой O пополам всегда, угол между ними сейчас ∠AOB = " + format(angO.measure, 0) + "°. Равенство катетов AO, BO у прямоугольных треугольников при угле 90° влечёт равенство гипотенуз — сторон.\n\n";
+    info = "**Признак по перпендикулярности диагоналей:** диагонали AC и BD делятся точкой O пополам всегда, угол между ними сейчас ∠AOB = " + format(angO.measure, 0) + "°. В прямоугольных треугольниках AOB и COB катеты AO = CO, а BO общий. Поэтому гипотенузы AB и CB равны, не требуя AO = BO.\n\n";
     if (isPerp > 0.5) { info = info + "**Диагонали перпендикулярны — это ромб.**"; } else { info = info + "Сейчас диагонали не перпендикулярны — не ромб."; }
   } else {
-    info = "**Признак по биссектрисе:** сейчас ∠DAC = " + format(angDAC.measure, 0) + "°, ∠BAC = " + format(angBAC.measure, 0) + "°. Если диагональ AC делит угол A пополам, треугольник ABC равнобедренный, AB = BC — смежные стороны равны.\n\n";
+    info = "**Признак по биссектрисе:** сейчас ∠DAC = " + format(angDAC.measure, 2) + "°, ∠BAC = " + format(angBAC.measure, 2) + "°. Если AC — биссектриса, то ∠BAC = ∠DAC = ∠ACB (последние углы накрест лежащие при AD ∥ BC). Поэтому AB = BC.\n\n";
     if (isBis > 0.5) { info = info + "**AC — биссектриса угла A, это ромб.**"; } else { info = info + "Сейчас AC не делит угол A пополам — не ромб."; }
   }
 }

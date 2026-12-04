@@ -209,7 +209,10 @@ Start {
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 }
 
+float shapePreset = 0;
+new UI { type = button; label = "Параллелограмм со сторонами 6 и √20"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { A.pos.x = -4; A.pos.y = -2; pax = A.pos.x; pay = A.pos.y; B.pos.x = 2; B.pos.y = -2; pbx = B.pos.x; pby = B.pos.y; C.pos.x = 4; C.pos.y = 2; pcx = C.pos.x; pcy = C.pos.y; D.pos.x = -2; D.pos.y = 2; pdx = D.pos.x; pdy = D.pos.y; shapePreset = 0; }
   // Смещения вершин за кадр; двигаемая — с наибольшим смещением.
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);

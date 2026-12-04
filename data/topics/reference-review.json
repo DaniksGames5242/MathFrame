@@ -4871,6 +4871,384 @@
         "sha256": "0e65e362ce484f96afd38097ae5208864dcd0a8844d67fd36bb7c8c7cccd6259",
         "evidence": "Desktop and mobile Chromium: changing the scene from two circles to three makes the sentence true, four makes it false"
       }
+    },
+    "standartnyy-vid-numbers": {
+      "gms": {
+        "sha256": "399d6c81c4e21ab221e38e182f144ba8bf9829155a23434749b3dcc0887778cd",
+        "evidence": "Desktop and mobile Chromium: changed the exponent of 3.2 to −3 and matched the decimal 0.0032"
+      }
+    },
+    "obratnaya-proportsionalnost": {
+      "gms": {
+        "sha256": "978f13b22ec4a9d867a6f9f5889cacb8a781e0465a25e1a3cdf75b40579ddbbd",
+        "evidence": "Desktop and mobile Chromium: at k=−8 doubling x from 2 to 4 halves y and keeps xy=−8"
+      }
+    },
+    "graph-obratnoy-proportsionalnosti-giperbola": {
+      "gms": {
+        "sha256": "9e1c3b73522ee0f8b70343f73300ed7b10baf191683f52878703bf52f0b11875",
+        "evidence": "Desktop and mobile Chromium: switching from positive to negative k moves branches to II and IV without joining through x=0"
+      }
+    },
+    "razlozhenie-ratsionalnoy-fractions-na-prosteyshie-metod-neop": {
+      "gms": {
+        "sha256": "88ad8ae9b0cbccb5746568a8789289fbd444d4d604a35fcb5447c30fd06e5fb1",
+        "evidence": "Desktop and mobile Chromium: x=1 is excluded, while x=2 gives 1/3 on both exact formulas"
+      }
+    },
+    "peresekayuschiesya-pryamye": {
+      "gms": {
+        "sha256": "2709c94a6460c95c2ca6ec362fb919de2fa52d7cd6efff1d26e97f23c6e963af",
+        "evidence": "Desktop and mobile Chromium: moved intersection O to 0.80 along the segment and verified it remains common to the two lines"
+      }
+    },
+    "parallelnye-pryamye-v-prostranstve": {
+      "gms": {
+        "sha256": "ae1126263bf9dcb6e4ff11c131cb49389832b44d189c795a254bbf217e778b73",
+        "evidence": "Desktop and mobile Chromium: moved X to 0.70 along the first line and verified the displayed perpendicular retains the same length"
+      }
+    },
+    "properties-parallelnyh-pryamyh-v-prostranstve": {
+      "gms": {
+        "sha256": "5fc83c5b419810d6b75a24056f5ea69a1b58ea72b2c35b1dcc816ecb2efc8813",
+        "evidence": "Desktop and mobile Chromium: preset makes distinct parallel lines in three transverse positions, with offsets 2, 3 and √13"
+      }
+    },
+    "priznak-skreschivayuschihsya-pryamyh": {
+      "gms": {
+        "sha256": "e066c652459ca81089af6749edfceb0f85589ba647d01b354f5b08f691c33190",
+        "evidence": "Desktop and mobile Chromium: switching from intersecting to skew lines moves one whole line out of the plane and makes the scalar triple product nonzero"
+      }
+    },
+    "angle-mezhdu-skreschivayuschimisya-pryamymi": {
+      "gms": {
+        "sha256": "001dda3a0cda40d7c3e015b90ae2a423e0123da3007f763de45840eb2d0d1a31",
+        "evidence": "Desktop and mobile Chromium: preset makes skew directions perpendicular; the translated angle is 90°"
+      }
+    },
+    "parallelnost-pryamoy-i-ploskosti": {
+      "gms": {
+        "sha256": "7e1e230229a8ef070ca566f7be0302a5bafd77409857624f2d0258bd60be8083",
+        "evidence": "Desktop and mobile Chromium: three presets demonstrate one, infinitely many and zero common points with the plane"
+      }
+    },
+    "priznak-parallelnosti-pryamoy-i-ploskosti": {
+      "gms": {
+        "sha256": "6a5ee39d06ee9015c0e8a06c834eec291869c56200f9bf7b3e046a23a5cbe3af",
+        "evidence": "Desktop and mobile Chromium: tilted the line 30° out of the plane and verified the witness can no longer exist"
+      }
+    },
+    "properties-parallelnosti-pryamoy-i-ploskosti": {
+      "gms": {
+        "sha256": "ac8ad10c6e05817fe0529fd6cbd2d7509dab24b76471884c2eee0a0aef7de476",
+        "evidence": "Desktop and mobile Chromium: moving Y along the line preserves equal distances from A and Y to the plane"
+      }
+    },
+    "parallelnost-ploskostey": {
+      "gms": {
+        "sha256": "2b795713b4ef160aa40551607b0f34c4311bd9a03168f82cf231fc1b3a1d3cb0",
+        "evidence": "Desktop and mobile Chromium: zero shift makes planes identical; shifting three units gives equal perpendiculars of length three"
+      }
+    },
+    "priznak-parallelnosti-ploskostey": {
+      "gms": {
+        "sha256": "45cc0a9edbe4eb127e6d9fa9dba1bbbda3d2a252b3985fb06982c6444ae307e3",
+        "evidence": "Desktop and mobile Chromium: tilting one pair and then the second verifies one common direction does not make planes parallel"
+      }
+    },
+    "properties-parallelnyh-ploskostey": {
+      "gms": {
+        "sha256": "a4a982cdd573c3115ca35973cdf50e4a2532dcb4aab5840b7fa7929e4bef4218",
+        "evidence": "Desktop and mobile Chromium: set plane gap to three and removed tilt: both segments become perpendiculars of length three"
+      }
+    },
+    "klassifikatsiya-2": {
+      "gms": {
+        "sha256": "169a494e8d69f01ff53d094c731b3ee89c21946ab5b0756f3a4eabf1170c59c2",
+        "evidence": "Desktop and mobile Chromium: Построить квадрат со стороной 4. Квадрат классифицируется одновременно как прямоугольник и ромб; трапеция выделена в отдельную ветвь."
+      }
+    },
+    "properties": {
+      "gms": {
+        "sha256": "d3bd87bafc70a35cbeecacee719db922b7a4e3c4d679e70f5734c5ea4cb1c7b6",
+        "evidence": "Desktop and mobile Chromium: Открыть «Диагонали». Пересечение делит диагонали пополам, но половины разных диагоналей не равны."
+      }
+    },
+    "protivopolozhnye-storony": {
+      "gms": {
+        "sha256": "41e638b745b2b826884f387120665c2ba0c6eed5ecc18465c16b53d598a384cd",
+        "evidence": "Desktop and mobile Chromium: Построить точный параллелограмм. Противоположные пары равны: 6 и √20≈4,47; соседние различны."
+      }
+    },
+    "diagonali-2": {
+      "gms": {
+        "sha256": "8151e13206b89a6095505d7740a147edc8791ad8e5e7f73d62be7f34cc3a4f5a",
+        "evidence": "Desktop and mobile Chromium: Открыть «Сумма квадратов». Обе суммы квадратов равны 284,50."
+      }
+    },
+    "priznaki-3": {
+      "gms": {
+        "sha256": "cc6706892201ddec91079bd2aa1452618f57dd8db685a667c921b76e9bcfed4b",
+        "evidence": "Desktop and mobile Chromium: Построить точный параллелограмм и открыть «Параллельность и равенство». Достаточна одна пара, но одновременно параллельная и равная."
+      }
+    },
+    "po-storonam-2": {
+      "gms": {
+        "sha256": "72504da4655b6d363dbf829a1240630114b18385564fd4208fc3aadbf650fd0a",
+        "evidence": "Desktop and mobile Chromium: Построить четырёхугольник с равными противоположными сторонами. По двум равным парам модель выводит параллелограмм; соседние стороны не равны."
+      }
+    },
+    "properties-2": {
+      "gms": {
+        "sha256": "eb45f4a91a0c506a8480f9e9baf9e3801e24575e3dcdd114b0a446a95dda42b1",
+        "evidence": "Desktop and mobile Chromium: Переключиться на «Углы». У прямоугольника четыре угла по 90°."
+      }
+    },
+    "diagonali-3": {
+      "gms": {
+        "sha256": "f854649aa4b17a031ac949f50ca8380839e4d28d54fafb4c9b2c896a2ea0eff1",
+        "evidence": "Desktop and mobile Chromium: Установить ширину 6 и высоту 8. Обе диагонали равны 10."
+      }
+    },
+    "priznaki-4": {
+      "gms": {
+        "sha256": "4425f681f209497bba5bf9ba9374f8a9b283d79fc4903ef40d9eab1ab6a272c4",
+        "evidence": "Desktop and mobile Chromium: Построить прямоугольник 6 × 4. Обе диагонали √52≈7,21, четыре угла прямые."
+      }
+    },
+    "po-pryamomu-uglu": {
+      "gms": {
+        "sha256": "9c0e3199c9e1b98bfbb78dee25bc474b024e9b7fb242458c0b67ebb7cfafa020",
+        "evidence": "Desktop and mobile Chromium: Сделать угол A параллелограмма прямым. Из одного угла 90° следуют все остальные по 90°."
+      }
+    },
+    "properties-3": {
+      "gms": {
+        "sha256": "671cf5e1519926df437ef0a5a0b7183ba72c03b3874ec1813f455fcbeabecca9",
+        "evidence": "Desktop and mobile Chromium: Выбрать ромб с диагоналями 8 и 6, затем «Площадь». Три формулы независимо показывают площадь 24."
+      }
+    },
+    "storony": {
+      "gms": {
+        "sha256": "2a61d66ea32959ab5bd884e3e40c857489bad4e3de95b1af75a608c2d8900bc1",
+        "evidence": "Desktop and mobile Chromium: Установить полудиагонали 4 и 3. Каждая сторона равна 5."
+      }
+    },
+    "diagonali-perpendikulyarnost": {
+      "gms": {
+        "sha256": "8299b6162f32121d6acac9f10bd8f8505faad79bdaabe2efad67c081acbbe9e7",
+        "evidence": "Desktop and mobile Chromium: Уменьшить полудиагональ p с 5 до 4. Длина BD меняется до 8 при AC=6; угол остаётся 90°."
+      }
+    },
+    "diagonali-bissektrisy": {
+      "gms": {
+        "sha256": "a98a48c01650797f5042f2319817e5677bdfed587306f9f41f8614bbd778ed45",
+        "evidence": "Desktop and mobile Chromium: Построить ромб с диагоналями 8 и 6. AC делит угол A примерно 74° на две половины по 37°; у BD половины по 53°."
+      }
+    },
+    "priznaki-5": {
+      "gms": {
+        "sha256": "14623971df96f5546e345257ffc2ddf9ff8eb67ff795ea092e606ccd4bd78c9e",
+        "evidence": "Desktop and mobile Chromium: Построить ромб с диагоналями 8 и 6 и открыть признак по перпендикулярности. Угол 90° и равные половины диагоналей доказывают равенство соседних сторон."
+      }
+    },
+    "po-storonam-3": {
+      "gms": {
+        "sha256": "d13d5b719d43c54b23fc13316b63190539b01eea12365037131364a01c2d92e9",
+        "evidence": "Desktop and mobile Chromium: Построить ромб с диагоналями 8 и 6. Все стороны равны 5, включая соседние AB и BC."
+      }
+    },
+    "po-deleniyu-uglov-popolam": {
+      "gms": {
+        "sha256": "bb76127910d2ba76bf9b0a4665b5f5ee461b450c5e5cf80b0e689c4253a054f8",
+        "evidence": "Desktop and mobile Chromium: Построить ромб с диагоналями 8 и 6. Углы при AC равны 36,87°, диагональ делит угол пополам."
+      }
+    },
+    "trigonometricheskoe-equation": {
+      "gms": {
+        "sha256": "b9dcfd24c9d2ae44c1c297a822f65b43ba36cdc700b2f40562ea0cf85a685c14",
+        "evidence": "Desktop and mobile Chromium: У 1 одна серия, выше 1 решений нет, у −1 одна серия с −π/2."
+      }
+    },
+    "prosteyshie-trigonometricheskie-equations": {
+      "gms": {
+        "sha256": "bfa227edf8da4ce6596ce35f8f1aa0490372e8b0937b7c51001db59fc7eac448",
+        "evidence": "Desktop and mobile Chromium: Шаг по x равен π; при −1 остаётся одна серия, дальше нет решений."
+      }
+    },
+    "metod-vvedeniya-novoy-peremennoy-2": {
+      "gms": {
+        "sha256": "89808755cfae7ffd32a0c4554cb433b4f9c7893d796a07e6eb3fee0552ee3ea4",
+        "evidence": "Desktop and mobile Chromium: При 2 остаётся только t=−1, при 3 оба вещественных корня вне [−1;1]."
+      }
+    },
+    "odnorodnye-trigonometricheskie-equations": {
+      "gms": {
+        "sha256": "d9cb8081b8d7d587af6f148720e834c6d6524a7da1562c1bab7e752ec08b91b9",
+        "evidence": "Desktop and mobile Chromium: При b=0 дискриминант отрицателен, при b=−2 остаётся t=1 и шаг π."
+      }
+    },
+    "metod-razlozheniya-na-mnozhiteli": {
+      "gms": {
+        "sha256": "6afed371ce1f5e77559e40b66fff271ba942bce8acaa878aa58228415f55ba8d",
+        "evidence": "Desktop and mobile Chromium: При 0 серии совпадают, при 1 появляется серия π/2+2πn, при 1,5 остаётся только первая."
+      }
+    },
+    "trigonometricheskoe-inequality": {
+      "gms": {
+        "sha256": "481ea3c13643a60797072f1daa9b6ed50d94c69ae5e021af9f3f06e79d7d81eb",
+        "evidence": "Desktop and mobile Chromium: Интервал (0,262;1,309) без концов, затем пусто, затем все кроме минимумов, затем все x."
+      }
+    },
+    "graph-sinusa-sinusoida": {
+      "gms": {
+        "sha256": "70c23b0393d65829b8002bb317dfd8f22e91190808e507c52eeea93c7121ce0f",
+        "evidence": "Desktop and mobile Chromium: При ненулевом b амплитуда 2, период π, точка (π/4;−2); при b=0 график y=0."
+      }
+    },
+    "graph-kosinusa": {
+      "gms": {
+        "sha256": "8c69dce708f33cbedcb6193ff0583b81b6c70d54093df65f92e44d762787f047",
+        "evidence": "Desktop and mobile Chromium: Отрицательный b не меняет cos; два максимума у 0 и π. При b=0 вырождается в y=2."
+      }
+    },
+    "graph-tangensa": {
+      "gms": {
+        "sha256": "5d1d6e4978b59edc6df4ad2ad5b801ba68fd69bc62d7abcae769facda70f0db9",
+        "evidence": "Desktop and mobile Chromium: Первый положительный полюс π/4≈0,785; шаг π/2≈1,571, нуль остаётся при x=0."
+      }
+    },
+    "graph-kotangensa": {
+      "gms": {
+        "sha256": "2e3875736b8a36b1b0e643030ebf6e1ca3fe90279bca7fc206360596cdc19298",
+        "evidence": "Desktop and mobile Chromium: Первый положительный полюс в π/2≈1,571, нуль π/4≈0,785; ветвь убывает."
+      }
+    },
+    "obratnye-trigonometricheskie-function": {
+      "gms": {
+        "sha256": "70c98f0cdeba097115a8353ff6f362e0d16316ac56a90843f17877b0d3fd4756",
+        "evidence": "Desktop and mobile Chromium: Синус даёт −0,524, косинус 2,094; arccos(1,5) не определён, арктангенс существует и даёт 0,983."
+      }
+    },
+    "arksinus": {
+      "gms": {
+        "sha256": "9b00ea8baeb4ab68a6c62941d13b867f19137c84feecb9740a0a3d56b2225f1c",
+        "evidence": "Desktop and mobile Chromium: Сначала x вне области; затем при u=2, x/a=1 получается π/2; со сдвигом значение π/2+1 и диапазон сдвинут."
+      }
+    },
+    "arkkosinus": {
+      "gms": {
+        "sha256": "cbc98eaf0b73051598e5e273a9d7bd8899ccfb63dc11e3e605118135149a5b29",
+        "evidence": "Desktop and mobile Chromium: Сначала значение не определено; затем получается π, а после сдвига π−1."
+      }
+    },
+    "arktangens": {
+      "gms": {
+        "sha256": "e20acd25494719788dd7c7c94feed4d14eb4f5ca33943c0e746f9b8eb12c5dfc",
+        "evidence": "Desktop and mobile Chromium: Сначала −π/4, затем 1−π/4; диапазон открыт и сдвинут на 1."
+      }
+    },
+    "arkkotangens": {
+      "gms": {
+        "sha256": "e247b72c59998912210eb57879bcf6044bfbc1cc1724cdc1dd8afa56a5119c1a",
+        "evidence": "Desktop and mobile Chromium: При противоположных входах углы 3π/4≈2,356 и π/4≈0,785; границы 0 и π не включены."
+      }
+    },
+    "properties-4": {
+      "gms": {
+        "sha256": "6f3b14d5f146720cc014caa3d2276c86c0f3a463f6cf9f8a67976aa29817f5c4",
+        "evidence": "Desktop and mobile Chromium: Вкладка «Оси симметрии» показывает четыре оси и различает два вида деления фигуры."
+      }
+    },
+    "priznaki-6": {
+      "gms": {
+        "sha256": "1d5ceae08de23bce4f5456636697caa58a123ba635e8c6660bd3ec76150d751e",
+        "evidence": "Desktop and mobile Chromium: Вкладка «По диагоналям» сначала показывает, что у исходной фигуры условия не выполнены. Кнопка строит квадрат и показывает равные диагонали и угол 90°."
+      }
+    },
+    "rectangle-s-ravnymi-storonami": {
+      "gms": {
+        "sha256": "e53327e263bd84fb3c1a1af56e6ae42d9c86ab879d3c18433440fded561a88b7",
+        "evidence": "Desktop and mobile Chromium: Кнопка «Стороны 6 и 6» уравнивает соседние стороны. Модель даёт диагонали около 8,49 и угол 90°."
+      }
+    },
+    "ravnobedrennaya": {
+      "gms": {
+        "sha256": "2cca5032367c88a3b37caee530f370ad2efba425b9b49de00be973ea2dc321ba",
+        "evidence": "Desktop and mobile Chromium: Вкладка «Диагонали и ось» показывает две диагонали длиной 9,30 и ось через середины обоих оснований."
+      }
+    },
+    "diagonali-4": {
+      "gms": {
+        "sha256": "d2d0cf976b50fe1ba80c1dd39b1ef689d0b507b39debc26a53e428b44afdd2ec",
+        "evidence": "Desktop and mobile Chromium: При основании 10 и 2 модель получает отношение 5:1, равные диагонали около 7,21 и части одной диагонали около 6,01 и 1,20."
+      }
+    },
+    "priznaki-7": {
+      "gms": {
+        "sha256": "06ab288a6ac717a21725654f51ff3ea066055451287f6c444af1f540268fedde",
+        "evidence": "Desktop and mobile Chromium: Кнопка «Сделать равнобедренной» уравнивает углы при основании, диагонали и боковые стороны одновременно."
+      }
+    },
+    "pryamougolnaya": {
+      "gms": {
+        "sha256": "fe0164df462c33d744050e70c19f01556ad6b3f52a62a1e4ee9a4cf766d862cc",
+        "evidence": "Desktop and mobile Chromium: Если уменьшить нижнее основание с 9 примерно до 8, при высоте 5 наклонная сторона сокращается примерно до 5,83, а прямые углы не меняются."
+      }
+    },
+    "tsentr-3": {
+      "gms": {
+        "sha256": "58ded023c0f6d0ff56586e1b73a6a27ce5ad962679754e61caec38a61aa1001d",
+        "evidence": "Desktop and mobile Chromium: Кнопка задаёт центр (−2; 1) и радиус 4; уравнение выводится с правильными знаками."
+      }
+    },
+    "elementy-kruga": {
+      "gms": {
+        "sha256": "07817ad03ae47271dd003f98eb72bfe05eab780c3d7a524924858d459c366a93",
+        "evidence": "Desktop and mobile Chromium: Вкладка «Кольцо» показывает разность площадей кругов с радиусами 4,5 и 2,5: приблизительно 43,98."
+      }
+    },
+    "tsentr-vpisannoy-okruzhnosti-intsentr": {
+      "gms": {
+        "sha256": "aaf1d3ee68fbfdacd98941c1ccbc8d1ad65271baf2a942498f87780917381263",
+        "evidence": "Desktop and mobile Chromium: Кнопка «Катеты 3 и 4» строит такой треугольник. Три расстояния от инцентра до сторон равны 1."
+      }
+    },
+    "tsentr-opisannoy-okruzhnosti-3": {
+      "gms": {
+        "sha256": "d09a13951d82b463d18f123d7433dd8824bd7d63fabd4cdf07ff2335807e01e4",
+        "evidence": "Desktop and mobile Chromium: Кнопка строит треугольник 3–4–5. Модель показывает три одинаковых расстояния 2,50 и положение центра на середине гипотенузы."
+      }
+    },
+    "axiom-ploskosti-cherez-tri-tochki": {
+      "gms": {
+        "sha256": "3721f8cef142468cd70a23ec917350f09a369acd1b3ae4952c3760d70e8c1856",
+        "evidence": "Desktop and mobile Chromium: Кнопка задаёт три точки треугольника площади 6: модель подтверждает, что точки неколлинеарны и плоскость единственная."
+      }
+    },
+    "axiom-pryamoy-na-ploskosti-dve-tochki-pryamoy-lezhat-v-plosk": {
+      "gms": {
+        "sha256": "071856546e477ef711dc6ef4a2c68f108fc34536904dd81af7dd118338e0f7c4",
+        "evidence": "Desktop and mobile Chromium: Кнопка помещает разные точки P и Q на плоскость ABC. Модель показывает, что вся продолженная прямая PQ лежит в плоскости."
+      }
+    },
+    "axiom-peresecheniya-ploskostey-po-pryamoy": {
+      "gms": {
+        "sha256": "d9643acef2e612990884b441a25ed0d41e52aaffec637df2059ff433d9d86e39",
+        "evidence": "Desktop and mobile Chromium: Сначала модель показывает совпадающие плоскости. Затем кнопка ставит одну плоскость вертикально: общие точки образуют зелёную прямую."
+      }
+    },
+    "corollary-1-plane-cherez-pryamuyu-i-ne-lezhaschuyu-na-ney-to": {
+      "gms": {
+        "sha256": "a0a4e227c9aae3ae352f8c70e24fe4656afa3d11babd1cfc2c679a06ae4bcec2",
+        "evidence": "Desktop and mobile Chromium: Кнопка совмещает пробную плоскость с MNK. Угол поворота на 180° возвращает ту же плоскость, а не создаёт второе решение."
+      }
+    },
+    "corollary-2-plane-cherez-dve-peresekayuschiesya-pryamye": {
+      "gms": {
+        "sha256": "9e8f6d3b207c704f57ef2c3007dad516345d083d4377e3fc60ce71b3084fffa9",
+        "evidence": "Desktop and mobile Chromium: При переносе Z на другое место первой прямой расстояние OZ меняется, но плоскости OZW и OXY остаются одной и той же."
+      }
     }
   }
 }

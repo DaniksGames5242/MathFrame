@@ -27,6 +27,8 @@ new Line3D { name = "pq"; pos = (L1, L2); interact = false; thickness = 4 }
 new Point3D { name = "X"; pos = (0, 0, 0); dynamic = false; collision = false; color = #22c55e; active = false }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "Обе точки на плоскости"; action = "A.pos.x = -3; A.pos.y = 0; A.pos.z = -2; pax = -3; pay = 0; paz = -2; B.pos.x = 3; B.pos.y = 0; B.pos.z = -2; pbx = 3; pby = 0; pbz = -2; C.pos.x = 0; C.pos.y = 0; C.pos.z = 3; pcx = 0; pcy = 0; pcz = 3; P.pos.x = -2; P.pos.y = 0; P.pos.z = 0; ppx = -2; ppy = 0; ppz = 0; Q.pos.x = 2; Q.pos.y = 0; Q.pos.z = 0; pqx = 2; pqy = 0; pqz = 0" }
+new UI { name = "btnOne"; type = button; label = "Одна общая точка"; action = "A.pos.x = -3; A.pos.y = 0; A.pos.z = -2; pax = -3; pay = 0; paz = -2; B.pos.x = 3; B.pos.y = 0; B.pos.z = -2; pbx = 3; pby = 0; pbz = -2; C.pos.x = 0; C.pos.y = 0; C.pos.z = 3; pcx = 0; pcy = 0; pcz = 3; P.pos.x = -2; P.pos.y = 0; P.pos.z = 0; ppx = -2; ppy = 0; ppz = 0; Q.pos.x = 2; Q.pos.y = 2; Q.pos.z = 0; pqx = 2; pqy = 2; pqz = 0" }
 string info = "";
 float pax = 0; float pay = 0; float paz = 0;
 float pbx = 0; float pby = 0; float pbz = 0;
@@ -109,7 +111,8 @@ Update {
   // Прямая PQ рисуется отрезком, обрезанным кубом поля.
   float dx = Q.pos.x - P.pos.x; float dy = Q.pos.y - P.pos.y; float dz = Q.pos.z - P.pos.z;
   float dl = sqrt(dx * dx + dy * dy + dz * dz);
-  if (dl < 1) { dl = 1; }
+  float distinct = dl > 0.00000001;
+  if (!distinct) { dl = 1; }
   float ux = dx / dl; float uy = dy / dl; float uz = dz / dl;
   float lo = clipLo(P.pos.x, P.pos.y, P.pos.z, ux, uy, uz);
   float hi = clipHi(P.pos.x, P.pos.y, P.pos.z, ux, uy, uz);
@@ -118,19 +121,20 @@ Update {
 
   float dP = dist(P.pos.x, P.pos.y, P.pos.z);
   float dQ = dist(Q.pos.x, Q.pos.y, Q.pos.z);
-  float inP = abs(dP) < 0.05; float inQ = abs(dQ) < 0.05;
+  float inP = abs(dP) < 0.00000001; float inQ = abs(dQ) < 0.00000001;
 
-  if (inP && inQ) {
+  if (!distinct) { X.active = false; info = "**Точки P и Q совпадают:** две различные точки нужны, чтобы определить прямую."; }
+  else if (inP && inQ) {
     X.active = false;
-    info = "**Аксиома:** если две точки прямой принадлежат плоскости, то вся прямая целиком лежит в этой плоскости.\n\nСейчас у прямой PQ обе точки P и Q лежат в плоскости ABC (закрашена) — значит, вся прямая PQ, продолженная в обе стороны, целиком лежит в этой плоскости.";
+    info = "**Аксиома:** если две различные точки прямой принадлежат плоскости, то вся прямая целиком лежит в этой плоскости.\n\nСейчас у прямой PQ обе точки P и Q лежат в плоскости ABC (закрашена) — значит, вся прямая PQ, продолженная в обе стороны, целиком лежит в этой плоскости.";
   } else if (inP != inQ) {
     X.pos.x = P.pos.x; X.pos.y = P.pos.y; X.pos.z = P.pos.z;
     if (inQ) { X.pos.x = Q.pos.x; X.pos.y = Q.pos.y; X.pos.z = Q.pos.z; }
     X.active = true;
-    info = "**Аксиома:** если две точки прямой принадлежат плоскости, то вся прямая целиком лежит в этой плоскости.\n\nСейчас в плоскости ABC лежит только одна из точек P, Q — по аксиоме это означает, что прямая PQ **не лежит** в плоскости целиком: у прямой и плоскости ровно одна общая точка (отмечена зелёным).";
+    info = "**Аксиома:** если две различные точки прямой принадлежат плоскости, то вся прямая целиком лежит в этой плоскости.\n\nСейчас в плоскости ABC лежит только одна из точек P, Q — по аксиоме это означает, что прямая PQ **не лежит** в плоскости целиком: у прямой и плоскости ровно одна общая точка (отмечена зелёным).";
   } else {
     X.active = false;
-    info = "**Аксиома:** если две точки прямой принадлежат плоскости, то вся прямая целиком лежит в этой плоскости.\n\nСейчас ни P, ни Q не лежат в плоскости ABC — переместите обе точки на плоскость (закрашенную), чтобы увидеть, как прямая целиком в неё ложится.";
+    info = "**Аксиома:** если две различные точки прямой принадлежат плоскости, то вся прямая целиком лежит в этой плоскости.\n\nСейчас ни P, ни Q не лежат в плоскости ABC — переместите обе точки на плоскость (закрашенную), чтобы увидеть, как прямая целиком в неё ложится.";
   }
 }
 ]

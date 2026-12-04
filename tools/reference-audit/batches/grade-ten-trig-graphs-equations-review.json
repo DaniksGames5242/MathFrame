@@ -1,0 +1,352 @@
+{
+  "gms": {
+    "trigonometricheskoe-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1.5
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "a = −1: одна серия x = −π/2 \\+ 2πk",
+      "evidence": "У 1 одна серия, выше 1 решений нет, у −1 одна серия с −π/2.",
+      "checkpoints": [
+        "a = 1: одна серия x = π/2 \\+ 2πk",
+        "решений нет",
+        null
+      ]
+    },
+    "prosteyshie-trigonometricheskie-equations": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1.5
+        }
+      ],
+      "expect": "cos.*не принимает|косинус не принимает такое значение, решений нет",
+      "evidence": "Шаг по x равен π; при −1 остаётся одна серия, дальше нет решений.",
+      "checkpoints": [
+        "w = 2.*\\(±θ \\+ 2πk\\)/w.*≈ 3[.,]142",
+        "\\(π \\+ 2πk\\)/w \\(одна серия\\)",
+        null
+      ]
+    },
+    "metod-vvedeniya-novoy-peremennoy-2": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "expect": "t₁ ≈ −1[.,]303 \\(отброшен\\), t₂ ≈ 2[.,]303 \\(отброшен\\)",
+      "evidence": "При 2 остаётся только t=−1, при 3 оба вещественных корня вне [−1;1].",
+      "checkpoints": [
+        "t₁ ≈ −1[.,]000 \\(допустим\\), t₂ ≈ 2[.,]000 \\(отброшен\\)",
+        null
+      ]
+    },
+    "odnorodnye-trigonometricheskie-equations": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "cos x = 0 левая часть равна 1.*D = 0: одно значение t = 1[.,]00.*\\+ πk",
+      "evidence": "При b=0 дискриминант отрицателен, при b=−2 остаётся t=1 и шаг π.",
+      "checkpoints": [
+        "при D < 0 решений нет",
+        null
+      ]
+    },
+    "metod-razlozheniya-na-mnozhiteli": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1.5
+        }
+      ],
+      "expect": "Первый множитель всегда даёт x = πn.*\\|k\\| > 1, корней нет",
+      "evidence": "При 0 серии совпадают, при 1 появляется серия π/2+2πn, при 1,5 остаётся только первая.",
+      "checkpoints": [
+        "повторяет ту же серию",
+        "одну дополнительную серию x = π/2 \\+ 2πn",
+        null
+      ]
+    },
+    "trigonometricheskoe-inequality": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1.5
+        }
+      ],
+      "expect": "b < −1: подходят все действительные x",
+      "evidence": "Интервал (0,262;1,309) без концов, затем пусто, затем все кроме минимумов, затем все x.",
+      "checkpoints": [
+        "\\(0[.,]262; 1[.,]309\\).*Концы не входят",
+        "Решений нет",
+        "кроме wx = −π/2 \\+ 2πk",
+        null
+      ]
+    },
+    "graph-sinusa-sinusoida": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "График постоянный: y = 0.*периода нет",
+      "evidence": "При ненулевом b амплитуда 2, период π, точка (π/4;−2); при b=0 график y=0.",
+      "checkpoints": [
+        null,
+        "\\|a\\| = 2.*T ≈ 3[.,]142.*\\(0[.,]785; −2\\)",
+        null
+      ]
+    },
+    "graph-kosinusa": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "График постоянный: y = 2.*периода нет",
+      "evidence": "Отрицательный b не меняет cos; два максимума у 0 и π. При b=0 вырождается в y=2.",
+      "checkpoints": [
+        null,
+        "T ≈ 3[.,]142.*\\(0[.,]000; 2\\) и \\(3[.,]142; 2\\)",
+        null
+      ]
+    },
+    "graph-tangensa": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "первый положительный полюс x ≈ 0[.,]785.*период ≈ 1[.,]571.*нуль x ≈ 0[.,]000",
+      "evidence": "Первый положительный полюс π/4≈0,785; шаг π/2≈1,571, нуль остаётся при x=0."
+    },
+    "graph-kotangensa": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "Котангенс убывает.*полюс x ≈ 1[.,]571.*период ≈ 1[.,]571.*нуль x ≈ 0[.,]785",
+      "evidence": "Первый положительный полюс в π/2≈1,571, нуль π/4≈0,785; ветвь убывает."
+    },
+    "obratnye-trigonometricheskie-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -0.5
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "arccos x"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1.5
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "arctg x"
+        }
+      ],
+      "expect": "arctg: область определения ℝ.*u = 1[.,]5 значение ≈ 0[.,]983",
+      "evidence": "Синус даёт −0,524, косинус 2,094; arccos(1,5) не определён, арктангенс существует и даёт 0,983.",
+      "checkpoints": [
+        "arcsin.*−0[.,]524",
+        "arccos.*2[.,]094",
+        "arccos.*1[.,]5 значение не определено",
+        null
+      ]
+    },
+    "arksinus": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "\\[−2[.,]0; 2[.,]0\\].*\\[−0[.,]571; 2[.,]571\\].*значение ≈ 2[.,]571",
+      "evidence": "Сначала x вне области; затем при u=2, x/a=1 получается π/2; со сдвигом значение π/2+1 и диапазон сдвинут.",
+      "checkpoints": [
+        "u = 2[.,]0 значение не определено",
+        "значение ≈ 1[.,]571",
+        null
+      ]
+    },
+    "arkkosinus": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        }
+      ],
+      "expect": "\\[−2[.,]0; 2[.,]0\\].*\\[−1[.,]000; 2[.,]142\\].*значение ≈ 2[.,]142",
+      "evidence": "Сначала значение не определено; затем получается π, а после сдвига π−1.",
+      "checkpoints": [
+        "u = −2[.,]0 значение не определено",
+        "значение ≈ 3[.,]142",
+        null
+      ]
+    },
+    "arktangens": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "\\(−0[.,]571; 2[.,]571\\).*значение ≈ 0[.,]215",
+      "evidence": "Сначала −π/4, затем 1−π/4; диапазон открыт и сдвинут на 1.",
+      "checkpoints": [
+        "\\(−1[.,]571; 1[.,]571\\).*значение ≈ −0[.,]785",
+        null
+      ]
+    },
+    "arkkotangens": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        }
+      ],
+      "expect": "\\(0[.,]000; 3[.,]142\\).*u = 1[.,]0 значение ≈ 0[.,]785",
+      "evidence": "При противоположных входах углы 3π/4≈2,356 и π/4≈0,785; границы 0 и π не включены.",
+      "checkpoints": [
+        "u = −1[.,]0 значение ≈ 2[.,]356",
+        null
+      ]
+    }
+  }
+}

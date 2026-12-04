@@ -36,6 +36,7 @@ draw EquallySing { name = "eqB"; edges = (bTa, bTc); type = 2 }
 draw EquallySing { name = "eqC"; edges = (cTb, cTa); type = 3 }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "Катеты 3 и 4"; action = "A.pos.x = -3; A.pos.y = -2; pAx = -3; pAy = -2; B.pos.x = 1; B.pos.y = -2; pBx = 1; pBy = -2; C.pos.x = -3; C.pos.y = 1; pCx = -3; pCy = 1" }
 string info = "";
 float pAx = 0; float pAy = 0; float pBx = 0; float pBy = 0; float pCx = 0; float pCy = 0;
 float sx = 0; float sy = 0;

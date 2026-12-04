@@ -81,7 +81,10 @@ Start {
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 }
 
+float shapePreset = 0;
+new UI { type = button; label = "Ромб с диагоналями 8 и 6"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { A.pos.x = -4; A.pos.y = 0; pax = A.pos.x; pay = A.pos.y; B.pos.x = 0; B.pos.y = -3; pbx = B.pos.x; pby = B.pos.y; C.pos.x = 4; C.pos.y = 0; pcx = C.pos.x; pcy = C.pos.y; D.pos.x = 0; D.pos.y = 3; pdx = D.pos.x; pdy = D.pos.y; shapePreset = 0; }
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);
   float mC = abs(C.pos.x - pcx) + abs(C.pos.y - pcy);
@@ -116,11 +119,11 @@ Update {
   pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y;
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 
-  isBis = 0; if (abs(angDAC.measure - angBAC.measure) < 1) { isBis = 1; }
+  isBis = 0; if (abs(angDAC.measure - angBAC.measure) < 0.00001) { isBis = 1; }
   clRh.active = isBis > 0.5;
   clPar.active = isBis < 0.5;
 
-  info = "**Признак ромба по делению угла пополам:** сейчас ∠DAC = " + format(angDAC.measure, 0) + "°, ∠BAC = " + format(angBAC.measure, 0) + "°. Если диагональ AC делит угол A пополам, накрест лежащие углы при секущей AC и параллельных AD, BC дают равенство ∠BAC = ∠BCA, треугольник ABC равнобедренный, AB = BC — смежные стороны равны, значит равны и все четыре стороны.\n\n";
+  info = "**Признак ромба по делению угла пополам:** сейчас ∠DAC = " + format(angDAC.measure, 2) + "°, ∠BAC = " + format(angBAC.measure, 2) + "°. Если диагональ AC делит угол A пополам, накрест лежащие углы при секущей AC и параллельных AD, BC дают равенство ∠BAC = ∠BCA, треугольник ABC равнобедренный, AB = BC — смежные стороны равны, значит равны и все четыре стороны.\n\n";
   if (isBis > 0.5) { info = info + "**AC — биссектриса угла A: все стороны равны, это ромб.**"; } else { info = info + "Сейчас AC не делит угол A пополам — обычный параллелограмм, не ромб. Двигайте вершины, чтобы уравнять ∠DAC и ∠BAC."; }
 }
 ]

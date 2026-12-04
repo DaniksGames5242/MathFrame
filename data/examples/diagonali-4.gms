@@ -29,6 +29,7 @@ new Line { name = "dO"; pos = (D, O); interact = false }
 draw EquallySing { name = "eqAoBo"; edges = (ao, bo); type = 1 }
 draw EquallySing { name = "eqCoDo"; edges = (co, dO); type = 2 }
 
+new UI { name = "btnPreset"; type = button; label = "Основания 10 и 2"; action = "A.pos.x = -5; A.pos.y = -3; pax = -5; pay = -3; B.pos.x = 5; B.pos.y = -3; pbx = 5; pby = -3; C.pos.x = 1; C.pos.y = 1; pcx = 1; pcy = 1; D.pos.x = -1; D.pos.y = 1; pdx = -1; pdy = 1" }
 string info = "";
 
 float pax = 0; float pay = 0; float pbx = 0; float pby = 0;

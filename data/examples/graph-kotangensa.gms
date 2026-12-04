@@ -1,14 +1,20 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-float a = 1; float b = 1; string info = "";
-func f(x) = a / tan(b * x);
-draw Function { name = "gr"; f = "f"; xmin = -10; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
-new UI { type = slider; label = "a"; variable = a; min = 0.5; max = 3; step = 0.1; default = 1 }
-new UI { type = slider; label = "b"; variable = b; min = 0.5; max = 2; step = 0.1; default = 1 }
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
+field width = 17; field height = 14;
+camera type = fixed; drag smoothing = 0;
+float b = 1;
+string info = "";
+func f(x) = abs(sin(b*x)) > 0.13 ? cos(b*x)/sin(b*x) : sqrt(-1);
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; segments = 1200; grid = true; color = #3b82f6; thickness = 3 }
+new Point { name = "P"; pos = (1.571, 0); dynamic = false; collision = false; color = #f59e0b }
+new UI { type = slider; label = "коэффициент b"; variable = b; min = 1; max = 3; step = 1; default = 1 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  info = "**y = a·cot(bx)** при a = " + format(a, 1) + ", b = " + format(b, 1) + ": период π/b ≈ " + format(3.1416 / b, 2) + ". Котангенс убывает на каждом интервале.";
+
+P.pos.x = 3.141592653589793/(2*b);
+float T = 3.141592653589793/b;
+info = "Котангенс убывает между полюсами bx = πk; первый положительный полюс x ≈ " + num(T,3) + ". Основной период ≈ " + num(T,3) + "; отмеченный нуль x ≈ " + num(P.pos.x,3) + ". Ветви разделены разрывами.";
+
 }
 ]

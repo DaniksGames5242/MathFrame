@@ -54,7 +54,14 @@ Start {
   pbx = B.pos.x; pby = B.pos.y; pbz = B.pos.z;
 }
 
+float sampleScene = 0;
+new UI { type = button; label = "Пересечение"; action = "sampleScene = 1" }
+new UI { type = button; label = "Прямая в плоскости"; action = "sampleScene = 2" }
+new UI { type = button; label = "Параллельная прямая"; action = "sampleScene = 3" }
 Update {
+  if (sampleScene == 1) { P1.pos.x = -3; P1.pos.y = 0; P1.pos.z = -2; P2.pos.x = 3; P2.pos.y = 0; P2.pos.z = -2; P3.pos.x = 0; P3.pos.y = 0; P3.pos.z = 3; A.pos.x = -2; A.pos.y = -1; A.pos.z = 0; B.pos.x = 2; B.pos.y = 1; B.pos.z = 0; sampleScene = 0; }
+  if (sampleScene == 2) { P1.pos.x = -3; P1.pos.y = 0; P1.pos.z = -2; P2.pos.x = 3; P2.pos.y = 0; P2.pos.z = -2; P3.pos.x = 0; P3.pos.y = 0; P3.pos.z = 3; A.pos.x = -2; A.pos.y = 0; A.pos.z = 0; B.pos.x = 2; B.pos.y = 0; B.pos.z = 0; sampleScene = 0; }
+  if (sampleScene == 3) { P1.pos.x = -3; P1.pos.y = 0; P1.pos.z = -2; P2.pos.x = 3; P2.pos.y = 0; P2.pos.z = -2; P3.pos.x = 0; P3.pos.y = 0; P3.pos.z = 3; A.pos.x = -2; A.pos.y = 2; A.pos.z = 0; B.pos.x = 2; B.pos.y = 2; B.pos.z = 0; sampleScene = 0; }
   // Точки не выходят за поле (движок в 3D их не удерживает): лишнее срезается по осям.
   if (abs(P1.pos.x) > 4.3 || abs(P1.pos.y) > 4.3 || abs(P1.pos.z) > 4.3) { P1.pos.x = cl4(P1.pos.x); P1.pos.y = cl4(P1.pos.y); P1.pos.z = cl4(P1.pos.z); }
   if (abs(P2.pos.x) > 4.3 || abs(P2.pos.y) > 4.3 || abs(P2.pos.z) > 4.3) { P2.pos.x = cl4(P2.pos.x); P2.pos.y = cl4(P2.pos.y); P2.pos.z = cl4(P2.pos.z); }

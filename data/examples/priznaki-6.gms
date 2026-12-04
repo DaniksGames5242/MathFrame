@@ -43,6 +43,7 @@ new UI { name = "btnSides"; type = button; label = "По сторонам"; acti
 new UI { name = "btnDiag"; type = button; label = "По диагоналям"; action = "tab = 2; tabSides.active = false; tabDiag.active = true" }
 
 float tab = 1; float isSq = 0; float isPerpB = 0; float isPerpO = 0;
+new UI { name = "btnPreset"; type = button; label = "Точный квадрат"; action = "A.pos.x = -3; A.pos.y = 3; pax = -3; pay = 3; B.pos.x = 3; B.pos.y = 3; pbx = 3; pby = 3; C.pos.x = 3; C.pos.y = -3; pcx = 3; pcy = -3; D.pos.x = -3; D.pos.y = -3; pdx = -3; pdy = -3" }
 string info = "";
 float pax = 0; float pay = 0; float pbx = 0; float pby = 0;
 float pcx = 0; float pcy = 0; float pdx = 0; float pdy = 0;
@@ -127,9 +128,9 @@ Update {
   pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y;
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 
-  isPerpB = 0; if (abs(angB.measure - 90) < 1) { isPerpB = 1; }
-  isPerpO = 0; if (abs(angO.measure - 90) < 1) { isPerpO = 1; }
-  isSq = 0; if (abs(ab.length - bc.length) < 0.03 && isPerpB > 0.5) { isSq = 1; }
+  isPerpB = 0; if (abs(angB.measure - 90) < 0.000001) { isPerpB = 1; }
+  isPerpO = 0; if (abs(angO.measure - 90) < 0.000001) { isPerpO = 1; }
+  isSq = 0; if (abs(ab.length - bc.length) < 0.000001 && isPerpB > 0.5) { isSq = 1; }
   clSq.active = isSq > 0.5;
 
   if (tab == 1) {
@@ -137,7 +138,7 @@ Update {
     if (isSq > 0.5) { info = info + "**AB = BC и ∠B = 90° — это квадрат.**"; } else { info = info + "Сейчас условие не выполнено — обычный параллелограмм. Двигайте вершины, чтобы уравнять AB, BC и сделать угол B прямым."; }
   } else {
     info = "**Признак квадрата по диагоналям:** диагонали параллелограмма всегда делятся точкой O пополам. Сейчас AC = " + format(ac.length, 2) + ", BD = " + format(bd.length, 2) + ", угол между ними ∠AOB = " + format(angO.measure, 0) + "°. Равенство диагоналей даёт прямоугольник, их перпендикулярность — ромб; вместе — квадрат.\n\n";
-    if (abs(ac.length - bd.length) < 0.05 && isPerpO > 0.5) { info = info + "**Диагонали равны и перпендикулярны — это квадрат.**"; } else { info = info + "Сейчас условие не выполнено — обычный параллелограмм."; }
+    if (abs(ac.length - bd.length) < 0.000001 && isPerpO > 0.5) { info = info + "**Диагонали равны и перпендикулярны — это квадрат.**"; } else { info = info + "Сейчас условие не выполнено — обычный параллелограмм."; }
   }
 }
 ]

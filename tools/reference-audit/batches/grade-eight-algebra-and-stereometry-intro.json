@@ -1,0 +1,64 @@
+{
+  "gms": {
+    "standartnyy-vid-numbers": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "range",
+          "value": -3,
+          "index": 1
+        }
+      ],
+      "expect": "3[.,]2.*10.*[−-]3.*0[.,]0032",
+      "evidence": "changed the exponent of 3.2 to −3 and matched the decimal 0.0032"
+    },
+    "obratnaya-proportsionalnost": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8,
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "Отрицательный"
+        }
+      ],
+      "expect": "k = [−-]8.*II и IV.*x = 2.*y = [−-]4[.,]00.*x = 4.*y = [−-]2[.,]00.*x·y = [−-]8",
+      "evidence": "at k=−8 doubling x from 2 to 4 halves y and keeps xy=−8"
+    },
+    "graph-obratnoy-proportsionalnosti-giperbola": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Отрицательный"
+        }
+      ],
+      "expect": "k = [−-]4.*II и IV.*x = 0 точки нет.*обе оси — асимптоты",
+      "evidence": "switching from positive to negative k moves branches to II and IV without joining through x=0"
+    },
+    "razlozhenie-ratsionalnoy-fractions-na-prosteyshie-metod-neop": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 1,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 0
+        }
+      ],
+      "expect": "x = 2[.,]00.*левая часть = 0[.,]333.*правая часть.*0[.,]333",
+      "evidence": "x=1 is excluded, while x=2 gives 1/3 on both exact formulas",
+      "checkpoints": [
+        "x = 1 исключён.*не определены",
+        null
+      ]
+    }
+  }
+}

@@ -66,7 +66,7 @@ Function clipHi(px, py, pz, ux, uy, uz) {
 // Смещение точки на прямой от O: не меньше 0,5 по модулю и в пределах поля.
 Function place(s, lo, hi) {
   float r = s;
-  if (abs(r) < 0.5) { if (r < 0) { r = -0.5; } else { r = 0.5; } }
+
   return min(max(r, lo + 0.2), hi - 0.2);
 }
 
@@ -111,15 +111,18 @@ Update {
   float n1x = ay * bz - az * by; float n1y = az * bx - ax * bz; float n1z = ax * by - ay * bx;
   float n1l = sqrt(n1x * n1x + n1y * n1y + n1z * n1z);
   n1x = n1x / n1l; n1y = n1y / n1l; n1z = n1z / n1l;
-  float n2x = (Z.pos.y - O.pos.y) * (W.pos.z - O.pos.z) - (Z.pos.z - O.pos.z) * (W.pos.y - O.pos.y);
-  float n2y = (Z.pos.z - O.pos.z) * (W.pos.x - O.pos.x) - (Z.pos.x - O.pos.x) * (W.pos.z - O.pos.z);
-  float n2z = (Z.pos.x - O.pos.x) * (W.pos.y - O.pos.y) - (Z.pos.y - O.pos.y) * (W.pos.x - O.pos.x);
-  float n2l = sqrt(n2x * n2x + n2y * n2y + n2z * n2z);
-  n2x = n2x / n2l; n2y = n2y / n2l; n2z = n2z / n2l;
-  if (n1x * n2x + n1y * n2y + n1z * n2z < 0) { n2x = -n2x; n2y = -n2y; n2z = -n2z; }
-  float ang = acos(max(-1, min(1, ax * bx + ay * by + az * bz))) * 57.29578;
-  if (ang > 90) { ang = 180 - ang; }
-
-  info = "**Следствие 2:** две пересекающиеся прямые a = OX и b = OY (точка пересечения O, угол между ними " + format(ang, 0) + "°) определяют единственную плоскость. Она проходит через три точки O, X, Y, не лежащие на одной прямой, и содержит обе прямые целиком.\n\n**Другие точки — та же плоскость.** Возьмём Z на a и W на b (зелёные): плоскость OZW имеет нормаль (" + num(n2x, 2) + "; " + num(n2y, 2) + "; " + num(n2z, 2) + "), а плоскость OXY — (" + num(n1x, 2) + "; " + num(n1y, 2) + "; " + num(n1z, 2) + "). Нормали совпадают, значит, это одна и та же плоскость при любом выборе Z и W.";
+  float ang = acos(max(-1,min(1,ax*bx+ay*by+az*bz))) * 57.29578;
+  if (ang > 90) { ang = 180-ang; }
+  info = "**Следствие 2:** две различные пересекающиеся прямые a = OX и b = OY (угол " + format(ang,0) + "°) определяют единственную плоскость OXY. OZ = " + format(abs(zt),2) + ", OW = " + format(abs(wt),2) + ".";
+  if (abs(zt) < 0.00000001 || abs(wt) < 0.00000001) { info = info + " Z или W совпала с O: выбранная тройка OZW не задаёт плоскость, но исходные прямые всё равно задают её."; }
+  else {
+    float n2x = (Z.pos.y - O.pos.y)*(W.pos.z - O.pos.z) - (Z.pos.z - O.pos.z)*(W.pos.y - O.pos.y);
+    float n2y = (Z.pos.z - O.pos.z)*(W.pos.x - O.pos.x) - (Z.pos.x - O.pos.x)*(W.pos.z - O.pos.z);
+    float n2z = (Z.pos.x - O.pos.x)*(W.pos.y - O.pos.y) - (Z.pos.y - O.pos.y)*(W.pos.x - O.pos.x);
+    float n2l = sqrt(n2x*n2x+n2y*n2y+n2z*n2z);
+    n2x = n2x/n2l; n2y = n2y/n2l; n2z = n2z/n2l;
+    if (n1x*n2x+n1y*n2y+n1z*n2z < 0) { n2x=-n2x; n2y=-n2y; n2z=-n2z; }
+    info = info + " Единичные нормали OXY и OZW после согласования знака: (" + num(n1x,2) + "; " + num(n1y,2) + "; " + num(n1z,2) + ") и (" + num(n2x,2) + "; " + num(n2y,2) + "; " + num(n2z,2) + "). Нормали совпадают, и у плоскостей есть общая точка O: это одна и та же плоскость.";
+  }
 }
 ]

@@ -20,6 +20,7 @@ new Line3D { name = "bc"; pos = (B, C); interact = false; thickness = 2 }
 new Line3D { name = "ca"; pos = (C, A); interact = false; thickness = 2 }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "Треугольник площади 6"; action = "A.pos.x = -3; A.pos.y = 0; A.pos.z = -2; pax = -3; pay = 0; paz = -2; B.pos.x = 3; B.pos.y = 0; B.pos.z = -2; pbx = 3; pby = 0; pbz = -2; C.pos.x = -3; C.pos.y = 0; C.pos.z = 0; pcx = -3; pcy = 0; pcz = 0" }
 string info = "";
 float pax = 0; float pay = 0; float paz = 0;
 float pbx = 0; float pby = 0; float pbz = 0;
