@@ -25,15 +25,16 @@ function account() {
 }
 function enabled() { return !!account(); }
 
-let cached = null; // { token, until }
-async function accessToken() {
+const cachedTokens = new Map();
+async function accessToken(scope = 'https://www.googleapis.com/auth/datastore') {
+  const cached = cachedTokens.get(scope);
   if (cached && cached.until > Date.now() + 60000) return cached.token;
   const a = account();
   if (!a) throw new Error('FIREBASE_SERVICE_ACCOUNT не задан');
   const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
   const uri = a.token_uri || 'https://oauth2.googleapis.com/token';
-  const unsigned = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({ iss: a.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: uri, iat: now, exp: now + 3600 });
+  const unsigned = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({ iss: a.client_email, scope, aud: uri, iat: now, exp: now + 3600 });
   const sig = crypto.createSign('RSA-SHA256').update(unsigned).sign(a.private_key).toString('base64url');
   const r = await fetch(uri, {
     method: 'POST',
@@ -43,8 +44,8 @@ async function accessToken() {
   });
   const d = await r.json().catch(() => null);
   if (!r.ok || !d || !d.access_token) throw new Error('Не удалось получить токен сервисного аккаунта: ' + ((d && (d.error_description || d.error)) || r.status));
-  cached = { token: d.access_token, until: Date.now() + (d.expires_in || 3600) * 1000 };
-  return cached.token;
+  cachedTokens.set(scope,{token:d.access_token,until:Date.now()+(d.expires_in||3600)*1000});
+  return d.access_token;
 }
 
 /* ---- значения: JS ↔ Firestore ---- */
@@ -83,7 +84,7 @@ async function call(method, path, body) {
   });
   const d = await r.json().catch(() => null);
   if (r.status === 404) return null;
-  if (!r.ok) throw new Error('Firestore ' + r.status + ': ' + ((d && d.error && d.error.message) || path));
+  if (!r.ok) throw Object.assign(new Error('Firestore ' + r.status + ': ' + ((d && d.error && d.error.message) || path)), { status:r.status, code:d?.error?.status });
   return d;
 }
 
@@ -113,4 +114,42 @@ async function listAll(collection, limit) {
   return d && d.documents ? d.documents.map(fromDoc) : [];
 }
 
-module.exports = { enabled, Ts, getDoc, createDoc, patchDoc, deleteDoc, queryEq, listAll, enc, decFields };
+async function versionedDoc(path) {
+  const d = await call('GET', '/' + path);
+  return d ? { data:fromDoc(d), version:d.updateTime } : null;
+}
+async function replaceIfVersion(path, version, data) {
+  if (!version) return false;
+  try {
+    return !!await call('PATCH', '/' + path + '?currentDocument.updateTime=' + encodeURIComponent(version), { fields:fields(data) });
+  } catch(e) {
+    if (e.code === 'FAILED_PRECONDITION' || e.code === 'ABORTED' || [409,412].includes(e.status)) return false;
+    throw e;
+  }
+}
+function canSignForProject() {
+  const a=account();
+  return !!a && a.project_id === PROJECT && /^[^@\s]+@[^@\s]+$/.test(a.client_email);
+}
+function signFirebaseLogin(uid) {
+  if (!canSignForProject() || typeof uid !== 'string' || !uid || uid.length > 128) throw new Error('Unavailable');
+  const a=account(), now=Math.floor(Date.now()/1000);
+  const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+  const unsigned=b64({alg:'RS256',typ:'JWT'})+'.'+b64({
+    iss:a.client_email,sub:a.client_email,aud:'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',
+    iat:now,exp:now+60,uid,
+  });
+  return unsigned+'.'+crypto.sign('RSA-SHA256',Buffer.from(unsigned),a.private_key).toString('base64url');
+}
+async function lookupFirebaseLoginAccount(uid) {
+  if(!canSignForProject()||typeof uid!=='string'||!uid||uid.length>128)throw Error('Unavailable');
+  const bearer=await accessToken('https://www.googleapis.com/auth/identitytoolkit');
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/projects/'+encodeURIComponent(PROJECT)+'/accounts:lookup',{
+    method:'POST',headers:{Authorization:'Bearer '+bearer,'Content-Type':'application/json'},
+    body:JSON.stringify({localId:[uid]}),redirect:'error',signal:AbortSignal.timeout(6000),
+  });
+  if(!r.ok)throw Error('Identity verifier unavailable');
+  const users=(await r.json()).users;
+  return Array.isArray(users)?users.find(u=>u.localId===uid)||null:null;
+}
+module.exports = { enabled, Ts, getDoc, PROJECT, versionedDoc, replaceIfVersion, canSignForProject, signFirebaseLogin, lookupFirebaseLoginAccount, createDoc, patchDoc, deleteDoc, queryEq, listAll, enc, decFields };

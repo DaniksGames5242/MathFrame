@@ -1,10 +1,11 @@
 // The desktop and Android packs use the same local board screen. The web site's
-// popup/redirect providers remain in auth.js; native packs keep Firebase email auth.
+// Provider sign-in uses the system browser and a one-time handoff back to the same Firebase project.
 (function () {
     'use strict';
     let auth = null, account = null, ready = false, fault = false;
     let ui, mode = 'login', previousMode = 'login', open = false, busy = false, changingAccount = false;
     let restoreFocus, hideTimer, restoreTimer, background = [];
+    let providerAttempt = null;
     const site = 'https://math-frame.vercel.app';
     const credentials = 'Не удалось войти. Проверьте почту и пароль.';
     const errors = {
@@ -137,6 +138,7 @@
     }
     function close() {
         if (!open || changingAccount) return;
+        if (providerAttempt) providerAttempt.abort();
         open = false;
         clearTimeout(restoreTimer);
         resetPasswords();
@@ -209,6 +211,38 @@
             if (!changingAccount) setBusy(button, false);
         }
     }
+    async function performProvider(button) {
+        if (busy || changingAccount || !auth || !ready || fault) return;
+        if (navigator.onLine === false) { announce(offline, 'error'); return; }
+        if (!window.MFBoardProvider) { announce(unavailable, 'error'); return; }
+        const attempt = new AbortController();
+        providerAttempt = attempt;
+        setBusy(button, true, 'Открываем системный браузер…');
+        try {
+            await window.MFBoardProvider.create().signIn(auth, button.dataset.provider, {
+                signal:attempt.signal,
+                onOpened:code=>announce('Подтвердите вход в браузере. Код сеанса: '+code+'. Чтобы отменить, закройте это окно.', 'progress'),
+                onCommitting:()=>{ changingAccount=true; announce('Завершаем вход в приложение…', 'progress'); }
+            });
+            changingAccount = true;
+            resetPasswords();
+            announce('Готово. Доска обновляется…', 'success');
+            setTimeout(() => window.location.reload(), open && !motionOff() ? 180 : 0);
+        } catch (error) {
+            changingAccount = false;
+            const byCode = {
+                expired: 'Время подтверждения истекло. Начните вход заново.',
+                rate: 'Слишком много попыток. Попробуйте позже или войдите по почте.',
+                browser: 'Не удалось открыть системный браузер. Проверьте браузер по умолчанию.',
+                network: 'Не удалось подключиться. Проверьте интернет и попробуйте ещё раз.'
+            };
+            if (!attempt.signal.aborted) announce(byCode[error?.code] || 'Вход через этот сервис сейчас недоступен. Попробуйте войти по почте.', 'error');
+        } finally {
+            providerAttempt = null;
+            if (!changingAccount) setBusy(button, false);
+        }
+    }
+
     function keydown(event) {
         if (!open) return;
         event.stopPropagation();
@@ -259,7 +293,8 @@
             '<section id="dc-login" data-pane role="tabpanel" aria-labelledby="dcTabLogin"><form data-action="login" novalidate>' +
             emailField('dcLoginEmail') + passField('dcLoginPassword', 'current-password') +
             '<button class="dc-primary" type="submit">Войти</button><button type="button" class="dc-link" data-action-link="reset">Забыли пароль?</button></form>' +
-            '<p class="dc-note">В приложении доступен вход по почте. Google и Apple доступны на сайте; вход там не переносится в приложение.</p>' + web + '</section>' +
+            '<div class="dc-providers" aria-label="Другие способы входа"><button type="button" data-provider="google.com">Через Google</button><button type="button" data-provider="apple.com">Через Apple</button></div>' +
+            '<p class="dc-note">Для входа через Google или Apple откроется системный браузер. После подтверждения вход продолжится здесь.</p></section>' +
             '<section id="dc-register" data-pane role="tabpanel" aria-labelledby="dcTabRegister"><form data-action="register" novalidate>' +
             emailField('dcRegEmail') + passField('dcRegPassword', 'new-password') +
             '<p class="dc-note">Пароль: не меньше 6 символов.</p><button class="dc-primary" type="submit">Создать аккаунт</button></form>' +
@@ -283,6 +318,8 @@
         root.addEventListener('click', (event) => {
             if (event.target === root || event.target.closest('.dc-close')) { close(); return; }
             if (busy || changingAccount) return;
+            const provider = event.target.closest('[data-provider]');
+            if (provider) { performProvider(provider); return; }
             const tab = event.target.closest('[role=tab]');
             if (tab) { render(tab.dataset.mode); return; }
             const control = event.target.closest('[data-action-link], [data-dc-reveal]');

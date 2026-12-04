@@ -21,6 +21,7 @@ const html = path.join(build, 'board/index.html');
     assert.doesNotMatch(source, /src="\/assets\/js\/(auth|common)\.js"/);
     const allowed = new Map([
         ['/board/', [html, 'text/html']],
+        ['/assets/js/desk-provider.js', [path.join(build, 'assets/js/desk-provider.js'), 'text/javascript']],
         ['/assets/js/desk-collab.js', [path.join(build, 'assets/js/desk-collab.js'), 'text/javascript']],
         ['/assets/css/desk-auth.css', [path.join(build, 'assets/css/desk-auth.css'), 'text/css']],
         ['/assets/css/common.css', [path.join(build, 'assets/css/common.css'), 'text/css']],
@@ -106,11 +107,11 @@ const html = path.join(build, 'board/index.html');
         await desktop.evaluate(() => window.mockRestore());
         await desktop.waitForFunction(() => document.activeElement?.id === 'dcLoginEmail');
         assert.equal(await desktop.$eval('main', (el) => el.inert), true);
-        await desktop.focus('#dc-login a.dc-link');
+        await desktop.focus('#dc-login button[data-provider="apple.com"]');
         await desktop.keyboard.press('Tab');
         assert.equal(await desktop.evaluate(() => document.activeElement.classList.contains('dc-close')), true);
         await desktop.keyboard.down('Shift'); await desktop.keyboard.press('Tab'); await desktop.keyboard.up('Shift');
-        assert.equal(await desktop.evaluate(() => document.activeElement.matches('#dc-login a.dc-link')), true);
+        assert.equal(await desktop.evaluate(() => document.activeElement.matches('#dc-login button[data-provider="apple.com"]')), true);
         await desktop.evaluate(() => Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }));
         await desktop.type('#dcLoginEmail', 'demo@example.test');
         await desktop.type('#dcLoginPassword', 'fixture-secret');

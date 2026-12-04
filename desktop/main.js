@@ -28,6 +28,17 @@ function json(status, obj) {
 
 async function handle(req) {
   const u = new URL(req.url);
+  if (u.pathname === '/api/board-auth/') {
+    if (u.protocol !== 'mf:' || u.hostname !== HOST || u.search || req.method !== 'POST') return json(400, {error:'request'});
+    try {
+      const body = await req.arrayBuffer();
+      if (body.byteLength > 16000) return json(400, {error:'request'});
+      return await net.fetch(SITE + '/api/board-auth/', {
+        method:'POST', headers:{'Content-Type':'application/json',Origin:'mf://board'},
+        body, credentials:'omit', cache:'no-store', redirect:'error',
+      });
+    } catch { return json(503, {error:'unavailable'}); }
+  }
   if (u.pathname.startsWith('/api/')) {
     try {
       const init = { method: req.method, headers: req.headers };

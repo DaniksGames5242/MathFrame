@@ -90,3 +90,6 @@ html.light .dc-message[data-kind=success] { color: #176339; }
   .dc-modal, .dc-modal * { animation: none !important; transition: none !important; }
 }
 html.mf-perf .dc-modal, html.mf-perf .dc-modal * { animation: none !important; transition: none !important; }
+
+.dc-providers{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.8rem}
+.dc-providers button{flex:1 1 7rem;min-height:44px;border:1px solid var(--border-strong);border-radius:.65rem;background:var(--bg-raised);color:var(--text-primary);font:inherit;cursor:pointer}

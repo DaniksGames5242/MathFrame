@@ -114,6 +114,18 @@ public class MainActivity extends Activity {
     /** Сохранение PNG/PDF: страница передаёт файл в base64 (см. шим в scripts/copy-site.js). */
     class Bridge {
         @JavascriptInterface
+        public boolean openProviderBrowser(String address) {
+            if (address == null || address.length() > 320) return false;
+            // Deliberately not a general system-intent bridge. The JS also uses
+            // an immutable canonical site; native validates it independently.
+            if (!address.matches("https://math-frame\\.vercel\\.app/board-sign-in/#session=[A-Za-z0-9_-]{43}&proof=[A-Za-z0-9_-]{43}&provider=(google|apple)\\.com")) return false;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE));
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
         public void save(String name, String b64, String mime) {
             try {
                 byte[] data = Base64.decode(b64, Base64.DEFAULT);
