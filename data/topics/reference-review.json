@@ -779,6 +779,66 @@
         "sha256": "31dc4c2bd8aaf7beb53e9c3881b1eb2595de576043ac8fd4000827c4bbf68c15",
         "evidence": "Chromium desktop and mobile: drag A along the circle while chords still cross; segment products remain equal"
       }
+    },
+    "desyatichnye-fractions": {
+      "gms": {
+        "sha256": "e46c3305386f132f6eaaf0b307eedb276ecfda160b4ae57a56da3d4611d07e51",
+        "evidence": "Chromium desktop and mobile: raise numerator to 99; verify 9.9 on the number line, not clipped to 9"
+      }
+    },
+    "ponyatie-desyatichnoy-fractions": {
+      "gms": {
+        "sha256": "6796ce77921ea4a60fd42b0f87cc5e6a1cca4a7f4bc8f3829ba5feb7ce2e3262",
+        "evidence": "Chromium desktop and mobile: set place values 2, 0, 8 and verify zero tenths"
+      }
+    },
+    "razryady-desyatichnoy-fractions": {
+      "gms": {
+        "sha256": "0514332d02bc661d1c2257e83b628e0c9017fed36123dce6e61d9e025224759a",
+        "evidence": "Chromium desktop and mobile: set hundredths to zero while keeping tenths 4 and thousandths 6"
+      }
+    },
+    "sravnenie-desyatichnyh-drobey": {
+      "gms": {
+        "sha256": "a9c361edd1d9bd71dc241ebbef797b7af468c62137ba3f474fba4302909a92c3",
+        "evidence": "Chromium desktop and mobile: drag A well to the right of B and observe comparison flip"
+      }
+    },
+    "slozhenie-desyatichnyh-drobey": {
+      "gms": {
+        "sha256": "8aa91684a9a8d2461d79bf56fc332d3ca1e8960c27403945c3b8200a652542c3",
+        "evidence": "Chromium desktop and mobile: adding 2.8 and 3.4 carries a unit from the tenths and gives 6.2"
+      }
+    },
+    "vychitanie-desyatichnyh-drobey": {
+      "gms": {
+        "sha256": "db1886b2cdfbe879420694adbec94c53cd4307f5879c8c0d532f1a707a94ab0a",
+        "evidence": "Chromium desktop and mobile: subtract 2.8 from 5.1 and verify 2.3"
+      }
+    },
+    "umnozhenie-desyatichnyh-drobey": {
+      "gms": {
+        "sha256": "a3bdb0d0ac95e4609dab32b1a12ca7c3cf45af2c3db706ee957835581078882a",
+        "evidence": "Chromium desktop and mobile: multiply six tenths by seven tenths to obtain 42 hundredths"
+      }
+    },
+    "delenie-desyatichnyh-drobey": {
+      "gms": {
+        "sha256": "60bbc5f301c24969daa206d4b2f7e0122a4b8343af1320a346f90eea0a3052fb",
+        "evidence": "Chromium desktop and mobile: divide 5 by 3; finite display rounds rather than claiming exact 1.67"
+      }
+    },
+    "perevod-obyknovennoy-fractions-v-desyatichnuyu-i-obratno": {
+      "gms": {
+        "sha256": "eefc9c4e7da015d053801fdd38f611f635a9644a1fc49b172223181efe59fdca",
+        "evidence": "Chromium desktop and mobile: convert 1/3 and distinguish the exact quotient from its rounded decimal"
+      }
+    },
+    "periodicheskaya-desyatichnaya-fraction": {
+      "gms": {
+        "sha256": "a3b4ee88c71c017fb9b3e6cf4da91dfb0a401699be642af33e6dd2157b169228",
+        "evidence": "Chromium desktop and mobile: verify shortest repeating block for 1/11 and the complete 16-digit block for 1/17"
+      }
     }
   }
 }

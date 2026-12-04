@@ -14,6 +14,6 @@ float VMAX = 1;
 Update {
   dec = n / d;
   g = newGraph(); bar("a", -3, n / 10, "#3b82f6"); bar("b", 0, d / 10, "#f59e0b"); bar("c", 3, dec, "#22c55e");
-  info = format(n, 0) + "/" + format(d, 0) + " = " + format(n, 0) + " ÷ " + format(d, 0) + " = **" + format(dec, 3) + "**.";
+  info = format(n, 0) + "/" + format(d, 0) + " = " + format(n, 0) + " ÷ " + format(d, 0) + (abs(dec - round(dec * 1000) / 1000) < 0.0000001 ? " = **" : " ≈ **") + format(dec, 3) + "**.";
 }
 ]

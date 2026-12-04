@@ -14,6 +14,6 @@ float VMAX = 10;
 Update {
   q = a / b;
   g = newGraph(); bar("a", -3, a, "#3b82f6"); bar("b", 0, b, "#f59e0b"); bar("c", 3, q, "#22c55e");
-  info = format(a, 2) + " ÷ " + format(b, 2) + " = **" + format(q, 2) + "**.";
+  info = format(a, 2) + " ÷ " + format(b, 2) + (abs(q - round(q * 100) / 100) < 0.0000001 ? " = **" : " ≈ **") + format(q, 2) + "**.";
 }
 ]

@@ -1,0 +1,14 @@
+{
+  "gms":{
+    "desyatichnye-fractions":{"actions":[{"kind":"range","index":0,"value":99}],"expect":"99/10 = 9[.,]90","evidence":"raise numerator to 99; verify 9.9 on the number line, not clipped to 9"},
+    "ponyatie-desyatichnoy-fractions":{"actions":[{"kind":"range","index":0,"value":2},{"kind":"range","index":1,"value":0},{"kind":"range","index":2,"value":8}],"expect":"2,08 = 2 \\+ 0/10 \\+ 8/100","evidence":"set place values 2, 0, 8 and verify zero tenths"},
+    "razryady-desyatichnoy-fractions":{"actions":[{"kind":"range","index":1,"value":0}],"expect":"0,406 = 4/10 \\+ 0/100 \\+ 6/1000","evidence":"set hundredths to zero while keeping tenths 4 and thousandths 6"},
+    "sravnenie-desyatichnyh-drobey":{"actions":[{"kind":"drag","field":[20,6],"from":[3.4,0],"to":[5,0]}],"expect":"x > y","evidence":"drag A well to the right of B and observe comparison flip"},
+    "slozhenie-desyatichnyh-drobey":{"actions":[{"kind":"range","index":0,"value":2.8},{"kind":"range","index":1,"value":3.4}],"expect":"2[.,]8 \\+ 3[.,]4 = 6[.,]2","evidence":"adding 2.8 and 3.4 carries a unit from the tenths and gives 6.2"},
+    "vychitanie-desyatichnyh-drobey":{"actions":[{"kind":"range","index":0,"value":5.1},{"kind":"range","index":1,"value":2.8}],"expect":"5[.,]1 − 2[.,]8 = 2[.,]3","evidence":"subtract 2.8 from 5.1 and verify 2.3"},
+    "umnozhenie-desyatichnyh-drobey":{"actions":[{"kind":"range","index":0,"value":0.6},{"kind":"range","index":1,"value":0.7}],"expect":"0[.,]6 × 0[.,]7 = 0[.,]42","evidence":"multiply six tenths by seven tenths to obtain 42 hundredths"},
+    "delenie-desyatichnyh-drobey":{"actions":[{"kind":"range","index":1,"value":3}],"expect":"5[.,]00 ÷ 3[.,]00 ≈ 1[.,]67","evidence":"divide 5 by 3; finite display rounds rather than claiming exact 1.67"},
+    "perevod-obyknovennoy-fractions-v-desyatichnuyu-i-obratno":{"actions":[{"kind":"range","index":0,"value":1},{"kind":"range","index":1,"value":3}],"expect":"1/3 = 1 ÷ 3 ≈ 0[.,]333","evidence":"convert 1/3 and distinguish the exact quotient from its rounded decimal"},
+    "periodicheskaya-desyatichnaya-fraction":{"actions":[{"kind":"range","index":0,"value":3},{"kind":"range","index":0,"value":5}],"checkpoints":["1/11 = 0,\\(09\\)",null],"expect":"1/17 = 0,\\(0588235294117647\\)","evidence":"verify shortest repeating block for 1/11 and the complete 16-digit block for 1/17"}
+  }
+}
