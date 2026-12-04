@@ -26,6 +26,12 @@
       "title": "Диаграмма рассеивания (8 класс)",
       "status": "closed",
       "evidence": "ФРП 5–9 (база), с. 93: тема отсутствовала как самостоятельный материал. Добавлена diagramma-rasseivaniya-shkola с разбором чтения пар и проверенной моделью трёх наборов пар; доступна в фильтре 8 класса."
+    },
+    {
+      "key": "grade-9-law-of-large-numbers",
+      "title": "Закон больших чисел: вероятность и частота (9 класс)",
+      "status": "closed",
+      "evidence": "ФРП 5–9 (база), с. 93: добавлено школьное объяснение zakon-bolshih-chisel-shkola, связанное ссылкой с существующей строгой теоремой Чебышёва. В браузере проверено моделирование частоты на двух компьютерных сериях."
     }
   ],
   "descriptions": {},
@@ -316,6 +322,54 @@
       "gms": {
         "sha256": "e92dee4c036fc137df1d4312f2212b0616e94e2d2695efedc86e9d1308e29f1d",
         "evidence": "Chromium desktop and mobile: set the fifth value to 1; the model sorts it into first place and returns the middle value 4"
+      }
+    },
+    "geometricheskoe-opredelenie-veroyatnosti": {
+      "gms": {
+        "sha256": "85c48e672f90138383982430f035d7b51d4e45adeec40cc7f8674a8a517323d2",
+        "evidence": "Chromium desktop and mobile: increase the target to the entire length 12, probability reaches 1 and starting point clamps to 0"
+      }
+    },
+    "geometricheskoe-raspredelenie": {
+      "gms": {
+        "sha256": "202888312256b680ab82e5c4d60cae39925f37431fec70a4a4e21aaf29fd2a44",
+        "evidence": "Chromium desktop and mobile: set success to one half; expected waiting time is two, probability of two more failures is one quarter"
+      }
+    },
+    "shema-bernulli": {
+      "gms": {
+        "sha256": "ddacdca9ea55bb69f1adba87374d52d0101a61dbab374fdadd4d6c4973adda57",
+        "evidence": "Chromium desktop and mobile: change number of trials to 3 and success probability to one quarter; model switches to this distribution"
+      }
+    },
+    "formula-bernulli": {
+      "gms": {
+        "sha256": "808b7fc719e634e2070605f11970345bda3040eefe94df31c9fd45b1fde9ce5b",
+        "evidence": "Chromium desktop and mobile: select 8 successes then shrink to 3 trials; k clamps to 3 and the all-success probability for a fair coin is 1/8"
+      }
+    },
+    "diskretnaya-sluchaynaya-velichina": {
+      "gms": {
+        "sha256": "bb2b99dc5e41c27c1fb52e0c31c96ef7f0178ab3f4e7bdcc3b2811084f0df924",
+        "evidence": "Chromium desktop and mobile: switch to a fair die and see six values of mass 1/6"
+      }
+    },
+    "matematicheskoe-ozhidanie-diskretnoy-sluchaynoy-velichiny": {
+      "gms": {
+        "sha256": "0c22ac6c81e65e5263284901d053d58f995cad2aca3a37bb6a78aa5a8b80a785",
+        "evidence": "Chromium desktop and mobile: move mass away from the value −4; with masses 0.1, 0.5, 0.4 the expected value is 2.5"
+      }
+    },
+    "dispersiya-diskretnoy-sluchaynoy-velichiny": {
+      "gms": {
+        "sha256": "4a3bd2d7b8957bf541d27b701722945c1a0b41eacab56016e465187abd4bd354",
+        "evidence": "Chromium desktop and mobile: move masses to 0.1, 0.5, 0.4; E X is 2.5 and variance becomes 10.25"
+      }
+    },
+    "zakon-bolshih-chisel-shkola": {
+      "gms": {
+        "sha256": "d2fcbc5ed83f6f24477621de20b72234e18ab62cd240af08c80eea59c0095909",
+        "evidence": "Chromium desktop and mobile: switch to the second computer sequence at 200 trials; verified reproducible count 108 and frequency 0.54 against the reference line 1/2"
       }
     }
   }

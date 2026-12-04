@@ -1,0 +1,44 @@
+{
+  "gms":{
+    "geometricheskoe-opredelenie-veroyatnosti":{
+      "grade":"9","actions":[{"kind":"range","index":1,"value":12}],
+      "expect":"вероятность P = 12[.,]0/12 = 1[.,]000.*a = 0[.,]0",
+      "evidence":"increase the target to the entire length 12, probability reaches 1 and starting point clamps to 0"
+    },
+    "geometricheskoe-raspredelenie":{
+      "grade":"9","actions":[{"kind":"range","index":0,"value":0.5}],
+      "expect":"1/p = 2[.,]00.*0[.,]2500 = qᵗ",
+      "evidence":"set success to one half; expected waiting time is two, probability of two more failures is one quarter"
+    },
+    "shema-bernulli":{
+      "grade":"9","actions":[{"kind":"range","index":0,"value":3},{"kind":"range","index":1,"value":0.25}],
+      "expect":"при n = 3, p = 0[.,]25",
+      "evidence":"change number of trials to 3 and success probability to one quarter; model switches to this distribution"
+    },
+    "formula-bernulli":{
+      "grade":"11","actions":[{"kind":"range","index":2,"value":8},{"kind":"range","index":0,"value":3}],
+      "expect":"k = 3 при n = 3.*0[.,]1250",
+      "evidence":"select 8 successes then shrink to 3 trials; k clamps to 3 and the all-success probability for a fair coin is 1/8"
+    },
+    "diskretnaya-sluchaynaya-velichina":{
+      "grade":"9","actions":[{"kind":"select","index":0,"label":"кубик, xₖ = 1…6"}],
+      "expect":"Кубик: 6 значений.*1/6",
+      "evidence":"switch to a fair die and see six values of mass 1/6"
+    },
+    "matematicheskoe-ozhidanie-diskretnoy-sluchaynoy-velichiny":{
+      "grade":"9","actions":[{"kind":"range","index":0,"value":0.1}],
+      "expect":"6[.,]00·0[.,]40 = 2[.,]500",
+      "evidence":"move mass away from the value −4; with masses 0.1, 0.5, 0.4 the expected value is 2.5"
+    },
+    "dispersiya-diskretnoy-sluchaynoy-velichiny":{
+      "grade":"9","actions":[{"kind":"range","index":0,"value":0.1}],
+      "expect":"= 10[.,]250, σ",
+      "evidence":"move masses to 0.1, 0.5, 0.4; E X is 2.5 and variance becomes 10.25"
+    },
+    "zakon-bolshih-chisel-shkola":{
+      "grade":"9","actions":[{"kind":"range","index":0,"value":200},{"kind":"range","index":1,"value":2}],
+      "expect":"Серия 2: орлов 108 из 200, доля 0[.,]540",
+      "evidence":"switch to the second computer sequence at 200 trials; verified reproducible count 108 and frequency 0.54 against the reference line 1/2"
+    }
+  }
+}
