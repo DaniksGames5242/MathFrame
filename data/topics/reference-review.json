@@ -10289,6 +10289,54 @@
         "sha256": "d324ae5235307cd7ad21d3b2ddb285afed62262fcea4b179053cd7d6b10856b1",
         "evidence": "Desktop and mobile Chromium: Сдвиг и три отражения меняют уравнение, фокус и директрису, сохраняя MF=MH; при а=2 параметр p=4."
       }
+    },
+    "granichnye-usloviya": {
+      "gms": {
+        "sha256": "05bf354398444cb2c6ee0b7005f0e58e3d67f536ee603c15b60edb88ca1a250e",
+        "evidence": "Desktop and mobile Chromium: при t=1 Дирихле фиксирует значения 0/0, Нейман производные 0/0; несовместимые углы 1/1 против 0/0 скрывают эволюцию и сохраняют начало."
+      }
+    },
+    "nachalnye-usloviya": {
+      "gms": {
+        "sha256": "1b070726914b19b9d186bd576bc3d54156bf77b8919c3099d08bc0d2316867fa",
+        "evidence": "Desktop and mobile Chromium: при A=0,B=1 начальное смещение ноль при ненулевой скорости; π/2 даёт профиль sin(x) и скорость 0; π даёт нулевое смещение и скорость −sin(x)."
+      }
+    },
+    "metod-razdeleniya-peremennyh-metod-fure": {
+      "gms": {
+        "sha256": "b95d775f29f213eb21b251ab9404af2e19e60ca0097a8992951228065d50d31c",
+        "evidence": "Desktop and mobile Chromium: для N=1/2/3 при t=0 RMS ошибки 0,4249/0,2357/0; при N=1 и t=1 RMS≈0,0065 вследствие ускоренного затухания высоких мод."
+      }
+    },
+    "algoritm-kruskala": {
+      "gms": {
+        "sha256": "6279619e80b95e4b45bcf74e46b40041c9cc6e0e3fb672f9425f8b7cdd90d7fd",
+        "evidence": "Desktop and mobile Chromium: AB→AC, при смене ничьей AB→BC; AC после BC отмечается красным как цикл. CD даёт дерево веса 6; удаление связей к D оставляет минимальный лес веса 3."
+      }
+    },
+    "algoritm-prima": {
+      "gms": {
+        "sha256": "1e10a1c56869b9b77645c6a93ab187c6acfe9255813aa835609599c71f926c9c",
+        "evidence": "Desktop and mobile Chromium: AB→AC, при смене ничьей AB→BC; CD добавляет последнюю вершину, вес 6. После удаления связей к D запуск из A исчерпан, перезапуск из изолированной D оставляет лес веса 3."
+      }
+    },
+    "fokusy-ellipsa": {
+      "gms": {
+        "sha256": "91b86d35ed00bd5cff00052ffddb34acf06434987eac96efbcca8d2632bbac0d",
+        "evidence": "Desktop and mobile Chromium: Смена точки меняет расстояния 5+5 → 6,5+3,5 без изменения суммы 10; смена полуоси меняет сумму до 8; у круга фокусы совпадают."
+      }
+    },
+    "ekstsentrisitet-ellipsa": {
+      "gms": {
+        "sha256": "4c913e34ea03c799308ca9022e2a9bf175f56caf405d8c40a81953aaa1a00b5f",
+        "evidence": "Desktop and mobile Chromium: Изменение масштаба сохраняет 0,600; круг e=0, узкий эллипс e≈0,980, а предел e=1 показан отрезком, не эллипсом."
+      }
+    },
+    "kanonicheskoe-equation-ellipsa": {
+      "gms": {
+        "sha256": "a64afd6094a28d9c55d7241b270d2175b868b3afbc201523ea0bd854d2b3affd",
+        "evidence": "Desktop and mobile Chromium: Поворот меняет знаменатели и координаты фокусов, сохраняя a≥b; после сдвига и выбора окружности оба фокуса совпадают в центре."
+      }
     }
   }
 }
