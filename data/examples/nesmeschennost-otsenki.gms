@@ -24,10 +24,10 @@ new UI { name = "sT"; type = slider; label = "θ = σ²"; variable = th; min = 1
 new UI { name = "sS"; type = slider; label = "серия выборок"; variable = seed; min = 1; max = 30; step = 1; default = 1 }
 
 float n = 5; float th = 4; float seed = 1; float key = -1; string info = "";
-float mA = 0; float mB = 0;
+float mA = 0; float mB = 0; float outA = 0; float outB = 0;
 
 Function rnd(k) { float v = sin(k * 12.9898 + 4.1) * 43758.5453; return v - floor(v); }
-Function nrm(k) { return sqrt(-2 * log(rnd(2 * k) + 0.000001)) * cos(2 * pi * rnd(2 * k + 1)); }
+Function nrm(k) { return sqrt(-2 * log(max(0.000001, rnd(2 * k)))) * cos(2 * pi * rnd(2 * k + 1)); }
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function px(v) { return -7.5 + 15 * min(v / (3 * th), 1); }
 
@@ -35,7 +35,7 @@ Update {
   if (key != n * 10000 + th * 100 + seed) {
     key = n * 10000 + th * 100 + seed;
     ga = newGraph(); gb = newGraph(); gma = newGraph(); gmb = newGraph(); gth = newGraph(); gax = newGraph();
-    float sg = sqrt(th); float sa = 0; float sb = 0;
+    float sg = sqrt(th); float sa = 0; float sb = 0; outA = 0; outB = 0;
     repeat (120) {
       float s = i; float m = 0;
       repeat (n) { m = m + sg * nrm(seed * 100000 + s * 50 + i); }
@@ -45,8 +45,8 @@ Update {
       float e1 = ss / n; float e2 = ss / (n - 1);
       sa = sa + e1; sb = sb + e2;
       float jy = (rnd(s * 3.7 + seed) - 0.5) * 2;
-      addNode(ga, "a" + format(s, 0), [px(e1), 2.4 + jy]);
-      addNode(gb, "b" + format(s, 0), [px(e2), -2.4 + jy]);
+      if (e1 <= 3 * th) { addNode(ga, "a" + format(s, 0), [px(e1), 2.4 + jy]); } else { outA = outA + 1; }
+      if (e2 <= 3 * th) { addNode(gb, "b" + format(s, 0), [px(e2), -2.4 + jy]); } else { outB = outB + 1; }
     }
     mA = sa / 120; mB = sb / 120;
     addNode(gma, "p", [px(mA), 0.9]); addNode(gma, "q", [px(mA), 3.9]); addEdge(gma, "p", "q");
@@ -56,6 +56,6 @@ Update {
   }
   info = "**Несмещённость:** оценка θ̂ параметра θ несмещённа, если её математическое ожидание равно θ при любом допустимом θ. Здесь θ = σ² = **" + format(th, 0) + "** — дисперсия нормального распределения, объём выборки n = **" + format(n, 0) + "**.\n\n";
   info = info + "**Делитель n:** E θ̂ = (n − 1)/n · θ = **" + format((n - 1) / n * th, 2) + "**; среднее по 120 выборкам — **" + format(mA, 2) + "**. Оценка систематически занижает θ, смещение −θ/n = **" + num(-th / n, 2) + "**.\n\n";
-  info = info + "**Делитель n − 1:** E θ̂ = θ = **" + format(th, 0) + "**; среднее по 120 выборкам — **" + format(mB, 2) + "**. Отдельные значения разбросаны сильно, но в среднем систематической ошибки нет.";
+  info = info + "**Делитель n − 1:** E θ̂ = θ = **" + format(th, 0) + "**; среднее по 120 выборкам — **" + format(mB, 2) + "**. Сумма квадратов в обеих оценках берётся относительно выборочного среднего. Средние по 120 выборкам — иллюстрация, а не доказательство. За окном остаются " + format(outA,0) + " и " + format(outB,0) + " точек; они включены в средние.";
 }
 ]

@@ -21,12 +21,12 @@ new UI { name = "sN"; type = slider; label = "объём выборки n"; vari
 new UI { name = "sS"; type = slider; label = "серия выборок"; variable = seed; min = 1; max = 30; step = 1; default = 1 }
 
 string est = "med"; float n = 9; float seed = 1; float key = -1; string info = "";
-float vA = 0; float vB = 0;
+float vA = 0; float vB = 0; float outA = 0; float outB = 0;
 list cA = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
 list cB = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
 
 Function rnd(k) { float v = sin(k * 12.9898 + 4.1) * 43758.5453; return v - floor(v); }
-Function nrm(k) { return sqrt(-2 * log(rnd(2 * k) + 0.000001)) * cos(2 * pi * rnd(2 * k + 1)); }
+Function nrm(k) { return sqrt(-2 * log(max(0.000001, rnd(2 * k)))) * cos(2 * pi * rnd(2 * k + 1)); }
 Function nameB() { if (est == "med") { return "медиана"; } if (est == "mid") { return "(Xmin + Xmax)/2"; } return "X₁"; }
 Function bin(v) { return max(0, min(39, floor((v + 2) / 0.1))); }
 Function stair(g, c, base, sc) {
@@ -45,7 +45,7 @@ Update {
   if (key != (seed * 100 + n) * 4 + ke) {
     key = (seed * 100 + n) * 4 + ke;
     repeat (40) { cA[i] = 0; cB[i] = 0; }
-    float sa = 0; float saa = 0; float sb = 0; float sbb = 0;
+    float sa = 0; float saa = 0; float sb = 0; float sbb = 0; outA = 0; outB = 0;
     repeat (300) {
       float s = i; list xs = [0];
       repeat (n - 1) { push(xs, 0); }
@@ -56,7 +56,8 @@ Update {
       if (est == "mid") { b = (minOf(xs) + maxOf(xs)) / 2; }
       sa = sa + a; saa = saa + a * a; sb = sb + b; sbb = sbb + b * b;
       float ia = bin(a); float ib = bin(b);
-      cA[ia] = cA[ia] + 1; cB[ib] = cB[ib] + 1;
+      if (abs(a) <= 2) { cA[ia] = cA[ia] + 1; } else { outA = outA + 1; }
+      if (abs(b) <= 2) { cB[ib] = cB[ib] + 1; } else { outB = outB + 1; }
     }
     vA = saa / 300 - (sa / 300) * (sa / 300); vB = sbb / 300 - (sb / 300) * (sb / 300);
     float mx = max(maxOf(cA), maxOf(cB));
@@ -68,8 +69,10 @@ Update {
     addNode(gax, "p", [-7.5, 0.3]); addNode(gax, "q", [7.5, 0.3]); addEdge(gax, "p", "q");
     addNode(gax, "r", [-7.5, -4.5]); addNode(gax, "s", [7.5, -4.5]); addEdge(gax, "r", "s");
   }
-  info = "**Эффективность:** из двух оценок одного параметра с одинаковыми свойствами — здесь обе несмещённые — эффективнее та, у которой дисперсия меньше: её значения плотнее концентрируются вокруг θ. Параметр θ = 0 — математическое ожидание N(θ; 1), n = **" + format(n, 0) + "**.\n\n";
+  info = "**Эффективность:** при фиксированных модели и n среди несмещённых оценок одного параметра предпочтительнее та, у которой дисперсия меньше: её значения плотнее концентрируются вокруг θ. Параметр θ = 0 — математическое ожидание N(θ; 1), n = **" + format(n, 0) + "**.\n\n";
   info = info + "**Выборочное среднее:** Var X̄ = 1/n = **" + format(1 / n, 3) + "** — это нижняя граница Рао — Крамера для несмещённых оценок θ, так что X̄ эффективна; по 300 выборкам — **" + format(vA, 3) + "**.\n\n";
-  info = info + "**" + nameB() + ":** по 300 выборкам Var ≈ **" + format(vB, 3) + "**, отношение дисперсий Var / Var X̄ = **" + format(vB / vA, 2) + "**. Эффективность относительно X̄ — **" + format(vA / vB, 2) + "**.";
+  info = info + "**" + nameB() + ":** по 300 выборкам Var ≈ **" + format(vB, 3) + "**, выборочное отношение дисперсий Var / Var X̄ = **" + format(vB / vA, 2) + "**. Эмпирическая относительная эффективность по сравнению с X̄ — **" + format(vA / vB, 2) + "**.";
+  if (est == "first") { info = info + " Точно: Var X₁ = 1, отношение Var X₁ / Var X̄ = n = " + format(n,0) + ", относительная эффективность X₁ = 1/n."; }
+  info = info + " За пределами окна [-2; 2]: " + format(outA,0) + " и " + format(outB,0) + " значений; при расчёте дисперсий они учтены.";
 }
 ]
