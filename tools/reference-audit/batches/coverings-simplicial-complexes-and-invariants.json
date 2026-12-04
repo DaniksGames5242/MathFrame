@@ -1,0 +1,355 @@
+{
+  "gms": {
+    "odnosvyaznost": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Диск: стянуть петлю"
+        },
+        {
+          "kind": "button",
+          "label": "Проколотый диск: петля вокруг центра"
+        },
+        {
+          "kind": "button",
+          "label": "Проколотый диск: локальная петля"
+        }
+      ],
+      "checkpoints": [
+        "Диск.*радиус 0.*стягивание этой петли допустимо",
+        "Проколотый диск.*центр исключён: стягивание недопустимо"
+      ],
+      "expect": "Проколотый диск.*не охватывает прокол.*стягивание этой петли допустимо",
+      "evidence": "shows a contractible local loop and a noncontractible winding loop in the same punctured carrier; disk switch removes the obstruction",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "nakryvayuschee-prostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Квадрат, над −1"
+        },
+        {
+          "kind": "button",
+          "label": "Куб, над −1"
+        },
+        {
+          "kind": "button",
+          "label": "Куб, над 1"
+        }
+      ],
+      "checkpoints": [
+        "p\\(z\\)=z\\^2.*точка −1.*Точек в слое: 2.*i, −i",
+        "p\\(z\\)=z\\^3.*точка −1.*Точек в слое: 3"
+      ],
+      "expect": "p\\(z\\)=z\\^3.*точка 1.*Точек в слое: 3",
+      "evidence": "selects two base points and both degrees of the covering and displays the actual roots as separate plotted fiber points",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "theorem-o-podnyatii-puti": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Половина оборота"
+        },
+        {
+          "kind": "button",
+          "label": "Один оборот из 1"
+        },
+        {
+          "kind": "button",
+          "label": "Один оборот из −1"
+        },
+        {
+          "kind": "button",
+          "label": "Два оборота из −1"
+        }
+      ],
+      "checkpoints": [
+        "оборотов базы 0,5.*База сейчас −1, подъём сейчас i",
+        "оборотов базы 1.*База сейчас 1, подъём сейчас −1.*не замкнулся",
+        "Старт подъёма −1.*подъём сейчас 1.*не замкнулся"
+      ],
+      "expect": "оборотов базы 2.*подъём сейчас −1.*замкнулся",
+      "evidence": "visibly lifts actual parameterized paths, with opposite endpoints for different starts and closure only after the second turn",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "simplitsialnyy-kompleks": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Убрать грань AC"
+        },
+        {
+          "kind": "button",
+          "label": "Соединить ABC и ACD по AC"
+        }
+      ],
+      "checkpoints": [
+        "рёбер 2.*Не хватает ребра AC"
+      ],
+      "expect": "рёбер 5, треугольников 2.*Это симплициальный комплекс",
+      "evidence": "changes actual vertices, edges and hatched faces, and shows the missing required edge of a proposed 2-simplex",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "numbers-betti": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Заполнить квадрат"
+        },
+        {
+          "kind": "button",
+          "label": "Два контура через общую точку"
+        },
+        {
+          "kind": "button",
+          "label": "Оболочка тетраэдра"
+        }
+      ],
+      "checkpoints": [
+        "β₀=1, β₁=0, β₂=0.*граней 2",
+        "β₀=1, β₁=2, β₂=0.*граней 0"
+      ],
+      "expect": "β₀=1, β₁=0, β₂=1.*граней 4",
+      "evidence": "uses actual simplicial boundary ranks to distinguish a filled cycle, two independent loops, and a 2-cycle on a tetrahedral sphere",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "eylerova-harakteristika": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Заполнить диск"
+        },
+        {
+          "kind": "button",
+          "label": "Контур и отдельная точка"
+        },
+        {
+          "kind": "button",
+          "label": "Оболочка тетраэдра"
+        }
+      ],
+      "checkpoints": [
+        "V=4, E=5, F=2.*χ=1.*β₀=1, β₁=0",
+        "V=5, E=4, F=0.*χ=1.*β₀=2, β₁=1"
+      ],
+      "expect": "V=4, E=6, F=4.*χ=2.*β₂=1",
+      "evidence": "computes Euler characteristic on actual changing complexes and finds equal χ for two spaces with different Betti vectors",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

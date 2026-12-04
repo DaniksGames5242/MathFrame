@@ -602,6 +602,24 @@
       "title": "Неравенство для длины ломаной и случай равенства",
       "status": "closed",
       "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=71 — dlina-lomanoy. Desktop and mobile Chromium: Ломаная 10 при AC=8 Выпрямляется до длины 8, затем точка B уходит за C и длина вырастает до 12 при всё том же AC=8."
+    },
+    {
+      "key": "fourth-proportional-grade-8",
+      "title": "Построение четвёртого пропорционального отрезка",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=80 — postroenie-chetvertogo-proportsionalnogo-otrezka. Desktop and mobile Chromium: Реальная параллель перемещается внутрь, совпадает с исходной и выходит наружу: OB 1,5, 3, 9 соответствует OD 1, 2, 6."
+    },
+    {
+      "key": "doubling-median-grade-8",
+      "title": "Метод удвоения медианы",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=80 — metod-udvoeniya-mediany. Desktop and mobile Chromium: Сначала появляется равное продолжение AM=MD=5. Затем две стороны модели замыкают параллелограмм при AC=BD=4. Высота 0 превращает его в коллинеарную конфигурацию."
+    },
+    {
+      "key": "common-circle-tangents-grade-8",
+      "title": "Взаимное расположение окружностей и общие касательные",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=72 — obschie-kasatelnye-dvuh-okruzhnostey. Desktop and mobile Chromium: Два радиуса 3 и 2, расстояния 5/3/1/0 строят 3/2/1/0 касательных. Затем равные окружности совпадают, касаются при d=6 и расходятся с четырьмя касательными при d=7."
     }
   ],
   "descriptions": {},
@@ -8854,6 +8872,168 @@
       "gms": {
         "sha256": "66c50199e29205cb4376e6b6ac34c9b09f9103031162347e01a40c05721ebb47",
         "evidence": "Desktop and mobile Chromium: changes an actual edge and face split before verifying the common outer face for disconnected plane graphs (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "polynomials-ot-neskolkih-peremennyh": {
+      "gms": {
+        "sha256": "24ec8452929cfd1a8f5589dc4e64010006c91e35575d464c34ab7b98e2c6849f",
+        "evidence": "Desktop and mobile Chromium: Смена коэффициентов даёт две разные ненулевые степени и особое состояние нулевого многочлена."
+      }
+    },
+    "simmetricheskie-polynomials": {
+      "gms": {
+        "sha256": "6239277bbae37bc138a891cb6add3752c9d471cbb070c5536f91785e35f92cee",
+        "evidence": "Desktop and mobile Chromium: Особая пара создаёт совпадение без симметрии; выравнивание коэффициентов создаёт симметрию как тождество."
+      }
+    },
+    "osnovnaya-theorem-o-simmetricheskih-mnogochlenah": {
+      "gms": {
+        "sha256": "f830a1b7de6a77cfbcf212b78c59470b898bf81c2b22fdc88e72db21a5b638d2",
+        "evidence": "Desktop and mobile Chromium: Два способа пересчёта совпадают даже когда сумма или произведение равно нулю."
+      }
+    },
+    "rezultant": {
+      "gms": {
+        "sha256": "026d2ac54a8bd64f447eca298b7d3792ba97760109afb25ed24685a5120a6720",
+        "evidence": "Desktop and mobile Chromium: Регулятор корня линейного сомножителя даёт оба общих корня и ненулевой результант."
+      }
+    },
+    "diskriminant-mnogochlena-obschiy-sluchay": {
+      "gms": {
+        "sha256": "9d5d0cbe349c22e1ed0fd35bbf547a5064f19516731c9588e1f6d5955105eb32",
+        "evidence": "Desktop and mobile Chromium: Два способа столкнуть корни, тройной ноль и возвращение к трём различным корням."
+      }
+    },
+    "obobschennye-formulas-vieta-dlya-mnogochlena-power-n": {
+      "gms": {
+        "sha256": "6239c7c6df9dd4b0487a0e73ed684e0371c4474a5d2dcaf3bdbde98597ae89fe",
+        "evidence": "Desktop and mobile Chromium: Изменяются старший коэффициент, совпавшие корни и нулевой корень; проверяются все четыре коэффициента."
+      }
+    },
+    "koltso-mnogochlenov": {
+      "gms": {
+        "sha256": "359512d46af6b1566d252250052ff0fe2d3883aebcd2b30843b530985b486e46",
+        "evidence": "Desktop and mobile Chromium: Переключение кольца и коэффициентов демонстрирует падение степени и нулевое произведение ненулевых факторов."
+      }
+    },
+    "kriteriy-eyzenshteyna-neprivodimost-mnogochlena": {
+      "gms": {
+        "sha256": "fb69211070748337eac4e0babcd80187e6a573624fc6f6e43c2a88dc0758a56d",
+        "evidence": "Desktop and mobile Chromium: Отличены нарушение делимости на 2, делимость константы на 4 (включая ноль) и успешное применение с отрицательной константой."
+      }
+    },
+    "sravneniya-po-modulyu-modulyarnaya-arifmetika": {
+      "gms": {
+        "sha256": "0476848250f165231ed7865ee3abe255ab748957c8b6ab199c8727a1c848ba21",
+        "evidence": "Desktop and mobile Chromium: Проверены неотрицательные остатки отрицательных чисел, смена модуля и совпадение двух классов."
+      }
+    },
+    "properties-sravneniy": {
+      "gms": {
+        "sha256": "2ed9252b00be261a0da09c4a28631c8f6463d43d8ca8f084f844a45e66bec52a",
+        "evidence": "Desktop and mobile Chromium: Переключение двух операций обновляет результат; сокращение с НОД 4 или 2 уменьшает модуль, а взаимно простой множитель сохраняет его."
+      }
+    },
+    "malaya-theorem-ferma": {
+      "gms": {
+        "sha256": "8cdf80aa128506a79e8b27503cb6fca93a88ad2dacd84f9382360331e8c216b7",
+        "evidence": "Desktop and mobile Chromium: Группировка раскрасок наглядно сохраняется; оба остатка вычислены, случай кратности явно исключён для первой формы."
+      }
+    },
+    "theorem-eylera": {
+      "gms": {
+        "sha256": "c5ab5ac1a8bcb2613c70ea25fe203c236eae0755d0e3a523f17a0aaa765f34de",
+        "evidence": "Desktop and mobile Chromium: Показатель, период и условия теоремы проверены в режимах орбиты и перестановки."
+      }
+    },
+    "kitayskaya-theorem-ob-ostatkah": {
+      "gms": {
+        "sha256": "ed380ce0986ab394b7be3ba61431bb9625d647ab5da867200be8bb8941563731",
+        "evidence": "Desktop and mobile Chromium: Проверены совместность и несовместность непопростых модулей, период НОК, нормализация отрицательных правых частей, возврат к взаимно простым."
+      }
+    },
+    "postroenie-chetvertogo-proportsionalnogo-otrezka": {
+      "gms": {
+        "sha256": "0cd5ab16a21f4c4c62addc894af7e9ae1522a0cddba682392c8212703e447303",
+        "evidence": "Desktop and mobile Chromium: Реальная параллель перемещается внутрь, совпадает с исходной и выходит наружу: OB 1,5, 3, 9 соответствует OD 1, 2, 6."
+      }
+    },
+    "metod-udvoeniya-mediany": {
+      "gms": {
+        "sha256": "9a506de3bedf579809bb183d5698c707e8e65816f549d6cc27af73ef3e5c1d60",
+        "evidence": "Desktop and mobile Chromium: Сначала появляется равное продолжение AM=MD=5. Затем две стороны модели замыкают параллелограмм при AC=BD=4. Высота 0 превращает его в коллинеарную конфигурацию."
+      }
+    },
+    "pryamougolnyy-treugolnik-po-gipotenuze-i-vysote": {
+      "gms": {
+        "sha256": "4f7b218b6eb528f9cc16307d3e41f819227ec296ee6c8411a90e57c46829b0f6",
+        "evidence": "Desktop and mobile Chromium: При AB=10 реальные вершины над основанием: две при h=4, одна при h=5, ни одной при h=6 и при h=0 (в последнем случае остаются лишь пересечения A и B)."
+      }
+    },
+    "obschie-kasatelnye-dvuh-okruzhnostey": {
+      "gms": {
+        "sha256": "a16cc0f100d0f8169b83001b370ce52cc7099f4410bbb6624d13ad96c872a248",
+        "evidence": "Desktop and mobile Chromium: Два радиуса 3 и 2, расстояния 5/3/1/0 строят 3/2/1/0 касательных. Затем равные окружности совпадают, касаются при d=6 и расходятся с четырьмя касательными при d=7."
+      }
+    },
+    "gomotopiya": {
+      "gms": {
+        "sha256": "e9617f664664cea9f92679b8c63a2802ec94aebe2050141df0538691796e1813",
+        "evidence": "Desktop and mobile Chromium: plots actual homotopy intermediate curves with a measurable midpoint and fixed endpoints rather than merely swapping two endpoint images (actual plotted shape and exact geometry/complex semantics)"
+      }
+    },
+    "gomotopnaya-ekvivalentnost": {
+      "gms": {
+        "sha256": "7fe3b87220e3d492eee86561d6ca7156527090730b6d2f49d395d076bc8af899",
+        "evidence": "Desktop and mobile Chromium: moves real radial geometry and preserves the inner circle, illustrating both compositions of a homotopy equivalence (actual plotted shape and exact geometry/complex semantics)"
+      }
+    },
+    "styagivaemoe-prostranstvo": {
+      "gms": {
+        "sha256": "e4208b092f0fcab02a43608c2dca7fbd6f981ae43651ad8355bf5abd63b210e3",
+        "evidence": "Desktop and mobile Chromium: contrasts the same homotopy applied to a filled disk and its boundary, visibly marking the illegal intermediate image outside S¹ (actual plotted shape and exact geometry/complex semantics)"
+      }
+    },
+    "retrakt": {
+      "gms": {
+        "sha256": "d3720a22f499e048e8764c2ae1b1e8d9e31e76b1e1953eeed8daa3f7fee9b286",
+        "evidence": "Desktop and mobile Chromium: moves an actual point of the proposed target to disprove a retraction and switches to a valid singleton target (actual plotted shape and exact geometry/complex semantics)"
+      }
+    },
+    "odnosvyaznost": {
+      "gms": {
+        "sha256": "bb6aa5e2e949ee6212d466b9855d2074967f37259f4d971c79830c00c68832c2",
+        "evidence": "Desktop and mobile Chromium: shows a contractible local loop and a noncontractible winding loop in the same punctured carrier; disk switch removes the obstruction (actual plotted shape and exact geometry/complex semantics)"
+      }
+    },
+    "nakryvayuschee-prostranstvo": {
+      "gms": {
+        "sha256": "51517c19f41420c1dd12fc83af6f29faef499e7790e15a0501038d63958ee63a",
+        "evidence": "Desktop and mobile Chromium: selects two base points and both degrees of the covering and displays the actual roots as separate plotted fiber points (actual plotted shape and exact geometry/complex semantics)"
+      }
+    },
+    "theorem-o-podnyatii-puti": {
+      "gms": {
+        "sha256": "52ee7acc013302c0859c4cb7a2a3fa1e57e221fb0b2cd3818aedca2c23bc2650",
+        "evidence": "Desktop and mobile Chromium: visibly lifts actual parameterized paths, with opposite endpoints for different starts and closure only after the second turn (actual plotted shape and exact geometry/complex semantics)"
+      }
+    },
+    "simplitsialnyy-kompleks": {
+      "gms": {
+        "sha256": "3be6fec2f09ee3c6a98e89744eff8b521177e686ddc5a5f3e18108d229a25cac",
+        "evidence": "Desktop and mobile Chromium: changes actual vertices, edges and hatched faces, and shows the missing required edge of a proposed 2-simplex (actual plotted shape and exact geometry/complex semantics)"
+      }
+    },
+    "numbers-betti": {
+      "gms": {
+        "sha256": "ec97d7ac222601d9464497d7f0bdc6b81fbf3902d7ea2c079985c2a4a42d6b15",
+        "evidence": "Desktop and mobile Chromium: uses actual simplicial boundary ranks to distinguish a filled cycle, two independent loops, and a 2-cycle on a tetrahedral sphere (actual plotted shape and exact geometry/complex semantics)"
+      }
+    },
+    "eylerova-harakteristika": {
+      "gms": {
+        "sha256": "f7d88daf3c5ff10049a97c062d7dbb07848284024e8bb269bc33af60d7b570e0",
+        "evidence": "Desktop and mobile Chromium: computes Euler characteristic on actual changing complexes and finds equal χ for two spaces with different Betti vectors (actual plotted shape and exact geometry/complex semantics)"
       }
     }
   }
