@@ -10085,6 +10085,60 @@
         "sha256": "a1f7942b239831e52dac47c3f896b5b88c3fdd8c4e3a306c7179523d89c02fa5",
         "evidence": "Desktop and mobile Chromium: При h=2 поток нулевой с обеих сторон (поле касательно); при h=3 разворот нормали меняет +2 на −2. Видны пластинка и нормаль."
       }
+    },
+    "formula-grina": {
+      "gms": {
+        "sha256": "2b400a023e3f3105bdd953a6bad004a563f95f0293883e284820ab69619a36b7",
+        "evidence": "Desktop and mobile Chromium: Увеличение ширины до 3 даёт 6; обратный обход оставляет прямоугольник и меняет результат на −6."
+      }
+    },
+    "formula-stoksa": {
+      "gms": {
+        "sha256": "7b077ab9271f486e32537bcdeba8ee5dd6dc1f1e3464fcb17f8b67a06653e042",
+        "evidence": "Desktop and mobile Chromium: При a=3 поднимаем край до h=2: видим наклон, итог остаётся 6. Смена согласованных нормали и обхода даёт −6."
+      }
+    },
+    "formula-ostrogradskogo-gaussa": {
+      "gms": {
+        "sha256": "b0008ea74b078724e2041d9741c223e33986341cb6e56023c9f633462bdd0240",
+        "evidence": "Desktop and mobile Chromium: При a=3 и k=1 поток 12; при k=0 поток ноль и стрелка исчезает; k=−1 даёт −12 и стрелка направлена внутрь."
+      }
+    },
+    "vyborochnyy-koeffitsient-korrelyatsii": {
+      "gms": {
+        "sha256": "a70326c7007bd95104392ee31727f0d65e4e5e3b7076d8ebc9d70a69257869a2",
+        "evidence": "Desktop and mobile Chromium: масштаб −2 разворачивает r≈0,778, масштаб 0 убирает метку и делает r неопределённым, +3 восстанавливает 0,778."
+      }
+    },
+    "koeffitsient-korrelyatsii-spirmena": {
+      "gms": {
+        "sha256": "4231d7b2252e5023b679ad8be9da74a0ff8c9cd9eaddf2e7278e0f2e40dc987a",
+        "evidence": "Desktop and mobile Chromium: две равные координаты получают средний ранг 1,5; при изменении степени 1→5 Спирмен 0,755 сохраняется, Пирсон 0,762→0,725; постоянные ранги дают неопределённость."
+      }
+    },
+    "koeffitsient-korrelyatsii-kendalla": {
+      "gms": {
+        "sha256": "463bd40c589b8a5427cd52c7c01899a89e1c25ed39c0ada16911af0399f4169b",
+        "evidence": "Desktop and mobile Chromium: после одной Y-связки C=21, D=6, tY=1 и τb≈0,546; при постоянном Y все 28 пар связаны, знаменатель нулевой и метка отсутствует."
+      }
+    },
+    "vektornoe-pole": {
+      "gms": {
+        "sha256": "872b4389af6d10fdddc8f068b3a45b832b56c2370685d99e961823d2589fd696",
+        "evidence": "Desktop and mobile Chromium: В точке (2;1) источник (2;1), вращение (−1;2); в начале нулевая стрелка исчезает, в постоянном поле возвращается."
+      }
+    },
+    "divergentsiya": {
+      "gms": {
+        "sha256": "604741da95e3eefbf17daf88b3e2df5b40c9e85b0e98ec6ac0423f8d00019f0e",
+        "evidence": "Desktop and mobile Chromium: Сток −2 и −2π; вращение 0 и 0; точечный источник даёт 2π внутри, отсутствие обычного потока на контуре, 0 снаружи."
+      }
+    },
+    "rotor-vihr-vektornogo-polya": {
+      "gms": {
+        "sha256": "9bec4e4b639862f3c7738bc8059106195aeaf12ff0249558f821b79b7403f1d1",
+        "evidence": "Desktop and mobile Chromium: Положительное и отрицательное вращение; прямой сдвиг имеет rot −1; особенность вихря различена для всех трёх положений контура."
+      }
     }
   }
 }
