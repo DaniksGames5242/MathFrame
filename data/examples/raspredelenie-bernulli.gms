@@ -6,7 +6,7 @@ camera type = fixed;
 
 // ---- Слева: функция вероятностей X ∈ {0, 1} (сверху) и ступенчатая функция распределения (снизу); зелёный знак — E X = p на оси значений.
 // Справа: дисперсия D X = p(1 − p) как функция параметра p. Единственный параметр p — положение точки на оси справа. ----
-new Point { name = "Pp"; pos = (2.95, -4); pauseOnDrag = false; color = #f59e0b }
+new Point { name = "Pp"; pos = (2.95, -4); dynamic = false; collision = false; color = #f59e0b }
 new Point { name = "Q"; pos = (2.95, 1.2); dynamic = false; collision = false; color = #f59e0b }
 draw Graph { name = "gB"; graph = "gb"; edgeColor = #3b82f6; edgeWidth = 40; edgeCap = butt; nodeRadius = 0; labels = false; interactive = false; showWeights = false; layer = 5 }
 draw Graph { name = "gC"; graph = "gc"; edgeColor = #3b82f6; edgeWidth = 4; nodeRadius = 0; labels = false; interactive = false; showWeights = false; layer = 6 }
@@ -24,11 +24,12 @@ draw Text { name = "w1"; pos = (7.5, -4.55); text = "1"; size = 0.8 }
 draw Text { name = "w2"; pos = (4.25, -4.55); text = "p"; size = 0.85 }
 
 // ---- Логика ----
+new UI { name = "prob"; type = slider; label = "вероятность успеха p"; variable = pv; min = 0; max = 1; step = 0.05; default = 0.3 }
 float pv = 0.3; float key = -1; string info = "";
 Function fy(f) { return -4.6 + 3.5 * f; }
 
 Update {
-  float p = round(100 * (Pp.pos.x - 1) / 6.5) / 100; p = max(0.02, min(0.98, p));
+  float p = pv;
   if (abs(Pp.pos.x - (1 + 6.5 * p)) > 0.001) { Pp.pos.x = 1 + 6.5 * p; }
   if (abs(Pp.pos.y + 4) > 0.001) { Pp.pos.y = -4; }
   if (p != key) {
@@ -49,7 +50,9 @@ Update {
     addNode(ga, "x7", [1, -4]); addNode(ga, "x8", [7.5, -4]); addEdge(ga, "x7", "x8");
     info = "**Распределение Бернулли** Bern(p) — модель одного опыта с двумя исходами: X = 1 («успех») с вероятностью p и X = 0 с вероятностью 1 − p; единственный параметр p.\n\n";
     info = info + "**Здесь p = " + format(p, 2) + ":** P(X = 1) = " + format(p, 2) + ", P(X = 0) = " + format(qv, 2) + ". Функция распределения F(x) = 0 при x < 0, F(x) = " + format(qv, 2) + " при 0 ≤ x < 1 и F(x) = 1 при x ≥ 1 — скачки в точках 0 и 1 равны вероятностям значений.\n\n";
-    info = info + "E X = p = " + format(p, 2) + " (зелёная отметка), D X = p(1 − p) = " + format(d, 3) + ", σ = " + format(sqrt(d), 3) + "; дисперсия наибольшая (¼) при p = ½. Производящая функция моментов M(t) = 1 − p + p·eᵗ. Сумма n независимых Bern(p) — биномиальное B(n, p); Bern(p) = B(1, p).";
+    info = info + "E(X) = 0·(1 − p) + 1·p = " + format(p, 2) + " (зелёная отметка), D X = p(1 − p) = " + format(d, 3) + ", σ = " + format(sqrt(d), 3) + "; дисперсия наибольшая (¼) при p = ½. Сумма n независимых Bern(p) — биномиальное B(n, p); Bern(p) = B(1, p).";
+    if (p == 0) { info = info + " При p = 0 значение всегда равно 0."; }
+    if (p == 1) { info = info + " При p = 1 значение всегда равно 1."; }
   }
 }
 ]

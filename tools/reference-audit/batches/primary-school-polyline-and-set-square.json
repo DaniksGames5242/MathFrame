@@ -1,0 +1,47 @@
+{
+  "gms": {
+    "izmerenie-lomanoy-po-kletkam": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Два звена"
+        },
+        {
+          "kind": "range",
+          "value": 5
+        },
+        {
+          "kind": "button",
+          "label": "Три звена"
+        }
+      ],
+      "checkpoints": [
+        "4 \\+ 2 = 6 см",
+        null,
+        null
+      ],
+      "expect": "4 \\+ 2 \\+ 5 = 11 см",
+      "evidence": "toggles the third segment on the square grid; adjusts and adds its integer length only when included"
+    },
+    "ugolnik-i-pryamoy-ugol": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Совпадает с угольником"
+        },
+        {
+          "kind": "button",
+          "label": "Больше прямого"
+        }
+      ],
+      "checkpoints": [
+        "совпадает с краем угольника: угол прямой",
+        null
+      ],
+      "expect": "луч вышел за край угольника: угол больше прямого",
+      "evidence": "swings the ray from inside a square corner onto its leg, then outside, without requiring angle measures from the reader"
+    }
+  }
+}

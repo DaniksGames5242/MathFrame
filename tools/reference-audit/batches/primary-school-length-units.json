@@ -1,0 +1,28 @@
+{
+  "gms": {
+    "santimetry-i-detsimetry": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8
+        },
+        {
+          "kind": "range",
+          "value": 10
+        },
+        {
+          "kind": "range",
+          "value": 20
+        }
+      ],
+      "checkpoints": [
+        "8 см = 0 дм 8 см",
+        "10 см = 1 дм 0 см",
+        null
+      ],
+      "expect": "20 см = 2 дм 0 см",
+      "evidence": "shows each completed group of ten ruler spaces and updates the leftover at the decimetre boundary"
+    }
+  }
+}

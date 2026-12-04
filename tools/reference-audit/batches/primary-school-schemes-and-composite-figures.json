@@ -1,0 +1,169 @@
+{
+  "gms": {
+    "chtenie-shemy-s-chislami": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 6
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "Вся полоса: 6 \\+ 1 = 7 см",
+      "evidence": "moves either ribbon endpoint and recalculates the total from the two measured parts",
+      "checkpoints": [
+        "Вся полоса: 6 \\+ 3 = 9 см",
+        null
+      ],
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            220,
+            38,
+            38
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    },
+    "treugolnik-po-instruktsii-v-kletkah": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "expect": "Контур замкнут: три стороны, нижняя — 5 кл",
+      "evidence": "advances from an open two-edge diagram to a closed triangle after changing the base length",
+      "checkpoints": [
+        "две стороны, контур открыт",
+        null,
+        null
+      ],
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": "initial",
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "ploshchad-i-perimetr-sostavnoy-figury": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        }
+      ],
+      "expect": "Площадь: 12 \\+ 15 = 27 см².*Внешний периметр: 14 \\+ 16 − 6 = 24 см",
+      "evidence": "moves the shared seam; verifies a full-height extension is a rectangle and the shared edge is not counted twice",
+      "checkpoints": [
+        "Площадь: 12 \\+ 6 = 18 см².*Внешний периметр: 14 \\+ 10 − 6 = 18 см",
+        null
+      ],
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    }
+  },
+  "sharedGrades": {
+    "chtenie-shemy-s-chislami": {
+      "grades": [
+        "1",
+        "2"
+      ],
+      "excluded": "5"
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "gms": {
+    "razvertki-tsilindra-i-konusa": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": "4"
+        },
+        {
+          "kind": "button",
+          "label": "Конус"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": "3"
+        }
+      ],
+      "checkpoints": [
+        "прямоугольник 12[.,]57 × 4[.,]00",
+        "Угол сектора = 161[.,]00°"
+      ],
+      "expect": "радиуса l = 5[.,]00.*Угол сектора = 216[.,]00°.*Дуга = 18[.,]85 и окружность основания = 18[.,]85.*площадь = 47[.,]12",
+      "evidence": "Изменение размеров цилиндра и переход к конусу; для r=3 h=4 из геометрических величин получаются l=5, 216°, обе длины 6π, площадь 15π."
+    },
+    "prakticheskie-zadachi-v-prostranstvennyh-koordinatah": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": "4"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": "6"
+        }
+      ],
+      "checkpoints": [
+        "AC = 5[.,]00 м.*CP = 4[.,]00 м.*√41 ≈ 6[.,]40"
+      ],
+      "expect": "AC = 6[.,]71 м.*CP = 4[.,]00 м.*√61 ≈ 7[.,]81",
+      "evidence": "Изменяются ширина и высота; различаются проекция на пол и пространственный отрезок."
+    }
+  },
+  "sharedGrades": {
+    "pryamougolnaya-system-koordinat-v-prostranstve": {
+      "grades": [
+        "9",
+        "11"
+      ],
+      "excluded": "8"
+    },
+    "coordinates-vektora-v-prostranstve": {
+      "grades": [
+        "9",
+        "11"
+      ],
+      "excluded": "8"
+    },
+    "rasstoyanie-mezhdu-tochkami-v-prostranstve": {
+      "grades": [
+        "9",
+        "11"
+      ],
+      "excluded": "8"
+    },
+    "coordinates-serediny-otrezka-v-prostranstve": {
+      "grades": [
+        "9",
+        "11"
+      ],
+      "excluded": "8"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "gms": {
+    "tekstovaya-zadacha-v-odno-deystvie": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 7
+        },
+        {
+          "kind": "button",
+          "label": "Сколько осталось?"
+        },
+        {
+          "kind": "range",
+          "value": 1
+        }
+      ],
+      "checkpoints": [
+        "добавили 7.*сколько стало.*12 \\+ 7 = 19",
+        "было 19.*раздали 7.*19 − 7 = 12",
+        null
+      ],
+      "expect": "было 13.*раздали 1.*сколько осталось.*13 − 1 = 12",
+      "evidence": "changes the question on the same pair of groups and updates the one-step solution within 20"
+    }
+  }
+}

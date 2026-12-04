@@ -86,6 +86,162 @@
       "title": "Подобные тела и отношения площадей и объёмов",
       "status": "closed",
       "evidence": "ФРП 10–11 (база), с. 81, п. 6.7 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=81. Каноническая тема podobnye-tela-shkola: при масштабе 3 отношения площадей и объёмов равны 9 и 27, проверено настольным и мобильным Chromium."
+    },
+    {
+      "key": "federal-crosswalk-neizvestnyy-komponent-deystviya",
+      "title": "Неизвестный компонент через обратное арифметическое действие",
+      "status": "closed",
+      "evidence": "ФРП, с. 16 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=16; neizvestnyy-komponent-deystviya. Desktop and mobile Chromium: Два разных случая вычитания дают 12 и 7. Затем неизвестное делимое даёт 15, неизвестный делитель 5; при n=8: 24:x=3, x=8, подстановка 24:8=3."
+    },
+    {
+      "key": "federal-crosswalk-inequality-s-odnoy-peremennoy",
+      "title": "Равносильность и сохранение множества решений при преобразовании",
+      "status": "closed",
+      "evidence": "ФРП, с. 128 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=128; inequality-s-odnoy-peremennoy. Desktop and mobile Chromium: −2x+4>0 даёт x<2; +2 сохраняет знак, −2 меняет знак, решение сохраняется. Нулевой множитель даёт ложное 0>0, а исходное неравенство при a=0,b=4 верно для всех x."
+    },
+    {
+      "key": "federal-crosswalk-chtenie-shemy-s-chislami",
+      "title": "Схема с числовыми величинами",
+      "status": "closed",
+      "evidence": "ФРП, с. 7 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=7; chtenie-shemy-s-chislami. Desktop and mobile Chromium: moves either ribbon endpoint and recalculates the total from the two measured parts (canvas color presence verified as well)"
+    },
+    {
+      "key": "federal-crosswalk-treugolnik-po-instruktsii-v-kletkah",
+      "title": "Три шага построения на бумаге в клетку",
+      "status": "closed",
+      "evidence": "ФРП, с. 7 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=7; treugolnik-po-instruktsii-v-kletkah. Desktop and mobile Chromium: advances from an open two-edge diagram to a closed triangle after changing the base length (canvas color presence verified as well)"
+    },
+    {
+      "key": "federal-crosswalk-santimetry-i-detsimetry",
+      "title": "Сантиметр и дециметр, сравнение длин",
+      "status": "closed",
+      "evidence": "ФРП, с. 6 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=6; santimetry-i-detsimetry. Desktop and mobile Chromium: shows each completed group of ten ruler spaces and updates the leftover at the decimetre boundary"
+    },
+    {
+      "key": "federal-crosswalk-tekstovaya-zadacha-v-odno-deystvie",
+      "title": "Условие, вопрос и задача в одно действие",
+      "status": "closed",
+      "evidence": "ФРП, с. 21 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21; tekstovaya-zadacha-v-odno-deystvie. Desktop and mobile Chromium: changes the question on the same pair of groups and updates the one-step solution within 20"
+    },
+    {
+      "key": "federal-crosswalk-tekstovaya-zadacha-v-dva-deystviya",
+      "title": "Выбор промежуточного результата в задаче в два действия",
+      "status": "closed",
+      "evidence": "ФРП, с. 22 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=22; tekstovaya-zadacha-v-dva-deystviya. Desktop and mobile Chromium: shows a missing intermediate number and uses it, not the given difference, in the second calculation"
+    },
+    {
+      "key": "federal-crosswalk-izmerenie-lomanoy-po-kletkam",
+      "title": "Длина ломаной из двух-трёх звеньев",
+      "status": "closed",
+      "evidence": "ФРП, с. 22 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=22; izmerenie-lomanoy-po-kletkam. Desktop and mobile Chromium: toggles the third segment on the square grid; adjusts and adds its integer length only when included"
+    },
+    {
+      "key": "federal-crosswalk-ugolnik-i-pryamoy-ugol",
+      "title": "Распознавание прямого угла угольником",
+      "status": "closed",
+      "evidence": "ФРП, с. 22 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=22; ugolnik-i-pryamoy-ugol. Desktop and mobile Chromium: swings the ray from inside a square corner onto its leg, then outside, without requiring angle measures from the reader"
+    },
+    {
+      "key": "federal-crosswalk-ploshchad-i-perimetr-sostavnoy-figury",
+      "title": "Площадь и периметр составной фигуры",
+      "status": "closed",
+      "evidence": "ФРП, с. 25 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=25; ploshchad-i-perimetr-sostavnoy-figury. Desktop and mobile Chromium: moves the shared seam; verifies a full-height extension is a rectangle and the shared edge is not counted twice (canvas color presence verified as well)"
+    },
+    {
+      "key": "federal-crosswalk-vid-korobki-sverhu-i-speredi",
+      "title": "Простейшие проекции на пол и стену",
+      "status": "closed",
+      "evidence": "ФРП, с. 25 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=25; vid-korobki-sverhu-i-speredi. Desktop and mobile Chromium: height changes the solid without changing its top projection; the front and right projections include the new height (canvas color presence verified as well)"
+    },
+    {
+      "key": "federal-crosswalk-chtenie-raspisaniya-i-vremya-pribytiya",
+      "title": "Практическое использование расписания",
+      "status": "closed",
+      "evidence": "ФРП, с. 25 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=25; chtenie-raspisaniya-i-vremya-pribytiya. Desktop and mobile Chromium: checks exact departures and shows that a later bus can arrive earlier; at 9:19 nothing in the current timetable remains"
+    },
+    {
+      "key": "federal-crosswalk-sistematicheskiy-perebor-shkola",
+      "title": "Систематический перебор в 5–6 классах",
+      "status": "closed",
+      "evidence": "ФРП, с. 15 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=15; sistematicheskiy-perebor-shkola. Desktop and mobile Chromium: Таблица 3×3: при сумме 4 отмечены (1;3),(2;2),(3;1), при 7 ни одной; всего перебрано 9 пар."
+    },
+    {
+      "key": "federal-crosswalk-lineynoe-neravenstvo-s-dvumya-peremennymi-shkola",
+      "title": "Линейное неравенство на координатной плоскости",
+      "status": "closed",
+      "evidence": "ФРП, с. 135 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=135; lineynoe-neravenstvo-s-dvumya-peremennymi-shkola. Desktop and mobile Chromium: (2;3) входит в границу при y≥x+1, но не проходит y≥x+2. Зелёная решётка и линия меняются с условием."
+    },
+    {
+      "key": "federal-crosswalk-sistema-neravenstv-s-dvumya-peremennymi-shkola",
+      "title": "Область решения системы двух неравенств",
+      "status": "closed",
+      "evidence": "ФРП, с. 135 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=135; sistema-neravenstv-s-dvumya-peremennymi-shkola. Desktop and mobile Chromium: При b=3 точка (2;1) — обе границы и входит; при b=2 только нижнее условие выполнено, пересечение границ перемещается в (1,5;0,5)."
+    },
+    {
+      "key": "federal-crosswalk-lineynyy-i-eksponentsialnyy-rost-shkola",
+      "title": "Сравнение линейного и экспоненциального роста",
+      "status": "closed",
+      "evidence": "ФРП, с. 136 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=136; lineynyy-i-eksponentsialnyy-rost-shkola. Desktop and mobile Chromium: При 10% первый шаг совпадает с +100 (1100), третий расходится: 1300 против 1331."
+    },
+    {
+      "key": "federal-crosswalk-razvertki-tsilindra-i-konusa",
+      "title": "Развёртки цилиндра и конуса",
+      "status": "closed",
+      "evidence": "ФРП, с. 33 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=33; razvertki-tsilindra-i-konusa. Desktop and mobile Chromium: Изменение размеров цилиндра и переход к конусу; для r=3 h=4 из геометрических величин получаются l=5, 216°, обе длины 6π, площадь 15π."
+    },
+    {
+      "key": "federal-crosswalk-prakticheskie-zadachi-v-prostranstvennyh-koordinatah",
+      "title": "Применение координат в практической задаче",
+      "status": "closed",
+      "evidence": "ФРП, с. 34 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=34; prakticheskie-zadachi-v-prostranstvennyh-koordinatah. Desktop and mobile Chromium: Изменяются ширина и высота; различаются проекция на пол и пространственный отрезок."
+    },
+    {
+      "key": "federal-crosswalk-vyborochnyy-metod-issledovaniy-shkola",
+      "title": "Вводный маршрут выборочного метода",
+      "status": "closed",
+      "evidence": "ФРП, с. 57 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=57; vyborochnyy-metod-issledovaniy-shkola. Desktop and mobile Chromium: Сравнение смещённого отбора из одного класса, двух воспроизводимых отборов из общего списка и известной доли совокупности."
+    },
+    {
+      "key": "federal-crosswalk-raspredelenie-bernulli",
+      "title": "Ожидание бинарной случайной величины",
+      "status": "closed",
+      "evidence": "ФРП, с. 57 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=57; raspredelenie-bernulli. Desktop and mobile Chromium: Вероятность p=0,4 даёт ожидание 0,4 и дисперсию 0,24; при крайних p величина постоянна."
+    },
+    {
+      "key": "federal-crosswalk-properties-matematicheskogo-ozhidaniya",
+      "title": "Математическое ожидание суммы без предположения независимости",
+      "status": "closed",
+      "evidence": "ФРП, с. 57 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=57; properties-matematicheskogo-ozhidaniya. Desktop and mobile Chromium: При зависимых X и Y выполнилась линейность E(2X−Y)=2·0,6−0,5=0,7; равенство для произведения нарушается."
+    },
+    {
+      "key": "federal-crosswalk-metod-sledov-sechenie-kuba",
+      "title": "Вводная задача метода следов",
+      "status": "closed",
+      "evidence": "ФРП, с. 41 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_ugl.pdf#page=41; metod-sledov-sechenie-kuba. Desktop and mobile Chromium: След проходит внутри основания, по ребру и за основанием; оранжевый след и зелёная граница по разным линиям. (actual canvas changes verified)"
+    },
+    {
+      "key": "federal-crosswalk-metod-vnutrennego-proektirovaniya",
+      "title": "Вводная задача внутреннего проектирования",
+      "status": "closed",
+      "evidence": "ФРП, с. 41 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_ugl.pdf#page=41; metod-vnutrennego-proektirovaniya. Desktop and mobile Chromium: Проекции AC и BD пересекаются в O, высота поднятой M меняется с 2 до 2.50, вычисленная S равна 2. (actual canvas changes verified)"
+    },
+    {
+      "key": "federal-crosswalk-metod-perenosa-sekuschey-ploskosti",
+      "title": "Вводная задача с переносом секущей плоскости",
+      "status": "closed",
+      "evidence": "ФРП, с. 42 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_ugl.pdf#page=42; metod-perenosa-sekuschey-ploskosti. Desktop and mobile Chromium: Вспомогательная плоскость даёт треугольник, целевая — 6 сторон; перенос до t=6 уравнивает альтернативные длины. (actual canvas changes verified)"
+    },
+    {
+      "key": "federal-crosswalk-otsenivanie-parametrov",
+      "title": "По данным выборки вычисляются оценки параметров",
+      "status": "closed",
+      "evidence": "ФРП, с. 78 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_ugl.pdf#page=78; otsenivanie-parametrov. Desktop and mobile Chromium: Actual observations 4,6,6,8 give mean 6, frequency 3/4 and corrected variance 8/3; one observation does not define the corrected variance."
+    },
+    {
+      "key": "federal-crosswalk-proverka-statisticheskih-gipotez",
+      "title": "Первый точный односторонний тест с явной альтернативой",
+      "status": "closed",
+      "evidence": "ФРП, с. 78 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_ugl.pdf#page=78; proverka-statisticheskih-gipotez. Desktop and mobile Chromium: Two observed sequences lead to different exact one-sided tails and decisions; comparing the 9-head tail against two fixed thresholds illustrates the test rule."
     }
   ],
   "descriptions": {},
@@ -387,7 +543,7 @@
     "geometricheskoe-raspredelenie": {
       "gms": {
         "sha256": "202888312256b680ab82e5c4d60cae39925f37431fec70a4a4e21aaf29fd2a44",
-        "evidence": "Chromium desktop and mobile: set success to one half; expected waiting time is two, probability of two more failures is one quarter"
+        "evidence": "Desktop and mobile Chromium: Каноническая модель: при p=0,5 математическое ожидание и дисперсия равны 2. Модель не менялась."
       }
     },
     "shema-bernulli": {
@@ -663,7 +819,7 @@
     "binomialnoe-raspredelenie": {
       "gms": {
         "sha256": "909a4a6ec6c1f54045b88891e69196af8ac7f6ff0f8ac09c460db3845432db24",
-        "evidence": "Chromium desktop and mobile: check both deterministic endpoints p = 0 and p = 1, then n = 3 and p = 1/2: mass at 2 is 3/8, total is 1, mean is 1.5 and variance is 0.75"
+        "evidence": "Desktop and mobile Chromium: Каноническая школьная сцена: n=5 и p=0,4, расчёт P(X=2)=0,3456, E=2, D=1,2. Модель не менялась."
       }
     },
     "theorem-slozheniya-veroyatnostey-dlya-nesovmestnyh-sobytiy": {
@@ -2474,8 +2630,8 @@
     },
     "inequality-s-odnoy-peremennoy": {
       "gms": {
-        "sha256": "b1efea9406030c87da943f7a5e0fdd45228744f0b11d0fb4b1ab651509776dc5",
-        "evidence": "Chromium desktop, actual reference viewer: Сначала решение x<2,00, граница не входит; при a=0 и положительном b подходят все x."
+        "sha256": "a5e83b3474caed31b993fd3b35c9bb36876dcd64591f4dce6a0306b720d217b5",
+        "evidence": "Desktop and mobile Chromium: −2x+4>0 даёт x<2; +2 сохраняет знак, −2 меняет знак, решение сохраняется. Нулевой множитель даёт ложное 0>0, а исходное неравенство при a=0,b=4 верно для всех x."
       }
     },
     "chislovye-promezhutki-interval-otrezok-luch": {
@@ -6484,6 +6640,156 @@
       "gms": {
         "sha256": "297b935ef78ffcbdf39c7bafea021ec87a86e46ffb40f51fd8c7ba94a3906808",
         "evidence": "Desktop and mobile Chromium: tripled all three dimensions; model gives surface ratio 9 and volume ratio 27"
+      }
+    },
+    "chtenie-shemy-s-chislami": {
+      "gms": {
+        "sha256": "96f857890489bb7e9977b2d630da29e8210c8341466404e4e9f3c0240ed93886",
+        "evidence": "Desktop and mobile Chromium: moves either ribbon endpoint and recalculates the total from the two measured parts (canvas color presence verified as well)"
+      }
+    },
+    "treugolnik-po-instruktsii-v-kletkah": {
+      "gms": {
+        "sha256": "d536dadc181b53afd564a87eeca8a7d451796af3659bf115a64cf20847139029",
+        "evidence": "Desktop and mobile Chromium: advances from an open two-edge diagram to a closed triangle after changing the base length (canvas color presence verified as well)"
+      }
+    },
+    "ploshchad-i-perimetr-sostavnoy-figury": {
+      "gms": {
+        "sha256": "3dc981700e2cf02e324dc962eac73520def4774ef574a7338531a2ec8ff52125",
+        "evidence": "Desktop and mobile Chromium: moves the shared seam; verifies a full-height extension is a rectangle and the shared edge is not counted twice (canvas color presence verified as well)"
+      }
+    },
+    "vid-korobki-sverhu-i-speredi": {
+      "gms": {
+        "sha256": "d78c9610d9f9bb2f45c8ebf3fe10da9da384183d4e6dd80aae8d18d6ae964b5c",
+        "evidence": "Desktop and mobile Chromium: height changes the solid without changing its top projection; the front and right projections include the new height (canvas color presence verified as well)"
+      }
+    },
+    "chtenie-raspisaniya-i-vremya-pribytiya": {
+      "gms": {
+        "sha256": "59f00a2f2bd7203f96831f19021f07ff4503e5d67ca50ac95f284a6f93a6f504",
+        "evidence": "Desktop and mobile Chromium: checks exact departures and shows that a later bus can arrive earlier; at 9:19 nothing in the current timetable remains"
+      }
+    },
+    "tekstovaya-zadacha-v-odno-deystvie": {
+      "gms": {
+        "sha256": "dc92bb507f61b8b0c1c82b1fd323d9e5f141c027e343d0141fed2cef25010ae3",
+        "evidence": "Desktop and mobile Chromium: changes the question on the same pair of groups and updates the one-step solution within 20"
+      }
+    },
+    "santimetry-i-detsimetry": {
+      "gms": {
+        "sha256": "fddbf417678883860a17dc1a9b97dbdf820bc2a1bdbc25646b6b550d4499fcb2",
+        "evidence": "Desktop and mobile Chromium: shows each completed group of ten ruler spaces and updates the leftover at the decimetre boundary"
+      }
+    },
+    "izmerenie-lomanoy-po-kletkam": {
+      "gms": {
+        "sha256": "4a727ecff10931dda8acef08e71ea2e834ffe39853e6f9750fd25f6a3564c69f",
+        "evidence": "Desktop and mobile Chromium: toggles the third segment on the square grid; adjusts and adds its integer length only when included"
+      }
+    },
+    "ugolnik-i-pryamoy-ugol": {
+      "gms": {
+        "sha256": "72cf25ad2dd0def33eb9026886d450a533c63911c0e0a691e87a3480404fbeb9",
+        "evidence": "Desktop and mobile Chromium: swings the ray from inside a square corner onto its leg, then outside, without requiring angle measures from the reader"
+      }
+    },
+    "tekstovaya-zadacha-v-dva-deystviya": {
+      "gms": {
+        "sha256": "4e19b3388e9abd7f4281fc8b94240e96d16f2e4c94991b287404a3b9dedbd2a9",
+        "evidence": "Desktop and mobile Chromium: shows a missing intermediate number and uses it, not the given difference, in the second calculation"
+      }
+    },
+    "razvertki-tsilindra-i-konusa": {
+      "gms": {
+        "sha256": "ede25315a268584f796dee9943b03581e6da9b9827eebcae8b65ff18e2005cfe",
+        "evidence": "Desktop and mobile Chromium: Изменение размеров цилиндра и переход к конусу; для r=3 h=4 из геометрических величин получаются l=5, 216°, обе длины 6π, площадь 15π."
+      }
+    },
+    "prakticheskie-zadachi-v-prostranstvennyh-koordinatah": {
+      "gms": {
+        "sha256": "839913d0b532dc1a07f5dcc0b2b2c9373958ead740d0eac363707e52ed3dc5ec",
+        "evidence": "Desktop and mobile Chromium: Изменяются ширина и высота; различаются проекция на пол и пространственный отрезок."
+      }
+    },
+    "metod-sledov-sechenie-kuba": {
+      "gms": {
+        "sha256": "9164f827e505ebef891cbe959ede6157a53facab56be6c604b206c0100e02c93",
+        "evidence": "Desktop and mobile Chromium: След проходит внутри основания, по ребру и за основанием; оранжевый след и зелёная граница по разным линиям. (actual canvas changes verified)"
+      }
+    },
+    "metod-vnutrennego-proektirovaniya": {
+      "gms": {
+        "sha256": "ecbcd68085743d2c8e7ee706928ecbf5aadd69bd9a09f6506a3190fa1ff3b70d",
+        "evidence": "Desktop and mobile Chromium: Проекции AC и BD пересекаются в O, высота поднятой M меняется с 2 до 2.50, вычисленная S равна 2. (actual canvas changes verified)"
+      }
+    },
+    "metod-perenosa-sekuschey-ploskosti": {
+      "gms": {
+        "sha256": "413a3ca88d2e4453a65cdb6aaaa95c1bba33737b324e3eee5ca2d2de43ce8d5c",
+        "evidence": "Desktop and mobile Chromium: Вспомогательная плоскость даёт треугольник, целевая — 6 сторон; перенос до t=6 уравнивает альтернативные длины. (actual canvas changes verified)"
+      }
+    },
+    "sistematicheskiy-perebor-shkola": {
+      "gms": {
+        "sha256": "25615557d5a87e70a880823b41a4217f989575c9c4f8e851a3b7546094e9786d",
+        "evidence": "Desktop and mobile Chromium: Таблица 3×3: при сумме 4 отмечены (1;3),(2;2),(3;1), при 7 ни одной; всего перебрано 9 пар."
+      }
+    },
+    "lineynoe-neravenstvo-s-dvumya-peremennymi-shkola": {
+      "gms": {
+        "sha256": "1455a93535075117cc53975e51062a9c179b5763ec66c5bbe8eefb4a894cb466",
+        "evidence": "Desktop and mobile Chromium: (2;3) входит в границу при y≥x+1, но не проходит y≥x+2. Зелёная решётка и линия меняются с условием."
+      }
+    },
+    "sistema-neravenstv-s-dvumya-peremennymi-shkola": {
+      "gms": {
+        "sha256": "c56316d9e0edf3035c24217ae5f54e27cfac4e65a43a9effd8535165c202e406",
+        "evidence": "Desktop and mobile Chromium: При b=3 точка (2;1) — обе границы и входит; при b=2 только нижнее условие выполнено, пересечение границ перемещается в (1,5;0,5)."
+      }
+    },
+    "lineynyy-i-eksponentsialnyy-rost-shkola": {
+      "gms": {
+        "sha256": "d12649b221c27015f6f0d22a5b5d196da5a2d526fb9d9b99afb1ead4fe9d9202",
+        "evidence": "Desktop and mobile Chromium: При 10% первый шаг совпадает с +100 (1100), третий расходится: 1300 против 1331."
+      }
+    },
+    "vyborochnyy-metod-issledovaniy-shkola": {
+      "gms": {
+        "sha256": "59b1d691e4f553c41db52e24029e6b97ffaed9a70601e17043840f55876ef083",
+        "evidence": "Desktop and mobile Chromium: Сравнение смещённого отбора из одного класса, двух воспроизводимых отборов из общего списка и известной доли совокупности."
+      }
+    },
+    "raspredelenie-bernulli": {
+      "gms": {
+        "sha256": "84982b755697c6a718f72d370b80b7e8335377f4adc406efeec634056a6a8131",
+        "evidence": "Desktop and mobile Chromium: Вероятность p=0,4 даёт ожидание 0,4 и дисперсию 0,24; при крайних p величина постоянна."
+      }
+    },
+    "properties-matematicheskogo-ozhidaniya": {
+      "gms": {
+        "sha256": "4f8c8fdbfda6fbe2640cccc00b14d44443232192f9e9fd77765aee64990826aa",
+        "evidence": "Desktop and mobile Chromium: При зависимых X и Y выполнилась линейность E(2X−Y)=2·0,6−0,5=0,7; равенство для произведения нарушается."
+      }
+    },
+    "otsenivanie-parametrov": {
+      "gms": {
+        "sha256": "fc73d4fff6057bab2d5efeb2673b1b678986d9cbd6cbeb84cc142e93c6597ea4",
+        "evidence": "Desktop and mobile Chromium: Actual observations 4,6,6,8 give mean 6, frequency 3/4 and corrected variance 8/3; one observation does not define the corrected variance."
+      }
+    },
+    "proverka-statisticheskih-gipotez": {
+      "gms": {
+        "sha256": "463e0d32ff153c08eb860b081680425034ddcd26bebef11f1a3e28ce46d5070c",
+        "evidence": "Desktop and mobile Chromium: Two observed sequences lead to different exact one-sided tails and decisions; comparing the 9-head tail against two fixed thresholds illustrates the test rule."
+      }
+    },
+    "neizvestnyy-komponent-deystviya": {
+      "gms": {
+        "sha256": "6e31dd475320dbfe20ea18fd436f9acbd3644d5f00040cabf268d4bcbb2cc8a7",
+        "evidence": "Desktop and mobile Chromium: Два разных случая вычитания дают 12 и 7. Затем неизвестное делимое даёт 15, неизвестный делитель 5; при n=8: 24:x=3, x=8, подстановка 24:8=3."
       }
     }
   }

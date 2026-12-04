@@ -1,0 +1,38 @@
+{
+  "gms": {
+    "chtenie-raspisaniya-i-vremya-pribytiya": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 15
+        },
+        {
+          "kind": "range",
+          "value": 40
+        },
+        {
+          "kind": "range",
+          "value": 45
+        },
+        {
+          "kind": "range",
+          "value": 58
+        },
+        {
+          "kind": "range",
+          "value": 59
+        }
+      ],
+      "checkpoints": [
+        "8:35.*Раньше всех: 9:00 → 9:10.*Первый приходит в 9:15",
+        "9:00.*Раньше всех: 9:00 → 9:10",
+        "9:05.*Остался рейс 9:18 → 9:30",
+        "9:18.*Остался рейс 9:18 → 9:30",
+        null
+      ],
+      "expect": "На остановке в 9:19. Все три рейса уже ушли",
+      "evidence": "checks exact departures and shows that a later bus can arrive earlier; at 9:19 nothing in the current timetable remains"
+    }
+  }
+}

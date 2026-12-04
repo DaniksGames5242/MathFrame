@@ -1,0 +1,23 @@
+{
+  "gms": {
+    "tekstovaya-zadacha-v-dva-deystviya": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 7
+        },
+        {
+          "kind": "button",
+          "label": "2. Найти число книг на обеих"
+        }
+      ],
+      "checkpoints": [
+        "Вторая полка: 12 \\+ 7 = 19.*Следом найдём",
+        null
+      ],
+      "expect": "Вторая полка: 12 \\+ 7 = 19.*На обеих: 12 \\+ 19 = 31",
+      "evidence": "shows a missing intermediate number and uses it, not the given difference, in the second calculation"
+    }
+  }
+}

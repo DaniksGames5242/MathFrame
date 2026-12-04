@@ -196,6 +196,10 @@ try{
      assert.ok(first,'cases-only needs an actionable case');
      await go(first);
    }
+   for(const [id, route] of Object.entries(batch.sharedGrades||{})){
+     await verifySharedGrade(id,route.grades,route.excluded);
+     record('canonical grade navigation and search: '+id);
+   }
    const outcomes={gms:{},demo:{}};
    async function visit(id){
      const t=byId.get(id);assert.ok(t,id);
@@ -230,7 +234,7 @@ try{
      const t=await visit(id);
      assert.ok(t.example,id+' missing GMS');
      if(c.grade){
-       assert.equal(t.class,c.grade,id+' grade metadata');
+       assert.ok([t.class,...(t.additionalGrades||[])].includes(c.grade), id+' missing grade metadata for '+c.grade);
        await page.$eval('#sprClassFilter',(e,grade)=>{
          e.value=grade;e.dispatchEvent(new Event('change',{bubbles:true}));
        },c.grade);
@@ -239,7 +243,27 @@ try{
      await page.waitForFunction(x=>document.querySelector('#sprExampleFrame.loaded')?.title===x,{timeout:18000},t.title);
      f=await (await page.$('#sprExampleFrame')).contentFrame();
      await f.waitForFunction(()=>document.getElementById('infoText')?.textContent.length>0,{timeout:8000});
+     const checkVisual=async stage=>{
+       const checks=(c.visual||[]).filter(x=>x.stage===stage);
+       for(const entry of checks) {
+         await f.waitForFunction(({color,present})=>{
+           const canvas=window.__gc2D_canvas;
+           if(!canvas)return false;
+           const ctx=canvas.getContext('2d',{willReadFrequently:true});
+           if(!ctx)return false;
+           const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+           const [r,g,b]=color;
+           let matches=0;
+           for(let j=0;j<pixels.length;j+=4){
+             if(Math.abs(pixels[j]-r)<=2&&Math.abs(pixels[j+1]-g)<=2&&Math.abs(pixels[j+2]-b)<=2&&pixels[j+3]>245)matches++;
+           }
+           return present?matches>4:matches===0;
+         },{timeout:5000,polling:150},entry);
+         record('canvas color ' + entry.color.join(',') + ' ' + (entry.present?'present ':'absent ') + id + ' stage ' + stage);
+       }
+     };
      const initial=await f.$eval('#infoText',e=>e.textContent);
+     await checkVisual('initial');
      for(let step=0;step<c.actions.length;step++){
        const a=c.actions[step];
        if(a.kind==='button'){
@@ -280,6 +304,7 @@ try{
            (document.getElementById('infoText')?.textContent||'').replace(/\s+/g,' ')
          ),{timeout:5000},c.checkpoints[step]);
        }
+       await checkVisual(step);
      }
      await f.waitForFunction((old,re)=>{
        const text=document.getElementById('infoText')?.textContent||'';
