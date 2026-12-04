@@ -159,9 +159,9 @@ Update {
   float s1 = sqrt((hbX - hcX) ^ 2 + (hbY - hcY) ^ 2); float s2 = sqrt((hcX - haX) ^ 2 + (hcY - haY) ^ 2); float s3 = sqrt((haX - hbX) ^ 2 + (haY - hbY) ^ 2);
   float so = abs((hbX - haX) * (hcY - haY) - (hbY - haY) * (hcX - haX)) / 2;
   float acuteF = 0;
-  if (cosA > 0.001 && cosB > 0.001 && cosC > 0.001) { acuteF = 1; }
-  if (abs(cosA) < 0.01 || abs(cosB) < 0.01 || abs(cosC) < 0.01) {
-    info = "**Треугольник прямоугольный:** высоты из вершин острых углов совпадают с катетами, основания всех трёх высот лежат в вершине прямого угла, ортотреугольник вырождается в отрезок (площадь " + format(so, 2) + ").";
+  if (cosA > 0.000001 && cosB > 0.000001 && cosC > 0.000001) { acuteF = 1; }
+  if (abs(cosA) < 0.000001 || abs(cosB) < 0.000001 || abs(cosC) < 0.000001) {
+    info = "**Треугольник прямоугольный:** высоты из вершин острых углов совпадают с катетами, два основания совпадают с вершиной прямого угла, третье лежит на гипотенузе, ортотреугольник вырождается в отрезок (площадь " + format(so, 2) + ").";
   } else {
     info = "**Стороны ортотреугольника** равны a·|cos A|, b·|cos B|, c·|cos C|: B₁C₁ = " + format(s1, 2) + " = " + format(a * abs(cosA), 2) + ", C₁A₁ = " + format(s2, 2) + " = " + format(b * abs(cosB), 2) + ", A₁B₁ = " + format(s3, 2) + " = " + format(c * abs(cosC), 2) + ".\n\n**Площадь** 2S·|cos A · cos B · cos C| = " + format(2 * S * abs(cosA * cosB * cosC), 2) + ", у треугольника A₁B₁C₁ она равна " + format(so, 2) + ".\n\n**Вершины лежат на окружности девяти точек** (центр N, радиус R/2 = " + format(R / 2, 2) + ").";
     if (acuteF > 0.5) {

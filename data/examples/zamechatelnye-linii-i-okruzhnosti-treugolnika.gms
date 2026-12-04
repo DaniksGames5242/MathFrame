@@ -102,7 +102,11 @@ Function ang(px, py, x1, y1, x2, y2) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y;  }
 
+new UI {name="eqGeo"; type=button; label="Точно равносторонний"; action="snapGeo = 1"}
+float snapGeo=0;
 Update {
+  if(snapGeo > 0) { A.pos.x=-4; A.pos.y=-2.5; B.pos.x=4; B.pos.y=-2.5; C.pos.x=0; C.pos.y=-2.5 + 4*sqrt(3); pAx=A.pos.x; pAy=A.pos.y; pBx=B.pos.x; pBy=B.pos.y; pCx=C.pos.x; pCy=C.pos.y; snapGeo=0; }
+
 
   // Ход вершин: одна вершина — сама по себе, две (сторона) — сдвиг на общий вектор, три —
   // перенос фигуры целиком (границу поля держит движок). Недопустимый ход обрезается со скольжением.
@@ -154,7 +158,7 @@ Update {
   F3.pos.x = hcX; F3.pos.y = hcY;
   float d = sqrt((hx - ox) ^ 2 + (hy - oy) ^ 2);
   euOn = 0;
-  if (d > 0.05) {
+  if (d > 0.000001) {
     euOn = 1;
     float ex = (hx - ox) / d; float ey = (hy - oy) / d;
     E1.pos.x = ox - 40 * ex; E1.pos.y = oy - 40 * ey; E2.pos.x = ox + 40 * ex; E2.pos.y = oy + 40 * ey;
@@ -163,10 +167,10 @@ Update {
   float r9b = sqrt((nx - haX) ^ 2 + (ny - haY) ^ 2);
   float hg = sqrt((hx - gx) ^ 2 + (hy - gy) ^ 2); float go = sqrt((gx - ox) ^ 2 + (gy - oy) ^ 2);
   info = "**Описанная окружность** (центр O) проходит через вершины, R = " + format(R, 2) + ".\n\n**Окружность девяти точек** (центр N) проходит через середины сторон, основания высот и середины отрезков от вершин до ортоцентра H. Расстояние от N до середины стороны BC — " + format(r9, 2) + ", до основания высоты из A — " + format(r9b, 2) + "; радиус равен R/2 = " + format(R / 2, 2) + ".\n\n";
-  if (d > 0.05) {
+  if (d > 0.000001) {
     info = info + "**Прямая Эйлера** содержит H, G, O и N. Центроид делит OH в отношении 2 : 1, считая от H: HG = " + format(hg, 2) + ", GO = " + format(go, 2) + ". Центр N — середина OH: ON = NH = " + format(d / 2, 2) + ".";
   } else {
-    info = info + "**Треугольник равносторонний:** H, G, O и N совпадают, прямая Эйлера вырождается в точку.";
+    info = info + "**Треугольник равносторонний:** H, G, O и N совпадают, единственная прямая Эйлера не определяется.";
   }
 
 }

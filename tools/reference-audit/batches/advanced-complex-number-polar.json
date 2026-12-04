@@ -1,0 +1,294 @@
+{
+  "gms": {
+    "kompleksno-sopryazhennye-numbers": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "z = 3 − 4i, сопряжённое = 3 \\+ 4i.*25",
+        "сопряжённое = 3 \\+ 0i.*9.*неподвижна"
+      ],
+      "expect": "сопряжённое = 0 \\+ 0i.*0.*неподвижна",
+      "evidence": "Действительная ось неподвижна; отражение меняет мнимый знак и сохраняет квадрат модуля; ноль отражается в себя."
+    },
+    "modul-kompleksnogo-numbers": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -4
+        }
+      ],
+      "checkpoints": [
+        "3 − 4i.*9 \\+ 16 = 25.*Модуль = 5[.,]00",
+        "9 \\+ 0 = 9.*Модуль = 3[.,]00",
+        "0 \\+ 0 = 0.*Модуль = 0[.,]00"
+      ],
+      "expect": "−4 \\+ 0i.*Модуль = 4[.,]00",
+      "evidence": "Модуль инвариантен при отражении, равен 0 только у начала координат и совпадает с обычным абсолютным значением на действительной оси."
+    },
+    "kompleksnaya-plane": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "Поворот на 180°"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "z: \\(−2; 1\\).*Противоположная точка: \\(2; −1\\)",
+        "z: \\(0; 1\\).*Противоположная точка: \\(0; −1\\)"
+      ],
+      "expect": "z: \\(0; 0\\).*Противоположная точка: \\(0; 0\\)",
+      "evidence": "Горизонтальная координата меняет знак при повороте, не при сопряжении; начало координат неподвижно."
+    },
+    "argument-kompleksnogo-numbers": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "Arg z = 135[.,]0.*−225[.,]0",
+        "Arg z = 180[.,]0.*−180[.,]0",
+        "Arg z = −135[.,]0.*−495[.,]0",
+        null
+      ],
+      "expect": "z = 0: аргумент не определён",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        },
+        {
+          "stage": 4,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": false
+        }
+      ],
+      "evidence": "На верхней стороне 135°, на разрезе 180°, снизу −135°; полный оборот сохраняет луч. Оранжевая дуга исчезает у нуля."
+    },
+    "trigonometricheskaya-forma-kompleksnogo-numbers": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 90
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -90
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 270
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "90°.*Re z = 0[.,]000, Im z = 2[.,]000",
+        "−90°.*Re z = 0[.,]000, Im z = −2[.,]000",
+        "270°.*Re z = 0[.,]000, Im z = −2[.,]000"
+      ],
+      "expect": "r = 0: z = 0, аргумент не определён",
+      "evidence": "Углы −90° и 270° совпадают по координатам; при r=0 нет направления."
+    },
+    "formula-muavra": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 6
+        }
+      ],
+      "checkpoints": [
+        "модуль 4[.,]00, угол 120°",
+        "модуль 8[.,]00, угол 180°.*Степень −8[.,]00 \\+ 0[.,]00i",
+        "положительная степень равна 0; аргумента нет",
+        null
+      ],
+      "expect": "n = 6.*модуль 1[.,]00, угол 360°.*Степень 1[.,]00 \\+ 0[.,]00i",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": false
+        }
+      ],
+      "evidence": "Проверены квадрат, куб, целый оборот и исчезновение траектории у нуля по Canvas."
+    },
+    "izvlechenie-kornya-n-y-power-iz-kompleksnogo-numbers": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 180
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        }
+      ],
+      "checkpoints": [
+        "корней: 2.*Радиус 1[.,]000.*шаг по окружности 180[.,]0",
+        "Первый угол 90[.,]0",
+        "w = 0: один различный корень",
+        "корней: 2.*Радиус 2[.,]000"
+      ],
+      "expect": "корней: 1.*Радиус 4[.,]000.*Первый угол 180[.,]0",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "Четыре и два различных корня, поворот при смене аргумента, единственный ноль, корень первой степени возвращает w."
+    }
+  }
+}

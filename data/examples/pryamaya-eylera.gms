@@ -106,7 +106,7 @@ Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.
 
 Update {
   if (snap > 0) {
-    if (snap == 1) { A.pos.x = -5; A.pos.y = -4; B.pos.x = 5; B.pos.y = -4; C.pos.x = 0; C.pos.y = 4.66; }
+    if (snap == 1) { A.pos.x = -5; A.pos.y = -4; B.pos.x = 5; B.pos.y = -4; C.pos.x = 0; C.pos.y = -4 + 5 * sqrt(3); }
     if (snap == 2) { A.pos.x = -5; A.pos.y = -3; B.pos.x = 5; B.pos.y = -3; C.pos.x = -1.4; C.pos.y = 1.8; }
     pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y;
     snap = 0;
@@ -149,7 +149,7 @@ Update {
   O.pos.x = ox; O.pos.y = oy; G.pos.x = gx; G.pos.y = gy; N.pos.x = nx; N.pos.y = ny; H.pos.x = hx; H.pos.y = hy;
   float d = sqrt((hx - ox) ^ 2 + (hy - oy) ^ 2);
   euOn = 0;
-  if (d > 0.05) {
+  if (d > 0.000001) {
     euOn = 1;
     float ex = (hx - ox) / d; float ey = (hy - oy) / d;
     E1.pos.x = ox - 40 * ex; E1.pos.y = oy - 40 * ey; E2.pos.x = ox + 40 * ex; E2.pos.y = oy + 40 * ey;
@@ -158,13 +158,13 @@ Update {
   float cosB = (a * a + c * c - b * b) / (2 * a * c);
   float cosC = (a * a + b * b - c * c) / (2 * a * b);
   float hg = sqrt((hx - gx) ^ 2 + (hy - gy) ^ 2); float go = sqrt((gx - ox) ^ 2 + (gy - oy) ^ 2);
-  if (d <= 0.05) {
-    info = "**Треугольник равносторонний:** ортоцентр H, центроид G, центр описанной окружности O и центр окружности девяти точек N совпадают, прямая Эйлера вырождается в точку.";
+  if (d <= 0.000001) {
+    info = "**Треугольник равносторонний:** ортоцентр H, центроид G, центр описанной окружности O и центр окружности девяти точек N совпадают, единственная прямая Эйлера не определяется.";
   } else {
     info = "**Прямая Эйлера** содержит ортоцентр H, центроид G и центр описанной окружности O. **Центроид делит OH в отношении 2 : 1, считая от H:** HG = " + format(hg, 2) + ", GO = " + format(go, 2) + ", HG : GO = " + format(hg / go, 2) + " : 1.\n\n**Центр окружности девяти точек N — середина OH:** ON = NH = " + format(d / 2, 2) + ". При d = OH = " + format(d, 2) + " получаем OG = d/3 = " + format(d / 3, 2) + ", GN = d/6 = " + format(d / 6, 2) + ", ON = d/2 = " + format(d / 2, 2) + ".";
-    if (abs(cosA) < 0.01) { info = info + "\n\n**Угол A прямой:** H совпадает с вершиной A, O — с серединой гипотенузы BC, прямая Эйлера — медиана к гипотенузе."; }
-    if (abs(cosB) < 0.01) { info = info + "\n\n**Угол B прямой:** H совпадает с вершиной B, O — с серединой гипотенузы CA, прямая Эйлера — медиана к гипотенузе."; }
-    if (abs(cosC) < 0.01) { info = info + "\n\n**Угол C прямой:** H совпадает с вершиной C, O — с серединой гипотенузы AB, прямая Эйлера — медиана к гипотенузе."; }
+    if (abs(cosA) < 0.000001) { info = info + "\n\n**Угол A прямой:** H совпадает с вершиной A, O — с серединой гипотенузы BC, прямая Эйлера — медиана к гипотенузе."; }
+    if (abs(cosB) < 0.000001) { info = info + "\n\n**Угол B прямой:** H совпадает с вершиной B, O — с серединой гипотенузы CA, прямая Эйлера — медиана к гипотенузе."; }
+    if (abs(cosC) < 0.000001) { info = info + "\n\n**Угол C прямой:** H совпадает с вершиной C, O — с серединой гипотенузы AB, прямая Эйлера — медиана к гипотенузе."; }
   }
 
 }

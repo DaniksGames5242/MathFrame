@@ -1,0 +1,73 @@
+{
+  "gms": {
+    "sravnenie-chisel-po-razryadam": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "99 и 100"
+        },
+        {
+          "kind": "button",
+          "label": "304 002 и 304 020"
+        },
+        {
+          "kind": "button",
+          "label": "Одинаковые числа"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1000000
+        }
+      ],
+      "checkpoints": [
+        "99 < 100.*сотни.*0 < 1",
+        "304002 < 304020.*десятки.*0 < 2",
+        "582 = 582.*Все цифры одинаковы",
+        null
+      ],
+      "expect": "1000000 > 582.*миллионы.*1 > 0",
+      "evidence": "locates the highest unequal digit even across hundreds and the million boundary; highlights none for equal numbers",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    }
+  },
+  "sharedGrades": {
+    "sravnenie-chisel-po-razryadam": {
+      "grades": [
+        "2",
+        "3",
+        "4"
+      ],
+      "excluded": "6"
+    }
+  }
+}

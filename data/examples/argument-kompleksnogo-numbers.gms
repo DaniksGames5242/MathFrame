@@ -1,50 +1,30 @@
 [
 description = "{info}"
-
-field width = 16;
-field height = 10;
-camera type = fixed;
+field width = 17; field height = 13; camera type = fixed; drag smoothing = 0;
 show axes = true; show grid = true;
+string info = "";
+Function ns(v,d) { if(v < -0.0000001) {return "−"+format(-v,d);} return format(abs(v),d); }
+Function complex(r,i,d) { if(i < -0.0000001) {return ns(r,d)+" − "+ns(-i,d)+"i";} return ns(r,d)+" + "+ns(i,d)+"i"; }
+Function sq(x,y) { return x*x+y*y; }
 
-float k = 0; float ang = 0; float kk = 0; float r = 3.6; string info = "";
+float a = -2; float b = 2; float radius = 0;
+new UI { type = slider; label = "Re z"; variable = a; min = -4; max = 4; step = 1; default = -2 }
+new UI { type = slider; label = "Im z"; variable = b; min = -4; max = 4; step = 1; default = 2 }
+new Point { name = "Z"; pos = (-2,2); color = #3b82f6; dynamic = false; collision = false; text = true("z") }
+new Point { name = "O"; pos = (0,0); color = #94a3b8; dynamic = false; collision = false; text = true("O") }
+draw Graph { name = "rays"; graph = "raysG"; nodeColor = #3b82f6; nodeRadius = 2; edgeWidth = 3; interactive = false; labels = false; showWeights = false }
 
-new Point { name = "O0"; pos = (0, 0); dynamic = false; collision = false; collideWithPoints = false }
-new Point { name = "Z"; pos = (-3, 2); text = true("z"); pauseOnDrag = false; color = #3b82f6 }
-new Line { name = "oz"; pos = (O0, Z); color = #3b82f6; thickness = 3; interact = false }
-
-// Дуга (при k ≠ 0 — спираль) от положительной действительной оси на угол arg z = Arg z + 2πk
-new Curve { name = "arc"; type = parametric; x = "(0.9 + 0.3 * abs(kk) * t) * cos(ang * t)"; y = "(0.9 + 0.3 * abs(kk) * t) * sin(ang * t)"; segments = 160; thickness = 3; color = #f59e0b; active = r > 0.05 }
-
-new UI { name = "sK"; type = slider; label = "число оборотов k"; variable = k; min = -2; max = 2; step = 1; default = 0 }
-
-Function num(v, d) { if (v < -0.0000001) { return "−" + format(-v, d); } return format(abs(v), d); }
-Function cx(a, b) { if (b < -0.0000001) { return num(a, 2) + " − " + format(-b, 2) + "i"; } return num(a, 2) + " + " + format(abs(b), 2) + "i"; }
-Function principal(a, b) {
-  if (a > 0) { return atan(b / a); }
-  if (a < 0 && b >= 0) { return atan(b / a) + pi; }
-  if (a < 0) { return atan(b / a) - pi; }
-  if (b > 0) { return pi / 2; }
-  return -pi / 2;
-}
-Function rule(a, b) {
-  if (a > 0) { return "a > 0: Arg z = arctg(b/a)"; }
-  if (a < 0 && b >= 0) { return "a < 0, b ≥ 0: Arg z = arctg(b/a) + π"; }
-  if (a < 0) { return "a < 0, b < 0: Arg z = arctg(b/a) − π"; }
-  if (b > 0) { return "a = 0, b > 0: Arg z = π/2"; }
-  return "a = 0, b < 0: Arg z = −π/2";
-}
-
+float turns = 0; float totalAngle = 0;
+new UI { type = slider; label = "число полных оборотов k"; variable = turns; min = -2; max = 2; step = 1; default = 0 }
+new Curve { name = "sweep"; type = parametric; x = "(1.25 + 0.18*abs(turns)*t)*cos(totalAngle*t)"; y = "(1.25 + 0.18*abs(turns)*t)*sin(totalAngle*t)"; segments = 180; thickness = 3; color = #f97316; active = radius > 0 }
 Update {
-  float a = Z.pos.x; float b = Z.pos.y;
-  r = hypot(a, b);
-  kk = k;
-  float p = principal(a, b);
-  ang = p + 2 * pi * k;
-  if (r < 0.05) {
-    info = "**Аргумент** числа z = a + bi — угол между положительным направлением действительной оси и вектором из нуля в точку z. Для z = 0 аргумент не определён: нулевой вектор не задаёт направления.";
-  }
-  if (r >= 0.05) {
-    info = "**Аргумент** числа z = a + bi — угол между положительным направлением действительной оси и вектором из нуля в точку z.\n\nz = " + cx(a, b) + ", |z| = " + format(r, 3) + ". По правилу «" + rule(a, b) + "» главное значение **Arg z = " + num(p, 3) + "** (" + num(p * 180 / pi, 1) + "°) — единственное в полуинтервале (−π; π].\n\nАргумент многозначен: arg z = Arg z + 2πk. При k = " + num(k, 0) + " получаем **" + num(ang, 3) + "** (" + num(ang * 180 / pi, 1) + "°) — оранжевая дуга делает нужное число оборотов и приводит в ту же точку z.";
-  }
+ radius=sqrt(sq(a,b));
+ raysG = newGraph(); addNode(raysG,"o",[0,0]); addNode(raysG,"p",[a,b]); if(sq(a,b) > 0) { addEdge(raysG,"o","p",1,"#3b82f6"); } Z.pos.x=a; Z.pos.y=b;
+ if (radius == 0) { info = "z = 0: аргумент не определён."; }
+ else {
+  float angle = atan2(b,a); if (a < 0 && b == 0) { angle=pi; }
+  totalAngle=angle+2*pi*turns;
+  info = "Arg z = "+ns(angle*180/pi,1)+"°. При k = "+ns(turns,0)+" угол "+ns(totalAngle*180/pi,1)+"°: тот же луч.";
+ }
 }
 ]

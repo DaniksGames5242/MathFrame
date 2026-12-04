@@ -29,6 +29,8 @@ new Point { name = "B2"; pos = (6, -5); pauseOnDrag = false; text = true("B2") }
 new Line { name = "vAB"; pos = (B1, B2) }
 draw Vector { name = "vV"; edge = "vAB"; color = #f59e0b }
 
+new UI { name = "preset0"; type = button; label = "Близкий, но другой"; action = "A1.pos.x=-4; A1.pos.y=2; A2.pos.x=-1; A2.pos.y=3; B1.pos.x=2; B1.pos.y=-4; B2.pos.x=5.1; B2.pos.y=-3" }
+new UI { name = "preset1"; type = button; label = "Тот же вектор"; action = "A1.pos.x=-4; A1.pos.y=2; A2.pos.x=-1; A2.pos.y=3; B1.pos.x=2; B1.pos.y=-4; B2.pos.x=5; B2.pos.y=-3" }
 string info = "";
 
 // Начало представителя: берём «любимое» положение (px, py), но сдвигаем его так, чтобы и начало,
@@ -46,7 +48,7 @@ Update {
   R2e.pos.x = R2.pos.x + dx; R2e.pos.y = R2.pos.y + dy;
 
   float bdx = B2.pos.x - B1.pos.x; float bdy = B2.pos.y - B1.pos.y;
-  float same = 0; if (abs(dx - bdx) < 0.25 && abs(dy - bdy) < 0.25) { same = 1; }
+  float same = 0; if (abs(dx - bdx) < 0.000001 && abs(dy - bdy) < 0.000001) { same = 1; }
 
   info = "**Определение через абстракцию:** на множестве направленных отрезков задаётся отношение эквивалентности — равенство по длине и направлению; вектор отождествляется с классом всех таких отрезков.\n\nu = A1A2 задаёт класс: зелёные отрезки — другие его представители, они равны u по длине и направлению независимо от того, откуда отложены (длина u = " + format(sqrt(dx * dx + dy * dy), 2) + ").\n\n";
   if (same == 1) { info = info + "v = B1B2 равен u по длине и направлению — **представитель того же класса**, то есть тот же вектор."; }

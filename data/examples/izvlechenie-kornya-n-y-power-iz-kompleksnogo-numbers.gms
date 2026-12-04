@@ -1,50 +1,39 @@
 [
 description = "{info}"
-field width = 12; field height = 7.5;
-camera type = fixed;
+field width = 17; field height = 13; camera type = fixed; drag smoothing = 0;
 show axes = true; show grid = true;
-string info = ""; float n = 3; float rho = 1.5; float ph = 0.7; float px = 99; float py = 99; float pn = 0;
+string info = "";
+Function ns(v,d) { if(v < -0.0000001) {return "−"+format(-v,d);} return format(abs(v),d); }
+Function complex(r,i,d) { if(i < -0.0000001) {return ns(r,d)+" − "+ns(-i,d)+"i";} return ns(r,d)+" + "+ns(i,d)+"i"; }
+Function sq(x,y) { return x*x+y*y; }
 
-new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; active = false }
-new Point { name = "w"; pos = (2.4, 1.3); text = true("w"); pauseOnDrag = false; collideWithPoints = false; color = #f59e0b }
-new Circle { name = "cr"; center = O; radius = rho; interact = false }
-new Line { name = "ow"; pos = (O, w); interact = false; color = #f59e0b; thickness = 3 }
-draw Graph { name = "gpoly"; graph = "gs"; nodeRadius = 7; nodeColor = #3b82f6; edgeColor = #3b82f6; edgeWidth = 2; labels = false; interactive = false; showWeights = false }
-draw Graph { name = "gfirst"; graph = "g0"; nodeRadius = 9; nodeColor = #22c55e; labels = false; interactive = false; showWeights = false }
-new UI { name = "sn"; type = slider; label = "n"; variable = n; min = 1; max = 8; step = 1; default = 3 }
+float radius = 1; float az = 0;
+new UI { type = slider; label = "модуль r"; variable = radius; min = 0; max = 4; step = 1; default = 1 }
+new UI { type = slider; label = "угол φ, градусы"; variable = az; min = -180; max = 360; step = 15; default = 0 }
+new Point { name = "Z"; pos = (1,0); color = #3b82f6; dynamic = false; collision = false; text = true("z") }
+new Point { name = "O"; pos = (0,0); color = #94a3b8; dynamic = false; collision = false; text = true("O") }
+draw Graph { name = "rays"; graph = "raysG"; nodeColor = #3b82f6; nodeRadius = 2; edgeWidth = 3; interactive = false; labels = false; showWeights = false }
+new Circle { name = "level"; center = O; radius = radius; color = #94a3b8; interact = false; active = radius > 0 }
 
-Function num(v) { if (v < 0) { return "−" + format(-v, 2); } return format(v, 2); }
-Function term(v) { if (v < 0) { return " − " + format(-v, 2); } return " + " + format(v, 2); }
-
+float exponent = 4; float rr = 1;
+new UI { type = slider; label = "степень корня n"; variable = exponent; min = 1; max = 8; step = 1; default = 4 }
+draw Graph { name = "found"; graph = "rootsG"; nodeColor = #22c55e; nodeRadius = 9; edgeWidth = 3; interactive = false; labels = false; showWeights = false }
+new Circle { name = "rootsCircle"; center = O; radius = rr; color = #94a3b8; interact = false; active = radius > 0 }
 Update {
-  float R = min(fieldMaxX, fieldMaxY);
-  float q = hypot(w.pos.x, w.pos.y);
-  if (q > R) { w.pos.x = w.pos.x * R / q; w.pos.y = w.pos.y * R / q; }
-  if (q < 0.4) { if (q < 0.0001) { w.pos.x = 0.4; } else { w.pos.x = w.pos.x * 0.4 / q; w.pos.y = w.pos.y * 0.4 / q; } }
-  if (abs(w.pos.x - px) > 0.00001 || abs(w.pos.y - py) > 0.00001 || n != pn) {
-    px = w.pos.x; py = w.pos.y; pn = n;
-    float m = hypot(px, py); ph = atan2(py, px);
-    rho = pow(m, 1 / n);
-    gs = newGraph(); g0 = newGraph();
-    float k = 0;
-    repeat (8) {
-      if (k < n) {
-        addNode(gs, "k" + format(k, 0), [rho * cos((ph + 6.283185307 * k) / n), rho * sin((ph + 6.283185307 * k) / n)]);
-      }
-      k = k + 1;
-    }
-    k = 0;
-    repeat (8) {
-      if (k < n && n > 1.5) {
-        addEdge(gs, "k" + format(k, 0), "k" + format(k + 1 - n * floor((k + 1) / n), 0), 1);
-      }
-      k = k + 1;
-    }
-    addNode(g0, "k0", [rho * cos(ph / n), rho * sin(ph / n)]);
+ float angle=az*pi/180; Z.pos.x=radius*cos(angle); Z.pos.y=radius*sin(angle);
+ rootsG=newGraph(); raysG=newGraph();
+ if(radius == 0) { 
+  rr=0; addNode(rootsG,"zero",[0,0]); 
+  info="w = 0: один различный корень, z = 0. У нуля нет аргумента.";
+ }
+ else {
+  rr=pow(radius,1/exponent);
+  repeat(exponent){
+   float th=(angle+2*pi*i)/exponent; addNode(rootsG,"p"+format(i,0),[rr*cos(th),rr*sin(th)]);
+   if(i>0){ addEdge(rootsG,"p"+format(i-1,0),"p"+format(i,0),1,"#22c55e"); }
   }
-  float m2 = hypot(px, py);
-  info = "**Корень n-й степени** из w = " + num(px) + term(py) + "i: все z, для которых zⁿ = w. При w ≠ 0 их ровно n, и они лежат на окружности радиуса ⁿ√|w| в вершинах правильного n-угольника.\n\n";
-  info = info + "|w| = " + format(m2, 2) + ", arg w = " + num(ph * 57.29578) + "°, n = " + format(n, 0) + ". Модуль корней ⁿ√|w| = " + format(rho, 2) + ", аргументы (arg w + 360°·k)/n = " + num(ph * 57.29578 / n) + "° + " + format(360 / n, 1) + "°·k, k = 0, …, " + format(n - 1, 0) + ".\n\n";
-  info = info + "Зелёная точка — корень с k = 0: " + num(rho * cos(ph / n)) + term(rho * sin(ph / n)) + "i.";
+  if(exponent > 2) { addEdge(rootsG,"p"+format(exponent-1,0),"p0",1,"#22c55e"); }
+  info="Число различных корней: "+ns(exponent,0)+". Радиус "+ns(rr,3)+". Первый угол "+ns(az/exponent,1)+"°; шаг по окружности "+ns(360/exponent,1)+"°.";
+ }
 }
 ]

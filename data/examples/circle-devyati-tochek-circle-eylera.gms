@@ -95,7 +95,15 @@ Function foot(px, py, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+new UI {name="rightNine"; type=button; label="Прямоугольный 3–4–5"; action="snapNine = 1"}
+float snapNine=0;
 Update {
+  if(snapNine > 0) {
+    A.pos.x=-3; A.pos.y=-2; B.pos.x=1; B.pos.y=-2; C.pos.x=-3; C.pos.y=1;
+    pAx=-3; pAy=-2; pBx=1; pBy=-2; pCx=-3; pCy=1;
+    snapNine=0;
+  }
+
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);
@@ -114,20 +122,22 @@ Update {
   foot(A.pos.x, A.pos.y, B.pos.x, B.pos.y, C.pos.x, C.pos.y); Ha.pos.x = fx; Ha.pos.y = fy;
   foot(B.pos.x, B.pos.y, C.pos.x, C.pos.y, A.pos.x, A.pos.y); Hb.pos.x = fx; Hb.pos.y = fy;
   foot(C.pos.x, C.pos.y, A.pos.x, A.pos.y, B.pos.x, B.pos.y); Hc.pos.x = fx; Hc.pos.y = fy;
-  // Ортоцентр — пересечение высот из A и B
-  float d1x = Ha.pos.x - A.pos.x; float d1y = Ha.pos.y - A.pos.y; float d2x = Hb.pos.x - B.pos.x; float d2y = Hb.pos.y - B.pos.y;
-  float k = ((B.pos.x - A.pos.x) * d2y - (B.pos.y - A.pos.y) * d2x) / (d1x * d2y - d1y * d2x);
-  H.pos.x = A.pos.x + k * d1x; H.pos.y = A.pos.y + k * d1y;
-  Ea.pos.x = (A.pos.x + H.pos.x) / 2; Ea.pos.y = (A.pos.y + H.pos.y) / 2;
-  Eb.pos.x = (B.pos.x + H.pos.x) / 2; Eb.pos.y = (B.pos.y + H.pos.y) / 2;
-  Ec.pos.x = (C.pos.x + H.pos.x) / 2; Ec.pos.y = (C.pos.y + H.pos.y) / 2;
   // Центр — центр окружности через середины сторон
   float ax = Ma.pos.x; float ay = Ma.pos.y; float bx = Mb.pos.x; float by = Mb.pos.y; float cx = Mc.pos.x; float cy = Mc.pos.y;
   float dd = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
   N.pos.x = ((ax * ax + ay * ay) * (by - cy) + (bx * bx + by * by) * (cy - ay) + (cx * cx + cy * cy) * (ay - by)) / dd;
   N.pos.y = ((ax * ax + ay * ay) * (cx - bx) + (bx * bx + by * by) * (ax - cx) + (cx * cx + cy * cy) * (bx - ax)) / dd;
+  // O = A+B+C−2N, H = A+B+C−2O, откуда H = 4N−(A+B+C).
+  H.pos.x = 4 * N.pos.x - A.pos.x - B.pos.x - C.pos.x;
+  H.pos.y = 4 * N.pos.y - A.pos.y - B.pos.y - C.pos.y;
+  Ea.pos.x = (A.pos.x + H.pos.x) / 2; Ea.pos.y = (A.pos.y + H.pos.y) / 2;
+  Eb.pos.x = (B.pos.x + H.pos.x) / 2; Eb.pos.y = (B.pos.y + H.pos.y) / 2;
+  Ec.pos.x = (C.pos.x + H.pos.x) / 2; Ec.pos.y = (C.pos.y + H.pos.y) / 2;
   float r = sqrt((ax - N.pos.x) ^ 2 + (ay - N.pos.y) ^ 2);
 
-  info = "**Окружность девяти точек:** в любом треугольнике на одной окружности лежат девять точек — середины сторон (оранжевые), основания высот (зелёные) и середины отрезков, соединяющих вершины с ортоцентром H (синие).\n\nРадиус окружности r = " + format(r, 2) + " — ровно половина радиуса описанной окружности R = " + format(ab.length / (2 * sinAt(C.pos.x, C.pos.y, A.pos.x, A.pos.y, B.pos.x, B.pos.y)), 2) + ".";
+  info = "**Окружность девяти точек:** для невырожденного треугольника на одной окружности лежат девять отмеченных точек (некоторые могут совпасть) — середины сторон (оранжевые), основания высот (зелёные) и середины отрезков, соединяющих вершины с ортоцентром H (синие).\n\nРадиус окружности r = " + format(r, 2) + " — ровно половина радиуса описанной окружности R = " + format(ab.length / (2 * sinAt(C.pos.x, C.pos.y, A.pos.x, A.pos.y, B.pos.x, B.pos.y)), 2) + ".";
+  if (abs((B.pos.x-A.pos.x)*(C.pos.x-A.pos.x)+(B.pos.y-A.pos.y)*(C.pos.y-A.pos.y)) < 0.000001) {
+    info = info + "\n\n**Угол A прямой:** H совпадает с вершиной прямого угла; EA и два основания совпадают с H. HE_B = " + format(sqrt((Eb.pos.x-H.pos.x)^2+(Eb.pos.y-H.pos.y)^2),2) + ".";
+  }
 }
 ]
