@@ -1234,67 +1234,6 @@
     .proof-step-dot:hover { transform: scale(1.3); }
     .proof-step-dot.current { background: var(--accent); }
 
-    /* ===== ПРАКТИЧЕСКОЕ ЗАДАНИЕ (topic.type === 'example') ===== */
-    .spr-task { margin-top: 1.5rem; }
-    .spr-task-panel {
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 1rem 1.1rem 1.2rem;
-      background: rgba(99, 102, 241, 0.04);
-    }
-    .spr-task-heading {
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--accent);
-      margin-bottom: 0.5rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .spr-task-question { margin-bottom: 0.8rem; color: var(--text-primary); }
-    .spr-task-options { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.9rem; }
-    .spr-task-option {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.55rem;
-      padding: 0.5rem 0.7rem;
-      border: 1px solid var(--border);
-      border-radius: 0.5rem;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .spr-task-option:hover { border-color: var(--accent); }
-    .spr-task-option input { margin-top: 0.2rem; }
-    .spr-task-option-correct { border-color: #22c55e; background: rgba(34, 197, 94, 0.08); }
-    .spr-task-option-wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
-    .spr-task-input {
-      width: 100%;
-      max-width: 16rem;
-      padding: 0.55rem 0.8rem;
-      border-radius: 0.5rem;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-primary);
-      font: inherit;
-      margin-bottom: 0.9rem;
-      display: block;
-    }
-    .spr-task-check-btn {
-      padding: 0.55rem 1.2rem;
-      border-radius: 0.5rem;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    .spr-task-check-btn:hover { background: var(--accent-hover); }
-    .spr-task-feedback { margin-top: 0.8rem; font-weight: 500; }
-    .spr-task-feedback-ok { color: #22c55e; }
-    .spr-task-feedback-bad { color: #ef4444; }
-    .spr-task-feedback-warn { color: #eab308; }
-    .spr-task-explanation { margin-top: 0.5rem; font-weight: 400; color: var(--text-primary); }
-
     /* ===== «ПРОСТЫМИ СЛОВАМИ» (пересказ темы нейросетью) =====
        Намеренно скромно: вторичная контурная кнопка под текстом темы,
        без градиентов/свечения — это вспомогательная функция, не «фича». */
@@ -1448,13 +1387,14 @@
       .spr-simplify-btn { min-height: 2.5rem; }
       .spr-simplified-body { padding-left: 0.75rem; }
     }
-    .spr-task-experiment{margin:.7rem 0 1rem;padding:.7rem;border:1px solid var(--border-color,#d1d5db);border-radius:.55rem}
-  .spr-task-experiment label{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
-  .spr-task-experiment output{display:block;margin:.4rem 0;overflow-wrap:anywhere}
-  .spr-task-sector{width:6rem;height:6rem;border-radius:50%}
-  .spr-task-bars{display:grid;gap:.3rem;max-width:20rem}
-  .spr-task-bars>div{display:grid;grid-template-columns:1.25rem minmax(0,1fr) 1.7rem;align-items:center}
-  .spr-task-bars>div>div{height:.7rem;background:#2563eb;border-radius:.18rem}
+    .spr-demo h2{font-size:1.05rem;margin:.8rem 0 .4rem}
+    .spr-demo-experiment{margin:.7rem 0 1rem;padding:.7rem;border:1px solid var(--border-color,#d1d5db);border-radius:.55rem}
+  .spr-demo-experiment label{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+  .spr-demo-experiment output{display:block;margin:.4rem 0;overflow-wrap:anywhere}
+  .spr-demo-sector{width:6rem;height:6rem;border-radius:50%}
+  .spr-demo-bars{display:grid;gap:.3rem;max-width:20rem}
+  .spr-demo-bars>div{display:grid;grid-template-columns:1.25rem minmax(0,1fr) 1.7rem;align-items:center}
+  .spr-demo-bars>div>div{height:.7rem;background:#2563eb;border-radius:.18rem}
 </style>
 
   <script defer src="/assets/js/support.js"></script>
@@ -5327,6 +5267,7 @@
   <script src="/assets/js/common.js"></script>
 
   <script src="/assets/js/mf-reference-data.js"></script>
+  <script src="/assets/js/mf-reference-demo.js"></script>
 <script type="module">
     // =====================================================================
     // СПРАВОЧНИК — логика страницы
@@ -5528,7 +5469,7 @@
                       </div>
                     </div>
                     <div class="spr-example" id="sprExample"></div>
-                    <div class="spr-task" id="sprTask" hidden></div>
+                    <div class="spr-demo" id="sprDemo" hidden></div>
                   </div>
                 </div>
                 <div class="spr-empty-state" id="sprEmptyState" hidden></div>
@@ -5581,7 +5522,7 @@
           title: document.getElementById('sprTitle'),
           description: document.getElementById('sprDescription'),
           example: document.getElementById('sprExample'),
-          task: document.getElementById('sprTask'),
+          demo: document.getElementById('sprDemo'),
           classFilter: document.getElementById('sprClassFilter'),
           typeFilter: document.getElementById('sprTypeFilter'),
           sortMode: document.getElementById('sprSortMode'),
@@ -6700,7 +6641,7 @@
         renderDescription(topic);
         setupSimplifyForTopic(topic);
         renderExample(topic);
-        renderTask(topic);
+        renderDemo(topic);
 
         if (!opts.skipScroll) {
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -7554,191 +7495,19 @@
       }
 
       // ===================================================================
-      // ПРАКТИЧЕСКОЕ ЗАДАНИЕ (topic.type === 'example')
+      // Интерактивная демонстрация без заданий и проверки ответа.
       // ===================================================================
-      // Необязательное поле topic.task описывает задание с проверкой ответа —
-      // варианты ответа (одиночный/множественный выбор) или поле ввода (число/строка).
-      // Формат (все поля, кроме type и question, необязательны):
-      //   topic.task = {
-      //     type: 'choice' | 'input',
-      //     question: '<p>...</p>',                 // HTML условия задачи
-      //     options: [{ text: '...', correct: true|false }, ...],  // для type = 'choice'
-      //     multiple: false,                         // допускать несколько верных вариантов
-      //     answer: '25',                             // для type = 'input': эталонный ответ
-      //     tolerance: 0.01,                          // для числового ответа — допуск
-      //     explanation: '<p>...</p>',                // HTML-пояснение, показывается после проверки
-      //   }
-      // Если topic.task отсутствует (как у большинства тем типа "пример" на сегодня),
-      // панель просто скрывается — это не ломает темы без задания.
-      function renderTaskExperiment(panel,kind) {
-        if (!['bars','sector','tree'].includes(kind)) return;
-        const box=document.createElement('div');
-        box.className='spr-task-experiment';
-        const control=document.createElement('label');
-        const label=document.createElement('span');
-        const input=document.createElement(kind==='tree'?'select':'input');
-        const output=document.createElement('output');
-        output.setAttribute('aria-live','polite');
-        const chart=document.createElement('div');
-        chart.setAttribute('aria-hidden','true');
-        if(kind==='tree'){
-          label.textContent='Как достаём второй шар?';
-          [['no','Без возвращения'],['yes','С возвращением']].forEach(([value,text])=>{
-            const opt=document.createElement('option');opt.value=value;opt.textContent=text;input.appendChild(opt);
-          });
-        } else {
-          label.textContent=kind==='sector'?'Доля сектора, %':'Участников в группе Б';
-          input.type='range';input.min='0';input.max=kind==='sector'?'100':'12';input.value=kind==='sector'?'25':'10';
-        }
-        function redraw(){
-          if(kind==='tree'){
-            output.textContent=input.value==='yes'?'Два красных: 2/3 × 2/3 = 4/9.':'Два красных: 2/3 × 1/2 = 1/3.';
-            return;
-          }
-          const n=Number(input.value);
-          if(kind==='sector'){
-            chart.className='spr-task-sector';
-            chart.style.background='conic-gradient(#2563eb 0 '+n+'%, #cbd5e1 '+n+'% 100%)';
-            output.textContent=n+'% круга = '+(n*3.6).toLocaleString('ru-RU',{maximumFractionDigits:1})+'°';
-          } else {
-            chart.className='spr-task-bars';
-            chart.replaceChildren();
-            [['А',6],['Б',n],['В',8]].forEach(([name,value])=>{
-              const row=document.createElement('div');
-              const bar=document.createElement('div');
-              bar.style.inlineSize=(100*value/12)+'%';
-              row.textContent=name+' ';
-              row.append(bar,document.createTextNode(String(value)));
-              chart.appendChild(row);
-            });
-            output.textContent='Группа А: 6, группа Б: '+n+', группа В: 8. Разность Б − А: '+(n-6)+'.';
-          }
-        }
-        control.append(label,input);box.append(control,output,chart);panel.appendChild(box);
-        input.addEventListener('input',redraw);input.addEventListener('change',redraw);redraw();
-      }
-
-      function renderTask(topic) {
-        const task = topic.task;
-        if (topic.type === 'folder' || !task || (task.type !== 'choice' && task.type !== 'input')) {
-          els.task.hidden = true;
-          els.task.innerHTML = '';
+      function renderDemo(topic) {
+        els.demo.replaceChildren();
+        if (topic.type === 'folder' || !window.MFReferenceDemo?.render(els.demo,topic.demo)) {
+          els.demo.hidden = true;
           return;
         }
-        els.task.hidden = false;
-        els.task.innerHTML = '';
-
-        const wrap = document.createElement('div');
-        wrap.className = 'spr-task-panel';
-
-        const heading = document.createElement('div');
-        heading.className = 'spr-task-heading';
-        heading.textContent = task.title || 'Практическое задание';
-        wrap.appendChild(heading);
-
-        if (task.question) {
-          const q = document.createElement('div');
-          q.className = 'spr-task-question';
-          q.innerHTML = task.question;
-          wrap.appendChild(q);
-        }
-
-        renderTaskExperiment(wrap,task.experiment?.kind || task.experiment);
-        const form = document.createElement('div');
-        form.className = 'spr-task-form';
-
-        let getSelection = () => null;
-
-        if (task.type === 'choice') {
-          const options = Array.isArray(task.options) ? task.options : [];
-          const inputType = task.multiple ? 'checkbox' : 'radio';
-          const optsWrap = document.createElement('div');
-          optsWrap.className = 'spr-task-options';
-          const inputs = [];
-          options.forEach((opt, i) => {
-            const label = document.createElement('label');
-            label.className = 'spr-task-option';
-            const input = document.createElement('input');
-            input.type = inputType;
-            input.name = 'sprTaskOption';
-            input.value = String(i);
-            const span = document.createElement('span');
-            span.innerHTML = opt.text || '';
-            label.appendChild(input);
-            label.appendChild(span);
-            optsWrap.appendChild(label);
-            inputs.push({ input, correct: !!opt.correct, label });
-          });
-          form.appendChild(optsWrap);
-          getSelection = () => inputs;
-        } else {
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.className = 'spr-task-input';
-          input.placeholder = 'Ваш ответ…';
-          input.setAttribute('aria-label','Ваш ответ');
-          form.appendChild(input);
-          getSelection = () => input;
-        }
-
-        const checkBtn = document.createElement('button');
-        checkBtn.type = 'button';
-        checkBtn.className = 'spr-task-check-btn';
-        checkBtn.textContent = 'Проверить';
-        form.appendChild(checkBtn);
-
-        const feedback = document.createElement('div');
-        feedback.className = 'spr-task-feedback';
-        feedback.setAttribute('role','status');
-        feedback.setAttribute('aria-live','polite');
-
-        wrap.appendChild(form);
-        wrap.appendChild(feedback);
-        els.task.appendChild(wrap);
-        renderMathInContainer(wrap);
-
-        if (task.type === 'input') getSelection().addEventListener('keydown',e=>{
-          if(e.key==='Enter'){e.preventDefault();checkBtn.click();}
-        });
-        checkBtn.addEventListener('click', () => {
-          feedback.className = 'spr-task-feedback';
-          if (task.type === 'choice') {
-            const inputs = getSelection();
-            const anySelected = inputs.some(o => o.input.checked);
-            if (!anySelected) {
-              feedback.textContent = 'Выберите хотя бы один вариант.';
-              feedback.classList.add('spr-task-feedback-warn');
-              return;
-            }
-            const isCorrect = inputs.every(o => o.input.checked === o.correct);
-            inputs.forEach(o => {
-              o.label.classList.toggle('spr-task-option-correct', o.correct);
-              o.label.classList.toggle('spr-task-option-wrong', o.input.checked && !o.correct);
-            });
-            feedback.textContent = isCorrect ? 'Верно!' : 'Неверно. Правильные варианты подсвечены.';
-            feedback.classList.add(isCorrect ? 'spr-task-feedback-ok' : 'spr-task-feedback-bad');
-          } else {
-            const input = getSelection();
-            const userVal = (input.value || '').trim();
-            if (!userVal) {
-              feedback.textContent = 'Введите ответ.';
-              feedback.classList.add('spr-task-feedback-warn');
-              return;
-            }
-            const isCorrect = window.MFReferenceData.matches(task.answer,userVal,task.tolerance);
-            feedback.textContent = isCorrect ? 'Верно!' : 'Неверно, попробуйте ещё раз.';
-            feedback.classList.add(isCorrect ? 'spr-task-feedback-ok' : 'spr-task-feedback-bad');
-          }
-          if (task.explanation) {
-            const expl = document.createElement('div');
-            expl.className = 'spr-task-explanation';
-            expl.innerHTML = task.explanation;
-            feedback.appendChild(expl);
-            renderMathInContainer(expl);
-          }
-        });
+        const heading = document.createElement('h2');
+        heading.textContent = 'Интерактивная модель';
+        els.demo.prepend(heading);
+        els.demo.hidden = false;
       }
-
 
       // ===================================================================
       // АДМИН: СКАЧИВАНИЕ (MD, DOC, HTML)

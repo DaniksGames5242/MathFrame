@@ -53,30 +53,34 @@ try{
  assert.ok(calls.some(x=>x.includes('&id=krugovaya-diagramma-shkola')));
  assert.ok(!calls.includes('/data/topics/config.json'));
  record('production-style index and lazy detail; 17 MB fallback not fetched');
- await wait(()=>!!document.querySelector('#sprTask input[type=range]'));
- await page.$eval('#sprTask input[type=range]',e=>{e.value='40';e.dispatchEvent(new Event('input',{bubbles:true}));});
- assert.match(await page.$eval('#sprTask output',e=>e.textContent),/144°/);
- await page.click('#sprTask .spr-task-option:nth-child(2)');
- await page.click('#sprTask .spr-task-check-btn');
- assert.match(await page.$eval('#sprTask [role=status]',e=>e.textContent),/^Верно!/);
- record('sector responds to a changed slider and checks answer');
+ const expectNoQuiz=async()=>{
+   assert.equal(await page.evaluate(()=>!!document.querySelector(
+     '#sprTask, .spr-task-check-btn, .spr-task-input, #sprDescription details summary')
+     || /Проверь себя|Практическое задание/i.test(document.getElementById('sprDescription').innerText)),false);
+ };
+ await wait(()=>!!document.querySelector('#sprDemo input[type=range]'));
+ await page.$eval('#sprDemo input[type=range]',e=>{e.value='40';e.dispatchEvent(new Event('input',{bubbles:true}));});
+ assert.match(await page.$eval('#sprDemo output',e=>e.textContent),/144°/);
+ await expectNoQuiz();
+ record('sector demonstrates 40% = 144° without a quiz');
  await go('shkolnye-tablitsy-dannyh');
- const input='#sprTask .spr-task-input';
- await page.type(input,'11abc');await page.keyboard.press('Enter');
- assert.match(await page.$eval('#sprTask [role=status]',e=>e.textContent),/^Неверно/);
- await page.$eval(input,e=>{e.value='11';e.focus();});await page.keyboard.press('Enter');
- assert.match(await page.$eval('#sprTask [role=status]',e=>e.textContent),/^Верно!/);
- record('table with usable numeric task rejects junk and accepts full answer');
+ await wait(()=>!!document.querySelector('#sprDescription table'));
+ assert.ok(await page.$('#sprDemo[hidden]'));
+ await expectNoQuiz();
+ record('the data table has a worked explanation and no answer form');
  await go('derevo-veroyatnostey-shkola');
- await page.select('#sprTask .spr-task-experiment select','yes');
- assert.match(await page.$eval('#sprTask output',e=>e.textContent),/4\/9/);
- record('probability demonstration switches to replacement');
+ await page.select('#sprDemo select','yes');
+ assert.match(await page.$eval('#sprDemo output',e=>e.textContent),/4\/9/);
+ await page.select('#sprDemo select','no');
+ assert.match(await page.$eval('#sprDemo output',e=>e.textContent),/1\/3/);
+ record('probability demonstration switches between replacement modes');
  await go('arifmeticheskiy-quadratic-root');
- assert.match(await page.$eval('#sprDescription',e=>e.innerText),/неотрицател/);
- const d=await page.$('#sprDescription details summary');
- assert.ok(d);await d.click();
- assert.ok(await page.$eval('#sprDescription details',e=>e.open));
- record('rewritten radical article renders and reveal can be opened');
+ await wait(()=>/неотрицател/.test(document.getElementById('sprDescription').innerText));
+ await expectNoQuiz();
+ await go('slozhenie-i-vychitanie-kvadratnyh-korney');
+ await wait(()=>/Разбор примера/.test(document.getElementById('sprDescription').innerText));
+ await expectNoQuiz();
+ record('radical articles retain their worked examples without self-check blocks');
  const exampleId='graph-function-kvadratnogo-kornya';
  await go(exampleId);
  await wait(()=>document.querySelector('#sprExampleFrame')?.classList.contains('loaded'));
@@ -86,38 +90,12 @@ try{
  const batchPath=process.env.MF_REFERENCE_BATCH;
  if(batchPath){
    const batch=JSON.parse(fs.readFileSync(batchPath,'utf8'));
-   const outcomes={tasks:{},gms:{}};
+   const outcomes={gms:{}};
    async function visit(id){
      const t=byId.get(id);assert.ok(t,id);
      await page.evaluate(id=>{location.hash=id;},id);
      await page.waitForFunction(x=>document.querySelector('#sprTitle')?.textContent===x,{timeout:16000},t.title);
      return t;
-   }
-   const feedback=()=>page.$eval('#sprTask [role=status]',e=>e.textContent);
-   for(const [id,entry] of Object.entries(batch.tasks||{})){
-     const t=await visit(id),q=t.task;
-     assert.ok(q,id+' missing task');
-     await wait(()=>!!document.querySelector('#sprTask:not([hidden]) .spr-task-check-btn'));
-     if(q.type==='choice'){
-       const i=entry.correct;
-       assert.ok(Number.isInteger(i)&&q.options[i]?.correct,id+' wrong key');
-       const bad=q.options.findIndex((x,n)=>n!==i&&!x.correct);assert.ok(bad>=0);
-       await page.click('#sprTask .spr-task-option:nth-child('+(bad+1)+')');
-       await page.click('#sprTask .spr-task-check-btn');
-       assert.match(await feedback(),/^Неверно/,id);
-       await page.click('#sprTask .spr-task-option:nth-child('+(i+1)+')');
-       await page.click('#sprTask .spr-task-check-btn');
-       assert.match(await feedback(),/^Верно!/,id);
-     }else if(q.type==='input'){
-       const which='#sprTask .spr-task-input';
-       await page.$eval(which,e=>{e.value='ошибка000000';e.focus();});await page.keyboard.press('Enter');
-       assert.match(await feedback(),/^Неверно/,id);
-       await page.$eval(which,(e,v)=>{e.value=v;e.focus();},String(entry.answer));await page.keyboard.press('Enter');
-       assert.match(await feedback(),/^Верно!/,id);
-     }else throw Error('Unsupported batch task type '+q.type);
-     assert.ok(await page.$('#sprTask .spr-task-explanation'),id+' no explanation rendered');
-     outcomes.tasks[id]='Chromium: неверный ответ отклонён, верный принят, пояснение показано.';
-     record('case completed: '+id);
    }
    const sceneFailures=[];
    for(const [id,c] of Object.entries(batch.gms||{})){
@@ -160,7 +138,9 @@ try{
  const localCalls=await go('stolbchataya-diagramma-shkola');
  assert.ok(localCalls.includes('/data/topics/config.json'));
  assert.ok(localCalls.includes('/data/topics/teaching.json'));
- assert.ok(await page.$('#sprTask input[type=range]'));
+ await page.$eval('#sprDemo input[type=range]',e=>{e.value='8';e.dispatchEvent(new Event('input',{bubbles:true}));});
+ assert.match(await page.$eval('#sprDemo output',e=>e.textContent),/группа Б: 8.*Разность Б − А: 2/);
+ await expectNoQuiz();
  record('static fallback preserves new topics and experiments');
  assert.equal(exceptions.filter(x=>!/firebase is not defined/i.test(x)).length,0,exceptions.join('\n'));
  if(mobile)assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'page should fit mobile viewport');

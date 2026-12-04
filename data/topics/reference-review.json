@@ -66,176 +66,82 @@
         "evidence": "Chromium: управление меняет отображение сравнения квадратного корня и модуля."
       }
     },
-    "krugovaya-diagramma-shkola": {
-      "task": {
-        "sha256": "967dd8182c059c3b70278258a1610fbe5f37a9d1b35622d2f88d35323afd79de",
-        "evidence": "Справочник Chromium: 40% → 144°; верный вариант принят."
-      }
-    },
-    "shkolnye-tablitsy-dannyh": {
-      "task": {
-        "sha256": "9d1e5a886240770fbef094b32ea598df17a20aea87b358bf320876698a68c721",
-        "evidence": "Справочник Chromium: 11abc отклонено, 11 принято."
-      }
-    },
-    "derevo-veroyatnostey-shkola": {
-      "task": {
-        "sha256": "7498e83b2d2391c3b0d72085b40956e620f9365759492f6d1173599b5a76e1a9",
-        "evidence": "Справочник Chromium: переключение с возвращением меняет вероятность двух красных с 1/3 на 4/9."
-      }
-    },
     "elementarnoe-sobytie-ishod": {
-      "task": {
-        "sha256": "4524274865f87a13bca10188b8bc0e7e595af6a7bbc4da79625a12d0eca93202",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      },
       "gms": {
         "sha256": "624d8c837dba75cf72f45a33ff319c37286910479a267462fd072e1c8c9f49ff",
         "evidence": "Chromium: смена модели на «число орлов» показывает неравновозможные исходы."
       }
     },
     "prostranstvo-elementarnyh-sobytiy": {
-      "task": {
-        "sha256": "58f0892a489bacfa619cd868b7f0e3a49df17a47174b540e6abfeb2d9cffc576",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      },
       "gms": {
         "sha256": "aa1d7da07ddb0bcdf8180c03495d3713eb8cc946c5932a9c2345a16b835c1712",
         "evidence": "Chromium: переход от сумм к упорядоченным парам даёт 36 исходов."
       }
     },
     "sluchaynoe-sobytie": {
-      "task": {
-        "sha256": "fd4c0f55b89f4d4c9423d77fbab899e0189e736799b89df3581162c84f05ae77",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      },
       "gms": {
         "sha256": "1d2d5700638418b40e1ae457dba2eaad8429db9b9b8befdd9314884fa9b61c4c",
         "evidence": "Chromium: при паре (4,4) условие чётной суммы выполняется."
       }
     },
     "nesovmestnye-sobytiya": {
-      "task": {
-        "sha256": "01cc9f389a88254ab4d272de8832eab646cacc751179acb7f2b388434460c790",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      },
       "gms": {
         "sha256": "6b87acab29fff8cc977e11cb964d2a200cae3de3da920ed1a8cf24add24ef7c7",
         "evidence": "Chromium: пустое третье событие делает все три пары попарно несовместными в исходной конфигурации."
       }
     },
     "protivopolozhnoe-sobytie": {
-      "task": {
-        "sha256": "5ea3f52c594d62ec1c2b07d2f982cc6f2b70abaa064a1963585cbdb59280e79b",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      },
       "gms": {
         "sha256": "4a22e6b8e4ab6bb89c924426a5f30c4fc116b67dc804791b7cac2782e269fc71",
         "evidence": "Chromium: выбор чётной суммы даёт 18 исходов события и 18 его дополнения."
       }
     },
     "klassicheskoe-opredelenie-veroyatnosti": {
-      "task": {
-        "sha256": "ff2bb41371d8879dcf0f9343d49e45ac1239504c0f573483663cd47e22d4c13d",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      },
       "gms": {
         "sha256": "b5610e7cc6771d741bb79fb88bcc6706ece0e2e3783127b49486002c570b1350",
         "evidence": "Chromium: уменьшение общего числа исходов до 2 ограничивает число подходящих и даёт вероятность 1."
       }
     },
     "obedinenie-sobytiy": {
-      "task": {
-        "sha256": "97fd7ed84bade77e19ad3b7dea991809ead3b33e7cc23f95c1ab3e80d29dc427",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      },
       "gms": {
         "sha256": "11499d7caec38b0799c81a5518ca50d5fc98e4f21647967d869ba8e144ea0c23",
         "evidence": "Chromium: изменение радиуса А меняет число подходящих клеток; модель объясняет устранение двойного счёта."
       }
     },
     "peresechenie-sobytiy": {
-      "task": {
-        "sha256": "e4adc4fb5e17533bcf53bb5cef963e980408ec62295e7bbd9270d8fe8d0ac321",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      },
       "gms": {
         "sha256": "de5d52790ef9c6d9f1a1412bb4e651455ab2f9d39dec5b52049ae9d36a6867d9",
         "evidence": "Chromium: изменение радиуса меняет пересечение, а подпись выделяет общие клетки."
       }
     },
     "uslovnaya-probability": {
-      "task": {
-        "sha256": "e0c10d40009b1d2555e0a0ed187a0441074d3331a080bea2f5f97dfad6b11432",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      },
       "gms": {
         "sha256": "49ac5592d37a592af0c977955ea6ea849390dcde13a2f8a6a816bd20eebe24e6",
         "evidence": "Chromium: при уменьшении P(B) до 0,10 модель ограничивает пересечение и выводит условную вероятность 1."
       }
     },
     "theorem-umnozheniya-veroyatnostey": {
-      "task": {
-        "sha256": "5def9e6d171ddda887f8ea404f08926d0d285f0c74cc0604412c84980be382dd",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      },
       "gms": {
         "sha256": "183cbb2d10a54d6a5dcf89b06c59f170eccbad58a11cccff80905e7324ba0cd0",
         "evidence": "Chromium: при P(A)=0,4 и P(B|A)=0,5 модель показывает вероятность пересечения 0,2."
       }
     },
-    "vtoroy-priznak": {
-      "task": {
-        "sha256": "15d70e652db8f124b8eadf1d59fe54e8116ed2ca14339d9e31ef733d21314e6c",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
+    "krugovaya-diagramma-shkola": {
+      "demo": {
+        "sha256": "3296485075a9a12549366524750556dde4736fde6eb635688081aacc42f8064f",
+        "evidence": "Chromium, desktop and mobile: set the sector slider to 40%; the model displays 144°."
       }
     },
-    "vneshniy-angle": {
-      "task": {
-        "sha256": "e3f52c36efb436b3cde65857a34795627dd4c0b99af872ebf3732fa41c747bb1",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
+    "stolbchataya-diagramma-shkola": {
+      "demo": {
+        "sha256": "73139a37fa333e8a1d1a05f4168093f8547441e9605a0d254d70ba949f4621d2",
+        "evidence": "Chromium, desktop and mobile, static fallback: set group Б to 8; output shows group Б = 8 and Б − А = 2."
       }
     },
-    "median-k-gipotenuze": {
-      "task": {
-        "sha256": "92bb5aea56495a011e9700321e81fb4655816ec48f06a1430338b324f4ca8382",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      }
-    },
-    "obratnaya-theorem-pifagora": {
-      "task": {
-        "sha256": "72f59d0363fd893a26c8c574572fe0adccc7f0a48dc869935fc80033e01fd87d",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      }
-    },
-    "theorem-falesa": {
-      "task": {
-        "sha256": "48158aa488d6cc50178f70d754eedca62b19b20ccf19f1282cb6ac013dfadf19",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      }
-    },
-    "srednyaya-liniya-trapetsii": {
-      "task": {
-        "sha256": "d782657f9572bf528fb8fe2f82d902ee3f69cd62d9ce59404002401f9af88513",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      }
-    },
-    "priznak-kasatelnoy": {
-      "task": {
-        "sha256": "3076526b78f1f177bcf84b3f95318396c01cea3de49a6dd73766e181b0d14517",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      }
-    },
-    "theorem-sinusov": {
-      "task": {
-        "sha256": "73f6f18fd637dec19cee4649aa34c84eb883d8330bfd0fe24df629a04f216ced",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
-      }
-    },
-    "coordinates-vektora": {
-      "task": {
-        "sha256": "c22a5bb8bba007c60f273c8bc107d501c2e9963fd4137b16356fff88ce677c36",
-        "evidence": "Chromium: неверный ответ отклонён, верный принят, пояснение показано."
+    "derevo-veroyatnostey-shkola": {
+      "demo": {
+        "sha256": "7ab272e09f8c4893827258208439257adcd5cb315a9aa8dea198c75ce9b9bf9e",
+        "evidence": "Chromium, desktop and mobile: switch to replacement to see 4/9, then back to no replacement to see 1/3."
       }
     }
   }

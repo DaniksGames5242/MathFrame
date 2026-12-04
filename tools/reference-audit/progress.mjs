@@ -9,6 +9,9 @@ const read=relative=>fs.readFileSync(path.join(root,relative));
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const hasEvidence=record=>typeof record?.evidence==='string'&&record.evidence.trim().length>0;
 const matchesReview=(record,content)=>hasEvidence(record)&&record.sha256===hash(content);
+const demoPath='assets/js/mf-reference-demo.js';
+const demoSource=read(demoPath);
+const demoContent=t=>Buffer.concat([Buffer.from(t.demo+'\0'),demoSource]);
 const ledgerPath='data/topics/reference-review.json';
 const config=require('../../data/topics/config.json');
 const edition=require('../../data/topics/teaching.json');
@@ -19,7 +22,7 @@ const activeRevisions=new Set(edition.revisions.filter(r=>raw.has(r.id)&&r.base=
 const additions=new Set(edition.additions.filter(r=>!raw.has(r.id)).map(r=>r.id));
 let ledger={scope:{},gaps:[],descriptions:{},interactions:{}};
 if(fs.existsSync(path.join(root,ledgerPath)))ledger=JSON.parse(read(ledgerPath));
-const roots=new Set(),pending=[], counts={descriptions:0,topics:0,activities:0,examples:0,missingPractice:0,practiceComplete:0,stale:0};
+const roots=new Set(),pending=[], counts={descriptions:0,topics:0,demonstrations:0,examples:0,missingPractice:0,practiceComplete:0,stale:0};
 const families={};
 function rootOf(t){
  const visited=new Set();
@@ -36,16 +39,16 @@ function state(t) {
  const entry=ledger.interactions[t.id]||{};
  if(t.type!=='folder'){
    counts.topics++;
-   if(!t.example&&!t.task){remaining.push('no-example-or-task');counts.missingPractice++;}
+   if(!t.example&&!t.demo){remaining.push('no-example-or-demo');counts.missingPractice++;}
    else {
      if(t.example){
        let blob;try{blob=read(t.example);}catch(e){}
        if(!blob||!matchesReview(entry.gms,blob)){remaining.push('gms-interaction');if(entry.gms)counts.stale++;}
        else counts.examples++;
      }
-     if(t.task){
-       if(!matchesReview(entry.task,JSON.stringify(t.task))){remaining.push('task-interaction');if(entry.task)counts.stale++;}
-       else counts.activities++;
+     if(t.demo){
+       if(!matchesReview(entry.demo,demoContent(t))){remaining.push('demo-interaction');if(entry.demo)counts.stale++;}
+       else counts.demonstrations++;
      }
      if(!remaining.some(x=>x!=='description'))counts.practiceComplete++;
    }
@@ -56,7 +59,7 @@ function digestFor(id,kind){
  const t=byId.get(id);if(!t)throw Error('Unknown topic '+id);
  if(kind==='description')return hash(t.description||'');
  if(kind==='gms'&&t.example)return hash(read(t.example));
- if(kind==='task'&&t.task)return hash(JSON.stringify(t.task));
+ if(kind==='demo'&&t.demo)return hash(demoContent(t));
  throw Error('Missing '+kind+' for '+id);
 }
 const idx=process.argv.indexOf('--digest');
@@ -65,7 +68,7 @@ for(const t of catalog){
  const row=state(t);
  const b=families[row.branch]??{records:0,remaining:0,noPractice:0};families[row.branch]=b;b.records++;
  if(row.remaining.length){pending.push(row);b.remaining++;}
- if(row.remaining.includes('no-example-or-task'))b.noPractice++;
+ if(row.remaining.includes('no-example-or-demo'))b.noPractice++;
 }
 function schoolOrder(row){
  const g=Number(row.grade);
@@ -76,7 +79,7 @@ const scopeKeys=['primary-school','middle-school','high-school','existing-advanc
 const scopeRemaining=scopeKeys.filter(k=>ledger.scope?.[k]?.status!=='checked'||!hasEvidence(ledger.scope[k]));
 const unresolvedGaps=(ledger.gaps||[]).filter(g=>g.status!=='closed'||!hasEvidence(g));
 const complete=pending.length===0&&scopeRemaining.length===0&&unresolvedGaps.length===0;
-const report={total:catalog.length,reviewedDescriptions:counts.descriptions,readyInteractions:{topics:counts.practiceComplete,gms:counts.examples,task:counts.activities},
+const report={total:catalog.length,reviewedDescriptions:counts.descriptions,readyInteractions:{topics:counts.practiceComplete,gms:counts.examples,demo:counts.demonstrations},
   topicsWithoutPractice:counts.missingPractice,pendingRecords:pending.length,staleEvidence:counts.stale,scopeRemaining,unresolvedGaps,families,complete};
 if(process.argv.includes('--queue'))report.queue=pending;
 console.log(JSON.stringify(report,null,2));

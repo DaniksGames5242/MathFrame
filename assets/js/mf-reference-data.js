@@ -21,7 +21,7 @@
       const result={...t};
       if(typeof r.description==='string')result.description=r.description;
       if(typeof r.class==='string'&&r.classBase===t.class)result.class=r.class;
-      if(!result.task&&r.task)result.task=r.task;
+      if(!result.demo&&r.demo)result.demo=r.demo;
       if(typeof r.example==='string'&&(t.example||'')===(r.exampleBase||''))result.example=r.example;
       return result;
     });
@@ -30,18 +30,5 @@
     }
     return merged;
   }
-  // Only compare complete numeric tokens. "1/2" must not be read as 1;
-  // article exercises needing exact fractions use a choice or string.
-  function numericToken(value){
-    const text=String(value??'').trim().replace(/^−/,'-').replace(',','.');
-    if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text))return null;
-    const n=Number(text);return Number.isFinite(n)?n:null;
-  }
-  function matches(answer,value,tolerance=0){
-    const n=numericToken(answer),m=numericToken(value);
-    if(n!==null)return m!==null&&Math.abs(n-m)<=Math.max(0,Number.isFinite(tolerance)?tolerance:0);
-    const normalize=v=>String(v??'').trim().replace(/−/g,'-').toLocaleLowerCase('ru').replace(/\s*\/\s*/g,'/');
-    return normalize(answer)===normalize(value);
-  }
-  return {fingerprint,merge,matches};
+  return {fingerprint,merge};
 });

@@ -5,7 +5,8 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 const require=createRequire(import.meta.url);
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const {merge,fingerprint,matches}=require('../../assets/js/mf-reference-data.js');
+const {merge,fingerprint}=require('../../assets/js/mf-reference-data.js');
+const {kinds}=require('../../assets/js/mf-reference-demo.js');
 const katex=require('../../assets/lib/katex/katex.min.js');
 const {compile}=await import('../../assets/js/gms-compiler.js');
 const base=require('../../data/topics/config.json'),edition=require('../../data/topics/teaching.json');
@@ -25,7 +26,9 @@ for(const t of rows){
   p=by.get(p.parent);
  }
  if(!t.description?.trim())addError(t.id,'has no description');
- if(t.type!=='folder'&&!t.example&&!t.task)noExamples.push(t.id);
+ if(t.type!=='folder'&&!t.example&&!t.demo)noExamples.push(t.id);
+ if(t.demo&&!kinds.includes(t.demo))addError(t.id,'unknown demonstration');
+ if(t.task||/Проверь\s+себя|Показать\s+ответ/i.test(t.description||''))addError(t.id,'the reference must not contain answer checks');
  for(const m of (t.description||'').matchAll(/href\s*=\s*['"]topic:([^'"]+)/gi))if(!by.has(m[1]))addError(t.id,'broken topic link '+m[1]);
 }
 const published=new Set();
@@ -37,18 +40,13 @@ for (const r of edition.revisions){
 }
 for(const r of edition.additions){
  if(published.has(r.id)||old.has(r.id))addError(r.id,'new id collides');
- if (!r.example&&!r.task)addError(r.id,'new topic needs a runnable example or task');
  published.add(r.id);
 }
 const decode=s=>s.replace(/&(nbsp|lt|gt|quot|amp|#39);/g,(_,n)=>({nbsp:' ',lt:'<',gt:'>',quot:'"',amp:'&','#39':"'"}[n]));
 for(const id of published){
  const t=by.get(id);
  if(!t){addError(id,'not in viewer catalog');continue;}
- const task=t.task;
- if(task?.type==='choice'&&(!task.options?.length||(!task.multiple&&task.options.filter(x=>x.correct).length!==1)||
-     (task.multiple&&!task.options.some(x=>x.correct))))addError(id,'invalid choice key');
- if(task?.type==='input'&&(task.answer===undefined||String(task.answer).trim()===''))addError(id,'no expected answer');
- for(const raw of [t.description,task?.question,task?.explanation,...(task?.options||[]).map(o=>o.text)]){
+ for(const raw of [t.description]){
   const text=decode(String(raw||'').replace(/<\/?[a-z][a-z0-9]*(?=\s|\/?>)[^>]*>/gi,' '));
   for(const m of text.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$\n]+)\$/g)){
     try{katex.renderToString(m[1]??m[2],{displayMode:m[1]!==undefined,throwOnError:true,strict:'ignore'});}
@@ -67,13 +65,8 @@ for(const asset of examples){
  }catch(e){addError(asset,e.message);}
 }
 const summary={topics:rows.length,reviewedDescriptions:edition.revisions.length,newTopics:edition.additions.length,
-  noExampleOrTask:noExamples.length,compiledExamples:examples.size,likelyStaticAmongChecked:likelyStatic.length,errors};
+  noExampleOrDemo:noExamples.length,compiledExamples:examples.size,likelyStaticAmongChecked:likelyStatic.length,errors};
 if(process.env.MF_REFERENCE_AUDIT)fs.writeFileSync(process.env.MF_REFERENCE_AUDIT,JSON.stringify({summary,noExamples,likelyStatic},null,2));
-assert.equal(matches('2','2abc'),false);
-assert.equal(matches('2','2/3'),false);
-assert.equal(matches('−2,5','-2.50'),true);
-assert.equal(matches('2/3','2 / 3'),true);
-assert.equal(matches(0,'0.005',.01),true);
 const edited=merge([{id:'manual',description:'Manual edit'}],{revisions:[{id:'manual',base:fingerprint('Old'),description:'Review'}]});
 assert.equal(edited[0].description,'Manual edit');
 console.log(JSON.stringify(summary,null,2));
