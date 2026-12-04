@@ -1,0 +1,106 @@
+{
+  "gms": {
+    "zakon-raspredeleniya-diskretnoy-sluchaynoy-velichiny": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 4,
+          "value": 0
+        },
+        {
+          "kind": "button",
+          "label": "Не больше порога"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.15
+        },
+        {
+          "kind": "range",
+          "index": 4,
+          "value": 4
+        }
+      ],
+      "checkpoints": [
+        "P\\(X < 0[.,]0\\) = .*0[.,]30",
+        "P\\(X ≤ 0[.,]0\\) = .*0[.,]60",
+        "P\\(X ≤ 0[.,]0\\) = .*0[.,]65",
+        null
+      ],
+      "expect": "P\\(X ≤ 4[.,]0\\) = .*1[.,]00",
+      "evidence": "strict versus inclusive threshold at an atom changes the highlighted values and exact probabilities; keeping 1 total after reweighting",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        }
+      ]
+    },
+    "function-raspredeleniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "button",
+          "label": "Равномерное на [0; 4]"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "checkpoints": [
+        "Слева 3.*F = 1[.,]00.*Справа 4.*Разность.*0[.,]00",
+        "Слева 1.*0[.,]40.*Справа 4.*1[.,]00.*Разность.*0[.,]60",
+        "Слева 1.*0[.,]25.*Справа 4.*Разность.*0[.,]75",
+        null
+      ],
+      "expect": "Слева 1.*0[.,]25.*Справа 1.*Разность.*0[.,]00.*Скачков нет",
+      "evidence": "sorts crossing endpoints, checks exact discrete right limits and then zero width with a continuous law",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

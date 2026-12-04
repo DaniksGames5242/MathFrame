@@ -1,0 +1,108 @@
+{
+  "gms": {
+    "kovariatsiya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "button",
+          "label": "Парабола: Y = aX²"
+        },
+        {
+          "kind": "button",
+          "label": "Постоянная Y = 2"
+        },
+        {
+          "kind": "button",
+          "label": "Прямая: Y = aX"
+        }
+      ],
+      "checkpoints": [
+        "Cov\\(X,Y\\) = −4[.,]00.*ρ = −1[.,]00",
+        "Cov\\(X,Y\\) = 0[.,]00.*D\\(Y\\) = 11[.,]20.*ρ = 0[.,]00.*Y зависит от X",
+        "Cov\\(X,Y\\) = 0[.,]00.*ρ не определён",
+        null
+      ],
+      "expect": "Cov\\(X,Y\\) = −4[.,]00.*ρ = −1[.,]00",
+      "evidence": "negative linear mode, exact zero covariance with nonlinear dependence, constant undefined correlation and return to linear",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    },
+    "koeffitsient-korrelyatsii": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "button",
+          "label": "Парабола: Y = aX²"
+        },
+        {
+          "kind": "button",
+          "label": "Постоянная Y = 2"
+        },
+        {
+          "kind": "button",
+          "label": "Прямая: Y = aX"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "checkpoints": [
+        "Cov\\(X,Y\\) = −4[.,]00.*ρ = −1[.,]00",
+        "Cov\\(X,Y\\) = 0[.,]00.*D\\(Y\\) = 11[.,]20.*ρ = 0[.,]00.*Y зависит от X",
+        "Cov\\(X,Y\\) = 0[.,]00.*ρ не определён",
+        "ρ = −1[.,]00",
+        null
+      ],
+      "expect": "Cov\\(X,Y\\) = 4[.,]00.*ρ = 1[.,]00",
+      "evidence": "observes sign changes without magnitude changes, nonlinear dependence at zero correlation and the constant undefined case",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 4,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}
