@@ -25,7 +25,7 @@ new UI { name = "sF"; type = select; label = "распределение"; varia
 new UI { name = "sT"; type = slider; label = "параметр t"; variable = tt; min = 0.1; max = 0.9; step = 0.1; default = 0.3 }
 
 // ---- Логика ----
-string fam = "geom"; float tt = 0.3; float key = -1; string info = "";
+string fam = "geom"; float tt = 0.3; float lastA = -1e9; float lastB = -1e9; float previousT = -1; string previousFamily = ""; string info = "";
 list q = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function vx(t) { return -7 + 0.7 * t; }
@@ -35,11 +35,9 @@ Function cdf(t) { float s = 0; repeat (21) { if (i <= t) { s = s + q[i]; } } ret
 
 Update {
   if (abs(A.pos.y - 0.65) > 0.001) { A.pos.y = 0.65; } if (abs(B.pos.y - 0.65) > 0.001) { B.pos.y = 0.65; }
-  float fc = 0; if (fam == "geom") { fc = 1; } if (fam == "pois") { fc = 2; }
   float a = min(tv(A.pos.x), tv(B.pos.x)); float b = max(tv(A.pos.x), tv(B.pos.x));
-  float k2 = ((fc * 10 + tt * 10) * 1000 + round(a * 20) + 100) * 1000 + round(b * 20) + 100;
-  if (k2 != key) {
-    key = k2;
+  if (a != lastA || b != lastB || tt != previousT || fam != previousFamily) {
+    lastA = a; lastB = b; previousT = tt; previousFamily = fam;
     float s = 2 * tt; float lam = 10 * tt; float mu = 0; float d2 = 0; float tot = 0;
     repeat (21) { q[i] = 0; }
     if (fam == "fin") { repeat (8) { q[i + 1] = pow(s, i); tot = tot + q[i + 1]; } repeat (21) { q[i] = q[i] / tot; } repeat (21) { mu = mu + i * q[i]; } repeat (21) { d2 = d2 + (i - mu) * (i - mu) * q[i]; } }
@@ -51,7 +49,7 @@ Update {
     float f = 0; float cnt = 0; float shown = 0;
     addNode(gc, "n0", [-7.5, fy(0)]);
     repeat (21) {
-      if (q[i] > 0.00005) {
+      if (q[i] > 0) {
         string c = format(i, 0);
         string gname = "b"; if (i > a && i <= b) { gname = "i"; }
         if (gname == "b") { addNode(gb, "a" + c, [vx(i), 1.2]); addNode(gb, "b" + c, [vx(i), 1.2 + H * q[i]]); addEdge(gb, "a" + c, "b" + c); }
@@ -76,7 +74,7 @@ Update {
     info = "**Дискретное распределение** сосредоточено на счётном множестве значений и задаётся функцией вероятностей p(k) = P(X = k) ≥ 0 с суммой 1. Функция распределения F(x) = Σ p(k) по k ≤ x — **ступенчатая**: скачки в точках носителя, величина скачка равна p(k).\n\n" + sp + " " + fn + "\n\n";
     string kk = "нет значений носителя в (a; b], и вероятность равна 0"; float lo = floor(a) + 1; float hi = floor(b); lo = max(lo, 0);
     if (hi >= lo) { kk = "сумма p(k) для k = " + format(lo, 0) + " … " + format(hi, 0); if (hi == lo) { kk = "p(" + format(lo, 0) + ")"; } }
-    info = info + "**P(a < X ≤ b) = F(b) − F(a)** = " + format(fb, 3) + " − " + format(fa, 3) + " = " + format(fb - fa, 3) + " при a = " + format(a, 2) + ", b = " + format(b, 2) + " — это " + kk + ". Вероятность попадания в отрезок — сумма, а не интеграл.\n\n";
+    info = info + "**P(a < X ≤ b) = F(b) − F(a)** = " + format(fb, 3) + " − " + format(fa, 3) + " = " + format(fb - fa, 3) + " при a = " + format(a, 2) + ", b = " + format(b, 2) + " — это " + kk + ". Граница a исключена, граница b включена. Здесь складываются массы, а не площади.\n\n";
     info = info + "E X = Σ k·p(k) = " + format(mu, 2) + ", D X = " + format(d2, 2) + " (ряды сходятся).";
   }
 }

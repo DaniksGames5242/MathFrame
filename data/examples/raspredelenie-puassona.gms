@@ -34,12 +34,12 @@ Update {
     gg = newGraph(); gb = newGraph(); gm = newGraph(); gn = newGraph();
     float pr = lam / n;
     float pp = exp(-lam); float qb = exp(n * log(1 - pr));
-    float sm = 0; float mn = 0; float m2 = 0; float pmax = 0; float bmax = 0;
+    float sm = 0; float pmax = 0; float maxGap = 0;
     repeat (25) {
       float k = i;
       if (k > 0) { pp = pp * lam / k; qb = qb * (n - k + 1) / k * pr / (1 - pr); }
       Pl[k] = pp; Bn[k] = qb;
-      sm = sm + pp; mn = mn + k * pp; m2 = m2 + k * k * pp;
+      sm = sm + pp; maxGap = max(maxGap, abs(pp - qb));
       pmax = max(pmax, max(pp, qb));
     }
     gstep = 0.05; if (pmax > 0.2) { gstep = 0.1; }
@@ -56,7 +56,7 @@ Update {
       addNode(gn, "n" + s, [px(i), -5 + sy * Bn[i]]);
     }
     addNode(gm, "m1", [px(lam), -5]); addNode(gm, "m2", [px(lam), 5]); addEdge(gm, "m1", "m2");
-    info = "**Распределение Пуассона** с параметром λ = " + format(lam, 1) + ": P(X = k) = λᵏe^(−λ)/k! при k = 0, 1, 2, … (показаны k ≤ 24, сумма показанных вероятностей " + format(sm, 4) + ").\n\n**Математическое ожидание и дисперсия совпадают с λ:** E[X] = " + format(mn, 3) + ", D[X] = " + format(m2 - mn * mn, 3) + ".\n\n**Предел биномиального.** Оранжевые точки — B(n, p) при n = " + format(n, 0) + ", p = λ/n = " + format(pr, 3) + ": E = np = " + format(lam, 2) + ", D = np(1 − p) = " + format(lam * (1 - pr), 3) + ". При росте n при постоянном np = λ они приближаются к столбикам.";
+    info = "**Распределение Пуассона** с параметром λ = " + format(lam, 1) + ": P(X = k) = λᵏe^(−λ)/k! при k = 0, 1, 2, … (показаны k ≤ 24, сумма показанных вероятностей " + format(sm, 4) + ").\n\n**Математическое ожидание и дисперсия совпадают с λ:** E[X] = D[X] = " + format(lam, 3) + " (точно для всего распределения, не только для показанных столбиков).\n\n**Предел биномиального.** Оранжевые точки — B(n, p) при n = " + format(n, 0) + ", p = λ/n = " + format(pr, 3) + ": E = np = " + format(lam, 2) + ", D = np(1 − p) = " + format(lam * (1 - pr), 3) + ". При росте n при постоянном np = λ они приближаются к столбикам. Наибольший разрыв при k ≤ 24: " + format(maxGap, 5) + "";
     key = lam * 1000 + n;
   }
 }

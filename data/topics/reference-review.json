@@ -9881,6 +9881,84 @@
         "sha256": "aada76f6367a6e4fa4f3717d1456dfdafcf57d7b397350302f2b3f45438d1494",
         "evidence": "Desktop and mobile Chromium: Действительные малые окружности и общая внешняя касательная; радиусы нулевые дают Птолемея 100=100, нарушенное касание даёт неравные 47,33 и 48,46."
       }
+    },
+    "chislovoy-series": {
+      "gms": {
+        "sha256": "0e421a330b92cab43200f4cc5e7ea35f05642cee8fc8d7868018a36ad90fb3cf",
+        "evidence": "Desktop and mobile Chromium: При N = 2, то есть после трёх членов, сумма равна 1,750; при N = 4 после пяти — 1,938."
+      }
+    },
+    "stepennoy-series": {
+      "gms": {
+        "sha256": "6e3a4c81b02de5cf440c4c6cded8e81d998a0c152d72cbf407d737f38c51823e",
+        "evidence": "Desktop and mobile Chromium: При x = 1 частичная сумма равна N+1: сначала 3, затем 5. Это не значение бесконечного ряда."
+      }
+    },
+    "radius-shodimosti-stepennogo-ryada": {
+      "gms": {
+        "sha256": "b7c7f923768f2f6040b93c04cf3f504ca7fdb25e1ec84bbc08faa1ffa826ca8d",
+        "evidence": "Desktop and mobile Chromium: x=1,5 вне радиуса, x=0 внутри; на границе x=−1 переход от N=1 к N=2 меняет сумму с 0 до 1; оранжевая точка остаётся нарисованной."
+      }
+    },
+    "series-teylora": {
+      "gms": {
+        "sha256": "679629340dc97ff67703250e39258e49ec732eda09b579722926c8c4d6ed031e",
+        "evidence": "Desktop and mobile Chromium: При x = 1,5 переход от первого ко второму порядку меняет значение с 0,500 на 0,750; четвёртый даёт 0,688."
+      }
+    },
+    "series-maklorena": {
+      "gms": {
+        "sha256": "eacb59fc14521c462ce14df0917257021d310b726addae66cea3d0514c48fc05",
+        "evidence": "Desktop and mobile Chromium: При x = 1 переход от N = 2 к N = 4 изменяет приближение с 2,500 на 2,708."
+      }
+    },
+    "diskretnye-raspredeleniya": {
+      "gms": {
+        "sha256": "f02b81d10fe4ba8f98a4d605d377fbd22be8841e385ec078c3032d08ddfb6cc7",
+        "evidence": "Desktop and mobile Chromium: при s=1 конечные массы равны; при a≈3,4 и b≈7,2 видно 4 из 8 значений, F(b)−F(a)=0,500."
+      }
+    },
+    "raspredelenie-puassona": {
+      "gms": {
+        "sha256": "664d70bb8bbc286b03b2f6a839ab12009c989e971a271e5613a3a4864d5a0538",
+        "evidence": "Desktop and mobile Chromium: проверен обрезанный хвост при λ=12: масса 0,9993, точные моменты 12, n=20→400 уменьшает максимальную разницу 0,06534→0,00175."
+      }
+    },
+    "gipergeometricheskoe-raspredelenie": {
+      "gms": {
+        "sha256": "f5677ef1106e32aea3d647f33dee9893a71d107617d7cb55a2e372fe936f34bb",
+        "evidence": "Desktop and mobile Chromium: выбор всей совокупности даёт только X=8 и нулевую дисперсию, при K=0 остаётся только X=0."
+      }
+    },
+    "otritsatelnoe-binomialnoe-raspredelenie": {
+      "gms": {
+        "sha256": "19d1b5e3858f569648fbff0451ef2d112476586907e708c349898840e5931f58",
+        "evidence": "Desktop and mobile Chromium: при одном успехе вероятность нуля неудач равна p, при двух и p=0,9 — 0,81; независимая свёртка совпадает с формулой на каждой видимой точке."
+      }
+    },
+    "inversiya": {
+      "gms": {
+        "sha256": "4165ac7143c300da15455e946701226e123a8de84f31abdf0bb9667877ae02f9",
+        "evidence": "Desktop and mobile Chromium: Внутри: OM = 1[.,]50.*OM′ = 4[.,]00.*произведение = 6[.,]00; На окружности: M = M′: точка неподвижна; В центре O: образ не определён; Снаружи: OM = 4[.,]00.*OM′ = 1[.,]50"
+      }
+    },
+    "properties-inversii": {
+      "gms": {
+        "sha256": "d27369e6a7ec68372def3c699603a004021ed3f784fc7a6528b111a690550b52",
+        "evidence": "Desktop and mobile Chromium: Угол касательных: Угол 45° сохраняется, ориентация меняется; Ортогональная окружность: OS² = 9 = 6 \\+ 3.*SM = SM′ = 1[.,]73; Двойная инверсия: 4 → 1,5 → 4"
+      }
+    },
+    "obraz-pryamoy-pri-inversii": {
+      "gms": {
+        "sha256": "f261362f992368fc65c9ecaaa753ef560e347f062fbf0dc612f773d7348f0fae",
+        "evidence": "Desktop and mobile Chromium: Расстояние 1: радиус образа = 3[.,]00.*окружность без O; Прямая через O: ту же прямую без O.*M′ = \\(0; 3\\); Расстояние 2: радиус образа = 1[.,]50"
+      }
+    },
+    "obraz-okruzhnosti-pri-inversii": {
+      "gms": {
+        "sha256": "81701d9e40cb0b615b957f7aaaaa7ec127ee00b45c05e3a6f107817ead4650a8",
+        "evidence": "Desktop and mobile Chromium: O на окружности: у O нет образа.*прямая x = 1; O внутри: центр слева от O.*радиус 3[.,]43; O снаружи: центр справа от O.*радиус 0[.,]75"
+      }
     }
   }
 }

@@ -1,0 +1,574 @@
+{
+  "gms": {
+    "chislovoy-series": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "checkpoints": [
+        "N = 2;.*1[,.]750"
+      ],
+      "expect": "N = 4;.*1[,.]938",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            163,
+            230,
+            53
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "При N = 2, то есть после трёх членов, сумма равна 1,750; при N = 4 после пяти — 1,938."
+    },
+    "stepennoy-series": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "checkpoints": [
+        null,
+        "N = 2;.*3[,.]000"
+      ],
+      "expect": "N = 4;.*5[,.]000",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            163,
+            230,
+            53
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "При x = 1 частичная сумма равна N+1: сначала 3, затем 5. Это не значение бесконечного ряда."
+    },
+    "radius-shodimosti-stepennogo-ryada": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1.5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "checkpoints": [
+        "N = 1;.*2[,.]500.*вне радиуса",
+        "N = 1;.*1[,.]000.*внутри радиуса",
+        "N = 1;.*0[,.]000.*граница"
+      ],
+      "expect": "N = 2;.*1[,.]000.*граница",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            163,
+            230,
+            53
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "x=1,5 вне радиуса, x=0 внутри; на границе x=−1 переход от N=1 к N=2 меняет сумму с 0 до 1; оранжевая точка остаётся нарисованной."
+    },
+    "series-teylora": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "checkpoints": [
+        "N = 2;.*0[,.]750"
+      ],
+      "expect": "N = 4;.*0[,.]688",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            163,
+            230,
+            53
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "При x = 1,5 переход от первого ко второму порядку меняет значение с 0,500 на 0,750; четвёртый даёт 0,688."
+    },
+    "series-maklorena": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "checkpoints": [
+        "N = 2;.*2[,.]500"
+      ],
+      "expect": "N = 4;.*2[,.]708",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            163,
+            230,
+            53
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "При x = 1 переход от N = 2 к N = 4 изменяет приближение с 2,500 на 2,708."
+    },
+    "diskretnye-raspredeleniya": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "конечное: 1…8, p(k) ∝ sᵏ⁻¹"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        }
+      ],
+      "checkpoints": [
+        "Носитель конечен.*s = 2t = 0[.,]6"
+      ],
+      "expect": "s = 2t = 1[.,]0.*0[.,]875 − 0[.,]375 = 0[.,]500",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "при s=1 конечные массы равны; при a≈3,4 и b≈7,2 видно 4 из 8 значений, F(b)−F(a)=0,500."
+    },
+    "raspredelenie-puassona": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 12
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 400
+        }
+      ],
+      "checkpoints": [
+        "0[.,]9993.*12[.,]000.*разрыв при k ≤ 24: 0[.,]06534"
+      ],
+      "expect": "12[.,]000.*n = 400.*разрыв при k ≤ 24: 0[.,]00175",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            59,
+            130,
+            246
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "проверен обрезанный хвост при λ=12: масса 0,9993, точные моменты 12, n=20→400 уменьшает максимальную разницу 0,06534→0,00175."
+    },
+    "gipergeometricheskoe-raspredelenie": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 20
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "k от 8 до 8.*D\\[X\\].*= 0[.,]000"
+      ],
+      "expect": "k от 0 до 0.*Вероятность ровно двух объектов нужного вида: 0[.,]0000",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            59,
+            130,
+            246
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "выбор всей совокупности даёт только X=8 и нулевую дисперсию, при K=0 остаётся только X=0."
+    },
+    "otritsatelnoe-binomialnoe-raspredelenie": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.9
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "checkpoints": [
+        "r = 1.*разрыв на графике: 0[.,]00000000.*pʳ = 0[.,]5000",
+        "r = 1.*pʳ = 0[.,]9000"
+      ],
+      "expect": "r = 2.*разрыв на графике: 0[.,]00000000.*pʳ = 0[.,]8100",
+      "visual": [
+        {
+          "stage": 2,
+          "color": [
+            59,
+            130,
+            246
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "при одном успехе вероятность нуля неудач равна p, при двух и p=0,9 — 0,81; независимая свёртка совпадает с формулой на каждой видимой точке."
+    },
+    "inversiya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Снаружи"
+        },
+        {
+          "kind": "button",
+          "label": "Внутри"
+        },
+        {
+          "kind": "button",
+          "label": "На окружности"
+        },
+        {
+          "kind": "button",
+          "label": "В центре O"
+        }
+      ],
+      "checkpoints": [
+        "OM = 4[.,]00.*OM′ = 1[.,]50",
+        "OM = 1[.,]50.*OM′ = 4[.,]00.*произведение = 6[.,]00",
+        "M = M′: точка неподвижна",
+        "образ не определён"
+      ],
+      "expect": "образ не определён",
+      "evidence": "Внутри: OM = 1[.,]50.*OM′ = 4[.,]00.*произведение = 6[.,]00; На окружности: M = M′: точка неподвижна; В центре O: образ не определён; Снаружи: OM = 4[.,]00.*OM′ = 1[.,]50",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": false
+        },
+        {
+          "stage": 3,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": false
+        }
+      ]
+    },
+    "properties-inversii": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Двойная инверсия"
+        },
+        {
+          "kind": "button",
+          "label": "Угол касательных"
+        },
+        {
+          "kind": "button",
+          "label": "Ортогональная окружность"
+        }
+      ],
+      "checkpoints": [
+        "4 → 1,5 → 4",
+        "Угол 45° сохраняется, ориентация меняется",
+        "OS² = 9 = 6 \\+ 3.*SM = SM′ = 1[.,]73"
+      ],
+      "expect": "OS² = 9 = 6 \\+ 3.*SM = SM′ = 1[.,]73",
+      "evidence": "Угол касательных: Угол 45° сохраняется, ориентация меняется; Ортогональная окружность: OS² = 9 = 6 \\+ 3.*SM = SM′ = 1[.,]73; Двойная инверсия: 4 → 1,5 → 4",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "obraz-pryamoy-pri-inversii": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Расстояние 2"
+        },
+        {
+          "kind": "button",
+          "label": "Расстояние 1"
+        },
+        {
+          "kind": "button",
+          "label": "Прямая через O"
+        }
+      ],
+      "checkpoints": [
+        "радиус образа = 1[.,]50",
+        "радиус образа = 3[.,]00.*окружность без O",
+        "ту же прямую без O.*M′ = \\(0; 3\\)"
+      ],
+      "expect": "ту же прямую без O.*M′ = \\(0; 3\\)",
+      "evidence": "Расстояние 1: радиус образа = 3[.,]00.*окружность без O; Прямая через O: ту же прямую без O.*M′ = \\(0; 3\\); Расстояние 2: радиус образа = 1[.,]50",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "obraz-okruzhnosti-pri-inversii": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "O снаружи"
+        },
+        {
+          "kind": "button",
+          "label": "O на окружности"
+        },
+        {
+          "kind": "button",
+          "label": "O внутри"
+        }
+      ],
+      "checkpoints": [
+        "центр справа от O.*радиус 0[.,]75",
+        "у O нет образа.*прямая x = 1",
+        "центр слева от O.*радиус 3[.,]43"
+      ],
+      "expect": "центр слева от O.*радиус 3[.,]43",
+      "evidence": "O на окружности: у O нет образа.*прямая x = 1; O внутри: центр слева от O.*радиус 3[.,]43; O снаружи: центр справа от O.*радиус 0[.,]75",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        }
+      ]
+    }
+  }
+}
