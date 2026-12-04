@@ -914,6 +914,7 @@
     .spr-example iframe.loaded {
       opacity: 1;
     }
+    .spr-example iframe[hidden] { display: none; }
 
     .spr-example-status {
       position: absolute;
@@ -1447,7 +1448,14 @@
       .spr-simplify-btn { min-height: 2.5rem; }
       .spr-simplified-body { padding-left: 0.75rem; }
     }
-  </style>
+    .spr-task-experiment{margin:.7rem 0 1rem;padding:.7rem;border:1px solid var(--border-color,#d1d5db);border-radius:.55rem}
+  .spr-task-experiment label{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+  .spr-task-experiment output{display:block;margin:.4rem 0;overflow-wrap:anywhere}
+  .spr-task-sector{width:6rem;height:6rem;border-radius:50%}
+  .spr-task-bars{display:grid;gap:.3rem;max-width:20rem}
+  .spr-task-bars>div{display:grid;grid-template-columns:1.25rem minmax(0,1fr) 1.7rem;align-items:center}
+  .spr-task-bars>div>div{height:.7rem;background:#2563eb;border-radius:.18rem}
+</style>
 
   <script defer src="/assets/js/support.js"></script>
 
@@ -5318,7 +5326,8 @@
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/common.js"></script>
 
-  <script type="module">
+  <script src="/assets/js/mf-reference-data.js"></script>
+<script type="module">
     // =====================================================================
     // СПРАВОЧНИК — логика страницы
     // =====================================================================
@@ -5756,16 +5765,19 @@
       const descPromises = new Map();
 
       async function fetchFullConfig() {
-        const res = await fetch(CONFIG_URL, { cache: 'no-cache' });
+        const [res,edition] = await Promise.all([
+          fetch(CONFIG_URL, { cache: 'no-cache' }),
+          fetch(PAGE_ROOT+'data/topics/teaching.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),
+        ]);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (!Array.isArray(data)) throw new Error('config.json должен содержать массив тем');
-        return data;
+        return window.MFReferenceData.merge(data,edition);
       }
 
       async function loadConfig() {
         try {
-          const res = await fetch('/api/topics');
+          const res = await fetch('/api/seo/?kind=topics');
           if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data) && data.length) { descriptionsPartial = true; return data; }
@@ -5790,7 +5802,7 @@
       function ensureDescription(topic) {
         if (!needsDescription(topic)) return Promise.resolve();
         if (!descPromises.has(topic.id)) {
-          descPromises.set(topic.id, fetch('/api/topics?id=' + encodeURIComponent(topic.id))
+          descPromises.set(topic.id, fetch('/api/seo/?kind=topics&id=' + encodeURIComponent(topic.id))
             .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
             .then(d => { if (topic.description === undefined) topic.description = d.description || ''; })
             .catch(() => ensureAllDescriptions())
@@ -7248,7 +7260,6 @@
         if (!compilerModulePromise) compilerModulePromise = import(GMS_EMBED_URL).catch(e => { compilerModulePromise = null; throw e; });
         return compilerModulePromise;
       }
-      function loadCompiler() { return loadEmbed().then(m => m.loadCompiler()); }
 
       // Сообщает интерактивному примеру, какой "шаг" (GMS-кластер с полем step) сейчас
       // ===================================================================
@@ -7292,7 +7303,7 @@
         const path = window.prompt('Путь к новому файлу примера в репозитории:', suggested);
         if (!path) return;
         try {
-          const r = await fetch('/api/example', {
+          const r = await fetch('/api/repo/?op=example', {
             method: 'POST',
             headers: Object.assign({ 'Content-Type': 'application/json' }, await window.Auth.authHeader()),
             body: JSON.stringify({ path, content: EXAMPLE_TEMPLATE }),
@@ -7318,7 +7329,7 @@
         const path = topic.example;
         if (!window.confirm('Удалить файл примера «' + path + '» из репозитория без возможности восстановления?')) return;
         try {
-          const r = await fetch('/api/example?path=' + encodeURIComponent(path), { method: 'DELETE', headers: await window.Auth.authHeader() });
+          const r = await fetch('/api/repo/?op=example&path=' + encodeURIComponent(path), { method: 'DELETE', headers: await window.Auth.authHeader() });
           const data = await r.json().catch(() => null);
           if (!r.ok || !data || !data.ok) throw new Error((data && data.error) || ('HTTP ' + r.status));
         } catch (e) {
@@ -7340,14 +7351,44 @@
       // полем step в кластерах GMS-сцены.
       function sendStepToFrame(frame, step) {
         try { frame.contentWindow.postMessage({ type: 'geocompiler-set-step', step: step }, '*'); } catch (e) {}
-        fitExampleFrame(frame);
+        // gms-embed watches the scene with ResizeObserver after step changes.
       }
 
       // Высоту рамки под содержимое сцены (сцена + текст описания), тему сайта и
       // отписку при смене темы справочника берёт на себя gms-embed.attachFrame.
       let detachExampleFrame = null;
+      let cancelExample = null;
+
+      function sceneDocument(html) {
+        // Use the bundled KaTeX rather than blocking every diagram on a third-party
+        // CSS and script request. The generated source still has its own offline path.
+        html = html.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/katex@0\.16\.9\/dist\/(katex\.min\.(?:css|js))/g,
+          (_, asset) => PAGE_ROOT + 'assets/lib/katex/' + asset);
+        html = html.replace('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+          PAGE_ROOT + 'assets/lib/three-r128/three.min.js');
+        const watch = '<script>(' + function () {
+          window.__mfReferenceExample = { error: '' };
+          function report(error) {
+            const message = String(error && (error.message || error) || 'Неизвестная ошибка сцены').slice(0, 350);
+            if (window.__mfReferenceExample.error) return;
+            window.__mfReferenceExample.error = message;
+            parent.postMessage({ type: 'mf-reference-scene-error', message }, '*');
+          }
+          window.addEventListener('error', e => { if (e.message) report(e.error || e.message); });
+          window.addEventListener('unhandledrejection', e => report(e.reason));
+          const error = console.error;
+          console.error = function (prefix, detail) {
+            if (typeof prefix === 'string' && prefix.startsWith('Ошибка в цикле Update')) report(detail || prefix);
+            return error.apply(console, arguments);
+          };
+        }.toString() + ')();<' + '/script>';
+        return html.replace(/<head>/i, match => match + watch);
+      }
 
       async function renderExample(topic) {
+        if (cancelExample) { cancelExample(); cancelExample = null; }
+        if (detachExampleFrame) { detachExampleFrame(); detachExampleFrame = null; }
+        els.example.replaceChildren();
         if (topic.type === 'folder') {
           els.example.hidden = true;
           return;
@@ -7382,7 +7423,7 @@
                     sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-popups"></iframe>
             <div class="spr-example-status" id="sprExampleStatus">
               <div class="loader-ring"></div>
-              <span>Компиляция примера…</span>
+              <span role="status">Загрузка интерактивного примера…</span>
             </div>
             ${isAdmin ? `
               <div class="spr-example-toolbar">
@@ -7399,39 +7440,112 @@
           document.getElementById('sprDeleteExampleBtn').addEventListener('click', () => deleteExampleForTopic(topic));
         }
 
+        const ctl = new AbortController();
+        let failed = false;
+        const active = () => !failed && !ctl.signal.aborted && frame.isConnected;
+        const timer = setTimeout(() => fail('Не удалось запустить пример за отведённое время.',
+          'Проверьте подключение и попробуйте снова.'), 20000);
+        const onMessage = e => {
+          if (e.source === frame.contentWindow && e.data && e.data.type === 'mf-reference-scene-error') {
+            fail('Ошибка в интерактивном примере.', e.data.message);
+          }
+        };
+        window.addEventListener('message', onMessage);
+        cancelExample = () => {
+          clearTimeout(timer);
+          ctl.abort();
+          window.removeEventListener('message', onMessage);
+        };
+
+        function fail(title, detail) {
+          if (!active()) return;
+          failed = true;
+          cancelExample();
+          if (detachExampleFrame) { detachExampleFrame(); detachExampleFrame = null; }
+          frame.hidden = true;
+          frame.removeAttribute('srcdoc');
+          status.hidden = false;
+          status.classList.add('error');
+          status.replaceChildren();
+          const label = document.createElement('span');
+          label.setAttribute('role', 'alert');
+          label.textContent = title;
+          status.appendChild(label);
+          if (detail) {
+            const explanation = document.createElement('small');
+            explanation.textContent = String(detail).slice(0, 450);
+            status.appendChild(explanation);
+          }
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'spr-example-tool-btn spr-example-create-btn';
+          retry.textContent = 'Повторить';
+          retry.addEventListener('click', () => renderExample(topic), { once: true });
+          status.appendChild(retry);
+        }
+
         try {
-          const [source, mod, embed] = await Promise.all([
-            fetch(PAGE_ROOT + topic.example, { cache: 'no-cache' }).then(r => {
-              if (!r.ok) throw new Error('Не удалось загрузить файл (' + r.status + ')');
+          const [source, embed] = await Promise.all([
+            fetch(PAGE_ROOT + topic.example, { cache: 'no-cache', signal: ctl.signal }).then(r => {
+              if (!r.ok) throw new Error('Не удалось загрузить файл (HTTP ' + r.status + ')');
               return r.text();
             }),
-            loadCompiler(),
             loadEmbed(),
           ]);
-          if (!document.body.contains(frame)) return;
+          if (!active()) return;
+          const mod = await embed.loadCompiler();
+          if (!active()) return;
           const en = isEn();
-          const result = mod.compile(en ? await window.MF_i18n.translateGms(source) : source);
-          if (!document.body.contains(frame)) return;
+          let scene = source;
+          if (en && window.MF_i18n && typeof window.MF_i18n.translateGms === 'function') {
+            // The original diagram still works when the optional translation fails.
+            try { scene = await window.MF_i18n.translateGms(source); } catch (e) {}
+          }
+          if (!active()) return;
+          let result = mod.compile(scene);
+          if (!result.success && scene !== source) result = mod.compile(source);
           if (!result.success) {
-            status.innerHTML = 'Ошибка компиляции:<br>' + result.errors.join('<br>');
-            status.classList.add('error');
+            fail('Ошибка компиляции примера.', (result.errors || []).slice(0, 2).join(' '));
             return;
           }
-          if (detachExampleFrame) detachExampleFrame();
           const wrap = frame.closest('.spr-example-frame-wrap');
           detachExampleFrame = embed.attachFrame(frame, {
             fit: wrap,
             onLoad: () => {
+              if (!active()) return;
+              const child = frame.contentWindow;
+              const doc = frame.contentDocument;
+              const diagnostics = child && child.__mfReferenceExample;
+              // The iframe may first emit load for its initial empty document.
+              if (!diagnostics) return;
+              if (diagnostics.error) {
+                fail('Ошибка в интерактивном примере.', diagnostics.error);
+                return;
+              }
+              const combined = !!doc.getElementById('canvas3D');
+              const usesThree = combined || Array.from(doc.scripts).some(s => s.src.includes('three.min.js'));
+              if ((usesThree && !child.__gc3D_canvas) || ((!usesThree || combined) && !child.__gc2D_canvas)) {
+                const detail = usesThree && !child.__gc3D_canvas ? (!child.THREE
+                  ? 'Не удалось загрузить библиотеку для 3D. Проверьте сеть или блокировку внешних ресурсов.'
+                  : 'Движок не запустил 3D-сцену. Проверьте поддержку WebGL и аппаратного ускорения.')
+                  : 'Движок не инициализировал холст.';
+                fail('Интерактивный пример не запустился.', detail);
+                return;
+              }
+              clearTimeout(timer);
               status.hidden = true;
               frame.classList.add('loaded');
               if (wrap) wrap.classList.add('spr-sized');
               if (topic.type === 'proof') sendStepToFrame(frame, currentProofStepIndex + 1);
             },
           });
-          frame.srcdoc = en ? window.MF_i18n.injectIntoHtml(result.html) : result.html;
+          let html = result.html;
+          if (en && window.MF_i18n && typeof window.MF_i18n.injectIntoHtml === 'function') {
+            html = window.MF_i18n.injectIntoHtml(html);
+          }
+          frame.srcdoc = sceneDocument(html);
         } catch (e) {
-          status.innerHTML = 'Не удалось загрузить пример: ' + e.message;
-          status.classList.add('error');
+          fail('Не удалось загрузить интерактивный пример.', e && e.message);
         }
       }
 
@@ -7456,9 +7570,57 @@
       //   }
       // Если topic.task отсутствует (как у большинства тем типа "пример" на сегодня),
       // панель просто скрывается — это не ломает темы без задания.
+      function renderTaskExperiment(panel,kind) {
+        if (!['bars','sector','tree'].includes(kind)) return;
+        const box=document.createElement('div');
+        box.className='spr-task-experiment';
+        const control=document.createElement('label');
+        const label=document.createElement('span');
+        const input=document.createElement(kind==='tree'?'select':'input');
+        const output=document.createElement('output');
+        output.setAttribute('aria-live','polite');
+        const chart=document.createElement('div');
+        chart.setAttribute('aria-hidden','true');
+        if(kind==='tree'){
+          label.textContent='Как достаём второй шар?';
+          [['no','Без возвращения'],['yes','С возвращением']].forEach(([value,text])=>{
+            const opt=document.createElement('option');opt.value=value;opt.textContent=text;input.appendChild(opt);
+          });
+        } else {
+          label.textContent=kind==='sector'?'Доля сектора, %':'Участников в группе Б';
+          input.type='range';input.min='0';input.max=kind==='sector'?'100':'12';input.value=kind==='sector'?'25':'10';
+        }
+        function redraw(){
+          if(kind==='tree'){
+            output.textContent=input.value==='yes'?'Два красных: 2/3 × 2/3 = 4/9.':'Два красных: 2/3 × 1/2 = 1/3.';
+            return;
+          }
+          const n=Number(input.value);
+          if(kind==='sector'){
+            chart.className='spr-task-sector';
+            chart.style.background='conic-gradient(#2563eb 0 '+n+'%, #cbd5e1 '+n+'% 100%)';
+            output.textContent=n+'% круга = '+(n*3.6).toLocaleString('ru-RU',{maximumFractionDigits:1})+'°';
+          } else {
+            chart.className='spr-task-bars';
+            chart.replaceChildren();
+            [['А',6],['Б',n],['В',8]].forEach(([name,value])=>{
+              const row=document.createElement('div');
+              const bar=document.createElement('div');
+              bar.style.inlineSize=(100*value/12)+'%';
+              row.textContent=name+' ';
+              row.append(bar,document.createTextNode(String(value)));
+              chart.appendChild(row);
+            });
+            output.textContent='Группа А: 6, группа Б: '+n+', группа В: 8. Разность Б − А: '+(n-6)+'.';
+          }
+        }
+        control.append(label,input);box.append(control,output,chart);panel.appendChild(box);
+        input.addEventListener('input',redraw);input.addEventListener('change',redraw);redraw();
+      }
+
       function renderTask(topic) {
         const task = topic.task;
-        if (topic.type !== 'example' || !task || (task.type !== 'choice' && task.type !== 'input')) {
+        if (topic.type === 'folder' || !task || (task.type !== 'choice' && task.type !== 'input')) {
           els.task.hidden = true;
           els.task.innerHTML = '';
           return;
@@ -7471,7 +7633,7 @@
 
         const heading = document.createElement('div');
         heading.className = 'spr-task-heading';
-        heading.textContent = 'Практическое задание';
+        heading.textContent = task.title || 'Практическое задание';
         wrap.appendChild(heading);
 
         if (task.question) {
@@ -7481,6 +7643,7 @@
           wrap.appendChild(q);
         }
 
+        renderTaskExperiment(wrap,task.experiment?.kind || task.experiment);
         const form = document.createElement('div');
         form.className = 'spr-task-form';
 
@@ -7513,6 +7676,7 @@
           input.type = 'text';
           input.className = 'spr-task-input';
           input.placeholder = 'Ваш ответ…';
+          input.setAttribute('aria-label','Ваш ответ');
           form.appendChild(input);
           getSelection = () => input;
         }
@@ -7525,12 +7689,17 @@
 
         const feedback = document.createElement('div');
         feedback.className = 'spr-task-feedback';
+        feedback.setAttribute('role','status');
+        feedback.setAttribute('aria-live','polite');
 
         wrap.appendChild(form);
         wrap.appendChild(feedback);
         els.task.appendChild(wrap);
         renderMathInContainer(wrap);
 
+        if (task.type === 'input') getSelection().addEventListener('keydown',e=>{
+          if(e.key==='Enter'){e.preventDefault();checkBtn.click();}
+        });
         checkBtn.addEventListener('click', () => {
           feedback.className = 'spr-task-feedback';
           if (task.type === 'choice') {
@@ -7556,16 +7725,7 @@
               feedback.classList.add('spr-task-feedback-warn');
               return;
             }
-            let isCorrect;
-            const expected = task.answer;
-            const userNum = parseFloat(userVal.replace(',', '.'));
-            const expectedNum = (typeof expected === 'number') ? expected : parseFloat(String(expected).replace(',', '.'));
-            if (!isNaN(userNum) && !isNaN(expectedNum)) {
-              const tol = (typeof task.tolerance === 'number') ? task.tolerance : 0;
-              isCorrect = Math.abs(userNum - expectedNum) <= tol;
-            } else {
-              isCorrect = userVal.toLowerCase() === String(expected || '').trim().toLowerCase();
-            }
+            const isCorrect = window.MFReferenceData.matches(task.answer,userVal,task.tolerance);
             feedback.textContent = isCorrect ? 'Верно!' : 'Неверно, попробуйте ещё раз.';
             feedback.classList.add(isCorrect ? 'spr-task-feedback-ok' : 'spr-task-feedback-bad');
           }

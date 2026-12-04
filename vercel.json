@@ -87,6 +87,10 @@
       "destination": "/api/seo?kind=topics"
     },
     {
+      "source": "/api/topics/",
+      "destination": "/api/seo/?kind=topics"
+    },
+    {
       "source": "/api/example",
       "destination": "/api/repo?op=example"
     },
@@ -268,11 +272,11 @@
   "functions": {
     "api/review-notes.js": {
       "maxDuration": 60,
-      "includeFiles": "data/topics/config.json"
+      "includeFiles": "data/topics/*.json"
     },
     "api/chat.js": {
       "maxDuration": 60,
-      "includeFiles": "data/topics/config.json"
+      "includeFiles": "data/topics/*.json"
     },
     "api/simplify.js": {
       "maxDuration": 60
@@ -285,7 +289,7 @@
     },
     "api/seo.js": {
       "maxDuration": 60,
-      "includeFiles": "data/topics/config.json"
+      "includeFiles": "data/topics/*.json"
     },
     "api/relay.js": {
       "maxDuration": 60

@@ -4,6 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { merge } = require('../assets/js/mf-reference-data.js');
 
 const CONFIG_PATH = path.join(__dirname, '..', 'data', 'topics', 'config.json');
 const SITE = String(process.env.SITE_URL || 'https://math-frame.vercel.app').replace(/\/$/, '');
@@ -12,7 +13,9 @@ let cache = null;
 
 function load() {
   if (cache) return cache;
-  const list = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+  const base = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+  const edition = JSON.parse(fs.readFileSync(path.join(path.dirname(CONFIG_PATH), 'teaching.json'), 'utf8'));
+  const list = merge(base, edition);
   const byId = new Map();
   const children = new Map();
   for (const t of list) byId.set(t.id, t);

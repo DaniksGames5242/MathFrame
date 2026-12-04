@@ -8,11 +8,9 @@
 // их описания. Индекс строится теми же функциями, что и на странице (stems,
 // buildIndex, retrieve, htmlToText), — результаты одинаковы там и тут.
 
-const fs = require('fs');
-const path = require('path');
 const agent = require('../assets/js/ai-agent.js');
+const { load: loadTopics } = require('./_topics');
 
-const CONFIG_PATH = path.join(__dirname, '..', 'data', 'topics', 'config.json');
 const TEXT_LIMIT = 1800;
 
 let cache = null;        // { index, byId, children }
@@ -20,13 +18,17 @@ let loading = null;
 
 async function readConfig(origin) {
   try {
-    return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+    return loadTopics().list;
   } catch (e) {
     // Файл не попал в сборку функции — берём с сайта (он лежит в статике).
     if (!origin) throw e;
-    const r = await fetch(origin.replace(/\/$/, '') + '/data/topics/config.json');
-    if (!r.ok) throw new Error('config.json: HTTP ' + r.status);
-    return r.json();
+    const root=origin.replace(/\/$/,'');
+    const [r,edition]=await Promise.all([
+      fetch(root+'/data/topics/config.json'),
+      fetch(root+'/data/topics/teaching.json').then(res=>res.ok?res.json():null).catch(()=>null)
+    ]);
+    if(!r.ok)throw new Error('config.json: HTTP '+r.status);
+    return require('../assets/js/mf-reference-data.js').merge(await r.json(),edition);
   }
 }
 
