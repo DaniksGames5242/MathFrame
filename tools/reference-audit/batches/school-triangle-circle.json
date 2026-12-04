@@ -1,0 +1,256 @@
+{
+  "gms": {
+    "median": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            0,
+            4
+          ],
+          "to": [
+            2,
+            3
+          ]
+        }
+      ],
+      "expect": "AG / AMₐ = 0[.,]667.*S\\(ABMₐ\\) = ([\\d.,]+), S\\(ACMₐ\\) = \\1",
+      "evidence": "drag C to change area; both subregions remain equal and vertex-to-center ratio stays 2/3"
+    },
+    "tsentroid": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            -5,
+            -3
+          ],
+          "to": [
+            -2,
+            -3
+          ]
+        }
+      ],
+      "expect": "xG = .*0[.,]9\\d|xG = .*1[.,]0\\d",
+      "evidence": "move A three units horizontally; centroid moves about one unit"
+    },
+    "bisector": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            0,
+            4
+          ],
+          "to": [
+            3,
+            3
+          ]
+        }
+      ],
+      "expect": "BD / DC = ([\\d.,]+), AB / AC = \\1",
+      "evidence": "drag C off-center; the two computed ratios still agree"
+    },
+    "intsentr": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            0,
+            4
+          ],
+          "to": [
+            3,
+            3
+          ]
+        }
+      ],
+      "expect": "r = ([\\d.,]+).*S/p = [\\d.,]+ / [\\d.,]+ = \\1",
+      "evidence": "drag C and verify inradius equals area divided by semiperimeter"
+    },
+    "height": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            0,
+            4
+          ],
+          "to": [
+            6,
+            3
+          ]
+        }
+      ],
+      "expect": "CH ⟂ AB, CH = 6[.,]0[0-5]",
+      "evidence": "move C past B, roughly six units above base; altitude remains perpendicular to line AB"
+    },
+    "ortotsentr": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            0,
+            4
+          ],
+          "to": [
+            6,
+            3
+          ]
+        }
+      ],
+      "expect": "лежит вне треугольника.*тупоугольный",
+      "evidence": "drag C past B; the now-obtuse triangle has its orthocenter outside"
+    },
+    "seredinnyy-perpendikulyar": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            -6,
+            -2
+          ],
+          "to": [
+            -4,
+            -3
+          ]
+        }
+      ],
+      "expect": "PA = ([\\d.,]+), PB = \\1",
+      "evidence": "drag A to change the perpendicular bisector; P remains equally distant from A and B"
+    },
+    "tsentr-opisannoy-okruzhnosti": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            0,
+            4
+          ],
+          "to": [
+            6,
+            3
+          ]
+        }
+      ],
+      "expect": "OA = OB = OC.*вне треугольника.*тупоугольный",
+      "evidence": "move C so triangle is obtuse; circumcenter moves outside and remains equidistant"
+    },
+    "svyaz-s-ploschadyu-i-poluperimetrom": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            12
+          ],
+          "from": [
+            1,
+            5
+          ],
+          "to": [
+            2,
+            3
+          ]
+        }
+      ],
+      "expect": "S = p · r = [\\d.,]+ · [\\d.,]+ = ([\\d.,]+) \\(совпадает с площадью, вычисленной напрямую: \\1",
+      "evidence": "drag C to change area, then verify computed area equals p times r"
+    },
+    "vpisannyy-angle-opirayuschiysya-na-diametr": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            14,
+            10
+          ],
+          "from": [
+            1.08,
+            3.33
+          ],
+          "to": [
+            0,
+            -3.5
+          ]
+        }
+      ],
+      "expect": "равен 90[.,]0°.*Длины катетов",
+      "evidence": "drag P to the other semicircle; the inscribed angle is still 90 degrees"
+    },
+    "horda": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            12,
+            10
+          ],
+          "from": [
+            -3.8,
+            -1.24
+          ],
+          "to": [
+            -3.236,
+            -2.351
+          ]
+        }
+      ],
+      "expect": "Длина AB = 8[.,]00, расстояние.*0[.,]0[0-5]",
+      "evidence": "move endpoint B across from A, obtaining a chord near diameter 8 and distance near zero"
+    },
+    "theorem-o-peresekayuschihsya-hordah": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            12,
+            10
+          ],
+          "from": [
+            3.968,
+            0.501
+          ],
+          "to": [
+            3.62,
+            1.7
+          ]
+        }
+      ],
+      "expect": "AM · MB = [\\d.,]+ × [\\d.,]+ = ([\\d.,]+), CM · MD = [\\d.,]+ × [\\d.,]+ = \\1",
+      "evidence": "drag A along the circle while chords still cross; segment products remain equal"
+    }
+  }
+}

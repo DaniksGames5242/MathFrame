@@ -15,6 +15,6 @@ Update {
   if (n1 > d1) { n1 = d1; } if (n2 > d2) { n2 = d2; }
   float v1 = n1 / d1; float v2 = n2 / d2; float d = v1 - v2;
   g = newGraph(); bar("a", -3, v1, "#3b82f6"); bar("b", 0, v2, "#f59e0b"); bar("c", 3, d, "#22c55e");
-  info = format(n1, 0) + "/" + format(d1, 0) + " − " + format(n2, 0) + "/" + format(d2, 0) + " = " + format(d, 2) + ". Знаменатель 12: " + format(n1 * 3, 0) + "/12 − " + format(n2 * 2, 0) + "/12 = **" + format(n1 * 3 - n2 * 2, 0) + "/12**.";
+  info = format(n1, 0) + "/" + format(d1, 0) + " − " + format(n2, 0) + "/" + format(d2, 0) + (abs(d - round(d * 100) / 100) < 0.0000001 ? " = " : " ≈ ") + format(d, 2) + ". Знаменатель 12: " + format(n1 * 3, 0) + "/12 − " + format(n2 * 2, 0) + "/12 = **" + format(n1 * 3 - n2 * 2, 0) + "/12**.";
 }
 ]

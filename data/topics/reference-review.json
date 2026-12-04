@@ -629,6 +629,156 @@
         "sha256": "eac8df7616fe2d983a02e73bcb94a8100625260b591bb3c2da5a2d8d0387e2ed",
         "evidence": "Chromium desktop and mobile: with marginals 0.25 and 0.4, independent intersection is 0.1"
       }
+    },
+    "ponyatie-fractions-chislitel-i-znamenatel": {
+      "gms": {
+        "sha256": "bc4347564ae0aa1ab7258415a2b156b3e5997bae89951a39306410948abc0623",
+        "evidence": "Chromium desktop and mobile: set denominator to 8 and verify 3 of 8 parts"
+      }
+    },
+    "pravilnaya-fraction": {
+      "gms": {
+        "sha256": "3d5ac48b20e1886024471911b250a80232c3f2b61562d2579a71e3028fca1e29",
+        "evidence": "Chromium desktop and mobile: set numerator to 4, reduce denominator to 3; numerator clamps to 2 so fraction stays proper"
+      }
+    },
+    "nepravilnaya-fraction": {
+      "gms": {
+        "sha256": "8963c945e79956d32ff8caa650d62af06a65efd9d8e2d3335da52cc08b0d67b0",
+        "evidence": "Chromium desktop and mobile: set numerator equal to denominator, only one whole is shaded"
+      }
+    },
+    "perevod-smeshannogo-numbers-v-nepravilnuyu-fraction-i-obratn": {
+      "gms": {
+        "sha256": "e0ffd690d5fe1af9a359e49b2cafa14a50258c1bc4098896a78108671d8a9cd7",
+        "evidence": "Chromium desktop and mobile: set two wholes and 3 fifths; numerator 13 and remainder 3"
+      }
+    },
+    "osnovnoe-property-fractions": {
+      "gms": {
+        "sha256": "7b8c6bddaa5b9a71cd4e8f6741b059d8459f7fc51acd438fc7fd0e17f2d37b21",
+        "evidence": "Chromium desktop and mobile: scale 1/3 by 3; 3/9 is exact, displayed 0.333 is approximate"
+      }
+    },
+    "sokraschenie-drobey": {
+      "gms": {
+        "sha256": "ff49521e2bdd32d03dad6a28345e5d1060d501e99f9b19fd976706f1e163dbe0",
+        "evidence": "Chromium desktop and mobile: reduce 9/12 with gcd 3 to 3/4"
+      }
+    },
+    "privedenie-drobey-k-obschemu-znamenatelyu": {
+      "gms": {
+        "sha256": "9a1205154d6a1b5e07e5a57a984d25bd0aabc27d9d78e434d3fcae34a9b4ec38",
+        "evidence": "Chromium desktop and mobile: convert 5/6 and 3/8 to denominator 24"
+      }
+    },
+    "sravnenie-drobey": {
+      "gms": {
+        "sha256": "80a9b1ce130b4c0c0d0cecfa61c2c413a1e74f3e7303d1c0323f26b12df907a7",
+        "evidence": "Chromium desktop and mobile: increase numerator of 2/5 to 3, reversing the comparison"
+      }
+    },
+    "vychitanie-obyknovennyh-drobey": {
+      "gms": {
+        "sha256": "cce17ec6a4db4c12c42b0794f2a48a5d34a51e0a84cfe8731e0007c8d0960491",
+        "evidence": "Chromium desktop and mobile: 3/4 − 2/6 = 5/12 exactly, approximately 0.42"
+      }
+    },
+    "umnozhenie-obyknovennyh-drobey": {
+      "gms": {
+        "sha256": "9ebb4b68335c7bcef505b8ad89b4b490777f6b504e9c561a04be41943a1706c3",
+        "evidence": "Chromium desktop and mobile: multiply 2/4 by 3/5 and verify 6/20"
+      }
+    },
+    "delenie-obyknovennyh-drobey": {
+      "gms": {
+        "sha256": "c9c35f970f521ca6f70dd538fcb7f1514d88b0c04dc283d5501a0cacacc5f09e",
+        "evidence": "Chromium desktop and mobile: divide 3/4 by 3/5; model multiplies by reciprocal and yields 1.25"
+      }
+    },
+    "nahozhdenie-fractions-ot-numbers": {
+      "gms": {
+        "sha256": "30583eeae3de6b8958c315bb0a0d1c3ceeafa334fa74675290c23aa2fd9b9f60",
+        "evidence": "Chromium desktop and mobile: take 25/100 of 200, giving 50"
+      }
+    },
+    "nahozhdenie-numbers-po-ego-fractions": {
+      "gms": {
+        "sha256": "474ffdc3fda1a3bc111ccb53e923b818f3584cc0b29a6af6b5987763e6a5c7f6",
+        "evidence": "Chromium desktop and mobile: if one half equals 150, the whole is 300"
+      }
+    },
+    "median": {
+      "gms": {
+        "sha256": "9944b7bced7dbb8270ec4960e1dbd56df5f2a08a2d98c565228d411d6a30f5ee",
+        "evidence": "Chromium desktop and mobile: drag C to change area; both subregions remain equal and vertex-to-center ratio stays 2/3"
+      }
+    },
+    "tsentroid": {
+      "gms": {
+        "sha256": "946771f2aea8aa1163974071ee9f9d631cd83a65bfd6b23f40224c4d6c150434",
+        "evidence": "Chromium desktop and mobile: move A three units horizontally; centroid moves about one unit"
+      }
+    },
+    "bisector": {
+      "gms": {
+        "sha256": "079bd0e7c387ba2c46f10ea2dba2dec152436b721a0e7ad43df1b16f80ef7c78",
+        "evidence": "Chromium desktop and mobile: drag C off-center; the two computed ratios still agree"
+      }
+    },
+    "intsentr": {
+      "gms": {
+        "sha256": "b645a90ffc6ac8d6b551d601a46a0c47cde059a4133c9cbe4a24dd199ef7b847",
+        "evidence": "Chromium desktop and mobile: drag C and verify inradius equals area divided by semiperimeter"
+      }
+    },
+    "height": {
+      "gms": {
+        "sha256": "3c0d031a36bf1daef655900eeb246d26c27da4ce84c6234ea7dda63135d5e5dc",
+        "evidence": "Chromium desktop and mobile: move C past B, roughly six units above base; altitude remains perpendicular to line AB"
+      }
+    },
+    "ortotsentr": {
+      "gms": {
+        "sha256": "8c0dfce2d58f93077ff8d6567a780e3a7e10ead13e641bbe9bfe1b100d480686",
+        "evidence": "Chromium desktop and mobile: drag C past B; the now-obtuse triangle has its orthocenter outside"
+      }
+    },
+    "seredinnyy-perpendikulyar": {
+      "gms": {
+        "sha256": "e4e137f2851e5d9c88468afd90941aa217a2490aa96db8d9a4a026270a710c33",
+        "evidence": "Chromium desktop and mobile: drag A to change the perpendicular bisector; P remains equally distant from A and B"
+      }
+    },
+    "tsentr-opisannoy-okruzhnosti": {
+      "gms": {
+        "sha256": "701c8afc65d0e30174060d2611fc4d52fbc335468a709acd631213d070823551",
+        "evidence": "Chromium desktop and mobile: move C so triangle is obtuse; circumcenter moves outside and remains equidistant"
+      }
+    },
+    "svyaz-s-ploschadyu-i-poluperimetrom": {
+      "gms": {
+        "sha256": "2693521f3b796881bc3fd3cd78f02c8551405850faeeb76d9c5ce808d02d05ee",
+        "evidence": "Chromium desktop and mobile: drag C to change area, then verify computed area equals p times r"
+      }
+    },
+    "vpisannyy-angle-opirayuschiysya-na-diametr": {
+      "gms": {
+        "sha256": "7820dea94ca7736ea36514c69f917ab0df068beb4cc1073b12e0be647d5e9bd7",
+        "evidence": "Chromium desktop and mobile: drag P to the other semicircle; the inscribed angle is still 90 degrees"
+      }
+    },
+    "horda": {
+      "gms": {
+        "sha256": "a407dc0bf476c663c5da3eb9f21a21be8cfb4eb5fe8e425e7958b3aa8be12767",
+        "evidence": "Chromium desktop and mobile: move endpoint B across from A, obtaining a chord near diameter 8 and distance near zero"
+      }
+    },
+    "theorem-o-peresekayuschihsya-hordah": {
+      "gms": {
+        "sha256": "31dc4c2bd8aaf7beb53e9c3881b1eb2595de576043ac8fd4000827c4bbf68c15",
+        "evidence": "Chromium desktop and mobile: drag A along the circle while chords still cross; segment products remain equal"
+      }
     }
   }
 }

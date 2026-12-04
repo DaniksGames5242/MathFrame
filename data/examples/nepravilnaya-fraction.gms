@@ -8,6 +8,7 @@ new UI { type = slider; label = "числитель n"; variable = n; min = d; m
 draw Graph { name = "gb"; graph = "g2"; nodeRadius = 0; edgeWidth = 26; edgeCap = butt; labels = false; interactive = false; showWeights = false }
 draw Text { name = "l1"; pos = (0, 3); text = format(n, 0) + "/" + format(d, 0); size = 1.1 }
 Update {
+  n = max(d, min(n, 2 * d));
   float sc = 13 / d; float i = 0; g2 = newGraph();
   repeat (16) {
     if (i < 2 * d) { float row = 0; if (i >= d) { row = 1; }
@@ -16,6 +17,6 @@ Update {
       if (i < n) { addEdge(g2, "p" + format(row, 0) + "_" + format(i, 0), "p" + format(row, 0) + "_" + format(i + 1, 0), 1, "#3b82f6"); } if (i >= n) { addEdge(g2, "p" + format(row, 0) + "_" + format(i, 0), "p" + format(row, 0) + "_" + format(i + 1, 0)); } }
     i = i + 1;
   }
-  info = "Числитель n = " + format(n, 0) + " не меньше знаменателя d = " + format(d, 0) + ", поэтому дробь " + format(n, 0) + "/" + format(d, 0) + " **неправильная**: закрашенная часть покрывает целое (верхний ряд) и ещё часть второго (нижний ряд) — значение дроби не меньше единицы.";
+  info = "Числитель n = " + format(n, 0) + " не меньше знаменателя d = " + format(d, 0) + ", поэтому дробь " + format(n, 0) + "/" + format(d, 0) + " **неправильная**: закрашенная часть покрывает целое (верхний ряд)" + (n == d ? ", нижний ряд пуст — значение равно 1." : " и захватывает часть нижнего ряда — значение больше 1.");
 }
 ]

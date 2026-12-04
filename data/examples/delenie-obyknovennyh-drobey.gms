@@ -14,6 +14,6 @@ float VMAX = 3;
 Update {
   r = (n1 * 5) / (4 * n2);
   g = newGraph(); bar("a", -3, n1 / 4, "#3b82f6"); bar("b", 0, n2 / 5, "#f59e0b"); bar("c", 3, r, "#22c55e");
-  info = format(n1, 0) + "/4 ÷ " + format(n2, 0) + "/5 = " + format(n1, 0) + "/4 × 5/" + format(n2, 0) + " = **" + format(r, 2) + "**.";
+  info = format(n1, 0) + "/4 ÷ " + format(n2, 0) + "/5 = " + format(n1, 0) + "/4 × 5/" + format(n2, 0) + (abs(r - round(r * 100) / 100) < 0.0000001 ? " = " : " ≈ ") + format(r, 2) + ".";
 }
 ]

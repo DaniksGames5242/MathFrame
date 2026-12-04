@@ -9,6 +9,7 @@ new UI { type = slider; label = "n"; variable = n; min = 0; max = d - 1; step = 
 draw Graph { name = "gb"; graph = "g2"; nodeRadius = 0; edgeWidth = 22; edgeCap = butt; labels = false; interactive = false; showWeights = false }
 draw Text { name = "l1"; pos = (0, 3.3); text = format(w, 0) + " целых " + format(n, 0) + "/" + format(d, 0) + " = " + format(w * d + n, 0) + "/" + format(d, 0); size = 1 }
 Update {
+  n = min(n, d - 1);
   float sc = 14 / ((w + 1) * d); float i = 0; float row = 0; g2 = newGraph();
   repeat (4) {
     if (row < w + 1) { i = 0;

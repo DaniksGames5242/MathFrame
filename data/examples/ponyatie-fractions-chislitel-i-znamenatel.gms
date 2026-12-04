@@ -8,6 +8,7 @@ new UI { type = slider; label = "числитель n"; variable = n; min = 0; m
 draw Graph { name = "gb"; graph = "g2"; nodeRadius = 0; edgeWidth = 40; edgeCap = butt; labels = false; interactive = false; showWeights = false }
 draw Text { name = "l1"; pos = (0, 3); text = "n/d = " + format(n, 0) + "/" + format(d, 0); size = 1.1 }
 Update {
+  n = min(n, d);
   float sc = 13 / d; float i = 0; g2 = newGraph();
   repeat (12) {
     if (i < d) { string c = ""; if (i < n) { c = "#3b82f6"; }
