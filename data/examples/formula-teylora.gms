@@ -1,22 +1,31 @@
 [
 description = "{info}"
-field width = 12; field height = 8;
-camera type = fixed;
-float a = 1; float n = 2; string info = "";
+field width = 17; field height = 20;
+camera type = fixed; drag smoothing = 0;
+float a = 1; float n = 1; float h = 1;
+string info = "";
 func f(x) = exp(x);
-func p(x) = approx(x, a, n);
-draw Function { name = "gf"; f = "f"; xmin = -6; xmax = 6; grid = true; thickness = 2 }
-draw Function { name = "gp"; f = "p"; xmin = -6; xmax = 6; color = #f59e0b; thickness = 3 }
-new UI { type = slider; label = "точка разложения a"; variable = a; min = -3; max = 3; step = 0.5; default = 1 }
-new UI { type = slider; label = "число членов n"; variable = n; min = 1; max = 6; step = 1; default = 2 }
-Function approx(x, c, m) {
-  float s = 0; float term = 1; float k = 0;
-  repeat (m) { s = s + term; k = k + 1; term = term * (x - c) / k; }
-  return exp(c) * s;
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; segments = 240; grid = true; color = #3b82f6; thickness = 3 }
+Function p(x) {
+  float term = 1; float sum = 1;
+  repeat(n) { term = term*(x-a)/(i+1); sum = sum + term; }
+  return exp(a)*sum;
 }
+ draw Function { name = "g1"; f = "p"; xmin = -12; xmax = 12; segments = 240; grid = false; color = #f59e0b; thickness = 3 }
+new Point { name = "P"; pos = (2, 7.389); dynamic = false; collision = false; color = #f59e0b }
+new Point { name = "Q"; pos = (2, 5.437); dynamic = false; collision = false; color = #22c55e }
+new UI { type = slider; label = "центр a"; variable = a; min = -1; max = 1; step = 1; default = 1 }
+new UI { type = slider; label = "степень n"; variable = n; min = 0; max = 4; step = 1; default = 1 }
+new UI { type = slider; label = "шаг h = x−a"; variable = h; min = -1; max = 1; step = 0.5; default = 1 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  float deg = n - 1;
-  float err = abs(f(a + 2) - p(a + 2));
-  info = "**Формула Тейлора** для f(x) = eˣ в окрестности точки x = a = " + format(a, 1) + ": Pₙ(x) = f(a) + f′(a)(x − a) + f″(a)(x − a)²/2! + … (n = " + format(n, 0) + " членов, степень " + format(deg, 0) + "), оранжевый график — Pₙ(x).\n\nВ точке x = a + 2 отклонение |f(x) − Pₙ(x)| ≈ " + format(err, 3) + " — с ростом n многочлен точнее совпадает с f около a.";
+
+float x = a+h; P.pos.x = x; P.pos.y = f(x); Q.pos.x = x; Q.pos.y = p(x);
+float E = abs(f(x)-p(x)); float M = exp(max(x,a)); float fact = 1;
+repeat(n+1) { fact = fact*(i+1); }
+float bound = M*pow(abs(h),n+1)/fact;
+info = "Для eˣ центр a = " + num(a,0) + ", степень n = " + num(n,0) + ", шаг h = " + num(h,1) + ". Ошибка |eˣ − Pₙ(x)| ≈ " + num(E,4) + ", граница Лагранжа ≈ " + num(bound,4) + ".";
+
 }
 ]

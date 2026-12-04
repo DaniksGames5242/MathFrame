@@ -1,0 +1,154 @@
+{
+  "gms": {
+    "nepreryvnost-function": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        }
+      ],
+      "expect": "a = 0[.,]0.*непрерывна.*пределы слева и справа равны f\\(0\\)",
+      "evidence": "setting the jump parameter to zero makes both one-sided limits and the actual value coincide"
+    },
+    "nepreryvnost-v-tochke": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 1
+        }
+      ],
+      "expect": "x₀ = 0 и d = 0[.,]00.*левый и правый пределы совпадают.*непрерывна",
+      "evidence": "at x0=0 the jump breaks continuity; setting d=0 restores it",
+      "checkpoints": [
+        "x₀ = 0.*левый предел равен 0.*правый равен 1[.,]50.*разрывна",
+        null
+      ]
+    },
+    "nepreryvnost-na-promezhutke": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        }
+      ],
+      "expect": "отрезке \\[0[.,]0; 2[.,]0\\].*непрерывна.*правый предел.*совпадает",
+      "evidence": "zero fails as a right endpoint but is continuous as the left endpoint of [0,2]",
+      "checkpoints": [
+        "не непрерывна.*точку разрыва x = 0",
+        null,
+        null
+      ]
+    },
+    "ustranimyy-razryv": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.95,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 1,
+          "index": 0
+        }
+      ],
+      "expect": "c = 1.*значение.*совпадает с пределом.*устранён",
+      "evidence": "c=0.95 remains unequal to the limit 1; c exactly 1 removes the discontinuity",
+      "checkpoints": [
+        "c = 0[.,]95.*разрывна",
+        null
+      ]
+    },
+    "razryv-pervogo-roda": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.5,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        }
+      ],
+      "expect": "k = 0.*оба предела совпадают.*скачка нет",
+      "evidence": "k=0.5 gives a full jump of one; at k=0 the jump disappears",
+      "checkpoints": [
+        "полный скачок равен 1[.,]00",
+        null
+      ]
+    },
+    "razryv-vtorogo-roda": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": -2,
+          "index": 0
+        }
+      ],
+      "expect": "1/\\(x \\+ 2[.,]0\\).*x = [−-]2[.,]0.*слева [−-]∞, справа \\+∞",
+      "evidence": "moving the excluded point to −2 changes denominator to x+2 and preserves opposite infinite one-sided behavior"
+    },
+    "theorem-boltsano-koshi-o-promezhutochnom-znachenii": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.5,
+          "index": 0
+        }
+      ],
+      "expect": "c = 0[.,]50.*x₀ = 1[.,]00",
+      "evidence": "for c=0.5 the cubic hits the intermediate value at x=1"
+    },
+    "theorem-veyershtrassa-ob-ogranichennosti-nepreryvnoy-functio": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 0
+        }
+      ],
+      "expect": "Наибольшее f\\(2[.,]0\\) = 5.*наименьшее f\\([−-]5[.,]0\\) = 0[.,]10",
+      "evidence": "moved parabola vertex to 2; maximum is 5, minimum at far endpoint −5 is 0.1"
+    },
+    "ravnomernaya-nepreryvnost": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.5,
+          "index": 0
+        }
+      ],
+      "expect": "ε = 0[.,]50.*одно и то же.*δ = ε/10 = 0[.,]050",
+      "evidence": "with ε=0.50, the same δ=0.050 works for every point of the chosen compact interval"
+    }
+  }
+}

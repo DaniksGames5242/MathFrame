@@ -9,12 +9,11 @@ new Point { name = "B"; pos = (0.2, 0); dynamic = false; collision = false; colo
 new UI { type = slider; label = "показатель p"; variable = p; min = 0.2; max = 3; step = 0.1; default = 2 }
 new UI { type = slider; label = "нижний предел ε"; variable = eps; min = 0.01; max = 0.9; step = 0.01; default = 0.2 }
 Update {
-  if (abs(p - 1) < 0.05) { p = 1.06; }
   B.pos.x = eps; B.pos.y = min(f(eps), 4);
-  float I = 0; float M = 300; float dx = (1 - eps) / M;
-  repeat (300) { float x = eps + i * dx; I = I + (1 / pow(x, p)) * dx; }
+  float I = -log(eps); string method = "−ln ε";
+  if (abs(p - 1) > 0.00000001) { I = (1 - pow(eps, 1 - p)) / (1 - p); method = "(1 − ε^(1−p))/(1−p)"; }
   string tr = "площадь неограниченно растёт — интеграл расходится";
-  if (p < 1) { tr = "площадь стремится к конечному пределу 1/(1 − " + format(p, 1) + ") = " + format(1 / (1 - p), 3) + " — интеграл сходится"; }
-  info = "**Несобственный интеграл второго рода**: f(x) = x⁻ᵖ неограничена при x → 0⁺. ∫ x⁻ᵖ dx на [ε; 1] = " + format(I, 3) + " при ε = " + format(eps, 2) + ", p = " + format(p, 1) + ". При ε → 0⁺ для p = " + format(p, 1) + " " + tr + ".";
+  if (p < 0.99999999) { tr = "интеграл сходится к " + format(1 / (1 - p), 3); }
+  info = "**Несобственный интеграл второго рода**: f(x) = x⁻ᵖ неограничена при x → 0⁺. При p = " + format(p, 1) + ", ε = " + format(eps, 2) + " частичный интеграл = " + method + " ≈ " + format(I, 3) + ". При ε → 0⁺ для p = " + format(p, 1) + " " + tr + ".";
 }
 ]

@@ -1,7 +1,7 @@
 [
 description = "{info}"
 field width = 20; field height = 12;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 float h = 1; float x = -1; string info = "";
 func f(x) = 0.25 * (x - h) * (x - h) - 2;
 draw Function { name = "gr"; f = "f"; xmin = -10; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
@@ -20,7 +20,7 @@ Update {
   T1.pos.x = x - 3 / norm; T1.pos.y = y - 3 * k / norm;
   T2.pos.x = x + 3 / norm; T2.pos.y = y + 3 * k / norm;
   string st = "касательная не горизонтальна (наклон f′(x) = " + num(k, 2) + " ≠ 0)";
-  if (abs(k) < 0.05) { st = "касательная горизонтальна (f′(x) = 0) — точка x минимума функции"; }
+  if (abs(k) < 0.000001) { st = "касательная горизонтальна (f′(x) = 0) — точка x минимума функции"; }
   info = "**Теорема Ферма**: если функция f(x) = 0,25(x − h)² − 2 дифференцируема и имеет внутренний экстремум в точке x, то f′(x) = 0.\n\nЗдесь f′(x) = 0,5(x − h). При h = " + format(h, 1) + ", x = " + format(x, 1) + ": " + st + ".";
 }
 ]

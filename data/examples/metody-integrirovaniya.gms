@@ -14,7 +14,7 @@ draw Graph { name = "gT"; graph = "gt"; edgeColor = #22c55e; edgeWidth = 3; node
 draw Graph { name = "gA"; graph = "ga"; nodeColor = #3b82f6; nodeRadius = 6; labels = false; interactive = false; showWeights = false; layer = 10 }
 draw Graph { name = "gB"; graph = "gb"; nodeColor = #f59e0b; nodeRadius = 6; labels = false; interactive = false; showWeights = false; layer = 10 }
 
-new UI { name = "sM"; type = select; label = "метод"; variable = cs; options = ("1", "2", "3", "4", "5"); labels = ("замена переменной", "по частям", "рациональная дробь", "тригонометрия", "не берётся"); default = "1" }
+new UI { name = "sM"; type = select; label = "метод"; variable = cs; options = ("1", "2", "3", "4", "5"); labels = ("замена переменной", "по частям", "рациональная дробь", "тригонометрия", "нет элементарной первообразной"); default = "1" }
 new UI { name = "sP"; type = slider; label = "p"; variable = p; min = 0.5; max = 3; step = 0.1; default = 1 }
 new UI { name = "sC"; type = slider; label = "C"; variable = cc; min = -2; max = 2; step = 0.1; default = 0 }
 new UI { name = "sX"; type = slider; label = "x₀"; variable = x0; min = -3.8; max = 3.8; step = 0.05; default = 1 }
@@ -61,7 +61,7 @@ Update {
   if (cs == "2") { info = info + "**Интегрирование по частям.** ∫ x·sin(" + num(p, 1) + "x) dx. Дифференцируем то, что упрощается: u = x, dv = sin(" + num(p, 1) + "x) dx, v = −cos(" + num(p, 1) + "x)/" + num(p, 1) + ". Тогда ∫ u dv = uv − ∫ v du = −x cos(" + num(p, 1) + "x)/" + num(p, 1) + " + sin(" + num(p, 1) + "x)/" + num(p * p, 2) + " + C."; }
   if (cs == "3") { info = info + "**Рациональная дробь.** ∫ (3x + 1)/(x² + " + num(p * p, 2) + ") dx: знаменатель неприводим, дробь раскладывается на два слагаемых: 3x/(x² + " + num(p * p, 2) + ") даёт логарифм, 1/(x² + " + num(p * p, 2) + ") — арктангенс. Итог: (3/2) ln(x² + " + num(p * p, 2) + ") + (1/" + num(p, 1) + ") arctg(x/" + num(p, 1) + ") + C."; }
   if (cs == "4") { info = info + "**Тригонометрия.** ∫ sin²(" + num(p, 1) + "x) dx: чётная степень, применяем формулу понижения sin² α = (1 − cos 2α)/2. Итог: x/2 − sin(" + num(2 * p, 1) + "x)/" + num(4 * p, 1) + " + C."; }
-  if (cs == "5") { info = info + "**Неберущийся интеграл.** ∫ e^(−" + num(p, 1) + "x²) dx: подынтегральная функция элементарна, а первообразная через элементарные функции не выражается (график G построен через функцию ошибок, а не формулой). Методы не образуют исчерпывающего алгоритма."; }
-  info = info + "\n\n**x₀ = " + num(x0, 2) + ":** f(x₀) = " + num(fx, 4) + ", G(x₀) = " + num(gx, 4) + ", разностное G′(x₀) = " + num(dg, 4) + " — совпадает с f(x₀).";
+  if (cs == "5") { info = info + "**Интеграл без элементарной первообразной.** ∫ e^(−" + num(p, 1) + "x²) dx: подынтегральная функция элементарна, а первообразная через элементарные функции не выражается (график G построен через функцию ошибок, а не формулой). Методы не образуют исчерпывающего алгоритма."; }
+  info = info + "\n\n**x₀ = " + num(x0, 2) + ":** f(x₀) = " + num(fx, 4) + ", G(x₀) = " + num(gx, 4) + ", разностное G′(x₀) = " + num(dg, 4) + " — численная проверка, он приближённо равен f(x₀).";
 }
 ]

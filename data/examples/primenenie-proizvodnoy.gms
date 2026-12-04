@@ -1,7 +1,7 @@
 [
 description = "{info}"
 field width = 20; field height = 12;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 float t = 2; string info = "";
 func s(x) = -x * x + 6 * x;
 func tg(x) = s(t) + (6 - 2 * t) * (x - t);
@@ -12,6 +12,6 @@ Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(
 Update {
   float v = 6 - 2 * t;
   string m = "тело поднимается"; if (v < 0) { m = "тело опускается"; } if (abs(v) < 0.05) { m = "тело в верхней точке, скорость равна нулю"; }
-  info = "**Применение производной**: путь s(t) = −t² + 6t, скорость v(t) = s′(t) = 6 − 2t. При t = " + num(t, 1) + " скорость v = " + num(v, 2) + " — " + m + ". Наклон касательной (оранжевая) к графику пути равен скорости.";
+  info = "**Применение производной**: высота s(t) = −t² + 6t, скорость v(t) = s′(t) = 6 − 2t. При t = " + num(t, 1) + " вертикальная скорость v = " + num(v, 2) + " — " + m + ". Наклон касательной (оранжевая) к графику высоты равен скорости.";
 }
 ]

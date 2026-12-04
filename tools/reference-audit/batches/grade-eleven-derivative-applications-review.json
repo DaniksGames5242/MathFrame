@@ -1,0 +1,291 @@
+{
+  "gms": {
+    "primenenie-proizvodnoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "t = 4[.,]0.*v = −2[.,]00.*тело опускается",
+      "evidence": "В верхней точке v=0; через секунду вертикальная скорость −2, тело опускается.",
+      "checkpoints": [
+        "t = 3[.,]0.*v = 0[.,]00.*в верхней точке",
+        null
+      ]
+    },
+    "priznak-monotonnosti-function-s-pomoschyu-proizvodnoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "x₀ = −2[.,]00 f′ = 9[.,]00.*возрастает",
+      "evidence": "В первой точке f′=−3, на средней ветви убывание; во второй f′=9 и возрастание.",
+      "checkpoints": [
+        "x₀ = 0[.,]00 f′ = −3[.,]00.*убывает",
+        null
+      ]
+    },
+    "neobhodimoe-uslovie-ekstremuma-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "p = 0.*экстремумов нет, хотя f′\\(0\\) = 0",
+      "evidence": "Кубическая функция остаётся возрастающей: f′(0)=0, но экстремумов нет."
+    },
+    "dostatochnye-usloviya-ekstremuma-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "x₀ = 1[.,]00: f′ = 0.*f″\\(x₀\\) = 6[.,]00",
+      "evidence": "В обеих точках f′=0, вторая производная меняется с −6 до +6.",
+      "checkpoints": [
+        "x₀ = −1[.,]00: f′ = 0.*f″\\(x₀\\) = −6[.,]00",
+        null
+      ]
+    },
+    "vypuklost-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "x₀ = 0[.,]00 f″ = 0[.,]00.*определяем изгиб по обе стороны",
+      "evidence": "Слева f″=−6 и график ниже касательных; в нуле сам знак определять нельзя.",
+      "checkpoints": [
+        "f″ = −6[.,]00.*график лежит ниже касательных",
+        null
+      ]
+    },
+    "tochki-peregiba": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "x⁴"
+        }
+      ],
+      "expect": "x⁴.*f″\\(x₀\\) = 0[.,]00.*f″ ≥ 0 с обеих сторон.*не точка перегиба",
+      "evidence": "f″(0)=0 в обоих примерах, но у x⁴ нет смены выпуклости."
+    },
+    "asimptoty-grafika-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "Вертикальная асимптота x = −1; наклонная y = 2x \\+ 1",
+      "evidence": "Получаем наклонную y=2x+1; перенос полюса с 2 на −1 её не меняет.",
+      "checkpoints": [
+        "асимптота x = 2; наклонная y = 2x \\+ 1",
+        null
+      ]
+    },
+    "polnoe-issledovanie-function-i-postroenie-grafika": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "Экстремумов нет.*Нули: только 0.*Точка перегиба.*x = 0",
+      "evidence": "У нового графика один нуль, экстремумов нет, перегиб сохраняется."
+    },
+    "metod-nyutona-metod-kasatelnyh-dlya-priblizhennogo-solutions": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.1
+        }
+      ],
+      "expect": "x₁ = .*≈ 10[.,]050.*до шага ≈ 1[.,]314, после шага ≈ 8[.,]636",
+      "evidence": "Отрицательная ветвь даёт x₁=−1,5; в нуле шага нет; из 0,1 шаг даёт 10,05 и увеличивает ошибку.",
+      "checkpoints": [
+        "x₁ = .*≈ −1[.,]500",
+        "f′\\(0\\)=0.*шаг Ньютона не определён",
+        null
+      ]
+    },
+    "problems-na-svyazannye-skorosti": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        }
+      ],
+      "expect": "y ≈ 0[.,]000.*делить на y нельзя",
+      "evidence": "Сначала высота 3 и вертикальная скорость −4/3; при y=0 формула неприменима.",
+      "checkpoints": [
+        "y ≈ 3[.,]000.*≈ −1[.,]333 м/с",
+        null
+      ]
+    },
+    "theorems-o-differentsiruemyh-funktsiyah": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Коши"
+        },
+        {
+          "kind": "button",
+          "label": "Тейлор"
+        }
+      ],
+      "expect": "Формула Тейлора.*Оценка Лагранжа \\|Rₙ\\| ≤",
+      "evidence": "Открывается отношение двух приращений, затем полином с оценкой остатка.",
+      "checkpoints": [
+        "Теорема Коши.*f′\\(c\\)/g′\\(c\\)",
+        null
+      ]
+    },
+    "theorem-ferma-o-nule-proizvodnoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "При h = 2[.,]0, x = 2[.,]0: касательная горизонтальна.*f′\\(x\\) = 0",
+      "evidence": "Вершина x=2, наклон строго равен 0, касательная горизонтальна."
+    },
+    "theorem-rollya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "c = [-−]0[.,]50 ∈ \\(a; b\\).*f′\\(c\\) = 0",
+      "evidence": "Средняя точка −0,5 находится внутри, касательная горизонтальна."
+    },
+    "theorem-lagranzha-o-srednem-znachenii": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        }
+      ],
+      "expect": "c = 0[.,]50.*f′\\(c\\) = 0[.,]40",
+      "evidence": "Касательная параллельна секущей при c=0,5; наклон 0,4."
+    },
+    "theorem-koshi-o-srednem-znachenii": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1.5
+        }
+      ],
+      "expect": "t = c = 1[.,]08.*f′\\(c\\)/g′\\(c\\) = 1[.,]6[23]",
+      "evidence": "Точка c≈1,08 внутри, отношение ≈1,63 в модели (точно 13/8=1,625)."
+    },
+    "formula-teylora": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        }
+      ],
+      "expect": "шаг h = 0[.,]0.*≈ 0[.,]0000, граница Лагранжа ≈ 0[.,]0000",
+      "evidence": "При n=2 в x=2 ошибка 0,5934 и граница 1,2315; в центре оба равны 0.",
+      "checkpoints": [
+        "степень n = 2.*ошибка.*≈ 0[.,]5934, граница Лагранжа ≈ 1[.,]2315",
+        null
+      ]
+    },
+    "formula-maklorena": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "expect": "степень 4.*многочлен ≈ 0[.,]541667.*абсолютная ошибка ≈ 0[.,]001364",
+      "evidence": "Степень становится 4; P≈0,541667, ошибка ≈0,001364."
+    }
+  }
+}

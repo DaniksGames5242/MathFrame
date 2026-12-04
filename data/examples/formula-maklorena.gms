@@ -1,8 +1,8 @@
 [
 description = "{info}"
 field width = 12; field height = 10;
-camera type = fixed;
-float n = 2; string info = "";
+camera type = fixed; drag smoothing = 0;
+float n = 2; float u = 1; string info = "";
 func f(x) = cos(x);
 func p(x) = approx(x, n);
 draw Function { name = "gf"; f = "f"; xmin = -6; xmax = 6; grid = true; thickness = 2 }
@@ -13,9 +13,10 @@ Function approx(x, m) {
   repeat (m) { s = s + term; k = k + 1; term = -term * x * x / ((2 * k - 1) * (2 * k)); }
   return s;
 }
+new UI { type = slider; label = "точка оценки u"; variable = u; min = -3; max = 3; step = 0.5; default = 1 }
 Update {
   float deg = 2 * (n - 1);
-  float err = abs(f(6) - p(6));
-  info = "**Формула Маклорена** для f(x) = cos x (формула Тейлора при a = 0): Pₙ(x) = 1 − x²/2! + x⁴/4! − … (n = " + format(n, 0) + " членов, степень " + format(deg, 0) + "), оранжевый график — Pₙ(x).\n\nПри x = 6 отклонение |f(x) − Pₙ(x)| ≈ " + format(err, 2) + " — с ростом n многочлен точнее повторяет cos x около нуля.";
+  float err = abs(f(u) - p(u));
+  info = "Маклорен для cos x: 1 − x²/2! + x⁴/4! − …, выбранная степень " + format(deg,0) + ". При x = " + format(u,1) + " многочлен ≈ " + format(p(u),6) + ", cos x ≈ " + format(f(u),6) + ", абсолютная ошибка ≈ " + format(err,6) + ".";
 }
 ]

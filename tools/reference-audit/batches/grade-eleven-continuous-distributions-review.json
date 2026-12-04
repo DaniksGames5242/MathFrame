@@ -1,0 +1,42 @@
+{
+  "gms": {
+    "nepreryvnaya-sluchaynaya-velichina": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        }
+      ],
+      "expect": "h = 0[.,]00.*P =.*0[.,]0000.*P\\(X = c\\) = 0.*плотность.*не равна нулю",
+      "evidence": "shrunk the interval to a point: probability zero even at a point of positive density"
+    },
+    "plotnost-raspredeleniya-veroyatnostey": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 0
+        }
+      ],
+      "expect": "Δx = 2[.,]0.*площадь закрашенной полосы.*0[.,]233",
+      "evidence": "at x=−3 and Δx=2 the exact piecewise-linear area is 9.42/40.5 ≈ 0.233"
+    },
+    "normalnoe-raspredelenie-raspredelenie-gaussa": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 1
+        }
+      ],
+      "expect": "μ = 2[.,]00.*σ = 2[.,]00.*D\\[X\\] = σ² = 4[.,]00.*68,3 %",
+      "evidence": "set center and spread to 2; variance becomes 4 while one standard deviation still contains 68.3%"
+    }
+  }
+}

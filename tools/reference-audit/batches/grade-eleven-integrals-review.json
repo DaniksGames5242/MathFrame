@@ -1,0 +1,355 @@
+{
+  "gms": {
+    "pervoobraznaya-i-neopredelennyy-integral": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "наклон касательной.*F′\\(x\\) = [−-]2[.,]00.*f\\(x\\) = [−-]2[.,]00",
+      "evidence": "Поставьте x = −1. Касательная к x² имеет наклон −2 — ровно значение 2x в этой точке."
+    },
+    "pervoobraznaya-function": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "F′\\(x\\) = 4[.,]00.*C = 2[.,]0.*наклон.*не меняется",
+      "evidence": "Установите x = 2 и C = 2: график поднимется, но его наклон при x = 2 по-прежнему равен 4."
+    },
+    "neopredelennyy-integral": {
+      "actions": [
+        {
+          "kind": "select",
+          "label": "1/x: два интервала",
+          "index": 0
+        },
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 3
+        }
+      ],
+      "expect": "x < 0.*C₋ = [−-]2[.,]0.*x > 0.*C₊ = 3[.,]0.*независимы",
+      "evidence": "Выберите 1/x и задайте C₋ = −2, C₊ = 3. Слева и справа от нуля графики сдвигаются независимо."
+    },
+    "tablitsa-osnovnyh-integralov": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "n = [−-]1[.,]0.*∫dx/x = ln x \\+ C.*формула степени неприменима",
+      "evidence": "Поставьте n = −1. Формула степени заменится логарифмом: дробь с n+1 в знаменателе использовать нельзя."
+    },
+    "metody-integrirovaniya": {
+      "actions": [
+        {
+          "kind": "select",
+          "label": "по частям",
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "тригонометрия",
+          "index": 0
+        },
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "понижения.*sin².*x/2.*sin\\(4[.,]0x\\)/8[.,]0",
+      "evidence": "Переключитесь с «по частям» на «тригонометрию» и поставьте p = 2. Для sin²(2x) модель строит x/2 − sin(4x)/8."
+    },
+    "metod-zameny-peremennoy-v-neopredelennom-integrale": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "x₀ = 1[.,]00.*F′\\(x₀\\) = 1[.,]08",
+      "evidence": "Передвиньте точку к x₀ = 1. Наклон касательной к sin(x²) равен 2cos 1 ≈ 1,08."
+    },
+    "integrirovanie-po-chastyam": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "x₀ = 1[.,]00.*F′\\(x₀\\) = 0[.,]84",
+      "evidence": "Поставьте x₀ = 1. Касательная к найденной первообразной имеет наклон sin 1 ≈ 0,84."
+    },
+    "integrirovanie-ratsionalnyh-funktsiy": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "x₀ = 1[.,]00.*F′\\(x₀\\) = 0[.,]500",
+      "evidence": "В модели без разрывов установите x₀ = 1. Наклон первообразной равен 1/(1²+1)=0,5."
+    },
+    "integrirovanie-trigonometricheskih-funktsiy": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "x₀ = 0[.,]00.*F′\\(x₀\\) = 0[.,]00",
+      "evidence": "Поставьте x₀ = 0. Касательная к первообразной станет горизонтальной: sin²0 = 0."
+    },
+    "integrirovanie-irratsionalnyh-funktsiy": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "x₀ = 1[.,]00.*F′\\(x₀\\) = 0[.,]707",
+      "evidence": "Поставьте x₀ = 1. Наклон касательной равен 1/√2 ≈ 0,707."
+    },
+    "opredelennyy-integral": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 30
+        }
+      ],
+      "expect": "n = 30.*5[.,]598.*5[.,]6",
+      "evidence": "Увеличьте число прямоугольников до 30: сумма около 5,598 приближается к точному значению 5,6."
+    },
+    "opredelenie-opredelennogo-integrala-integralnaya-summa-riman": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 10
+        },
+        {
+          "kind": "select",
+          "label": "середина",
+          "index": 0
+        }
+      ],
+      "expect": "n = 10.*ξ — середина.*σ = [0-9]+[.,][0-9]{3}.*погрешность 0[.,]0[0-9]{2}",
+      "evidence": "Поставьте n = 10 и выберите середины отрезков. Модель покажет сумму по средним точкам и её погрешность."
+    },
+    "properties-opredelennogo-integrala": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "∫ от 0 до π h dx = 2[.,]935",
+      "evidence": "Установите множители −1 и 2. Линейность даёт −2+π²/2≈2,935."
+    },
+    "formula-nyutona-leybnitsa": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "b = [−-]2[.,]00.*F\\(b\\) − F\\(0\\) = [−-]2[.,]667.*направление",
+      "evidence": "Измените b с 0 до −2. При равных пределах интеграл 0, а при движении от 0 влево — −8/3.",
+      "checkpoints": [
+        "пределы совпадают.*0"
+      ]
+    },
+    "geometricheskiy-smysl-opredelennogo-integrala": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "От −2 до 2"
+        },
+        {
+          "kind": "button",
+          "label": "От 2 до −1"
+        }
+      ],
+      "expect": "интеграл = [−-]1[.,]50.*площадь = 2[.,]50",
+      "evidence": "Используйте кнопки «От −2 до 2» и «От 2 до −1». Сначала части сокращаются и интеграл 0 при площади 4, во втором случае интеграл −1,5 при площади 2,5.",
+      "checkpoints": [
+        "интеграл = 0[.,]00.*площадь = 4[.,]00"
+      ]
+    },
+    "vychislenie-ploschadey-s-pomoschyu-integrala": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "k = 4[.,]0.*касание.*площадь = 0",
+      "evidence": "Поднимите прямую сначала до k = 3, затем до k = 4. Площадь уменьшается с 4/3 до нуля при касании.",
+      "checkpoints": [
+        "площадь .*1[.,]33"
+      ]
+    },
+    "vychislenie-obemov-tel-vrascheniya": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 2.5
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "b = 2[.,]50.*радиус сечения при b = 2[.,]00.*V = .*18[.,]33.*круг при x = 2[.,]50.*радиус 2[.,]00",
+      "evidence": "Поставьте b = 2,5 и передвиньте жёлтое сечение в правый торец. Его радиус равен 2, а объём тела около 18,33."
+    },
+    "vychislenie-dliny-dugi-krivoy": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "b = 2[.,]00.*длина дуги .*2[.,]30.*хорда .*2[.,]24",
+      "evidence": "Установите b = 2 для y=x²/4. Дуга около 2,30 длиннее хорды между теми же точками, около 2,24."
+    },
+    "nesobstvennyy-integral": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "p = 2[.,]0.*0[.,]750.*сходится к 1[.,]000",
+      "evidence": "При p=1 выставьте N=4, затем p=2. Частичные интегралы равны ln 4≈1,386 и 0,750; только второй имеет конечный предел.",
+      "checkpoints": [
+        null,
+        "p = 1[.,]0.*ln N.*1[.,]386.*расходится"
+      ]
+    },
+    "nesobstvennyy-integral-pervogo-roda-po-beskonechnomu-promezh": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0.5
+        }
+      ],
+      "expect": "1[.,]729.*N = 4[.,]0.*1/k = 2[.,]000.*сходится",
+      "evidence": "При N=4 сравните k=0 и k=0,5. Сначала частичная площадь 4 растёт без предела; при k=0,5 частичная площадь около 1,729, предельная — 2.",
+      "checkpoints": [
+        null,
+        "4[.,]000.*k = 0.*интеграл расходится"
+      ]
+    },
+    "nesobstvennyy-integral-vtorogo-roda-ot-neogranichennoy-funct": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 0.25
+        },
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 0.5
+        }
+      ],
+      "expect": "p = 0[.,]5.*1[.,]000.*сходится к 2[.,]000",
+      "evidence": "На ε=0,25 сравните p=1 и p=0,5. У первого частичная площадь ln 4≈1,386 и бесконечный предел, у второго она 1 и стремится к 2.",
+      "checkpoints": [
+        null,
+        "p = 1[.,]0.*[−-]ln ε.*1[.,]386.*расходится"
+      ]
+    },
+    "priznaki-shodimosti-nesobstvennyh-integralov": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "expect": "p = 1[.,]0.*0[.,]693.*1[.,]386.*1/\\(2x\\).*расходится",
+      "evidence": "Поставьте p=1 и N=4. Частичная площадь f равна половине ln 4, около 0,693. Нижняя оценка 1/(2x) доказывает расходимость."
+    }
+  }
+}

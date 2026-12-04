@@ -62,6 +62,7 @@ Update {
     K4.pos.y = -3.6 + hk(4) * 20 / A;
     K5.pos.y = -3.6 + hk(5) * 20 / A;
   }
+  A = 2.5 * (hk(1) + hk(2) + hk(3) + hk(4) + hk(5));
   float x0 = X.pos.x;
   if (key != 3 * K1.pos.y + 7 * K2.pos.y + 11 * K3.pos.y + 13 * K4.pos.y + 17 * K5.pos.y + 100 * x0 + 1000 * dx) {
     gax = newGraph(); gcur = newGraph(); gfill = newGraph(); gint = newGraph();
@@ -71,11 +72,12 @@ Update {
     addNode(gcur, "e", [7.5, -3.6]);
     addEdge(gcur, "s", "k0"); repeat (6) { addEdge(gcur, "k" + format(i, 0), "k" + format(i + 1, 0)); } addEdge(gcur, "k6", "e");
     repeat (75) { float xx = -7.4 + i * 0.2; addNode(gfill, "u" + format(i, 0), [xx, -3.6]); addNode(gfill, "v" + format(i, 0), [xx, -3.6 + 20 * fx(xx)]); addEdge(gfill, "u" + format(i, 0), "v" + format(i, 0)); }
-    float hi = min(x0 + dx, 7.5); float n = floor((hi - x0) / 0.1); pe = 0;
-    repeat (n) { float xx = x0 + (i + 0.5) * 0.1; pe = pe + 0.1 * fx(xx); addNode(gint, "p" + format(i, 0), [xx, -3.6]); addNode(gint, "q" + format(i, 0), [xx, -3.6 + 20 * fx(xx)]); addEdge(gint, "p" + format(i, 0), "q" + format(i, 0)); }
+    float hi = min(x0 + dx, 7.5); float ll = max(x0, -7.5); pe = 0;
+    repeat (6) { float loSeg = -7.5 + 2.5 * i; float aa = max(ll, loSeg); float bb = min(hi, loSeg + 2.5); if (bb > aa) { pe = pe + (bb-aa)*(fx(aa)+fx(bb))/2; } }
+    float nn = max(0, ceil((hi-ll)/0.1)); repeat (nn) { float xx = ll + (hi-ll)*(i+0.5)/nn; addNode(gint, "p" + format(i, 0), [xx,-3.6]); addNode(gint, "q" + format(i, 0), [xx,-3.6+20*fx(xx)]); addEdge(gint,"p"+format(i,0),"q"+format(i,0)); }
     key = 3 * K1.pos.y + 7 * K2.pos.y + 11 * K3.pos.y + 13 * K4.pos.y + 17 * K5.pos.y + 100 * x0 + 1000 * dx;
   }
   info = "**Плотность распределения** f(x) — функция, площадь под графиком которой над любым отрезком равна вероятности попадания в него: P(a < X < b) = ∫ f(x) dx по [a; b]. Всегда f(x) ≥ 0, а полная площадь ∫ f(x) dx = 1 (здесь " + format(A / 20, 3) + ").\n\n";
-  info = info + "Вероятностный смысл: P(x < X < x + Δx) ≈ f(x)·Δx. При x = " + num(x0, 2) + ", Δx = " + num(dx, 1) + ": f(x) = " + format(fx(x0), 3) + ", f(x)·Δx = " + format(fx(x0) * dx, 3) + ", а площадь закрашенной полосы (точное P) — " + format(pe, 3) + ". Чем уже полоса, тем точнее приближение.";
+  info = info + "Вероятностный смысл: P(x < X < x + Δx) ≈ f(x)·Δx. При x = " + num(x0, 2) + ", Δx = " + num(dx, 1) + ": f(x) = " + format(fx(x0), 3) + ", f(x)·Δx = " + format(fx(x0) * dx, 3) + ", а площадь закрашенной полосы (сумма трапеций) — " + format(pe, 3) + ". Чем уже полоса, тем точнее приближение.";
 }
 ]

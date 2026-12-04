@@ -57,7 +57,16 @@ Function circ() {
   if (Rr > 3.6 || sqrt(Ox * Ox + Oy * Oy + Oz * Oz) + Rr > 4.0) { ok = 0; }
   return 0;
 }
+float preset = 0;
+new UI { type = button; label = "Прохождение через четыре вершины куба"; action = "preset = 1" }
 Update {
+  if (preset > 0) {
+    A.pos.x = -2; A.pos.y = -2; A.pos.z = -2;
+    B.pos.x = 2; B.pos.y = -2; B.pos.z = -2;
+    C.pos.x = -2; C.pos.y = 2; C.pos.z = -2;
+    D.pos.x = -2; D.pos.y = -2; D.pos.z = 2;
+    preset = 0;
+  }
   clampP(A); clampP(B); clampP(C); clampP(D);
   circ();
   if (ok < 0.5) {

@@ -1,0 +1,15 @@
+{
+  "gms": {
+    "podobnye-tela-shkola": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3
+        }
+      ],
+      "expect": "k = 3[.,]00.*S = 90[.,]00.*в 9[.,]00.*V = 54[.,]00.*в 27[.,]00",
+      "evidence": "tripled all three dimensions; model gives surface ratio 9 and volume ratio 27"
+    }
+  }
+}
