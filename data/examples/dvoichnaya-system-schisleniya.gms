@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Восемь двоичных разрядов: клик по клетке переворачивает бит. Строки: вес 2ᵏ, бит, вклад,
 // частное N ÷ 2ᵏ (целая часть) и остаток — то есть тот же бит, полученный делением на 2. ----
@@ -54,18 +54,20 @@ draw Text { name = "v7"; pos = (-5.6, 1.1); text = format(bit(7) * pow(2, 7), 0)
 draw Text { name = "q7"; pos = (-5.6, -1.0); text = format(floor(N / pow(2, 7)), 0); size = 1.1; layer = 6 }
 draw Text { name = "r7"; pos = (-5.6, -2.5); text = format(bit(7), 0); size = 1.4; color = #22c55e; layer = 6 }
 
-new UI { name = "bm"; type = button; label = "−1"; action = "N = N - 1" }
-new UI { name = "bp"; type = button; label = "+1"; action = "N = N + 1" }
-new UI { name = "bd"; type = button; label = "×2"; action = "N = N * 2" }
-new UI { name = "bh"; type = button; label = "÷2"; action = "N = floor(N / 2)" }
+new UI { name = "bm"; type = button; label = "−1"; action = "overflow = 0; N = max(0,N-1)" }
+new UI { name = "bp"; type = button; label = "+1"; action = "overflow = 0; if(N < 255) { N=N+1; } else { overflow=1; overflowAt=N; }" }
+new UI { name = "bd"; type = button; label = "×2"; action = "overflow = 0; if(N <= 127) { N=N*2; } else { overflow=1; overflowAt=N; }" }
+new UI { name = "bh"; type = button; label = "÷2"; action = "overflow = 0; N = floor(N / 2)" }
 
-float N = 45; float key = -1; float clicks = 0; string info = "";
+new UI { type = slider; label = "восьмибитовое число (десятичное)"; variable = N; min = 0; max = 255; step = 1; default = 45 }
+float N = 45; float overflow = 0; float overflowAt = -1; float key = -1; float clicks = 0; string info = "";
 
 Function bit(k) { return floor(N / pow(2, k)) - 2 * floor(N / pow(2, k + 1)); }
 Function cxk(k) { return 5.6 - 1.6 * k; }
 
 Update {
-  if (mouseClickCount != clicks) {
+  if(N != overflowAt) { overflow=0; }
+  if (mouseClickCount != clicks) { overflow=0;
     clicks = mouseClickCount;
     if (abs(mouseClickY - 2.6) < 1.1) {
       repeat (8) { if (abs(mouseClickX - cxk(i)) < 0.8) { N = N + (1 - 2 * bit(i)) * pow(2, i); } }
@@ -85,9 +87,10 @@ Update {
   repeat (8) { float k = 7 - i; if (bit(k) > 0.5 || len > 0) { rec = rec + format(bit(k), 0); len = len + 1; } if (bit(k) > 0.5) { if (ones > 0) { sum = sum + " + "; } sum = sum + format(pow(2, k), 0); ones = ones + 1; } }
   if (N == 0) { rec = "0"; sum = "0"; }
   info = "**Двоичная система:** цифры только 0 и 1, позиция k имеет вес 2ᵏ. Слагаемые берутся там, где стоит 1 (перевод в десятичную):\n\n**" + rec + " = " + sum + " = " + format(N, 0) + "**.\n\n";
-  info = info + "Обратный перевод — деление на 2: остатки, прочитанные от младшего разряда к старшему, и есть двоичные цифры. Запись состоит из " + format(max(len, 1), 0) + " цифр (для N число цифр — округлённый вверх log₂(N + 1)).\n\n";
+  info = info + "Обратный перевод — деление на 2: остатки, прочитанные от младшего разряда к старшему, и есть двоичные цифры. Запись состоит из " + format(max(len, 1), 0) + " цифр (для N > 0 длина равна ⌊log₂ N⌋ + 1; ноль записывается одной цифрой).\n\n";
   if (bit(0) > 0.5) { info = info + "Младший разряд равен 1 — число нечётное."; } else { info = info + "Младший разряд равен 0 — число чётное."; }
   if (ones == 1) { info = info + " Единица одна — число является степенью двойки."; }
   info = info + " Клик по клетке бита переворачивает его.";
+  if (overflow == 1 && N >= 128) { info = info + " Операция вышла за пределы восьми битов; сохраняем прежнее значение."; }
 }
 ]

@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Две руки: на каждой загнуто (число − 5) пальцев (янтарные), остальные выпрямлены (синие). ----
 draw Graph { name = "gP"; graph = "gp"; edgeColor = #6b728055; edgeWidth = 46; edgeCap = round; nodeRadius = 0; labels = false; interactive = false; showWeights = false; layer = 1 }
@@ -35,6 +35,6 @@ Update {
   float a = x - 5; float b = y - 5; float tens = a + b; float ones = (5 - a) * (5 - b);
   info = "**Умножение на пальцах** для чисел от 6 до 9. Множители " + format(x, 0) + " = 5 + " + format(a, 0) + " и " + format(y, 0) + " = 5 + " + format(b, 0) + ": на руках загнуто " + format(a, 0) + " и " + format(b, 0) + " пальцев.\n\n**Десятки:** загнутые пальцы, " + format(a, 0) + " + " + format(b, 0) + " = " + format(tens, 0) + ". **Единицы:** произведение выпрямленных, " + format(5 - a, 0) + " · " + format(5 - b, 0) + " = " + format(ones, 0) + ".\n\n";
   info = info + "Итого " + format(tens, 0) + " · 10 + " + format(ones, 0) + " = **" + format(x * y, 0) + "**. Верно, потому что (5 + a)(5 + b) = 10(a + b) + (5 − a)(5 − b).";
-  if (ones > 9) { info = info + " Единиц получилось больше девяти, поэтому лишний десяток переносится в десятки."; }
+  if (ones > 9) { info = info + " Единиц больше девяти: "+format(ones,0)+" = 10 + "+format(ones-10,0)+". Переносим десяток, итого "+format(tens+1,0)+" десятков и "+format(ones-10,0)+" единиц."; }
 }
 ]

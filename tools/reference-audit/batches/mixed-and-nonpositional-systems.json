@@ -1,0 +1,121 @@
+{
+  "gms": {
+    "nepozitsionnye-systems-schisleniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 9
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "только сложение: IIII"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "с вычитанием: IV, IX"
+        }
+      ],
+      "checkpoints": [
+        "IX = .* = 9",
+        "VIIII = .* = 9",
+        "IIII = .* = 4"
+      ],
+      "expect": "IV = .* = 4.*порядок знаков влияет",
+      "evidence": "Два соглашения дают IX/VIIII для 9 и IV/IIII для 4; не заявляется, что порядок знаков неважен."
+    },
+    "rimskaya-system-schisleniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 49
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "нет: IIII, VIIII, …"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3999
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "есть: IV, IX, XL, XC, CD, CM"
+        }
+      ],
+      "checkpoints": [
+        "49 = XLIX: XL \\+ IX = 40 \\+ 9",
+        "49 = XXXXVIIII:",
+        "3999 = MMMDCCCCLXXXXVIIII"
+      ],
+      "expect": "3999 = MMMCMXCIX:.*900 \\+ 90 \\+ 9",
+      "evidence": "Границы правила: 49 пишется XLIX, не IL; 3999 имеет стандартную краткую и более длинную аддитивную запись."
+    },
+    "smeshannye-systems-schisleniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3599
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3600
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 86400
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 10
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 10
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 10
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 9999
+        }
+      ],
+      "checkpoints": [
+        "0 сут 0 ч 59 мин 59 с",
+        "0 сут 1 ч 0 мин 0 с",
+        "1 сут 0 ч 0 мин 0 с",
+        "0 сут 0 ч 0 мин 0 с",
+        null,
+        null,
+        null
+      ],
+      "expect": "1, b₀ = 10, b₀·b₁ = 100, b₀·b₁·b₂ = 1000.*N = 9999 = 9·1000 \\+ 9·100 \\+ 9·10 \\+ 9",
+      "evidence": "Переходы между минутой, часом и сутками; нулевой случай; одинаковые основания возвращают обычную десятичную запись."
+    }
+  }
+}

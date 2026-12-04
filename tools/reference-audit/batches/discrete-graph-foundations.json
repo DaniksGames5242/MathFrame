@@ -1,0 +1,577 @@
+{
+  "gms": {
+    "osnovnye-ponyatiya-i-predstavlenie-grafov": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить остановку D"
+        },
+        {
+          "kind": "button",
+          "label": "Соединить C и D"
+        }
+      ],
+      "checkpoints": [
+        "Вершин: 4.*Рёбер: 2.*Изолированных вершин: 1"
+      ],
+      "expect": "Вершин: 4.*Рёбер: 3.*Изолированных вершин: 0",
+      "evidence": "adding a vertex changes only vertex count; adding CD incorporates the isolated vertex",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "smezhnost-vershin": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Соседи A"
+        },
+        {
+          "kind": "button",
+          "label": "Соседи E"
+        }
+      ],
+      "checkpoints": [
+        "Соседи A: B.*Число соседей: 1.*C достижима, но не смежна"
+      ],
+      "expect": "Соседи E: нет.*Число соседей: 0",
+      "evidence": "selection distinguishes direct adjacency, a longer path and an isolated vertex",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        }
+      ]
+    },
+    "neorientirovannyy-graf": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Из D в A"
+        },
+        {
+          "kind": "button",
+          "label": "Закрыть BC"
+        }
+      ],
+      "checkpoints": [
+        "D → C → B → A: длина 3"
+      ],
+      "expect": "компонентов: 2.*пути нет ни в какую сторону",
+      "evidence": "reverses the same edge sequence and then actually removes the link between the two connected sides",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        }
+      ]
+    },
+    "vzveshennyy-graf": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Прямая дорога: 4"
+        },
+        {
+          "kind": "button",
+          "label": "Прямая дорога: 5"
+        }
+      ],
+      "checkpoints": [
+        "A → C: 4.*2 \\+ 3 = 5.*прямой короче"
+      ],
+      "expect": "A → C: 5.*2 \\+ 3 = 5.*равны",
+      "evidence": "changes actual labeled edge weights and switches the minimum; equal total cost highlights both routes",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "multigraf": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "2 дороги"
+        },
+        {
+          "kind": "button",
+          "label": "3 дороги"
+        }
+      ],
+      "checkpoints": [
+        "Рёбер между ними: 2.*Степени A и B: 2 и 2"
+      ],
+      "expect": "Рёбер между ними: 3.*Степени A и B: 3 и 3",
+      "evidence": "adds distinct visibly separated parallel edges with one neighbour still and changing degrees",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "psevdograf": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить петлю A"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить вторую дорогу"
+        }
+      ],
+      "checkpoints": [
+        "Рёбер: 2.*Степень A: 3.*Степень B: 1"
+      ],
+      "expect": "Рёбер: 3.*Степень A: 4.*Степень B: 2",
+      "evidence": "plots a loop separately and tests its double degree contribution versus a parallel edge",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "dopolnenie-grafa": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Дополнение для двух рёбер"
+        },
+        {
+          "kind": "button",
+          "label": "Дополнение пути A—B—C—D"
+        }
+      ],
+      "checkpoints": [
+        "Дополнение: 4 ребра.*Сумма: 6.*AC, AD, BC, BD"
+      ],
+      "expect": "Дополнение: 3 ребра.*Сумма: 6.*AC, AD, BD",
+      "evidence": "uses an unordered-pair complement algorithm and plots the two different exact complement edge sets",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "sposoby-zadaniya-grafa": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Матрица смежности"
+        },
+        {
+          "kind": "button",
+          "label": "Список соседей B"
+        }
+      ],
+      "checkpoints": [
+        "Рёбра: AB, AC, BC.*0110 / 1010 / 1100 / 0000"
+      ],
+      "expect": "0110 / 1010 / 1100 / 0000.*Соседи B: A, C",
+      "evidence": "mutates BC, computes all rows from adjacency, preserves D and highlights the selected neighbour list",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "komponenta-svyaznosti": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить мост BC"
+        },
+        {
+          "kind": "button",
+          "label": "Соединить D и E"
+        }
+      ],
+      "checkpoints": [
+        "Компонент: 2.*A,B,C,D \\| E"
+      ],
+      "expect": "Компонент: 1.*A,B,C,D,E",
+      "evidence": "computes each component by reachability and merges components by drawing real new edges",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "derevya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить CD"
+        },
+        {
+          "kind": "button",
+          "label": "Убрать BD"
+        }
+      ],
+      "checkpoints": [
+        "Рёбер: 5.*появился цикл B → C → D → B"
+      ],
+      "expect": "Рёбер: 3.*распался на 2 компоненты",
+      "evidence": "adds an edge creating a cycle then demonstrates why removing the original bridge destroys connectedness",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        }
+      ]
+    },
+    "ostovnoe-derevo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Другое остовное дерево"
+        },
+        {
+          "kind": "button",
+          "label": "Четыре неправильных ребра"
+        }
+      ],
+      "checkpoints": [
+        "Выделено рёбер: 4.*Это остовное дерево.*E связана через C"
+      ],
+      "expect": "Выделено рёбер: 4.*Это не остовное дерево.*E изолирована.*цикл",
+      "evidence": "validates two different spanning trees and rejects an edge-count lookalike that isolates E",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "kornevoe-derevo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Корень A"
+        },
+        {
+          "kind": "button",
+          "label": "Корень E"
+        }
+      ],
+      "checkpoints": [
+        "Корень: A.*Родитель D: B.*Глубина D: 2"
+      ],
+      "expect": "Корень: E.*Родитель D: E.*Глубина D: 1",
+      "evidence": "uses BFS to relayout the same edges by distance from changed roots and obtains corresponding parent/depth",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "dvudolnyy-graf": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить диагональ AC"
+        },
+        {
+          "kind": "button",
+          "label": "Открыть цикл: убрать DA"
+        }
+      ],
+      "checkpoints": [
+        "Граф не двудольный.*нечётный цикл A → B → C → A"
+      ],
+      "expect": "Граф двудольный.*A, C \\| B, D",
+      "evidence": "propagates two labels by BFS and exposes the real conflicting edge after adding an odd cycle",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        }
+      ]
+    },
+    "puti-i-tsikly": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Простой цикл"
+        },
+        {
+          "kind": "button",
+          "label": "Маршрут с повтором"
+        }
+      ],
+      "checkpoints": [
+        "A → B → D → A.*Длина: 3.*Простой цикл"
+      ],
+      "expect": "A → B → A → D.*Длина: 3.*повтором ребра",
+      "evidence": "verifies each consecutive edge and plots a simple cycle and a repeated-edge walk, both length three",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "minimalnoe-ostovnoe-derevo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Выбрать минимальный остов"
+        },
+        {
+          "kind": "button",
+          "label": "Снизить вес AD до 1"
+        }
+      ],
+      "checkpoints": [
+        "Выбраны AB, BC, CD.*Суммарный вес: 6"
+      ],
+      "expect": "Вес AD: 1.*Выбраны AB, AD, BC.*Суммарный вес: 4.*CD",
+      "evidence": "executes Kruskal with disjoint sets and physically shifts to a lower-weight spanning tree when AD is cheaper",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

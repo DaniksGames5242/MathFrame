@@ -476,6 +476,18 @@
       "title": "Практическое сравнение целых миллиметров, сантиметров, дециметров и метров",
       "status": "closed",
       "evidence": "ФРП 1–4, с. 8 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=8; mery-dliny-v-celyh-chislah. Desktop and mobile Chromium: checks the millimetre-to-centimetre boundary, then changes the scale and checks the exact metre"
+    },
+    {
+      "key": "federal-crosswalk-umnozhenie-i-delenie-na-10-100-1000",
+      "title": "Письменное умножение и деление на 10, 100 и 1000",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 15 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=15; umnozhenie-i-delenie-na-10-100-1000. Desktop and mobile Chromium: shows integer position shifts in both directions and checks a non-exact division with the same divisor"
+    },
+    {
+      "key": "federal-crosswalk-lishnie-i-nedostayushchie-dannye-v-zadache",
+      "title": "Лишние и недостающие данные в практической задаче",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 25 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=25; lishnie-i-nedostayushchie-dannye-v-zadache. Desktop and mobile Chromium: contrast two different valid totals when price is absent and read enough information from the table"
     }
   ],
   "descriptions": {},
@@ -7504,6 +7516,222 @@
       "gms": {
         "sha256": "3980eefa5e64fa161ab9ac628076990df2e628778ac3d9e737fb6207d5cce951",
         "evidence": "Desktop and mobile Chromium: Передвиньте указатель на первый и последний шаг. Модель покажет, как пары меняются по правилу остатков и получается НОД 6."
+      }
+    },
+    "umnozhenie-i-delenie-na-10-100-1000": {
+      "gms": {
+        "sha256": "ddc2e40c3c810a1e70b1635e579b884d96d3f93fa2a8f003163235360d172d4f",
+        "evidence": "Desktop and mobile Chromium: shows integer position shifts in both directions and checks a non-exact division with the same divisor"
+      }
+    },
+    "lishnie-i-nedostayushchie-dannye-v-zadache": {
+      "gms": {
+        "sha256": "c4f4496f823165a6f9d0f9b2f340f1b1d35bfa56f22fe07d5aeea7b185e7630a",
+        "evidence": "Desktop and mobile Chromium: contrast two different valid totals when price is absent and read enough information from the table"
+      }
+    },
+    "systems-schisleniya": {
+      "gms": {
+        "sha256": "a2158c4af0e6cbca4d6a0655aede69248536a5d827df0fbf235aa2906de839ac",
+        "evidence": "Desktop and mobile Chromium: Те же 49 записаны как 100₇ и 110001₂; десять — 1010₂. Модель сравнивает записи для одного количества."
+      }
+    },
+    "pozitsionnye-systems-schisleniya": {
+      "gms": {
+        "sha256": "8412dc4f4c6a9d213ac2db9a72e62ec3925578a48e8a7435d6d98c45bc0e12a9",
+        "evidence": "Desktop and mobile Chromium: При смене основания сохраняются выбранные символы, несовместимая запись не интерпретируется. После исправления двух цифр 1001₂ = 9."
+      }
+    },
+    "dvoichnaya-system-schisleniya": {
+      "gms": {
+        "sha256": "11e77827f68caeca75a0ae2860c79aef5e566d203bc059fd55bdafe19d82c303",
+        "evidence": "Desktop and mobile Chromium: Из 45 делением получается 22, обратно удвоение даёт 44; ноль обрабатывается отдельно; при 128 удвоение не подменяется 255. Изменение ползунка не оставляет устаревшее предупреждение, деление 200 даёт 100."
+      }
+    },
+    "vosmerichnaya-system-schisleniya": {
+      "gms": {
+        "sha256": "fed18aba5c33bd7960247a9aac8837afe3df83235bdfb651e328a424227294ad",
+        "evidence": "Desktop and mobile Chromium: 237₈ =159 и группировка; при нулевых всех цифрах не исчезает запись нуля."
+      }
+    },
+    "shestnadtsaterichnaya-system-schisleniya": {
+      "gms": {
+        "sha256": "8feead889857a5b47f2ff331676d47bf09c61cbe89b42b312b9a74c06e322059",
+        "evidence": "Desktop and mobile Chromium: Проверено целочисленное преобразование 20₁₆=32 и 2F₁₆=47, отдельно указана неполная запись/фиксированный байт."
+      }
+    },
+    "perevod-chisel-mezhdu-sistemami-schisleniya": {
+      "gms": {
+        "sha256": "6b23fbaf5c2cd384c7293f24b249c698ae6d264fe44a590b7b5b5f8cf24af818",
+        "evidence": "Desktop and mobile Chromium: Ноль, 37 → 100101₂, независимо заданные 101₂ → 5, отказ для 102₂, та же запись допустима в восьмеричной. Символ A недопустим в основании 8; ABF₁₆ даёт 2751."
+      }
+    },
+    "arifmeticheskie-operatsii-v-raznyh-sistemah-schisleniya": {
+      "gms": {
+        "sha256": "e8f1a8ca34a5de374896887ac9f37fe9814c110a28bf84a2f0f98d1014e25ad2",
+        "evidence": "Desktop and mobile Chromium: Двоичное сложение 3+1, запрет подмены отрицательной разности и многоразрядного B, 7×7=61₈, F×F=E1₁₆. Цепочка заёмов для 100₂−1₂=11₂."
+      }
+    },
+    "nepozitsionnye-systems-schisleniya": {
+      "gms": {
+        "sha256": "aca6991b214f3ade79836c4bce373b0f8d19d08313445b53ebdca54cfd719d8f",
+        "evidence": "Desktop and mobile Chromium: Два соглашения дают IX/VIIII для 9 и IV/IIII для 4; не заявляется, что порядок знаков неважен."
+      }
+    },
+    "rimskaya-system-schisleniya": {
+      "gms": {
+        "sha256": "cbb37c7399134869459193d553fbfffaeb4983f7a61253b72ce06f97db418930",
+        "evidence": "Desktop and mobile Chromium: Границы правила: 49 пишется XLIX, не IL; 3999 имеет стандартную краткую и более длинную аддитивную запись."
+      }
+    },
+    "smeshannye-systems-schisleniya": {
+      "gms": {
+        "sha256": "76b47566c0fe05f3fb0f8c644511829b163381723688ba57f166a3844dd62a8c",
+        "evidence": "Desktop and mobile Chromium: Переходы между минутой, часом и сутками; нулевой случай; одинаковые основания возвращают обычную десятичную запись."
+      }
+    },
+    "alternativnye-algoritmy-umnozheniya": {
+      "gms": {
+        "sha256": "7767346e5e46118e115464aace9a3b519187eae404da9e1fa9e86c20cd4ce706",
+        "evidence": "Desktop and mobile Chromium: Проверены случаи одного двоичного слагаемого и отсутствия единиц в десятичном разложении; обе суммы совпадают."
+      }
+    },
+    "umnozhenie-reshetkoy-indiyskiy-sposob": {
+      "gms": {
+        "sha256": "02304928b981de2e14cba956d8ad458f3dd7b060b11183b640cfb66e4d8d834e",
+        "evidence": "Desktop and mobile Chromium: Результат действительно собирается из цифр решётки; переносы 1 и 2, максимальная решётка 3×3, нули и отсутствие ведущего нуля у 10×10. На холсте отдельная колонка показывает итог текущей диагонали, цифру и перенос; подпись произведения берёт сумму диагоналей, не прямое умножение."
+      }
+    },
+    "russkoe-krestyanskoe-umnozhenie-udvoenie-i-delenie-popolam": {
+      "gms": {
+        "sha256": "8181a4ea5ac73b894f03406d4fef6c77c21c08b7ca81207f6b00cfa389112c95",
+        "evidence": "Desktop and mobile Chromium: Таблица и отмеченные строки видимы; для 13 выбираются три строки, для степени 2 одна последняя, на вершине области 99²=9801."
+      }
+    },
+    "umnozhenie-metodom-egipetskogo-udvoeniya": {
+      "gms": {
+        "sha256": "6e725b91f4c153493935ac7225739ffb3368b87d473d80ed4d2aa9a05199abd2",
+        "evidence": "Desktop and mobile Chromium: Одна строка, ноль без строк, все шесть строк при 63, полная таблица выбора для 11."
+      }
+    },
+    "umnozhenie-na-paltsah": {
+      "gms": {
+        "sha256": "5b9008ef690fb2818aa87c02040a12d3131ab95901aef4196ddfbec05db90e79",
+        "evidence": "Desktop and mobile Chromium: В 6×6 и 6×7 применяется перенос; в 9×9 не требуется, итог 81."
+      }
+    },
+    "osnovnye-ponyatiya-i-predstavlenie-grafov": {
+      "gms": {
+        "sha256": "4403cad53a1b205de076af5fe1793a54bd95140a5d2768de3a0b5f502b76c21f",
+        "evidence": "Desktop and mobile Chromium: adding a vertex changes only vertex count; adding CD incorporates the isolated vertex (including plotted geometry or graph check)"
+      }
+    },
+    "smezhnost-vershin": {
+      "gms": {
+        "sha256": "e43d347e4f16534619332e868221effa58bc4cca30051567bc7539550a573e44",
+        "evidence": "Desktop and mobile Chromium: selection distinguishes direct adjacency, a longer path and an isolated vertex (including plotted geometry or graph check)"
+      }
+    },
+    "neorientirovannyy-graf": {
+      "gms": {
+        "sha256": "3955ecf0dc68096948574886e691b98750e6351ecec06a2d62165092dca9ad59",
+        "evidence": "Desktop and mobile Chromium: reverses the same edge sequence and then actually removes the link between the two connected sides (including plotted geometry or graph check)"
+      }
+    },
+    "vzveshennyy-graf": {
+      "gms": {
+        "sha256": "f27d3e9af8d0b3b58c9758aaad65b87730a027b03d448dae0d33f7337d10943b",
+        "evidence": "Desktop and mobile Chromium: changes actual labeled edge weights and switches the minimum; equal total cost highlights both routes (including plotted geometry or graph check)"
+      }
+    },
+    "multigraf": {
+      "gms": {
+        "sha256": "77b185dc1c8ad63ca7118cbfa7db57609cb68df6d9bd4d4bb9925df787600d02",
+        "evidence": "Desktop and mobile Chromium: adds distinct visibly separated parallel edges with one neighbour still and changing degrees (including plotted geometry or graph check)"
+      }
+    },
+    "psevdograf": {
+      "gms": {
+        "sha256": "06923bcaeb8ff11df126da9f30586fc5e0a27ff15909cf2bbc8923bb5e67111f",
+        "evidence": "Desktop and mobile Chromium: plots a loop separately and tests its double degree contribution versus a parallel edge (including plotted geometry or graph check)"
+      }
+    },
+    "dopolnenie-grafa": {
+      "gms": {
+        "sha256": "b1fd220135d12d467ec6d0d36233e0b26089ddd37fa644791bdfdf0c8675ba15",
+        "evidence": "Desktop and mobile Chromium: uses an unordered-pair complement algorithm and plots the two different exact complement edge sets (including plotted geometry or graph check)"
+      }
+    },
+    "sposoby-zadaniya-grafa": {
+      "gms": {
+        "sha256": "1ca4faf8371b4d3c8f8197c72126f81dc4315ff62fe404dc075cca834a0374df",
+        "evidence": "Desktop and mobile Chromium: mutates BC, computes all rows from adjacency, preserves D and highlights the selected neighbour list (including plotted geometry or graph check)"
+      }
+    },
+    "komponenta-svyaznosti": {
+      "gms": {
+        "sha256": "464aae1a011704bdef0273c6bc7bb468663adab7521a6a2419e96840d66e5497",
+        "evidence": "Desktop and mobile Chromium: computes each component by reachability and merges components by drawing real new edges (including plotted geometry or graph check)"
+      }
+    },
+    "derevya": {
+      "gms": {
+        "sha256": "22e2a6cd7fef2cb3be5accdb00da1401c3db8693dab364ab2cec71132a52c0b6",
+        "evidence": "Desktop and mobile Chromium: adds an edge creating a cycle then demonstrates why removing the original bridge destroys connectedness (including plotted geometry or graph check)"
+      }
+    },
+    "ostovnoe-derevo": {
+      "gms": {
+        "sha256": "99a141b40fd51e25a244e050c4e3288ad1b047b1a03ee2a2126b452d865ad325",
+        "evidence": "Desktop and mobile Chromium: validates two different spanning trees and rejects an edge-count lookalike that isolates E (including plotted geometry or graph check)"
+      }
+    },
+    "kornevoe-derevo": {
+      "gms": {
+        "sha256": "e27cafa509ff7cdd5695d545f84d981492fc6e27f5f96e296e7841fe23dbe512",
+        "evidence": "Desktop and mobile Chromium: uses BFS to relayout the same edges by distance from changed roots and obtains corresponding parent/depth (including plotted geometry or graph check)"
+      }
+    },
+    "dvudolnyy-graf": {
+      "gms": {
+        "sha256": "fc60532862b14a5e77ff3170e9e6e8e60f1eeeeb08a9c95dfbcc38c512e71f6f",
+        "evidence": "Desktop and mobile Chromium: propagates two labels by BFS and exposes the real conflicting edge after adding an odd cycle (including plotted geometry or graph check)"
+      }
+    },
+    "puti-i-tsikly": {
+      "gms": {
+        "sha256": "c66dc2e1db1acc8f212945740f1b49dc0e43ac48b7bf3c54611c08b0c5ee2cd7",
+        "evidence": "Desktop and mobile Chromium: verifies each consecutive edge and plots a simple cycle and a repeated-edge walk, both length three (including plotted geometry or graph check)"
+      }
+    },
+    "minimalnoe-ostovnoe-derevo": {
+      "gms": {
+        "sha256": "1cd18ee0ce409fccdd9f5faf88d682abe87cda179fb993692b66c5f4d01f9a31",
+        "evidence": "Desktop and mobile Chromium: executes Kruskal with disjoint sets and physically shifts to a lower-weight spanning tree when AD is cheaper (including plotted geometry or graph check)"
+      }
+    },
+    "algoritm-floyda-uorshella": {
+      "gms": {
+        "sha256": "bf32ba21d0cf5dac9271d6a9691575a3e3727cde2fbf68c9101e4acc64a3aa44",
+        "evidence": "Desktop and mobile Chromium: updates the actual blocked-intermediate distance table and plots routes whose permitted intermediates improve distances (including plotted geometry or graph check)"
+      }
+    },
+    "napravlennyy-atsiklicheskiy-graf-dag": {
+      "gms": {
+        "sha256": "87c5add03be42beb3b54ce5b67795fef1d77451b6a938121f1a3fb583f68b8d5",
+        "evidence": "Desktop and mobile Chromium: changes actual arrow direction; topological sort fails on a directed cycle and recovers for a transitive triangle (including plotted geometry or graph check)"
+      }
+    },
+    "algoritm-bellmana-forda": {
+      "gms": {
+        "sha256": "3676e22a8eb5676b24d3cd0c82f91069dcbdb06acb555db5cb7fe2cd4ccf8037",
+        "evidence": "Desktop and mobile Chromium: finite-pass relaxation yields 8→5 to D; draws a reverse arc creating a reachable negative cycle and no finite minimum to D (including plotted geometry or graph check)"
+      }
+    },
+    "raskraska-grafov": {
+      "gms": {
+        "sha256": "cfc4506c2690d82ca5d3cba991ebb02ec7ad315419473feea2c2191ff0b3ad6c",
+        "evidence": "Desktop and mobile Chromium: colors vertex markers and detects the remaining AC conflict with two colors before obtaining the certified three-color optimum (including plotted geometry or graph check)"
       }
     }
   }

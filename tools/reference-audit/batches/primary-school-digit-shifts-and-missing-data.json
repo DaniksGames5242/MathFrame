@@ -1,0 +1,80 @@
+{
+  "gms": {
+    "umnozhenie-i-delenie-na-10-100-1000": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "button",
+          "label": "Разделить без остатка"
+        },
+        {
+          "kind": "button",
+          "label": "Разделить с остатком"
+        }
+      ],
+      "checkpoints": [
+        "307 × 10 = 3070",
+        "307 × 1000 = 307000",
+        "307000 : 1000 = 307",
+        null
+      ],
+      "expect": "307001 = 1000 × 307 \\+ 1.*Частное 307, остаток 1",
+      "evidence": "shows integer position shifts in both directions and checks a non-exact division with the same divisor"
+    },
+    "lishnie-i-nedostayushchie-dannye-v-zadache": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "В прайсе нет цены"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        },
+        {
+          "kind": "button",
+          "label": "Показать цену из прайс-листа"
+        }
+      ],
+      "checkpoints": [
+        "точную стоимость узнать нельзя.*60 ₽.*90 ₽",
+        "точную стоимость узнать нельзя.*100 ₽.*150 ₽",
+        null
+      ],
+      "expect": "Количество: 5.*5 × 20 = 100 ₽.*цвет не нужен",
+      "evidence": "contrast two different valid totals when price is absent and read enough information from the table",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

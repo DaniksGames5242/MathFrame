@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Столбик в системе с основанием p: сверху — вес разряда и переносы (заём), затем A, B, результат. ----
 draw Graph { name = "gL"; graph = "gl"; edgeWidth = 2; nodeRadius = 0; labels = false; interactive = false; showWeights = false }
@@ -63,7 +63,7 @@ draw Text { name = "r9"; pos = (-5.0, -1.4); text = hx(rs[9]); size = 1.7; color
 new UI { name = "sO"; type = select; label = "операция"; variable = op; options = ("add", "sub", "mul"); labels = ("сложение A + B", "вычитание A − B", "умножение A × цифра"); default = "add" }
 new UI { name = "sP"; type = slider; label = "основание p"; variable = p; min = 2; max = 16; step = 1; default = 8 }
 new UI { name = "sA"; type = slider; label = "A (десятичное значение)"; variable = A; min = 0; max = 500; step = 1; default = 253 }
-new UI { name = "sB"; type = slider; label = "B (при умножении — цифра)"; variable = B; min = 0; max = bmax; step = 1; default = 166 }
+new UI { name = "sB"; type = slider; label = "B (при умножении — цифра)"; variable = B; min = 0; max = 500; step = 1; default = 166 }
 
 // ---- Логика ----
 string op = "add"; float p = 8; float A = 253; float B = 166;
@@ -84,7 +84,13 @@ Function wr(x) { string r = ""; float n = lenOf(x); repeat (n) { r = r + hx(md(f
 Update {
   if (built == 0) { gl = newGraph(); addNode(gl, "l1", [-6.2, -0.4]); addNode(gl, "l2", [5.7, -0.4]); addEdge(gl, "l1", "l2"); built = 1; }
   bmax = 500; if (op == "mul") { bmax = p - 1; } if (op == "sub") { bmax = A; }
-  bb = min(B, bmax);
+  bb = B;
+  if (B > bmax) {
+    lenA=0; lenB=0; lenR=0;
+    repeat (12) { cr[i]=0; }
+    if(op == "mul") { info="B = "+format(B,0)+" не является одной цифрой в основании "+format(p,0)+". Для умножения на цифру B должно быть от 0 до "+format(p-1,0)+"."; }
+    else { info="B = "+format(B,0)+" больше A = "+format(A,0)+". Эта модель вычитания рассматривает только неотрицательную разность."; }
+  } else {
   if (op == "add") { sgn = "+"; val = A + bb; }
   if (op == "sub") { sgn = "−"; val = A - bb; }
   if (op == "mul") { sgn = "×"; val = A * bb; }
@@ -117,5 +123,6 @@ Update {
   info = info + wr(A) + " " + sgn + " " + wr(bb) + " = **" + wr(val) + "** (в системе " + format(p, 0) + ").";
   if (first >= 0) { if (op == "sub") { info = info + " Первый заём: " + fs + "."; } else { info = info + " Первый перенос: " + fs + "."; } } else { info = info + " Переносов и заёмов нет."; }
   info = info + "\n\nПроверка в десятичной системе: " + format(A, 0) + " " + sgn + " " + format(bb, 0) + " = " + format(val, 0) + ".";
+  }
 }
 ]
