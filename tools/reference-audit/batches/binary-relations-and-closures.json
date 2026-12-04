@@ -1,0 +1,217 @@
+{
+  "gms": {
+    "binarnye-otnosheniya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Выделить (B,C)"
+        },
+        {
+          "kind": "button",
+          "label": "Поменять пару: (C,B)"
+        },
+        {
+          "kind": "button",
+          "label": "Взять обратное отношение"
+        }
+      ],
+      "checkpoints": [
+        "Пара \\(B,C\\) входит.*Всего пар: 3",
+        "Пара \\(C,B\\) не входит.*Всего пар: 3"
+      ],
+      "expect": "Пара \\(C,B\\) входит.*Всего пар: 3",
+      "evidence": "changes actual ordered matrix cells and reverses the relation, showing the distinction between (B,C) and (C,B)",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        }
+      ]
+    },
+    "refleksivnost-otnosheniya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Удалить (B,B)"
+        },
+        {
+          "kind": "button",
+          "label": "Оставить только диагональ"
+        },
+        {
+          "kind": "button",
+          "label": "Удалить все пары"
+        }
+      ],
+      "checkpoints": [
+        "не рефлексивно.*не хватает \\(B,B\\)",
+        "рефлексивно: вся диагональ.*Всего пар: 3"
+      ],
+      "expect": "не рефлексивно.*не хватает \\(A,A\\), \\(B,B\\), \\(C,C\\).*Всего пар: 0",
+      "evidence": "removes a single diagonal witness, restores reflexivity with only loops, contrasts the empty relation on a nonempty carrier",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        }
+      ]
+    },
+    "simmetrichnost-otnosheniya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить только диагональ"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить обратные, убрать диагональ"
+        },
+        {
+          "kind": "button",
+          "label": "Убрать (B,A)"
+        }
+      ],
+      "checkpoints": [
+        "не симметрично.*не хватает обратных пар \\(B,A\\), \\(C,B\\)",
+        "симметрично: у каждой пары есть обратная.*Всего пар: 4"
+      ],
+      "expect": "не симметрично.*не хватает обратных пар \\(B,A\\).*Всего пар: 3",
+      "evidence": "highlights missing transpose cells and demonstrates diagonal entries are independent of symmetry",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "tranzitivnost-otnosheniya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить (A,C)"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить (C,A)"
+        },
+        {
+          "kind": "button",
+          "label": "Замкнуть все цепочки"
+        }
+      ],
+      "checkpoints": [
+        "Отношение транзитивно.*Всего пар: 3",
+        "Отношение не транзитивно.*\\(A,C\\) и \\(C,A\\).*\\(A,A\\) нет"
+      ],
+      "expect": "Отношение транзитивно.*Всего пар: 9",
+      "evidence": "traces a concrete intermediate vertex and visibly adds precisely the missing two-step relation in a transitive closure",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}
