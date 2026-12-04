@@ -9,6 +9,6 @@ new UI { type = slider; label = "ребро куба a (м)"; variable = a; min 
 Update {
   float v = a * a * a; float l = v * 1000;
   g = newGraph(); addNode(g, "b0", [0, -4]); addNode(g, "b1", [0, -4 + 8 * l / VMAX]); addEdge(g, "b0", "b1");
-  info = "**Объём куба** со стороной a = " + format(a, 2) + " м равен V = a³ = " + format(v, 3) + " м³.\n\nВ литрах (1 м³ = 1000 л): V = " + format(l, 1) + " л.";
+  info = "**Объём куба** со стороной a = " + format(a, 2) + " м равен V = a³ = " + format(v, 6) + " м³.\n\nВ литрах (1 м³ = 1000 л): V = " + format(l, 3) + " л.";
 }
 ]

@@ -1,0 +1,326 @@
+{
+  "gms": {
+    "edinitsy-dliny": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2.3,
+          "index": 0
+        }
+      ],
+      "expect": "2[.,]3 м = 230 см = 2300 мм",
+      "evidence": "2.3 metres represents 230 centimetres and 2300 millimetres."
+    },
+    "edinitsy-massy": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2.3,
+          "index": 0
+        }
+      ],
+      "expect": "2[.,]3 кг = 2300 г = 2300000 мг",
+      "evidence": "Same mass in three units."
+    },
+    "edinitsy-vremeni": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2.5,
+          "index": 0
+        }
+      ],
+      "expect": "2[.,]5 ч = 150 мин = 9000 с",
+      "evidence": "Two and a half hours are 150 min and 9000 s."
+    },
+    "edinitsy-obema-i-vmestimosti": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.5,
+          "index": 0
+        }
+      ],
+      "expect": "a = 0[.,]50 м.*0[.,]125000 м³.*125[.,]000 л",
+      "evidence": "A half-metre cube occupies 0.125 m³ or 125 litres."
+    },
+    "edinitsy-skorosti": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 36,
+          "index": 0
+        }
+      ],
+      "expect": "36 км/ч.*до сотых\\): 10[.,]00",
+      "evidence": "Converting distance and time gives 10 m/s."
+    },
+    "mezhdunarodnaya-system-edinits-si": {
+      "grade": "other",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 0
+        }
+      ],
+      "expect": "Совместим|кг.*м²|м².*кг.*Дж",
+      "evidence": "Increasing the metre exponent in newton changes the derived unit to joule."
+    },
+    "starinnye-russkie-mery-sazhen-arshin-pud-versta": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2.1,
+          "index": 0
+        }
+      ],
+      "expect": "L = 2[.,]10 м.*2[.,]9\\d аршина.*0[.,]9\\d",
+      "evidence": "2.1 m is almost three arshins and one sazhen in the model."
+    },
+    "problems-na-dvizhenie-arifmeticheskiy-sposob": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 1
+        }
+      ],
+      "expect": "60 км/ч × 2 ч = (?:\\*\\*)?120 км",
+      "evidence": "Two hours at 60 km/h give 120 km."
+    },
+    "problems-na-sovmestnuyu-rabotu-arifmeticheskiy-sposob": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 6,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 12,
+          "index": 1
+        }
+      ],
+      "expect": "1/\\(6\\) \\+ 1/\\(12\\) = 1/\\((?:\\*\\*)?4[.,]00",
+      "evidence": "Six and twelve days individually yield four days together."
+    },
+    "problems-na-chasti": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 120,
+          "index": 0
+        }
+      ],
+      "expect": "Целое 120.*Части: 40[.,]0 и 80[.,]0",
+      "evidence": "Split 120 into a 1:2 ratio."
+    },
+    "problems-na-smesi-i-splavy-arifmeticheskiy-sposob": {
+      "grade": "6",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 100,
+          "index": 0
+        }
+      ],
+      "expect": "80%, 100 г.*20%, 300 г.*400 г.*35[.,]0%",
+      "evidence": "Mass-weighted mixture gives 35%, not the unweighted average 50%."
+    },
+    "starinnye-problems": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 1
+        }
+      ],
+      "expect": "24.*21.*21 \\+ 3 = 24",
+      "evidence": "Eight equal shares of 3, unknown heap is seven shares."
+    },
+    "problems-na-smekalku": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 90,
+          "index": 0
+        }
+      ],
+      "expect": "Смекалка.*90 : 30 = 3[.,]00 ч.*3[.,]00 = (?:\\*\\*)?180[.,]00 км",
+      "evidence": "Halve initial distance, then time and total bird distance halve too."
+    },
+    "denezhnye-raschety": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 140,
+          "index": 2
+        }
+      ],
+      "expect": "50 × 3 = 150.*m = 140 не хватает ещё 10",
+      "evidence": "Paying 140 for 150 creates a shortage of 10."
+    },
+    "razmen-deneg": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Без купюр 100 ₽"
+        }
+      ],
+      "expect": "0×100 \\+ 3×50 \\+ 2×10 = 170 ₽.*5",
+      "evidence": "Change the denominations without changing the amount."
+    },
+    "sdacha": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 350,
+          "index": 1
+        }
+      ],
+      "expect": "Заплачено 350 ₽.*не хватает 20 ₽.*сдачи нет",
+      "evidence": "Underpayment does not silently snap to the cost."
+    },
+    "raschet-stoimosti-pokupok": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 21,
+          "index": 0
+        }
+      ],
+      "expect": "21 × 50 = 1050.*скидка.*105.*945",
+      "evidence": "Quantity 21 crosses the model’s stated discount boundary."
+    },
+    "kurs-valyuty": {
+      "grade": "6",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2.5,
+          "index": 0
+        }
+      ],
+      "expect": "2[.,]5 × 90 = (?:\\*\\*)?225[.,]00 ₽",
+      "evidence": "A hypothetical unit price repeats 2.5 times."
+    },
+    "obmen-valyuty": {
+      "grade": "6",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 450,
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "$ → ₽"
+        },
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 0
+        }
+      ],
+      "expect": "5[.,]0 \\$ × 90 → (?:\\*\\*)?450[.,]00 ₽",
+      "evidence": "Both directions invert the operation and label decimal precision.",
+      "checkpoints": [
+        "450[.,]0 ₽ ÷ 90 → (?:\\*\\*)?5[.,]00 \\$",
+        null,
+        null
+      ]
+    },
+    "kalendarnye-i-vremennye-vychisleniya": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 1900,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 1
+        }
+      ],
+      "expect": "1900: невисокосный.*В феврале 28.*апрель.*30 дн\\..*сдвигается по дням недели на 2",
+      "evidence": "Gregorian non-leap century and April shifts weekday by two."
+    },
+    "opredelenie-dnya-nedeli-po-date": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 30,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 1
+        }
+      ],
+      "expect": "30\\.2\\.2026: такой даты нет.*28 дней",
+      "evidence": "June 30 is Tuesday; February 30 is not assigned a weekday.",
+      "checkpoints": [
+        "30\\.6\\.2026 приходится на (?:\\*\\*)?Вторник",
+        null
+      ]
+    },
+    "visokosnyy-god": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 1900,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 2000,
+          "index": 0
+        }
+      ],
+      "expect": "2000 — (?:\\*\\*)?високосный.*29 дней.*на 400: да",
+      "evidence": "Century exception: 1900 ordinary, 2000 leap.",
+      "checkpoints": [
+        "1900 — не високосный.*28 дней",
+        null
+      ]
+    },
+    "vychisleniya-s-vremennymi-intervalami": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 23.5,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 1.25,
+          "index": 1
+        }
+      ],
+      "expect": "С 23:30 до 01:15 прошло 1 ч 45 мин",
+      "evidence": "Compute a duration crossing midnight."
+    }
+  }
+}

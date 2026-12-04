@@ -22,6 +22,6 @@ Update {
   wrap = 0; if (end < start) { wrap = 1; }
   gt = newGraph(); repeat (5) { float h = i * 6; float x = -9 + h * 0.75; addNode(gt, "t" + i, [x, -0.3], format(h, 0)); }
   float dur = end - start; if (dur < 0) { dur = dur + 24; }
-  info = "**Продолжительность = конец − начало**, а если конец раньше начала — интервал переходит через полночь (к концу прибавляют 24 ч).\n\nС " + hm(start) + " до " + hm(end) + " прошло " + format(floor(dur), 0) + " ч " + format(round((dur - floor(dur)) * 60), 0) + " мин.";
+  info = "**Продолжительность = конец − начало**, в этой модели, если конец по часам раньше начала, считаем его на следующие сутки (прибавляем 24 ч).\n\nС " + hm(start) + " до " + hm(end) + " прошло " + format(floor(dur), 0) + " ч " + format(round((dur - floor(dur)) * 60), 0) + " мин.";
 }
 ]

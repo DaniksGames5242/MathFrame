@@ -3593,6 +3593,144 @@
         "sha256": "c1f2c5b7e320204e2ac1f4767238e40a9d2719def033501e1a5966f99678f2bd",
         "evidence": "Chromium desktop and mobile, actual reference viewer: У точек с x=−1 и x=1 ординаты меняются местами: 2 и 0,5; точка (0;1) остаётся."
       }
+    },
+    "edinitsy-dliny": {
+      "gms": {
+        "sha256": "2ed983eb9011f6d712e817650589ba796836a04275639b60c03d1a495dc695f3",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: 2.3 metres represents 230 centimetres and 2300 millimetres."
+      }
+    },
+    "edinitsy-massy": {
+      "gms": {
+        "sha256": "01237d480d238fe85ae2db58308611f0bfa9e67a2faf9be5203e475284f7a18b",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Same mass in three units."
+      }
+    },
+    "edinitsy-vremeni": {
+      "gms": {
+        "sha256": "6ebd2c1f78035d4a2bae4fe6991a58a9b29b6ddb303ffec498e7aa1376accc7b",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Two and a half hours are 150 min and 9000 s."
+      }
+    },
+    "edinitsy-obema-i-vmestimosti": {
+      "gms": {
+        "sha256": "75ad3953077a396510abfb7014ff69f2661e2d398ec96432e86da1ae8662fc7d",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: A half-metre cube occupies 0.125 m³ or 125 litres."
+      }
+    },
+    "edinitsy-skorosti": {
+      "gms": {
+        "sha256": "52d2fc54c4910cc5fcc77995474eaa9d7c9911e7a18f86ea12549338cf5d48bf",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Converting distance and time gives 10 m/s."
+      }
+    },
+    "mezhdunarodnaya-system-edinits-si": {
+      "gms": {
+        "sha256": "4bdf7793a2f9eb0aa9d148b9e2bfdb0c985927ef73e2a7b0d7b899922dd4505f",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Increasing the metre exponent in newton changes the derived unit to joule."
+      }
+    },
+    "starinnye-russkie-mery-sazhen-arshin-pud-versta": {
+      "gms": {
+        "sha256": "8e1b38439a45687ebfc338e7fdb868590a313b36ddb24fd72c50aec15588a2f7",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: 2.1 m is almost three arshins and one sazhen in the model."
+      }
+    },
+    "problems-na-dvizhenie-arifmeticheskiy-sposob": {
+      "gms": {
+        "sha256": "987396f954901b2c2ab5cc54bdc9bfee0a9ad1d746da778befdeeca8e9362587",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Two hours at 60 km/h give 120 km."
+      }
+    },
+    "problems-na-sovmestnuyu-rabotu-arifmeticheskiy-sposob": {
+      "gms": {
+        "sha256": "a2609b3bb9e802982848dbec6150c4106916c0adc85d9c10832cb189a32e4183",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Six and twelve days individually yield four days together."
+      }
+    },
+    "problems-na-chasti": {
+      "gms": {
+        "sha256": "3e075a6e86c0c99a434c257304dac468fc308aa10b0c245a3b03eae860fb2402",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Split 120 into a 1:2 ratio."
+      }
+    },
+    "problems-na-smesi-i-splavy-arifmeticheskiy-sposob": {
+      "gms": {
+        "sha256": "8224f99d254ecc2a32e0b43231b3b23742fc8ef2e81380c4aa47c8307c8a76a9",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Mass-weighted mixture gives 35%, not the unweighted average 50%."
+      }
+    },
+    "starinnye-problems": {
+      "gms": {
+        "sha256": "5346bc38026513c317ce478da2b8d6a353e009e906b70047cf65025c4db11c78",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Eight equal shares of 3, unknown heap is seven shares."
+      }
+    },
+    "problems-na-smekalku": {
+      "gms": {
+        "sha256": "e418bb59923bf74e214a16ce469721c1de61c24fa3755c7c5e6aaefcab0c0743",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Halve initial distance, then time and total bird distance halve too."
+      }
+    },
+    "denezhnye-raschety": {
+      "gms": {
+        "sha256": "d7015a7d4f2e55894a6e99a84716a0abcb214d8b503027ac86795111e0cfcc7a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Paying 140 for 150 creates a shortage of 10."
+      }
+    },
+    "razmen-deneg": {
+      "gms": {
+        "sha256": "52b63bbbf40ab612826e9b18a35ce84f8b2a96f807a80984b60abf33d74a14eb",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Change the denominations without changing the amount."
+      }
+    },
+    "sdacha": {
+      "gms": {
+        "sha256": "929b2b4f219624a64076b4bbe9006de40ab5828cb4cc27f598b7da2e925442bb",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Underpayment does not silently snap to the cost."
+      }
+    },
+    "raschet-stoimosti-pokupok": {
+      "gms": {
+        "sha256": "1c4f9cfd741d995967e55e07c13b3b6a6c410d71d51d122d7e4cac86803f97f3",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Quantity 21 crosses the model’s stated discount boundary."
+      }
+    },
+    "kurs-valyuty": {
+      "gms": {
+        "sha256": "20122c51a5721ef084b7553ef92ad1b987d3a70e7eaf3435e8a63e8477293ec7",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: A hypothetical unit price repeats 2.5 times."
+      }
+    },
+    "obmen-valyuty": {
+      "gms": {
+        "sha256": "ba5a490768e47053f77d819093263a5ffd5201ee3adb5d7f61780c2bdf6a48fd",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Both directions invert the operation and label decimal precision."
+      }
+    },
+    "kalendarnye-i-vremennye-vychisleniya": {
+      "gms": {
+        "sha256": "623b21479c2d447e631fca4dc8e21e1783b3f887b5ad2128e9f937d16f85a86d",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Gregorian non-leap century and April shifts weekday by two."
+      }
+    },
+    "opredelenie-dnya-nedeli-po-date": {
+      "gms": {
+        "sha256": "14e3a9c75d8be5b28f53f363fd06a91691da9d566ddb4fa4f3bd11470176ff97",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: June 30 is Tuesday; February 30 is not assigned a weekday."
+      }
+    },
+    "visokosnyy-god": {
+      "gms": {
+        "sha256": "aa6c88150fd05795ec043c9cb470783b9aa4dfd255a47bb31df4c3de195e1e8f",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Century exception: 1900 ordinary, 2000 leap."
+      }
+    },
+    "vychisleniya-s-vremennymi-intervalami": {
+      "gms": {
+        "sha256": "0967c025b4a4722e61af2a91cea75549e91497582a4eaa215314d76a3ee832e2",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Compute a duration crossing midnight."
+      }
     }
   }
 }

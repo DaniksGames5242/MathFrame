@@ -12,6 +12,6 @@ Update {
   g = newGraph();
   addNode(g, "a0", [-2.5, -4]); addNode(g, "a1", [-2.5, -4 + 8 * v / 150]); addEdge(g, "a0", "a1", 1, "#3b82f6");
   addNode(g, "b0", [2.5, -4]); addNode(g, "b1", [2.5, -4 + 8 * ms / 41.7]); addEdge(g, "b0", "b1", 1, "#f59e0b");
-  info = "**Перевод скорости**: v = " + format(v, 0) + " км/ч = " + format(v, 0) + "×1000 м / 3600 с = " + format(ms, 2) + " м/с.";
+  info = "**Перевод скорости**: v = " + format(v, 0) + " км/ч = " + format(v, 0) + "×1000 м / 3600 с. В метрах в секунду (до сотых): " + format(ms, 2) + ".";
 }
 ]
