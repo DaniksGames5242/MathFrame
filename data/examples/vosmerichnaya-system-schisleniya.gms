@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Четыре разряда основания 8: цифры, веса, двоичные группы по 3 бита, вклад каждой цифры. ----
 draw Text { name = "cp0"; pos = (-7.8, 2.6); text = "цифры (осн. 8)"; size = 0.9; align = left }

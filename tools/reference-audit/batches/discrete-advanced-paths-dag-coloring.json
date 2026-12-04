@@ -1,0 +1,175 @@
+{
+  "gms": {
+    "algoritm-floyda-uorshella": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Разрешить проход через B"
+        },
+        {
+          "kind": "button",
+          "label": "Разрешить B и C"
+        }
+      ],
+      "checkpoints": [
+        "вершины: B.*d\\(A,C\\) = 5.*d\\(A,D\\) = 15"
+      ],
+      "expect": "вершины: B, C.*d\\(A,C\\) = 5.*d\\(A,D\\) = 9",
+      "evidence": "updates the actual blocked-intermediate distance table and plots routes whose permitted intermediates improve distances",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "napravlennyy-atsiklicheskiy-graf-dag": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить C → A"
+        },
+        {
+          "kind": "button",
+          "label": "Развернуть дугу: A → C"
+        }
+      ],
+      "checkpoints": [
+        "Цикл A → B → C → A.*Полного порядка нет"
+      ],
+      "expect": "Циклов нет.*A → B → D → C",
+      "evidence": "changes actual arrow direction; topological sort fails on a directed cycle and recovers for a transitive triangle",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "algoritm-bellmana-forda": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Два прохода"
+        },
+        {
+          "kind": "button",
+          "label": "Три прохода"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить обратную дугу C → B"
+        }
+      ],
+      "checkpoints": [
+        "Проход 2.*d\\(C\\) = 2.*d\\(D\\) = 8",
+        "Проход 3.*d\\(C\\) = 2.*d\\(D\\) = 5"
+      ],
+      "expect": "отрицательный цикл B → C → B.*−2 \\+ 1 = −1.*Кратчайшего пути к D нет",
+      "evidence": "finite-pass relaxation yields 8→5 to D; draws a reverse arc creating a reachable negative cycle and no finite minimum to D",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "raskraska-grafov": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Два цвета"
+        },
+        {
+          "kind": "button",
+          "label": "Три цвета"
+        }
+      ],
+      "checkpoints": [
+        "неправильная.*Конфликтные рёбра: AC"
+      ],
+      "expect": "правильная.*Использовано цветов: 3.*Треугольник требует не меньше 3",
+      "evidence": "colors vertex markers and detects the remaining AC conflict with two colors before obtaining the certified three-color optimum",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

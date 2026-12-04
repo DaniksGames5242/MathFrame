@@ -1,0 +1,369 @@
+{
+  "gms": {
+    "systems-schisleniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 49
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 10
+        }
+      ],
+      "checkpoints": [
+        "Число 49.*основанию 7.*запись 100",
+        "основанию 2.*запись 110001"
+      ],
+      "expect": "Число 10.*основанию 2.*запись 1010.*= 10",
+      "evidence": "Те же 49 записаны как 100₇ и 110001₂; десять — 1010₂. Модель сравнивает записи для одного количества."
+    },
+    "pozitsionnye-systems-schisleniya": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 4,
+          "value": 1
+        }
+      ],
+      "checkpoints": [
+        "1207 недопустима в основании 2.*от 0 до 1",
+        "1007 недопустима в основании 2"
+      ],
+      "expect": "основанием 2.*Запись 1001.*= 9",
+      "evidence": "При смене основания сохраняются выбранные символы, несовместимая запись не интерпретируется. После исправления двух цифр 1001₂ = 9. Столбик разрядных вкладов исчезает при недопустимой записи и возвращается после исправления.",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            59,
+            130,
+            246
+          ],
+          "present": true
+        }
+      ]
+    },
+    "dvoichnaya-system-schisleniya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "÷2"
+        },
+        {
+          "kind": "button",
+          "label": "×2"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 128
+        },
+        {
+          "kind": "button",
+          "label": "×2"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 200
+        },
+        {
+          "kind": "button",
+          "label": "÷2"
+        }
+      ],
+      "checkpoints": [
+        "10110 = 16 \\+ 4 \\+ 2 = 22",
+        "101100 = 32 \\+ 8 \\+ 4 = 44",
+        "0 = 0 = 0",
+        null,
+        "10000000 = 128 = 128.*вышла за пределы восьми битов",
+        "11001000 = 128 \\+ 64 \\+ 8 = 200(?![\\s\\S]*вышла за пределы восьми битов)"
+      ],
+      "expect": "1100100 = 64 \\+ 32 \\+ 4 = 100(?![\\s\\S]*вышла за пределы восьми битов)",
+      "evidence": "Из 45 делением получается 22, обратно удвоение даёт 44; ноль обрабатывается отдельно; при 128 удвоение не подменяется 255. Изменение ползунка не оставляет устаревшее предупреждение, деление 200 даёт 100."
+    },
+    "vosmerichnaya-system-schisleniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "237₈.*159.*000 010 011 111₂",
+        null,
+        null
+      ],
+      "expect": "0₈.*= 0.*000 000 000 000₂",
+      "evidence": "237₈ =159 и группировка; при нулевых всех цифрах не исчезает запись нуля."
+    },
+    "shestnadtsaterichnaya-system-schisleniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 15
+        }
+      ],
+      "checkpoints": [
+        null,
+        null,
+        "2F₁₆.*47.*0010.*1111",
+        "20₁₆.*32"
+      ],
+      "expect": "2F₁₆.*47.*начальные нули.*в двухпозиционной записи",
+      "evidence": "Проверено целочисленное преобразование 20₁₆=32 и 2F₁₆=47, отдельно указана неполная запись/фиксированный байт."
+    },
+    "perevod-chisel-mezhdu-sistemami-schisleniya": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 37
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "заданные три цифры → десятичная"
+        },
+        {
+          "kind": "range",
+          "index": 4,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 8
+        },
+        {
+          "kind": "range",
+          "index": 4,
+          "value": 7
+        },
+        {
+          "kind": "range",
+          "index": 4,
+          "value": 10
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 16
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 10
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 11
+        },
+        {
+          "kind": "range",
+          "index": 4,
+          "value": 15
+        }
+      ],
+      "checkpoints": [
+        "0₁₀ = 0₂",
+        "37₁₀ = 100101₂",
+        "101₂.*даёт 5₁₀",
+        "102₂ недопустима.*Перевод не выполняется",
+        "102₈.*даёт 66₁₀",
+        "107₈.*даёт 71₁₀",
+        "10A₈ недопустима.*Перевод не выполняется",
+        null,
+        null,
+        null,
+        null
+      ],
+      "expect": "ABF₁₆.*даёт 2751₁₀",
+      "evidence": "Ноль, 37 → 100101₂, независимо заданные 101₂ → 5, отказ для 102₂, та же запись допустима в восьмеричной. Символ A недопустим в основании 8; ABF₁₆ даёт 2751."
+    },
+    "arifmeticheskie-operatsii-v-raznyh-sistemah-schisleniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "вычитание A − B"
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "умножение A × цифра"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 8
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 7
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 7
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 16
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 15
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 15
+        }
+      ],
+      "checkpoints": [
+        null,
+        null,
+        "11 \\+ 1 = 100.*Первый перенос",
+        "11 − 1 = 10",
+        "100 − 1 = 11.*Первый заём",
+        null,
+        "B = 4 больше A = 3",
+        null,
+        "B = 4 не является одной цифрой",
+        null,
+        null,
+        "7 × 7 = 61",
+        null,
+        null
+      ],
+      "expect": "F × F = E1.*Первый перенос.*225",
+      "evidence": "Двоичное сложение 3+1, запрет подмены отрицательной разности и многоразрядного B, 7×7=61₈, F×F=E1₁₆. Цепочка заёмов для 100₂−1₂=11₂."
+    }
+  }
+}

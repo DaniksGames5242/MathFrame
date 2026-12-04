@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Слева число a делят пополам (остаток отбрасывают), справа b удваивают, пока слева не станет 1.
 // Зелёные строки — с нечётным a: именно их правые числа складываются. ----
@@ -52,10 +52,10 @@ Update {
   if (a * 1000 + b != key) {
     key = a * 1000 + b;
     float x = a; float y = b; rows = 0; tot = 0;
-    string bits = ""; string terms = ""; string pw = "";
+    string bits = ""; string terms = ""; string pw = ""; string rowTrace = "";
     repeat (7) {
       if (x >= 1) {
-        la[i] = x; lb[i] = y; rows = rows + 1;
+        la[i] = x; lb[i] = y; rows = rows + 1; if (rowTrace != "") { rowTrace=rowTrace+"; "; } rowTrace=rowTrace+"("+format(x,0)+"; "+format(y,0)+")"; if (md2(x) == 1) { rowTrace=rowTrace+" ✓"; }
         if (md2(x) == 1) { tot = tot + y; if (terms != "") { terms = terms + " + "; } terms = terms + format(y, 0); }
         x = floor(x / 2); y = 2 * y;
       }
@@ -69,7 +69,7 @@ Update {
     repeat (rows) { bin = format(md2(t), 0) + bin; t = floor(t / 2); }
     string sp = ""; float w = 1; float z = a;
     repeat (rows) { if (md2(z) == 1) { if (sp != "") { sp = " + " + sp; } sp = format(w, 0) + sp; } z = floor(z / 2); w = 2 * w; }
-    info = "**Русское крестьянское умножение** a · b = " + format(a, 0) + " · " + format(b, 0) + ". Число a делят пополам с отбрасыванием остатка, число b удваивают — пока слева не получится 1. Складывают правые числа тех строк, где слева нечётное: " + terms + " = " + format(tot, 0) + " — это и есть a · b.";
+    info = "**Русское крестьянское умножение** a · b = " + format(a, 0) + " · " + format(b, 0) + ". Число a делят пополам с отбрасыванием остатка, число b удваивают — пока слева не получится 1. Складывают правые числа тех строк, где слева нечётное: " + terms + " = " + format(tot, 0) + " — это и есть a · b. Строки слева и справа: " + rowTrace + ".";
     info = info + "\n\n**Почему это верно.** Остаток при делении пополам — младшая цифра двоичной записи: a = " + format(a, 0) + " = " + bin + "₂ = " + sp + ". Нечётные строки — это единицы двоичной записи, и сумма выбранных удвоений b — это a · b = (" + sp + ") · b по дистрибутивности. Пара (a, b) на каждом шаге заменяется на (a ÷ 2, 2b): при чётном a произведение не меняется, а при нечётном теряется ровно одно слагаемое b — оно и записывается в сумму.";
   }
 }
