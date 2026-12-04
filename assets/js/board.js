@@ -4546,18 +4546,21 @@
             await pdfLib;
             if (textEd) closeText();
             if (items.some((i) => i.t === 'text' && hasMath(i.text))) await loadMathJax().catch(() => {});
-            let doc = null;
+            let doc = null, hasContent = false;
             for (const p of pages) {
                 const c = renderPageCanvas(p.id);
-                if (!c) continue;
-                const land = c.width >= c.height, pw = land ? 297 : 210, ph = land ? 210 : 297;
-                const k = Math.min((pw - 20) / c.width, (ph - 20) / c.height), w = c.width * k, h = c.height * k;
+                // Пустой лист остаётся в PDF: порядок и номера листов не меняются.
+                const land = c && c.width >= c.height, pw = land ? 297 : 210, ph = land ? 210 : 297;
                 if (!doc) doc = new window.jspdf.jsPDF({ orientation: land ? 'l' : 'p', unit: 'mm', format: 'a4' });
                 else doc.addPage('a4', land ? 'l' : 'p');
+                if (!c) continue;
+                hasContent = true;
+                const k = Math.min((pw - 20) / c.width, (ph - 20) / c.height), w = c.width * k, h = c.height * k;
                 doc.addImage(c.toDataURL('image/jpeg', .92), 'JPEG', (pw - w) / 2, (ph - h) / 2, w, h);
             }
-            if (!doc) { toast('Доска пустая — нечего сохранять'); return; }
+            if (!hasContent) { toast('Доска пустая — нечего сохранять'); return; }
             doc.save((document.title.split(' — ')[0] || 'mathframe-board') + '.pdf');
+            toast('PDF готов');
         } catch (e) { toast('PDF: ' + (e && e.message ? e.message : e)); }
     }
 

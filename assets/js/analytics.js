@@ -24,11 +24,12 @@
 
   function hideBanner() { var b = document.getElementById('mf-consent'); if (b) b.remove(); }
 
-  function showBanner() {
+  function showBanner(trigger) {
     if (document.getElementById('mf-consent')) return;
     var b = document.createElement('div');
     b.id = 'mf-consent';
-    b.setAttribute('role', 'dialog');
+    var slot = document.querySelector('[data-mf-consent-slot]');
+    b.setAttribute('role', slot && !trigger ? 'region' : 'dialog');
     b.setAttribute('aria-label', 'Статистика посещений');
     b.innerHTML = '<p>Мы используем Яндекс.Метрику, чтобы понимать, какие разделы полезны. Она использует cookie и ваш IP-адрес. ' +
       'Сайт работает и без неё. <a href="/privacy/">Подробнее</a></p>' +
@@ -38,10 +39,17 @@
       var v = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-v');
       if (!v) return;
       write(v);
+      var inside = b.contains(document.activeElement);
       hideBanner();
       if (v === 'yes') loadMetrika();
+      if (inside) {
+        var next = trigger || (slot && document.querySelector('.hero-actions .btn-primary'));
+        if (next) next.focus({ preventScroll: true });
+      }
     });
-    document.body.appendChild(b);
+    if (slot && !trigger) slot.appendChild(b);
+    else document.body.appendChild(b);
+    if (trigger) b.querySelector('button').focus();
   }
 
   // «Настройки cookie» в подвале: ссылка с атрибутом data-mf-cookie заново открывает выбор
@@ -49,7 +57,7 @@
     var a = ev.target && ev.target.closest && ev.target.closest('[data-mf-cookie]');
     if (!a) return;
     ev.preventDefault();
-    showBanner();
+    showBanner(a);
   });
 
   function init() {

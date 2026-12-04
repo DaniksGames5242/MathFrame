@@ -250,6 +250,7 @@ body.pg-resizing{cursor:col-resize;user-select:none}
 
 .toast{position:fixed;left:50%;bottom:calc(1.2rem + var(--safe-b));transform:translate(-50%,16px) scale(.97);background:var(--bg-raised);border:1px solid var(--border-strong);
   padding:.6rem 1.05rem;border-radius:var(--r);font-size:.86rem;z-index:1100;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;
+  width:max-content;max-width:min(26rem,calc(100vw - 1.5rem - 2 * max(var(--safe-l, 0px),var(--safe-r, 0px))));overflow-wrap:anywhere;
   transition:opacity var(--t) var(--e-out),transform var(--t-slow) var(--e-out)}
 .toast::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:.55rem;vertical-align:middle}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
@@ -354,7 +355,7 @@ html.mf-no-motion .pg-view,html.mf-no-motion .dlg.show,html.mf-no-motion .dlg.sh
     </button>
     <button type="button" role="tab" class="svc" id="tabBuilder" aria-selected="false">
       <span class="svc-ttl"><span class="gl">△</span>Конструктор</span>
-      <span class="svc-sub">Строите мышью в 2D и 3D — код пишется сам</span>
+      <span class="svc-sub">Стройте фигуры в 2D и 3D — код создаётся автоматически</span>
     </button>
     <button type="button" role="tab" class="svc" id="tabDocs" aria-selected="false">
       <span class="svc-ttl"><span class="gl">∫</span>Документация</span>
@@ -444,9 +445,9 @@ html.mf-no-motion .pg-view,html.mf-no-motion .dlg.show,html.mf-no-motion .dlg.sh
   <!-- ================= Конструктор ================= -->
   <section id="viewBuilder" class="pg-view" hidden>
     <div class="bd-switch" role="tablist" aria-label="Вид конструктора">
-      <button type="button" role="tab" class="mini on" id="bdModeMouse" aria-selected="true">Мышью</button>
+      <button type="button" role="tab" class="mini on" id="bdModeMouse" aria-selected="true">На поле</button>
       <button type="button" role="tab" class="mini" id="bdModeAll" aria-selected="false">Все элементы</button>
-      <span class="bd-switch-hint" id="bdModeHint">Рисуйте точки, отрезки и фигуры мышью</span>
+      <span class="bd-switch-hint" id="bdModeHint">Добавляйте точки, отрезки и фигуры на поле</span>
     </div>
     <div id="bdAll" class="bd-all" hidden></div>
     <div class="tb" id="bdTools" role="toolbar" aria-label="Инструменты конструктора"></div>
@@ -515,7 +516,7 @@ html.mf-no-motion .pg-view,html.mf-no-motion .dlg.show,html.mf-no-motion .dlg.sh
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div id="app-footer"></div>
 
@@ -534,7 +535,7 @@ async function setMode(all) {
   $('bdAll').hidden = !all;
   $('bdModeMouse').classList.toggle('on', !all); $('bdModeAll').classList.toggle('on', all);
   $('bdModeMouse').setAttribute('aria-selected', String(!all)); $('bdModeAll').setAttribute('aria-selected', String(all));
-  $('bdModeHint').textContent = all ? 'Все объекты new/draw и параметры сцены — каждое поле настраивается' : 'Рисуйте точки, отрезки и фигуры мышью';
+  $('bdModeHint').textContent = all ? 'Все объекты new/draw и параметры сцены — каждое поле настраивается' : 'Добавляйте точки, отрезки и фигуры на поле';
   try { localStorage.setItem('mf-builder-mode', all ? 'all' : 'mouse'); } catch (e) {}
   if (all && !ed) {
     const { mountStructuredEditor } = await import('/assets/js/gms-structured-editor.js');

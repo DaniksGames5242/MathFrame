@@ -41,7 +41,7 @@
   <div class="topic-list" id="topicListEl"></div>
 </div>
 
-<div id="toasts"></div>
+<div id="toasts" role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions"></div>
 
 <script>var PAGE_ROOT = '/';</script>
 <script src="/assets/js/mathframe-ui.js"></script>
@@ -137,7 +137,8 @@ if (window.Auth) initForumAuth(); else document.addEventListener('authReady', in
 function requireAuth(){ if(!fUser){ toast('Войдите, чтобы продолжить'); window.openAuthModal(); return false; } return true; }
 
 /* ===== TOAST ===== */
-function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;
+function toast(msg){const t=document.createElement('div');t.className='toast';
+  const text=document.createElement('span');text.className='toast-text';text.textContent=msg;t.appendChild(text);
   const host=document.getElementById('toasts'); host.appendChild(t);
   while(host.children.length>4) host.firstElementChild.remove();
   setTimeout(()=>t.classList.add('out'),3400); setTimeout(()=>t.remove(),3750);}
@@ -343,11 +344,13 @@ function toggleBookmark(id){
 /* Анимация появления ленты: вся лента «въезжает» при открытии и смене фильтров;
    при живых обновлениях из Firestore анимируются только новые карточки. */
 let listAnimNext = true;
+let listState = 'loading'; // loading | cache | ready | error
 const shownCards = new Set();
 
 function renderList(){
   const app = document.getElementById('app');
   listAnimNext = true;
+  listState = window._articlesCache?.length ? 'cache' : 'loading';
   app.innerHTML = `
     <section class="fx-hero">
       <div class="fx-hero-text">
@@ -382,6 +385,7 @@ function renderList(){
       <button type="button" class="fx-chip-btn" id="mineBtn" aria-pressed="${listFilter.mine}">${ic('user','md')} Мои</button>
       <button type="button" class="fx-chip-btn" id="bookmarkFilterBtn" aria-pressed="${listFilter.bookmarks}">${ic('bookmark','md')} Закладки</button>
     </div>
+    <p class="fx-result-note" id="forumConnection" role="status" hidden></p>
     <div class="fx-result-note" id="resultNote" aria-live="polite"></div>
     <div class="grid" id="cardsGrid" aria-busy="true">${skeletonCards(4)}</div>`;
   const grid = document.getElementById('cardsGrid');
@@ -413,16 +417,22 @@ function renderList(){
     c.style.setProperty('--mx', (e.clientX-r.left)+'px'); c.style.setProperty('--my', (e.clientY-r.top)+'px');
   });
 
-  if(window._articlesCache) { fillTagSelect(); renderArticleCards(); }
+  if(listState==='cache') { fillTagSelect(); renderArticleCards(); }
   if(unsubList) unsubList();
-  unsubList = db.collection('forumArticles').onSnapshot(snap=>{
-    window._articlesCache = snap.docs.map(d=>({id:d.id, ...d.data()}));
+  unsubList = db.collection('forumArticles').onSnapshot({ includeMetadataChanges: true }, snap=>{
+    // Пустой локальный снимок не означает, что на сервере нет ни одной статьи.
+    listState = snap.metadata.fromCache ? 'cache' : 'ready';
+    if(listState==='ready' || snap.docs.length || !window._articlesCache?.length) {
+      window._articlesCache = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    }
+    if(!grid.isConnected) return;
     fillTagSelect();
     renderArticleCards();
-  }, err=>{
-    toast('Ошибка загрузки: '+err.message);
-    const g = document.getElementById('cardsGrid');
-    if(g && !window._articlesCache) g.innerHTML = emptyState({title:'Не удалось загрузить статьи', text:escapeHtml(err.message), action:'retry', label:'Повторить'});
+  }, ()=>{
+    listState = 'error';
+    if(!grid.isConnected) return;
+    fillTagSelect();
+    renderArticleCards();
   });
 }
 function fillTagSelect(){
@@ -434,8 +444,9 @@ function fillTagSelect(){
   else if(listFilter.tag){ listFilter.tag=''; }
   const all = (window._articlesCache||[]).filter(a=>!a.hidden); // в счётчике — только опубликованные
   const sa = document.getElementById('statArticles'), su = document.getElementById('statAuthors');
-  if(sa) sa.textContent = all.length;
-  if(su) su.textContent = new Set(all.map(a=>a.authorUid).filter(Boolean)).size;
+  const known = listState==='ready' || all.length>0;
+  if(sa) sa.textContent = known ? all.length : '—';
+  if(su) su.textContent = known ? new Set(all.map(a=>a.authorUid).filter(Boolean)).size : '—';
 }
 function emptyAction(act){
   if(act==='write'){ if(requireAuth()) openEditor(); return; }
@@ -462,6 +473,17 @@ function readingTime(html){
 async function renderArticleCards(){
   const grid = document.getElementById('cardsGrid'); if(!grid) return;
   let list = visibleArticles();
+  const status = document.getElementById('forumConnection');
+  if(status){
+    status.hidden = !list.length || listState==='ready' || listState==='loading';
+    status.textContent = status.hidden ? '' : 'Показаны сохранённые статьи. Новые данные пока не получены.';
+  }
+  if(listState!=='ready' && !list.length){
+    if(listState==='loading') return; // Индикатор загрузки уже показан.
+    grid.removeAttribute('aria-busy');
+    grid.innerHTML = emptyState({title:'Не удалось получить статьи', text:'Проверьте подключение к интернету и попробуйте ещё раз.', action:'retry', label:'Повторить'});
+    return;
+  }
   const bm = getBookmarks();
   if(listFilter.mine) list = list.filter(a=>fUser && a.authorUid===fUser.uid);
   if(listFilter.bookmarks) list = list.filter(a=>bm.includes(a.id));
@@ -864,7 +886,12 @@ async function renderDetail(id){
   window.scrollTo({top:0});
   let doc;
   try{ doc = await db.collection('forumArticles').doc(id).get(); }
-  catch(e){ if(seq!==detailSeq) return; app.innerHTML = `<a class="back-link" href="#"><span class="arr">←</span> Ко всем статьям</a>${emptyState({title:'Не удалось загрузить статью', text:escapeHtml(e.message)})}`; return; }
+  catch(e){
+    if(seq!==detailSeq || location.hash !== '#article/'+id) return;
+    app.innerHTML = `<a class="back-link" href="#"><span class="arr">←</span> Ко всем статьям</a>${emptyState({title:'Не удалось загрузить статью', text:'Проверьте подключение к интернету и попробуйте ещё раз.', action:'retry', label:'Повторить'})}`;
+    app.querySelector('[data-empty-act="retry"]').onclick=()=>renderDetail(id);
+    return;
+  }
   if(seq!==detailSeq || !location.hash.startsWith('#article/')) return;
   if(!doc.exists){ app.innerHTML = `<a class="back-link" href="#"><span class="arr">←</span> Ко всем статьям</a>${emptyState({title:'Статья не найдена', text:'Возможно, автор её удалил или ссылка устарела.'})}`; return; }
   const a = { id, ...doc.data() };
