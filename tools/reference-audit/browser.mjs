@@ -129,13 +129,33 @@ try{
  const batchPath=process.env.MF_REFERENCE_BATCH;
  if(batchPath){
    const batch=JSON.parse(fs.readFileSync(batchPath,'utf8'));
-   const outcomes={gms:{}};
+   const outcomes={gms:{},demo:{}};
    async function visit(id){
      const t=byId.get(id);assert.ok(t,id);
      await page.evaluate(id=>{location.hash=id;},id);
      await page.waitForFunction(x=>document.querySelector('#sprTitle')?.textContent===x,{timeout:16000},t.title);
      return t;
    }
+   for(const [id,d] of Object.entries(batch.demos||{})){
+     const t=await visit(id);
+     assert.equal(t.class,d.grade,id+' grade metadata');
+     await wait(()=>!!document.querySelector('#sprDemo:not([hidden]) select'));
+     await page.$eval('#sprClassFilter',(e,grade)=>{
+       e.value=grade;e.dispatchEvent(new Event('change',{bubbles:true}));
+     },d.grade);
+     assert.ok(await page.$('li[data-id="'+id+'"]'),id+' missing from grade '+d.grade+' navigation');
+     for(const [value,expected,count] of d.checks){
+       await page.select('#sprDemo select',value);
+       assert.match(await demoText(),new RegExp(expected,'i'),id);
+       assert.equal((await page.$$('#sprDemo svg [data-vertex]')).length,count,id+' geometry');
+     }
+     await expectNoQuiz();
+     outcomes.demo[id]='Chromium: '+d.checks.map(([v,e,n])=>v+' → '+e+'; '+n+' vertices drawn').join(' | ');
+     record('graph model and grade filter: '+id);
+   }
+   if(Object.keys(batch.demos||{}).length)await page.$eval('#sprClassFilter',e=>{
+     e.value='all';e.dispatchEvent(new Event('change',{bubbles:true}));
+   });
    const sceneFailures=[];
    for(const [id,c] of Object.entries(batch.gms||{})){
      let f;

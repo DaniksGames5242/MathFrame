@@ -128,50 +128,110 @@
     },
     "krugovaya-diagramma-shkola": {
       "demo": {
-        "sha256": "ce043c07a94c7a782925c772b396916ad054684b73b389f34e7b93b9b9772bf0",
+        "sha256": "e24da75adc7b2b2326a566092b39ced9e9cf194e01c630a9770feee4d4b5bbbf",
         "evidence": "Chromium desktop and mobile: set sector to 40%; output shows 144°."
       }
     },
     "stolbchataya-diagramma-shkola": {
       "demo": {
-        "sha256": "74687c1bbb0d1c32007f74c5572dcbb2bd6070d53e9a8db15ab84defe2ef86bc",
+        "sha256": "3a372a167850ba635ffc9bafda75fa596f75677ddcbe3d680606b7edbf14e89d",
         "evidence": "Chromium desktop and mobile: through static fallback, set group Б to 8; output shows Б − А = 2."
       }
     },
     "derevo-veroyatnostey-shkola": {
       "demo": {
-        "sha256": "455247cf3c0781bc92b16640a62a8a5b3e86727c83cadc4aab7fbe10a9c7e486",
+        "sha256": "716a41cb2d3d930623f440cb7e2f74a62b35ec3ae60ad1b7c30c740cf9d46e36",
         "evidence": "Chromium desktop and mobile: toggle replacement on and off; output changes from 4/9 back to 1/3."
       }
     },
     "shkolnye-tablitsy-dannyh": {
       "demo": {
-        "sha256": "044e9de5007d40c36f781b6f7b413a286ae01eb22390af516f699b1e07916de9",
+        "sha256": "9cb8d160d1e72e7fb7df1e28247a1891bda6cd4bc534ad9fc6f7dfb979418f88",
         "evidence": "Chromium desktop and mobile: highlight the fantasy column; cells 4 and 9 total 13. Select Tuesday; 5 and 9 total 14."
       }
     },
     "lineynaya-diagramma-shkola": {
       "demo": {
-        "sha256": "b2032ae9ce35230a1f381e89686db955bf3b7e8835310b0c7116df3288ee767d",
+        "sha256": "3c8972314922c1dd8b5b8ce98959f1fe45bfd6bb1b6da3ab1b656f4e5959f992",
         "evidence": "Chromium desktop and mobile: set noon to 6°C; the polyline moves and changes read −2°C then +4°C."
       }
     },
     "chestnaya-shkala-diagrammy": {
       "demo": {
-        "sha256": "bc59853e00e2dc81dbb80bb83746327e1b8eefba60492b5a6d847ee594dafcc4",
+        "sha256": "f9801529daa231f2160253927244c28e0d739db0d6038b4392e8704f11f8cad0",
         "evidence": "Chromium desktop and mobile: switch axis baseline from 0 to 96; visible height ratio changes from about 1.02 to 2 with the same difference of 2 people."
       }
     },
     "vliyaniye-vybrosa-na-srednee": {
       "demo": {
-        "sha256": "e8d07ac935b95930775bb5b49048019bb3a3a584887abc5cbbb5850c12ce5eb2",
+        "sha256": "cf0cfdc3edfde356ce1449d0d2ca935dcd05195daf4127042287837cc499b850",
         "evidence": "Chromium desktop and mobile: change fifth trip from 14 to 70 minutes; mean moves from 12 to 23.2 minutes, median stays 12."
       }
     },
     "schyot-ishodov-dlya-dvuh-kubikov": {
       "demo": {
-        "sha256": "c32949f5ca0bafa5c796af4b5b3ef5d3c2c41da567cc2514fbfcf3eeb1d0c176",
+        "sha256": "55a5a29de7c6964b3deb0b7b5cbbda6abba0f452708b7fb98d5e3625a36e7792",
         "evidence": "Chromium desktop and mobile: sum 7 highlights 6 of 36 pairs; sums 2 and 12 each highlight exactly one pair."
+      }
+    },
+    "osnovnye-ponyatiya-teorii-grafov": {
+      "demo": {
+        "sha256": "10b2e23559c91c45014bfb5a4cf5c15b63d5501229e5e2b7ad8cae2d224a4904",
+        "evidence": "Chromium desktop and mobile: no → 4 вершины; 4 vertices drawn | yes → 5 вершин.*через X; 5 vertices drawn"
+      }
+    },
+    "vershina-grafa": {
+      "demo": {
+        "sha256": "10b2e23559c91c45014bfb5a4cf5c15b63d5501229e5e2b7ad8cae2d224a4904",
+        "evidence": "Chromium desktop and mobile: no → из A в B пути нет; 4 vertices drawn | yes → через X; 5 vertices drawn"
+      }
+    },
+    "rebro-grafa": {
+      "demo": {
+        "sha256": "63762d95a418e439e08424e96af04c54b004abc4c179f824b27a1ab06d8eb48e",
+        "evidence": "Chromium desktop and mobile: no → 2 ребра.*B → A → C; 3 vertices drawn | yes → 3 ребра.*напрямую; 3 vertices drawn"
+      }
+    },
+    "svyaznost-grafa": {
+      "demo": {
+        "sha256": "1b26a55cc292184c4d06b643938baeba65f15074bba6724052210df68566a6a7",
+        "evidence": "Chromium desktop and mobile: closed → 2 компоненты.*не добраться; 5 vertices drawn | open → 1 компонента.*A → C → D → E; 5 vertices drawn"
+      }
+    },
+    "put-v-grafe": {
+      "demo": {
+        "sha256": "f2702cb07d8c584a5cfaf232d95e36f4ab4f261de19258d8ade011f626f6fecb",
+        "evidence": "Chromium desktop and mobile: D → A → C → D.*Длина пути: 2; 5 vertices drawn | E → A → C → D → E.*Длина пути: 3; 5 vertices drawn"
+      }
+    },
+    "tsikl-v-grafe": {
+      "demo": {
+        "sha256": "33bed038348040adb20e422e860f0aeb0494eea7c08baa028d98a5b65cb6d23b",
+        "evidence": "Chromium desktop and mobile: no → Цикла нет; 4 vertices drawn | yes → A → B → D → C → A: 4 ребра; 4 vertices drawn"
+      }
+    },
+    "eylerov-put": {
+      "demo": {
+        "sha256": "39e889ec4247c0df7d816c06c56f33134b11e110cd80fadb5e6aae3fb0a28799",
+        "evidence": "Chromium desktop and mobile: no → Нечётных вершин: 2.*D → B → A → D → E; 4 vertices drawn | yes → Нечётных вершин: 4.*обхода.*нет; 5 vertices drawn"
+      }
+    },
+    "orientirovannyy-graf": {
+      "demo": {
+        "sha256": "e9c9f6e35b9e61b5a2628e61bef7bb24147d7af1880c525f3ec5dcc14bd7c3ab",
+        "evidence": "Chromium desktop and mobile: forward → Есть путь A → B → D; 3 vertices drawn | back → Из D в A пути нет; 3 vertices drawn"
+      }
+    },
+    "derevo-graf-bez-tsiklov": {
+      "demo": {
+        "sha256": "0dbe5f57edad24c2e36bbb2bc2fb11aa340667127a583a8127d9212504513835",
+        "evidence": "Chromium desktop and mobile: base → 5 вершин, 4 ребра.*Листья B и E; 5 vertices drawn | add → 5 вершин, 5 рёбер.*цикл; 5 vertices drawn | remove → 5 вершин, 3 ребра.*две компоненты; 5 vertices drawn"
+      }
+    },
+    "power-vershiny": {
+      "gms": {
+        "sha256": "de8f32cf482ff8fdaddae11f81cd39e88871400de720607b89d4bea20d1c9db1",
+        "evidence": "Chromium desktop and mobile: set the connection radius to 1; all seven vertices are isolated and the degree sum equals 0 = 2 × 0"
       }
     }
   }

@@ -116,6 +116,69 @@
     panel.append(box);input.addEventListener('input',redraw);input.addEventListener('change',redraw);redraw();
     return true;
   }
+  function graph(view,{edges,vertices='ABCDE',route='',lit='',directed=false,label}){
+    const p=plot(label), pos={A:[30,78],B:[104,28],C:[104,123],D:[203,78],E:[266,109],X:[104,78]};
+    const pair=(a,b)=>[a,b].sort().join('');
+    const pathEdges=Array.from(route.slice(1),(b,i)=>pair(route[i],b));
+    for(const [a,b] of edges){
+      const [x1,y1]=pos[a],[x2,y2]=pos[b], length=Math.hypot(x2-x1,y2-y1);
+      const ux=(x2-x1)/length,uy=(y2-y1)/length;
+      const isLit=pathEdges.includes(pair(a,b)), stroke=isLit?'#3478ed':'currentColor';
+      const x=x2-(directed?13:0)*ux,y=y2-(directed?13:0)*uy;
+      p.add('line',{x1,y1,x2:x,y2:y,stroke,'stroke-width':isLit?5:2,'data-edge':a+b,'data-highlighted':isLit});
+      if(directed)p.add('path',{d:'M'+x+' '+y+' L'+(x-10*ux-5*uy)+' '+(y-10*uy+5*ux)+' L'+(x-10*ux+5*uy)+' '+(y-10*uy-5*ux)+' Z',fill:stroke});
+    }
+    for(const v of vertices){
+      const [x,y]=pos[v],on=lit.includes(v);
+      p.add('circle',{cx:x,cy:y,r:10,fill:on?'#3478ed':'var(--bg-primary, #fff)',stroke:'currentColor','stroke-width':2,'data-vertex':v});
+      p.add('text',{x,y:y+4,'text-anchor':'middle',fill:on?'white':'currentColor','font-size':11,'font-weight':700},v);
+    }
+    view.append(p.svg);
+  }
+  function modes(label,choices,draw){return {label,options:choices.map(([key,text])=>[key,text]),draw};}
+  const both=[['no','Нет'],['yes','Да']];
+  const graphModels={
+    'graph-vertices':modes('Отметить перекрёсток X как вершину?',both,(v,view)=>{
+      const x=v==='yes', edges=x?['AX','BX','CX','DX']:['AD','BC'];
+      const text=x?'5 вершин: A, B, C, D и X. Из A в B можно пройти через X.':'4 вершины: A, B, C и D. Пересечение линий — не вершина; из A в B пути нет.';
+      graph(view,{edges,vertices:x?'ABCDX':'ABCD',lit:x?'X':'',label:text});return text;
+    }),
+    'graph-edges':modes('Добавить ребро BC?',both,(v,view)=>{
+      const has=v==='yes', edges=has?['AB','AC','BC']:['AB','AC'];
+      const text=has?'3 ребра. B и C теперь соединены напрямую.':'2 ребра. B и C не соединены напрямую, но есть путь B → A → C.';
+      graph(view,{edges,vertices:'ABC',route:has?'BC':'BAC',label:text});return text;
+    }),
+    'graph-connected':modes('Состояние дороги CD',[['closed','Дорога закрыта'],['open','Дорога открыта']],(v,view)=>{
+      const open=v==='open', edges=open?['AB','AC','CD','DE']:['AB','AC','DE'];
+      const text=open?'1 компонента. Из A в E есть путь A → C → D → E.':'2 компоненты: {A, B, C} и {D, E}. Из A в E не добраться.';
+      graph(view,{edges,route:open?'ACDE':'',lit:'AE',label:text});return text;
+    }),
+    'graph-path':modes('Конечная вершина',[['D','Вершина D'],['E','Вершина E']],(v,view)=>{
+      const route=v==='D'?'ACD':'ACDE';
+      const text=route.split('').join(' → ')+'. Длина пути: '+(route.length-1)+' ребра.';
+      graph(view,{edges:['AB','AC','CD','DE'],route,lit:'A'+v,label:text});return text;
+    }),
+    'graph-cycle':modes('Добавить ребро BD?',both,(v,view)=>{
+      const closed=v==='yes', edges=closed?['AB','AC','CD','BD']:['AB','AC','CD'];
+      const text=closed?'Цикл A → B → D → C → A: 4 ребра, повторяется только начальная вершина.':'Цикла нет: цепь B → A → C → D не замкнута.';
+      graph(view,{edges,vertices:'ABCD',route:closed?'ABDCA':'BACD',label:text});return text;
+    }),
+    'graph-euler':modes('Какой граф обходим?',[['no','Треугольник с одним хвостом'],['yes','Звезда с четырьмя листьями']],(v,view)=>{
+      const extra=v==='yes', edges=extra?['AB','AC','AD','AE']:['AB','BD','AD','DE'];
+      const text=extra?'Нечётных вершин: 4 (B, C, D и E). Обхода всех рёбер по одному разу нет.':'Нечётных вершин: 2 (D и E). Обход D → B → A → D → E использует каждое ребро один раз.';
+      graph(view,{edges,vertices:extra?'ABCDE':'ABDE',route:extra?'':'DBADE',lit:extra?'BCDE':'DE',label:text});return text;
+    }),
+    'graph-directed':modes('Порядок движения',[['forward','Из A в D'],['back','Из D в A']],(v,view)=>{
+      const f=v==='forward', text=f?'Есть путь A → B → D: обе стрелки ведут вперёд.':'Из D в A пути нет: из D не выходит ни одна стрелка.';
+      graph(view,{edges:['AB','BD'],vertices:'ABD',route:f?'ABD':'',lit:'AD',directed:true,label:text});return text;
+    }),
+    'graph-tree':modes('Изменение дерева',[['base','Исходное дерево'],['add','Добавить BD'],['remove','Удалить CD']],(v,view)=>{
+      const base=['AB','AC','CD','DE'], edges=v==='add'?[...base,'BD']:v==='remove'?base.filter(e=>e!=='CD'):base;
+      const text=v==='add'?'5 вершин, 5 рёбер. Появился цикл A → B → D → C → A.':v==='remove'?'5 вершин, 3 ребра. Получились две компоненты, поэтому это уже не дерево.':'5 вершин, 4 ребра. Листья B и E. Между ними единственный путь B → A → C → D → E.';
+      graph(view,{edges,route:v==='add'?'ABDCA':v==='base'?'BACDE':'',lit:'BE',label:text});return text;
+    })
+  };
+  Object.assign(models,graphModels);
   const kinds=Object.freeze(['bars','sector','tree',...Object.keys(models)]);
   function render(panel,kind) {
     if (!kinds.includes(kind)) return false;

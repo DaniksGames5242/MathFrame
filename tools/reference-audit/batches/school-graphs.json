@@ -1,0 +1,20 @@
+{
+  "demos": {
+    "osnovnye-ponyatiya-teorii-grafov": {"grade":"7","checks":[["no","4 вершины",4],["yes","5 вершин.*через X",5]]},
+    "vershina-grafa": {"grade":"7","checks":[["no","из A в B пути нет",4],["yes","через X",5]]},
+    "rebro-grafa": {"grade":"7","checks":[["no","2 ребра.*B → A → C",3],["yes","3 ребра.*напрямую",3]]},
+    "svyaznost-grafa": {"grade":"7","checks":[["closed","2 компоненты.*не добраться",5],["open","1 компонента.*A → C → D → E",5]]},
+    "put-v-grafe": {"grade":"7","checks":[["D","A → C → D.*Длина пути: 2",5],["E","A → C → D → E.*Длина пути: 3",5]]},
+    "tsikl-v-grafe": {"grade":"7","checks":[["no","Цикла нет",4],["yes","A → B → D → C → A: 4 ребра",4]]},
+    "eylerov-put": {"grade":"7","checks":[["no","Нечётных вершин: 2.*D → B → A → D → E",4],["yes","Нечётных вершин: 4.*обхода.*нет",5]]},
+    "orientirovannyy-graf": {"grade":"7","checks":[["forward","Есть путь A → B → D",3],["back","Из D в A пути нет",3]]},
+    "derevo-graf-bez-tsiklov": {"grade":"8","checks":[["base","5 вершин, 4 ребра.*Листья B и E",5],["add","5 вершин, 5 рёбер.*цикл",5],["remove","5 вершин, 3 ребра.*две компоненты",5]]}
+  },
+  "gms": {
+    "power-vershiny":{
+      "actions":[{"kind":"range","index":0,"value":1}],
+      "expect":"0 = 2 · 0",
+      "evidence":"set the connection radius to 1; all seven vertices are isolated and the degree sum equals 0 = 2 × 0"
+    }
+  }
+}
