@@ -10037,6 +10037,54 @@
         "sha256": "656a97ed0f983b0b9eedd45cc8f0c7cef445e4feedd7601367f75c26afcf5beb",
         "evidence": "Desktop and mobile Chromium: Смена знака det J при той же площади 2, растяжение до площади 4 и вырожденный образ-отрезок площади 0."
       }
+    },
+    "sovmestnoe-raspredelenie-dvuh-sluchaynyh-velichin": {
+      "gms": {
+        "sha256": "ecbf7f67f63ca71b35948ddc7c483e14d85501d346007eb0b79524cbf42dd10f",
+        "evidence": "Desktop and mobile Chromium: по реальным ползункам сумма F(2,2) меняется 0,575→0,525, клетка (1,1) 0,080→0,030 при неизменных краевых 0,2/0,4; ковариация 0,2→0→−0,2."
+      }
+    },
+    "nezavisimost-sluchaynyh-velichin": {
+      "gms": {
+        "sha256": "5a59c0ee2baf074d95b81f5e90ebbd749ab6b4e80b1e0ba79a25c4659a793787",
+        "evidence": "Desktop and mobile Chromium: прямоугольник при s=0 даёт совместную и произведение 0,188; наклон s=6 меняет совместную до 0,281 при том же произведении."
+      }
+    },
+    "uslovnoe-raspredelenie": {
+      "gms": {
+        "sha256": "45c746139af42e066c9854ad0a638759117d2114ad9f8a1fa117b277ae6ae83a",
+        "evidence": "Desktop and mobile Chromium: при ρ=0 нормальные условная и безусловная дисперсии 2,560; нормируем дискретную строку до 0,25/0,75, а нулевая строка не определяет закон и скрывает столбики."
+      }
+    },
+    "troynoy-integral": {
+      "gms": {
+        "sha256": "75bbc6da421a32c0a5e85f8c1b99d6f5700e73efed2bb6e43e1342bbda0ceeac",
+        "evidence": "Desktop and mobile Chromium: Два слоя дают массы 6 и 10, четыре слоя — 7 и 9; точная масса 8, объём 4. Окрашенные отметки меняются при замене границы слоя."
+      }
+    },
+    "tsilindricheskie-coordinates-v-troynom-integrale": {
+      "gms": {
+        "sha256": "e14e833250802878a8544353ae7f57f3d73d3e893fdd0b810fd8d0d3106efd70",
+        "evidence": "Desktop and mobile Chromium: Целый цилиндр 4π, оболочка 3π, половина 3π/2, увеличение высоты восстанавливает 3π; отверстие и грани сечения появляются/исчезают."
+      }
+    },
+    "sfericheskie-coordinates-v-troynom-integrale": {
+      "gms": {
+        "sha256": "2faab15213651d31e6181b7af117b6015fd7850d9357c7cadcf3bbb4690a5cf8",
+        "evidence": "Desktop and mobile Chromium: На оси θ=0 локальное приближение 0 при положительном конечном объёме; при θ=90° и размере 0,1 ошибка 4,3%; θ=148°, размер 1, верхняя граница ячейки ровно 180°."
+      }
+    },
+    "poverhnostnyy-integral-pervogo-roda": {
+      "gms": {
+        "sha256": "c3b417f4617264658c21e03fcbef55821a9e3c8b38207e885d46069886237505",
+        "evidence": "Desktop and mobile Chromium: При h=2 разворот нормали не меняет массу 11,314; подъём края до h=3 даёт 14,422. Видны пластинка и нормаль."
+      }
+    },
+    "poverhnostnyy-integral-vtorogo-roda": {
+      "gms": {
+        "sha256": "a1f7942b239831e52dac47c3f896b5b88c3fdd8c4e3a306c7179523d89c02fa5",
+        "evidence": "Desktop and mobile Chromium: При h=2 поток нулевой с обеих сторон (поле касательно); при h=3 разворот нормали меняет +2 на −2. Видны пластинка и нормаль."
+      }
     }
   }
 }
