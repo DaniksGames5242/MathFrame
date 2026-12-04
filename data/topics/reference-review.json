@@ -8093,6 +8093,216 @@
         "sha256": "2ad07133a6fa4e9cc24da772b6af58251d770e37138340f1d3a17982a783da1c",
         "evidence": "Desktop and mobile Chromium: При N=8 последовательно установите x=0,5; 1; 1,2; −1. Только левый конец входит в область, а сходимость при нём условная.; actual geometry: 8,-0.6345238095238095,0.125"
       }
+    },
+    "lineynaya-nezavisimost-vektorov": {
+      "gms": {
+        "sha256": "0fc6c8df3a972c6d552f28dd3c39720ad1e17c4c4c013e40205454bd68ab6789",
+        "evidence": "Desktop and mobile Chromium: Ненулевое соотношение, нулевой столбец и независимая пара при отрицательном определителе. (actual rank-dependent pixels spot-checked)"
+      }
+    },
+    "lineynaya-obolochka": {
+      "gms": {
+        "sha256": "dc6ef1e7d9021e8ebbe591352877651d5b0788fde7d541002eda59abfc5b4540",
+        "evidence": "Desktop and mobile Chromium: Переход между всей плоскостью, горизонтальной и вертикальной прямой и началом. После восстановления полного ранга повторное зануление возвращает горизонтальную прямую. (actual rank-dependent pixels spot-checked)"
+      }
+    },
+    "bazis-vektornogo-prostranstva": {
+      "gms": {
+        "sha256": "c9fbf4fdc334523cc20ae8dcb0ee8694b12b18d8dc4c844a6f8eb4d43a1a0656",
+        "evidence": "Desktop and mobile Chromium: Единственность в базисе, недостижимая цель и бесконечно много разложений при падении размерности. (actual rank-dependent pixels spot-checked)"
+      }
+    },
+    "rang-matritsy": {
+      "gms": {
+        "sha256": "4d8d7dddb292d37b98b4ff0ae5bdf80f52758675170039f6ad931039d58d2f44",
+        "evidence": "Desktop and mobile Chromium: Оба ненулевых пропорциональных столбца, точное падение в нулевую матрицу, вертикальная прямая и полный ранг. (actual rank-dependent pixels spot-checked)"
+      }
+    },
+    "metod-gaussa": {
+      "gms": {
+        "sha256": "34812e6150283c1f3cc5cfc36a07c098a8eb3539b27a64cc3391e4281f0be4ba",
+        "evidence": "Desktop and mobile Chromium: Два настоящих этапа исключения, единственное решение, свободный параметр и противоречие в одном и том же семействе. (actual plotted lines spot-checked)"
+      }
+    },
+    "theorem-kronekera-kapelli": {
+      "gms": {
+        "sha256": "6fd17cc4404ed01c518e2474d6732df81198655f4632045d6941182d8b90d932",
+        "evidence": "Desktop and mobile Chromium: Ранг коэффициентов и расширенный ранг сравниваются и отображаются раздельно, проверены все три исхода. (actual plotted lines spot-checked)"
+      }
+    },
+    "fundamentalnaya-system-resheniy": {
+      "gms": {
+        "sha256": "24f22475e7b1222102ac98d79bc4aa6b4a3251dfbef24892117da2fc9f12f58a",
+        "evidence": "Desktop and mobile Chromium: Два вектора ядра при падении ранга и один при ненулевом t; подстановка показывает два нуля для всех тестируемых параметров. (actual plotted lines spot-checked)"
+      }
+    },
+    "razmernost-vektornogo-prostranstva": {
+      "gms": {
+        "sha256": "775abd3b3501df201616a7145a992bcdb9d71ceedd6ddd73ad27f2a95a8274a2",
+        "evidence": "Desktop and mobile Chromium: Исходные три вектора дают только плоскость; последовательно достигнуты размерности 3, 2, 1, 0 и восстановление одного направления. (actual plotted lines spot-checked)"
+      }
+    },
+    "matritsy": {
+      "gms": {
+        "sha256": "02a33fa877ca4ebfadf13cf0f09f0579e5e2b444588e489cd8deb2628eaa023c",
+        "evidence": "Desktop and mobile Chromium: Смотрим сначала строку, потом столбец; отсутствующий адрес не заменён нулём."
+      }
+    },
+    "slozhenie-matrits": {
+      "gms": {
+        "sha256": "e472fc1bd9a0401d04cf6db182e5ea71ebca0cb9211c58fca2c4e0d4b7dc6eca",
+        "evidence": "Desktop and mobile Chromium: Локальная правка b₂₂ меняет соответствующую клетку; несовместимые размеры не дают результат и скрывают его с холста."
+      }
+    },
+    "umnozhenie-matrits": {
+      "gms": {
+        "sha256": "727e58a51b3a09fc77fe699894e57e6dc55a58becb82bf256f595396e2785141",
+        "evidence": "Desktop and mobile Chromium: Проверены AB/BA разного размера, некоммутирующие квадратные матрицы и допустимость только обратного порядка."
+      }
+    },
+    "transponirovanie-matritsy": {
+      "gms": {
+        "sha256": "7800583fe9b153b61dcd6664ec96e8769b8fab70df4abaa4f3be57bb82f20058",
+        "evidence": "Desktop and mobile Chromium: Размеры и оба индекса меняются местами, диагональный индекс сохраняется; вне допустимой пары выделение исчезает."
+      }
+    },
+    "proektivnaya-plane": {
+      "gms": {
+        "sha256": "9916c3195d341ca9fbeb57da69aa368cea732bcca3d416a7b49f72671c1dd888",
+        "evidence": "Desktop and mobile Chromium: Изменение наклона переводит конечное пересечение в точку направления при W=0."
+      }
+    },
+    "tochka-na-beskonechnosti": {
+      "gms": {
+        "sha256": "9916c3195d341ca9fbeb57da69aa368cea732bcca3d416a7b49f72671c1dd888",
+        "evidence": "Desktop and mobile Chromium: Параллельные семьи разного направления дают разные идеальные точки."
+      }
+    },
+    "pryamaya-na-beskonechnosti": {
+      "gms": {
+        "sha256": "9916c3195d341ca9fbeb57da69aa368cea732bcca3d416a7b49f72671c1dd888",
+        "evidence": "Desktop and mobile Chromium: Два направления дают разные точки общей прямой W=0."
+      }
+    },
+    "dvoynoe-slozhnoe-otnoshenie-tochek": {
+      "gms": {
+        "sha256": "75bfdf8a64a66d631b58ffa6117036c24c4a56e159790d44c8b668b65d4e5aac",
+        "evidence": "Desktop and mobile Chromium: Аффинные координаты меняются, CR=4/3 сохраняется даже при W_C=0."
+      }
+    },
+    "theorem-dezarga": {
+      "gms": {
+        "sha256": "95aede3df8d5faea882b85c9562088ba3afffb2ba6231a7cde0e5859a2c188c1",
+        "evidence": "Desktop and mobile Chromium: Два конечных пересечения дают горизонтальную ось, одна точка идеальна; при общей гомотетии три направления образуют ось на бесконечности."
+      }
+    },
+    "theorem-paskalya": {
+      "gms": {
+        "sha256": "7134b9205685884733451d1afcdce3369c658c16d63a847c679d65eee32d3d34",
+        "evidence": "Desktop and mobile Chromium: Одинаковая коника, разные вершины; три идеальные точки в симметрии и нулевой однородный определитель при частичной параллельности."
+      }
+    },
+    "theorem-brianshona": {
+      "gms": {
+        "sha256": "002f7e0124185a7596e5d3750b6e996d7354af516e8086368c1c828ca6826b3d",
+        "evidence": "Desktop and mobile Chromium: Общая точка диагоналей сдвигается с центра, но расстояние до третьей диагонали остаётся нулевым."
+      }
+    },
+    "konechnaya-proektivnaya-plane": {
+      "gms": {
+        "sha256": "77b6cee8f3ee9517f70dce8c6e5deb0c5fd4dc63fcbabbec34f17f74b7e36ddb",
+        "evidence": "Desktop and mobile Chromium: Две разные проективные прямые отображают ровно свои тройки; последняя тройка рисуется окружностью только как схема инцидентности."
+      }
+    },
+    "dvoystvennost-printsip-dvoystvennosti-v-proektivnoy-geometri": {
+      "gms": {
+        "sha256": "2007b9932404ffe5dca4af5ce88c1964db62ebf83704963d219609b382c9754f",
+        "evidence": "Desktop and mobile Chromium: Реальная оранжевая поляра смещается из непроходящего положения в общее пересечение двух синих."
+      }
+    },
+    "kompaktnoe-prostranstvo": {
+      "gms": {
+        "sha256": "73c61aac5eef576271525444c8784589ef2dde6d3ee02e9cf6e017a5edc350e9",
+        "evidence": "Desktop and mobile Chromium: changes the largest finite index and tests an exact uncovered endpoint of the noncompact cover (actual plotted region and independent finite semantics)"
+      }
+    },
+    "theorem-geyne-borelya": {
+      "gms": {
+        "sha256": "164148b597c6ed9517b5fb53100fe93f9aa1b3f284d815ec7dda06fe5a9c3d6a",
+        "evidence": "Desktop and mobile Chromium: separates boundedness, closedness in ℝ, vacuity and compactness, including the empty set (actual plotted region and independent finite semantics)"
+      }
+    },
+    "lokalnaya-kompaktnost": {
+      "gms": {
+        "sha256": "325c2be4bfdc23b17a6aa8bde50eb4c3c6924471e96611dda849ff0f418b100f",
+        "evidence": "Desktop and mobile Chromium: changes real compact interval radius and verifies explicit irrational limits that obstruct rational compact neighborhoods (actual plotted region and independent finite semantics)"
+      }
+    },
+    "sekventsialnaya-kompaktnost": {
+      "gms": {
+        "sha256": "053e91125a694ca7aa213ff4a795219d24257272f823141918f472494a2e6d7c",
+        "evidence": "Desktop and mobile Chromium: contrasts the same exact sequence in two ambient spaces and checks loss of the zero limit on canvas (actual plotted region and independent finite semantics)"
+      }
+    },
+    "svyaznoe-prostranstvo": {
+      "gms": {
+        "sha256": "1d4806b0dd943287541ec7a7f3864c850334de981f5d22a240f1c349bd1edde2",
+        "evidence": "Desktop and mobile Chromium: compares actual clopen complements across equal-cardinality spaces rather than treating finite sets as discrete (actual plotted region and independent finite semantics)"
+      }
+    },
+    "lineynaya-svyaznost": {
+      "gms": {
+        "sha256": "b1711a3db36873f22dcb1f79a32dd541c8a541c8e95102b21c7dd30ac4c19b7b",
+        "evidence": "Desktop and mobile Chromium: changes actual path parameter, blocks the midpoint with an IVT witness, and distinguishes existence of endpoint from existence of path (actual plotted region and independent finite semantics)"
+      }
+    },
+    "komponenta-svyaznosti-topologicheskaya": {
+      "gms": {
+        "sha256": "48ed9cbb9099c09ec3ad9d8fd67536e950d7f67da2f36b413dfc0f33de2e81ce",
+        "evidence": "Desktop and mobile Chromium: computes connected subspaces and highlights maximal component membership for selected points (actual plotted region and independent finite semantics)"
+      }
+    },
+    "hausdorfovo-prostranstvo": {
+      "gms": {
+        "sha256": "8f20bf271d39160cec67d2e226dc3623dc90990d89c694540caa276316e47e97",
+        "evidence": "Desktop and mobile Chromium: derives the minimal open neighborhoods and checks one separable pair is insufficient for Hausdorffness (actual plotted region and independent finite semantics)"
+      }
+    },
+    "metrizuemoe-prostranstvo": {
+      "gms": {
+        "sha256": "1c36bd037f24465e168d9f58704cde1d974428414fa55fdb159ceb4eff7d1619",
+        "evidence": "Desktop and mobile Chromium: distinguishes open ball radius, metric choice and actual equality of induced topologies (actual plotted region and independent finite semantics)"
+      }
+    },
+    "proizvedenie-topologicheskih-prostranstv": {
+      "gms": {
+        "sha256": "968049c6202078437f493e6653d0d3ce427582279e09f15ed6149793480f23f6",
+        "evidence": "Desktop and mobile Chromium: computes product interior using actual open rectangle unions and shows diagonal openness changes with the factors (actual plotted region and independent finite semantics)"
+      }
+    },
+    "kovariatsiya": {
+      "gms": {
+        "sha256": "bd984c9a4d7281759d72cebbd4693c8d11699e6f307fc36516a69aaa59e82ee5",
+        "evidence": "Desktop and mobile Chromium: negative linear mode, exact zero covariance with nonlinear dependence, constant undefined correlation and return to linear (active visual geometry asserted)"
+      }
+    },
+    "koeffitsient-korrelyatsii": {
+      "gms": {
+        "sha256": "011e8717ecd0e0dc777368b2e2900db830235fce8866997c58b7ce2ed9d13ccc",
+        "evidence": "Desktop and mobile Chromium: observes sign changes without magnitude changes, nonlinear dependence at zero correlation and the constant undefined case (active visual geometry asserted)"
+      }
+    },
+    "zakon-raspredeleniya-diskretnoy-sluchaynoy-velichiny": {
+      "gms": {
+        "sha256": "b2156ec5c61894d3436571d90fcf7e48a6319e8cf9b9e6d21ba47def32f13e2b",
+        "evidence": "Desktop and mobile Chromium: strict versus inclusive threshold at an atom changes the highlighted values and exact probabilities; keeping 1 total after reweighting (active visual geometry asserted)"
+      }
+    },
+    "function-raspredeleniya": {
+      "gms": {
+        "sha256": "36dcf716d673ae987a46e0ae232207ebb4044f49d8026d3cf79ebc90ce4f8741",
+        "evidence": "Desktop and mobile Chromium: sorts crossing endpoints, checks exact discrete right limits and then zero width with a continuous law (active visual geometry asserted)"
+      }
     }
   }
 }

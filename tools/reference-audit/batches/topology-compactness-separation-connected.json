@@ -1,0 +1,510 @@
+{
+  "gms": {
+    "kompaktnoe-prostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Полуинтервал без V"
+        },
+        {
+          "kind": "button",
+          "label": "До U₈"
+        },
+        {
+          "kind": "button",
+          "label": "Сегмент с V"
+        }
+      ],
+      "checkpoints": [
+        "Точка ½ не покрыта",
+        "Точка ⅛ не покрыта"
+      ],
+      "expect": "Достаточно этих двух: ¾ > ⅛",
+      "evidence": "changes the largest finite index and tests an exact uncovered endpoint of the noncompact cover",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "theorem-geyne-borelya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Полуинтервал (0;1]"
+        },
+        {
+          "kind": "button",
+          "label": "Вся прямая ℝ"
+        },
+        {
+          "kind": "button",
+          "label": "Пустое множество"
+        }
+      ],
+      "checkpoints": [
+        "замкнуто в ℝ — нет; ограничено — да; компактно — нет",
+        "замкнуто в ℝ — да; ограничено — нет; компактно — нет"
+      ],
+      "expect": "замкнуто в ℝ — да; ограничено — да; компактно — да",
+      "evidence": "separates boundedness, closedness in ℝ, vacuity and compactness, including the empty set",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "lokalnaya-kompaktnost": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Рациональная прямая"
+        },
+        {
+          "kind": "button",
+          "label": "Радиус ⅛"
+        },
+        {
+          "kind": "button",
+          "label": "Вещественная прямая"
+        }
+      ],
+      "checkpoints": [
+        "α=√2/4.*Компактной окрестности нуля нет",
+        "α=√2/16.*Компактной окрестности нуля нет"
+      ],
+      "expect": "В ℝ: .-⅛;⅛. — компактная окрестность",
+      "evidence": "changes real compact interval radius and verifies explicit irrational limits that obstruct rational compact neighborhoods",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "sekventsialnaya-kompaktnost": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Первые 4 члена"
+        },
+        {
+          "kind": "button",
+          "label": "В полуинтервале (0;1]"
+        },
+        {
+          "kind": "button",
+          "label": "Первые 8 членов"
+        }
+      ],
+      "checkpoints": [
+        "a4=¼.*Он принадлежит",
+        "a4=¼.*не принадлежит.*никакая подпоследовательность"
+      ],
+      "expect": "a8=⅛.*никакая подпоследовательность",
+      "evidence": "contrasts the same exact sequence in two ambient spaces and checks loss of the zero limit on canvas",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "svyaznoe-prostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Топология разбиения"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная топология"
+        },
+        {
+          "kind": "button",
+          "label": "Антидискретная топология"
+        }
+      ],
+      "checkpoints": [
+        "Разбиение: несвязно; разделение \\{A,B\\} и \\{C\\}",
+        "Дискретная: несвязно; разделение \\{A\\} и \\{B,C\\}"
+      ],
+      "expect": "Антидискретная: связно; нет собственного",
+      "evidence": "compares actual clopen complements across equal-cardinality spaces rather than treating finite sets as discrete",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        }
+      ]
+    },
+    "lineynaya-svyaznost": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Середина t=½"
+        },
+        {
+          "kind": "button",
+          "label": "Два отрезка"
+        },
+        {
+          "kind": "button",
+          "label": "Конец t=1"
+        }
+      ],
+      "checkpoints": [
+        "выбранный момент = 1.*Путь от 0 до 2",
+        "Пути от 0 до 2 нет.*Промежуточная точка 1 отсутствует"
+      ],
+      "expect": "Пути от 0 до 2 нет.*Точка 2 есть, но 1 отсутствует",
+      "evidence": "changes actual path parameter, blocks the midpoint with an IVT witness, and distinguishes existence of endpoint from existence of path",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "komponenta-svyaznosti-topologicheskaya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Топология разбиения"
+        },
+        {
+          "kind": "button",
+          "label": "Точка C"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная топология"
+        }
+      ],
+      "checkpoints": [
+        "точки \\{A\\} равна \\{A,B\\}.*Всего компонент: 2",
+        "точки \\{C\\} равна \\{C\\}.*Всего компонент: 2"
+      ],
+      "expect": "точки \\{C\\} равна \\{C\\}.*Всего компонент: 3",
+      "evidence": "computes connected subspaces and highlights maximal component membership for selected points",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "hausdorfovo-prostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Топология разбиения"
+        },
+        {
+          "kind": "button",
+          "label": "Пара A и C"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная топология"
+        }
+      ],
+      "checkpoints": [
+        "Пересечение: \\{A,B\\}.*Пара не отделяется",
+        "Пересечение: ∅.*Пара отделяется.*не хаусдорфово"
+      ],
+      "expect": "Пара отделяется.*Пространство хаусдорфово",
+      "evidence": "derives the minimal open neighborhoods and checks one separable pair is insufficient for Hausdorffness",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        }
+      ]
+    },
+    "metrizuemoe-prostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Радиус 2"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная метрика"
+        },
+        {
+          "kind": "button",
+          "label": "Неметризуемая цепочка"
+        }
+      ],
+      "checkpoints": [
+        "Обычная метрика; r=2; B\\(A,r\\)=\\{A,B\\}",
+        "Дискретная метрика; r=2; B\\(A,r\\)=X"
+      ],
+      "expect": "Цепочка не метризуема: \\{B\\} не открыто",
+      "evidence": "distinguishes open ball radius, metric choice and actual equality of induced topologies",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "proizvedenie-topologicheskih-prostranstv": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Первый дискретный"
+        },
+        {
+          "kind": "button",
+          "label": "Вертикальное волокно"
+        },
+        {
+          "kind": "button",
+          "label": "Диагональ"
+        },
+        {
+          "kind": "button",
+          "label": "Два дискретных фактора"
+        }
+      ],
+      "checkpoints": [
+        "Набор: AA.*Внутренность: ∅.*Набор не открыт",
+        "Набор: AA, AB.*Внутренность: AA, AB.*Набор открыт",
+        "Набор: AA, BB.*Внутренность: ∅.*Набор не открыт"
+      ],
+      "expect": "Набор: AA, BB.*Внутренность: AA, BB.*Набор открыт",
+      "evidence": "computes product interior using actual open rectangle unions and shows diagonal openness changes with the factors",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}
