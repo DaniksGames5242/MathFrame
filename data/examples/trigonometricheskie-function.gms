@@ -1,18 +1,25 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-string fn = "sin"; string info = "";
-func f(x) = sin(x);
-func f2(x) = cos(x);
-func f3(x) = tan(x);
-draw Function { name = "gs"; f = "f"; xmin = -10; xmax = 10; grid = true; color = #3b82f6; thickness = 3; active = fn == "sin" }
-draw Function { name = "gc"; f = "f2"; xmin = -10; xmax = 10; grid = true; color = #f59e0b; thickness = 3; active = fn == "cos" }
-draw Function { name = "gt"; f = "f3"; xmin = -10; xmax = 10; grid = true; color = #22c55e; thickness = 3; segments = 4000; active = fn == "tan" }
-new UI { type = select; label = "функция"; variable = fn; options = ("sin", "cos", "tan"); labels = ("sin x", "cos x", "tan x"); default = "sin" }
+field width = 17; field height = 18;
+camera type = fixed; drag smoothing = 0;
+string fn = "sin"; float d = 0;
+string info = "";
+func f(x) = fn == "sin" ? sin(x) : (fn == "cos" ? cos(x) : (fn == "tan" ? (abs(cos(x)) > 0.13 ? tan(x) : sqrt(-1)) : (abs(sin(x)) > 0.13 ? cos(x)/sin(x) : sqrt(-1))));
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; segments = 1200; grid = true; color = #3b82f6; thickness = 3 }
+new Point { name = "P"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b }
+new UI { type = select; label = "функция"; variable = fn; options = ("sin", "cos", "tan", "cot"); labels = ("sin x", "cos x", "tg x", "ctg x"); default = "sin" }
+new UI { type = slider; label = "угол в градусах"; variable = d; min = -180; max = 180; step = 15; default = 0 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  if (fn == "sin") { info = "**y = sin x** — определена для всех x, значения от −1 до 1, период 2π ≈ 6,28. Нечётная: sin(−x) = −sin x."; }
-  if (fn == "cos") { info = "**y = cos x** — определена для всех x, значения от −1 до 1, период 2π ≈ 6,28. Чётная: cos(−x) = cos x."; }
-  if (fn == "tan") { info = "**y = tan x** — период π ≈ 3,14, значения от −∞ до +∞, не определена при x = π/2 + πn (там вертикальные асимптоты). Нечётная: tan(−x) = −tan x."; }
+float t = d * 3.141592653589793 / 180;
+float cs = cos(t); float sn = sin(t);
+float valid = 1; float v = sn; string name = "sin";
+if (fn == "cos") { v = cs; name = "cos"; }
+if (fn == "tan") { name = "tg"; if (abs(cs) < 0.000001) { valid = 0; } else { v = sn/cs; } }
+if (fn == "cot") { name = "ctg"; if (abs(sn) < 0.000001) { valid = 0; } else { v = cs/sn; } }
+P.active = valid > 0.5; P.pos.x = t; P.pos.y = v;
+if (valid < 0.5) { info = name + " при " + num(d,0) + "° не определена: знаменатель равен 0."; }
+else { info = name + " при " + num(d,0) + "° ≈ " + num(v,3) + ". Аргумент в радианах ≈ " + num(t,3) + "."; }
 }
 ]

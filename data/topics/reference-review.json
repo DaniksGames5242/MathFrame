@@ -4061,6 +4061,54 @@
         "sha256": "0e8185d447e360e671babbe9241d0e7a70ada1120a0ab1b34c4ecbd671996aaa",
         "evidence": "Chromium desktop and mobile, actual reference viewer: Changing grouping criterion moves the red and blue circles together while preserving four objects."
       }
+    },
+    "trigonometricheskie-function": {
+      "gms": {
+        "sha256": "adf8171f5b932160e8c1146ca01f06b35dd183a678aa15ac52fc0c30a3a4e3c8",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Тангенс 45° равен 1; при 90° знаменатель cos равен нулю."
+      }
+    },
+    "trigonometricheskiy-circle-edinichnaya-circle": {
+      "gms": {
+        "sha256": "853309540d5f848873d5e4d8bf0b10eec658ccd814219465c08471c450e74c09",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Оба поворота заканчиваются в (0;−1); радианные значения отличаются на полный оборот."
+      }
+    },
+    "oblast-opredeleniya-trigonometricheskih-funktsiy": {
+      "gms": {
+        "sha256": "a42b15826769c278035476b301c32a7b50fc48344e900bd6b2b95eafcf6b83e9",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Для котангенса при 0° знаменатель sin=0; для тангенса при 90° знаменатель cos=0."
+      }
+    },
+    "oblast-znacheniy-trigonometricheskih-funktsiy": {
+      "gms": {
+        "sha256": "cdd01766c6ba28d4d1a377139388a74b6ac38a93b4426942d4829acd843aef13",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При b≠0 область [1;5], при b=0 единственное значение 3."
+      }
+    },
+    "chetnye-trigonometricheskie-function-cosine": {
+      "gms": {
+        "sha256": "c30a55462ee30f0cc63de1b9eb0ef0de286ffbe090d5ca8b0b3c52f9aa05330b",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Без сдвига значения при ±30° равны; со сдвигом получаем +0,5 и −0,5."
+      }
+    },
+    "nechetnye-trigonometricheskie-function-sine-tangent-cotangen": {
+      "gms": {
+        "sha256": "dd55b4c5566e1a24c6fdb4dc2bd43ee339213b93da5409b822e1e7a6c0ddaac7",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: У котангенса при противоположных 45° значения ±1, а в нуле значения нет."
+      }
+    },
+    "periodichnost-trigonometricheskih-funktsiy": {
+      "gms": {
+        "sha256": "579de7e4b8979d29fc8036581aebf794e91a92c7534da2c101729624a24305cd",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Основной период π при b=−2; у константы нет наименьшего положительного периода."
+      }
+    },
+    "graphs-trigonometricheskih-funktsiy": {
+      "gms": {
+        "sha256": "d9767a0b16fdcc8118c7c2848736124ba299808f0e4d944e42aa81227a7953d7",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Котангенс имеет разрывы при 2x=πk и период π/2≈1,571."
+      }
     }
   }
 }

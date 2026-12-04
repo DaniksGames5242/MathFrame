@@ -1,19 +1,24 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-float a = 1; float b = 1; float idx = 0; string info = "";
-Function f(x) { if (idx < 0.5) { return a * sin(b * x); } if (idx < 1.5) { return a * cos(b * x); } if (idx < 2.5) { return a * tan(b * x); } return a * cos(b * x) / sin(b * x); }
-draw Function { name = "gr"; f = "f"; xmin = -10; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
-new UI { type = slider; label = "функция: 0-sin 1-cos 2-tg 3-ctg"; variable = idx; min = 0; max = 3; step = 1; default = 0 }
-new UI { type = slider; label = "a"; variable = a; min = 0.5; max = 3; step = 0.1; default = 1 }
-new UI { type = slider; label = "b"; variable = b; min = 0.5; max = 3; step = 0.1; default = 1 }
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
+field width = 17; field height = 18;
+camera type = fixed; drag smoothing = 0;
+string fn = "sin"; float b = 1;
+string info = "";
+func f(x) = fn == "sin" ? sin(b*x) : (fn == "cos" ? cos(b*x) : (fn == "tan" ? (abs(cos(b*x)) > 0.13 ? tan(b*x) : sqrt(-1)) : (abs(sin(b*x)) > 0.13 ? cos(b*x)/sin(b*x) : sqrt(-1))));
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; segments = 1200; grid = true; color = #3b82f6; thickness = 3 }
+
+new UI { type = select; label = "функция"; variable = fn; options = ("sin", "cos", "tan", "cot"); labels = ("sin x", "cos x", "tg x", "ctg x"); default = "sin" }
+new UI { type = slider; label = "коэффициент b"; variable = b; min = 1; max = 3; step = 1; default = 1 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  string name = "sin"; float per = 6.28318 / b;
-  if (idx >= 0.5 && idx < 1.5) { name = "cos"; }
-  if (idx >= 1.5 && idx < 2.5) { name = "tg"; per = 3.14159 / b; }
-  if (idx >= 2.5) { name = "ctg"; per = 3.14159 / b; }
-  info = "**y = a·" + name + "(bx)** — амплитуда " + format(a, 1) + " (для sin/cos), период ≈ " + num(per, 2) + ". Все тригонометрические функции периодичны.";
+
+string msg = "sin: координата по вертикали. Диапазон [−1; 1].";
+float period = 2 * 3.141592653589793 / b;
+if (fn == "cos") { msg = "cos: координата по горизонтали. Диапазон [−1; 1]."; }
+if (fn == "tan") { msg = "tg: вертикальные асимптоты при bx = π/2 + πk. Область значений — все действительные числа."; period = 3.141592653589793 / b; }
+if (fn == "cot") { msg = "ctg: вертикальные асимптоты при bx = πk. Область значений — все действительные числа."; period = 3.141592653589793 / b; }
+info = msg + " Основной период ≈ " + num(period,3) + ". Для tg и ctg ветви вблизи полюсов показаны раздельно, без соединения через асимптоту.";
+
 }
 ]

@@ -1,0 +1,184 @@
+{
+  "gms": {
+    "trigonometricheskie-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 45
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "tg x"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 90
+        }
+      ],
+      "expect": "tg при 90° не определена: знаменатель равен 0",
+      "evidence": "Тангенс 45° равен 1; при 90° знаменатель cos равен нулю.",
+      "checkpoints": [
+        null,
+        "tg при 45° ≈ 1[.,]000",
+        null
+      ]
+    },
+    "trigonometricheskiy-circle-edinichnaya-circle": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -90
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 270
+        }
+      ],
+      "expect": "270° ≈ 4[.,]712 рад.*\\(0[.,]000; −1[.,]000\\)",
+      "evidence": "Оба поворота заканчиваются в (0;−1); радианные значения отличаются на полный оборот.",
+      "checkpoints": [
+        "−90° ≈ −1[.,]571 рад.*\\(0[.,]000; −1[.,]000\\)",
+        null
+      ]
+    },
+    "oblast-opredeleniya-trigonometricheskih-funktsiy": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "ctg x"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 90
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "tg x"
+        }
+      ],
+      "expect": "tg.*Исключены t = π/2 \\+ πk.*При 90° значение не определено",
+      "evidence": "Для котангенса при 0° знаменатель sin=0; для тангенса при 90° знаменатель cos=0.",
+      "checkpoints": [
+        "ctg.*sin t = 0.*При 0° значение не определено",
+        null,
+        null
+      ]
+    },
+    "oblast-znacheniy-trigonometricheskih-funktsiy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "График постоянный.*\\{3[.,]0\\}",
+      "evidence": "При b≠0 область [1;5], при b=0 единственное значение 3.",
+      "checkpoints": [
+        null,
+        "\\[1[.,]0; 5[.,]0\\].*амплитуда \\|a\\| = 2[.,]0",
+        null
+      ]
+    },
+    "chetnye-trigonometricheskie-function-cosine": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 30
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "f\\(30°\\) ≈ 0[.,]500, f\\(−30°\\) ≈ −0[.,]500.*сдвиг нарушил чётность",
+      "evidence": "Без сдвига значения при ±30° равны; со сдвигом получаем +0,5 и −0,5.",
+      "checkpoints": [
+        "0[.,]866.*0[.,]866.*Значения равны",
+        null
+      ]
+    },
+    "nechetnye-trigonometricheskie-function-sine-tangent-cotangen": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 45
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "ctg x"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "ctg: при обоих противоположных аргументах значение не определено",
+      "evidence": "У котангенса при противоположных 45° значения ±1, а в нуле значения нет.",
+      "checkpoints": [
+        null,
+        "ctg.*f\\(45°\\) ≈ 1[.,]000, f\\(−45°\\) ≈ −1[.,]000",
+        null
+      ]
+    },
+    "periodichnost-trigonometricheskih-funktsiy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "любое положительное T является периодом, наименьшего положительного нет",
+      "evidence": "Основной период π при b=−2; у константы нет наименьшего положительного периода.",
+      "checkpoints": [
+        "T = 2π/\\|b\\| ≈ 3[.,]142.*−0[.,]717.*−0[.,]717",
+        null
+      ]
+    },
+    "graphs-trigonometricheskih-funktsiy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "ctg x"
+        }
+      ],
+      "expect": "ctg: вертикальные асимптоты при bx = πk.*период ≈ 1[.,]571",
+      "evidence": "Котангенс имеет разрывы при 2x=πk и период π/2≈1,571."
+    }
+  }
+}
