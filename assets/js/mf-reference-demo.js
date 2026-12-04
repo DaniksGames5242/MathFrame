@@ -179,7 +179,35 @@
     })
   };
   Object.assign(models,graphModels);
-  const kinds=Object.freeze(['bars','sector','tree',...Object.keys(models)]);
+  models.tree={
+    label:'Как достаём второй шар?',
+    options:[['no','Без возвращения'],['yes','С возвращением']],
+    draw(value,view){
+      const replace=value==='yes';
+      const second=replace?['2/3','1/3','2/3','1/3']:['1/2','1/2','1','0'];
+      const leaves=replace?['4/9','2/9','2/9','1/9']:['1/3','1/3','1/3','0'];
+      const names=['К–К','К–С','С–К','С–С'], ys=[17,54,101,138];
+      const p=plot('Дерево двух извлечений. К — красный шар, С — синий шар. '+names.map((key,i)=>key+': '+leaves[i]).join('; '));
+      const add=p.add;
+      const label=(x,y,text,attrs={})=>add('text',{x,y,fill:'currentColor','font-size':12,...attrs},text);
+      const line=(x1,y1,x2,y2,weight)=>add('line',{x1,y1,x2,y2,stroke:'currentColor','stroke-width':1.4,opacity:weight==='0'?.32:.65,...(weight==='0'?{'stroke-dasharray':'4 3'}:{})});
+      const colors=['#a91e37','#2455ad'];
+      const point=(x,y,color,text)=>{add('circle',{cx:x,cy:y,r:9,fill:color});label(x,y+4,text,{fill:'#fff','font-size':10,'text-anchor':'middle'});};
+      line(15,77,97,35,'2/3');line(15,77,97,119,'1/3');
+      label(43,48,'2/3');label(43,108,'1/3');
+      ys.forEach((y,i)=>{
+        const parent=i<2?35:119;
+        line(97,parent,198,y,second[i]);
+        label(146,(y+parent)/2+(i%2?13:-4),second[i],{'text-anchor':'middle','data-second':i});
+        point(198,y,colors[i%2],i%2?'С':'К');
+        label(214,y+4,names[i]+': '+leaves[i],{'data-leaf':i,'font-weight':i===0?700:400});
+      });
+      point(15,77,'#445069','▶');point(97,35,colors[0],'К');point(97,119,colors[1],'С');
+      view.append(p.svg,node('p','К — красный шар, С — синий. Числа рядом с ветвями показывают вероятность перехода. Справа указана вероятность всего пути.'));
+      return 'Два красных: 2/3 × '+second[0]+' = '+leaves[0]+'.';
+    }
+  };
+  const kinds=Object.freeze(['bars','sector',...Object.keys(models)]);
   function render(panel,kind) {
     if (!kinds.includes(kind)) return false;
     if (Object.hasOwn(models,kind)) return renderModel(panel,models[kind]);
@@ -187,25 +215,14 @@
     box.className='spr-demo-experiment';
     const control=document.createElement('label');
     const label=document.createElement('span');
-    const input=document.createElement(kind==='tree'?'select':'input');
+    const input=document.createElement('input');
     const output=document.createElement('output');
     output.setAttribute('aria-live','polite');
     const chart=document.createElement('div');
     chart.setAttribute('aria-hidden','true');
-    if(kind==='tree'){
-      label.textContent='Как достаём второй шар?';
-      [['no','Без возвращения'],['yes','С возвращением']].forEach(([value,text])=>{
-        const opt=document.createElement('option');opt.value=value;opt.textContent=text;input.appendChild(opt);
-      });
-    } else {
-      label.textContent=kind==='sector'?'Доля сектора, %':'Участников в группе Б';
-      input.type='range';input.min='0';input.max=kind==='sector'?'100':'12';input.value=kind==='sector'?'25':'10';
-    }
+    label.textContent=kind==='sector'?'Доля сектора, %':'Участников в группе Б';
+    input.type='range';input.min='0';input.max=kind==='sector'?'100':'12';input.value=kind==='sector'?'25':'10';
     function redraw(){
-      if(kind==='tree'){
-        output.textContent=input.value==='yes'?'Два красных: 2/3 × 2/3 = 4/9.':'Два красных: 2/3 × 1/2 = 1/3.';
-        return;
-      }
       const n=Number(input.value);
       if(kind==='sector'){
         chart.className='spr-demo-sector';

@@ -1,0 +1,34 @@
+{
+  "gms":{
+    "pravilo-proizvedeniya": {
+      "grade":"8",
+      "actions":[{"kind":"range","index":0,"value":2},{"kind":"range","index":1,"value":5}],
+      "expect":"m × n = 10",
+      "evidence":"set the two independent choice counts to 2 and 5; grid count is 10"
+    },
+    "faktorial": {
+      "grade":"9",
+      "actions":[{"kind":"range","index":0,"value":0}],
+      "expect":"Перестановка № 1 из 1",
+      "evidence":"at n = 0 the only displayed ordering is the empty permutation"
+    },
+    "perestanovki": {
+      "grade":"9",
+      "actions":[{"kind":"range","index":0,"value":5}],
+      "expect":"n! = 120",
+      "evidence":"set n = 5; number of permutations is 120"
+    },
+    "sochetaniya": {
+      "grade":"9",
+      "actions":[{"kind":"range","index":1,"value":6},{"kind":"range","index":0,"value":3}],
+      "expect":"Из n = 3 .* k = 3 .* = 1",
+      "evidence":"set k = 6, then lower n to 3; k is clamped to 3 and the only combination is the full group"
+    },
+    "triangle-paskalya": {
+      "grade":"9",
+      "actions":[{"kind":"range","index":1,"value":6},{"kind":"range","index":0,"value":4}],
+      "expect":"Строка R = 4: 1, 4, 6, 4, 1",
+      "evidence":"highlight row 6 then lower the last row to 4; highlight moves to row 4 with coefficients 1, 4, 6, 4, 1"
+    }
+  }
+}

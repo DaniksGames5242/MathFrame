@@ -8,8 +8,9 @@ new UI { type = slider; label = "n"; variable = n; min = 3; max = 10; step = 1; 
 new UI { type = slider; label = "k"; variable = k; min = 0; max = n; step = 1; default = 3 }
 Function fact(n) { float r = 1; repeat (12) { if (i < n) { r = r * (i + 1); } } return r; }
 Update {
+  if (k > n) { k = n; }
   float val = fact(n) / (fact(k) * fact(n - k));
-  g = newGraph(); addNode(g, "x0", [0, -3.5]); addNode(g, "x1", [0, -3.5 + 6 * val / 252]); addEdge(g, "x0", "x1", 1, "#3b82f6");
+  g = newGraph(); addNode(g, "x0", [0, -3.5]); addNode(g, "x1", [0, -3.5 + max(0.06, 6 * val / 252)]); addEdge(g, "x0", "x1", 1, "#3b82f6");
   info = "Из n = " + format(n,0) + " элементов выбираем неупорядоченную группу из k = " + format(k,0) + " — порядок внутри группы не важен. Число сочетаний C(n,k) = n!/(k!·(n − k)!) = **" + format(val,0) + "**.";
 }
 ]

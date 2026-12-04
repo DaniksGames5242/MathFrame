@@ -108,11 +108,19 @@ try{
  }
  record('dice table highlights six pairs for 7 and one pair at each extreme');
  await go('derevo-veroyatnostey-shkola');
- await page.select('#sprDemo select','yes');
- assert.match(await page.$eval('#sprDemo output',e=>e.textContent),/4\/9/);
- await page.select('#sprDemo select','no');
- assert.match(await page.$eval('#sprDemo output',e=>e.textContent),/1\/3/);
- record('probability demonstration switches between replacement modes');
+ const branchTexts=()=>page.$$eval('#sprDemo svg [data-second]',nodes=>nodes.map(e=>e.textContent));
+ const leafTexts=()=>page.$$eval('#sprDemo svg [data-leaf]',nodes=>nodes.map(e=>e.textContent.split(': ')[1]));
+ for(const [mode,branches,leaves] of [
+   ['yes',['2/3','1/3','2/3','1/3'],['4/9','2/9','2/9','1/9']],
+   ['no',['1/2','1/2','1','0'],['1/3','1/3','1/3','0']]
+ ]){
+   await page.select('#sprDemo select',mode);
+   assert.deepEqual(await branchTexts(),branches);
+   assert.deepEqual(await leafTexts(),leaves);
+   assert.ok((await demoText()).includes('= '+leaves[0]));
+ }
+ await expectNoQuiz();
+ record('both probability trees display four correct branch weights and leaf probabilities');
  await go('arifmeticheskiy-quadratic-root');
  await wait(()=>/неотрицател/.test(document.getElementById('sprDescription').innerText));
  await expectNoQuiz();
@@ -162,6 +170,13 @@ try{
      try {
      const t=await visit(id);
      assert.ok(t.example,id+' missing GMS');
+     if(c.grade){
+       assert.equal(t.class,c.grade,id+' grade metadata');
+       await page.$eval('#sprClassFilter',(e,grade)=>{
+         e.value=grade;e.dispatchEvent(new Event('change',{bubbles:true}));
+       },c.grade);
+       assert.ok(await page.$('li[data-id="'+id+'"]'),id+' missing from grade navigation');
+     }
      await page.waitForFunction(x=>document.querySelector('#sprExampleFrame.loaded')?.title===x,{timeout:18000},t.title);
      f=await (await page.$('#sprExampleFrame')).contentFrame();
      await f.waitForFunction(()=>document.getElementById('infoText')?.textContent.length>0,{timeout:8000});
