@@ -572,6 +572,36 @@
       "title": "Вычисление угла прямой с плоскостью с помощью нормали",
       "status": "closed",
       "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=34 — vychislenie-ugla-mezhdu-pryamoy-i-ploskostyu-po-vektoram. Desktop and mobile Chromium: Геометрический угол дополняет угол с нормалью, крайние случаи проверены; проекция сжимается в точку."
+    },
+    {
+      "key": "construction-sss-asa",
+      "title": "Построение треугольника по трём сторонам либо стороне и двум углам",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=71 — postroenie-treugolnika-po-trem-elementam. Desktop and mobile Chromium: Переключены два разных школьных способа; с основания 5 и боковых 4 и 3 переход к касанию 2+3=5 и затем к непересекающимся окружностям, после чего два луча 45° строят 90°."
+    },
+    {
+      "key": "geometric-reductio-grade-7",
+      "title": "Школьное геометрическое доказательство от противного",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=70 — proof-ot-protivnogo. Desktop and mobile Chromium: От единственного показанного перпендикуляра к предположению о второй прямой; отличающаяся прямая образует треугольник, и два угла не могут быть по 90°."
+    },
+    {
+      "key": "incircle-angle-grade-7",
+      "title": "Построение окружности, вписанной в угол",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=71 — vpisat-okruzhnost-v-ugol. Desktop and mobile Chromium: Положение реального центра и радиус меняются. Переключение показывает параллельную прямую; заданный радиус 2→4 даёт два равных перпендикуляра 2→4."
+    },
+    {
+      "key": "perpendicular-oblique-grade-7",
+      "title": "Сравнение перпендикуляра и наклонной без теоремы Пифагора",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=71 — rasstoyanie-ot-tochki-do-pryamoy. Desktop and mobile Chromium: Наклонная 5 при MH=3 исчезает, когда X=H. При M на прямой длина перпендикуляра становится 0, а MX=4 лежит вдоль неё."
+    },
+    {
+      "key": "broken-line-no-backtracking",
+      "title": "Неравенство для длины ломаной и случай равенства",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=71 — dlina-lomanoy. Desktop and mobile Chromium: Ломаная 10 при AC=8 Выпрямляется до длины 8, затем точка B уходит за C и длина вырастает до 12 при всё том же AC=8."
     }
   ],
   "descriptions": {},
@@ -2126,8 +2156,8 @@
     },
     "rasstoyanie-ot-tochki-do-pryamoy": {
       "gms": {
-        "sha256": "ccbf70d2408992537574c96f8255308b6cf5837ca4962c9e7ee2f0094b58355e",
-        "evidence": "Chromium desktop, actual reference viewer: переместили M ближе к прямой: длина перпендикуляра стала около 1,47"
+        "sha256": "e79c08950768c9a507bf65234b2dcfa2305303ea14c973cc79232a7c9826a451",
+        "evidence": "Desktop and mobile Chromium: Наклонная 5 при MH=3 исчезает, когда X=H. При M на прямой длина перпендикуляра становится 0, а MX=4 лежит вдоль неё."
       }
     },
     "pryamougolnaya-system-koordinat": {
@@ -2552,8 +2582,8 @@
     },
     "postroenie-treugolnika-po-trem-elementam": {
       "gms": {
-        "sha256": "40259deb38ca4980f4f5c564ce5b7c5a2021f563fbb33a5b53aa2ce739ffd1b3",
-        "evidence": "Chromium desktop, actual reference viewer: Получился треугольник с катетами 3 и 4 и гипотенузой 5."
+        "sha256": "e5854b01322338b84ae970947e7c0acfd5c8fb01ffbe072142fedc7af66b0e17",
+        "evidence": "Desktop and mobile Chromium: Переключены два разных школьных способа; с основания 5 и боковых 4 и 3 переход к касанию 2+3=5 и затем к непересекающимся окружностям, после чего два луча 45° строят 90°."
       }
     },
     "postroenie-kasatelnoy-k-okruzhnosti": {
@@ -2678,8 +2708,8 @@
     },
     "dlina-lomanoy": {
       "gms": {
-        "sha256": "9841091d044e2db300c184346b38aee80a30baaf8352f00c51c7ae79f09e623f",
-        "evidence": "Chromium desktop, actual reference viewer: При перемещении конца E из (6; −2) в (6; −1) первые три звена сохраняются; последнее меняется примерно с 5,39 до 4,47, а сумма становится около 21,84."
+        "sha256": "5d3aaa65440e3b1cfa5ae7427faf9f441ae4513c74a985348f0073af2bcb520b",
+        "evidence": "Desktop and mobile Chromium: Ломаная 10 при AC=8 Выпрямляется до длины 8, затем точка B уходит за C и длина вырастает до 12 при всё том же AC=8."
       }
     },
     "dlina-okruzhnosti": {
@@ -8686,6 +8716,144 @@
       "gms": {
         "sha256": "ff964ddc1604d789a09339b7445041b00976a50c44a890dcda2a46ccd9ae2ada",
         "evidence": "Desktop and mobile Chromium: compares exact coloring minima with an actual maximum clique and shows why equal lower bound is not guaranteed (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "function-neskolkih-peremennyh": {
+      "gms": {
+        "sha256": "f6b5103f3751164da7832c57bc1aac4e4c42b16ab38fb5e46e1f2d30726bde08",
+        "evidence": "Desktop and mobile Chromium: Пара координат меняет высоту, смена уровня превращает эллипс в точку и пустое множество; это подтверждено и цветом Canvas."
+      }
+    },
+    "limit-function-neskolkih-peremennyh": {
+      "gms": {
+        "sha256": "f83afb7511b42ad976f24ad911ac1f144b84ea39977fca41aad3f5cf8ea77626",
+        "evidence": "Desktop and mobile Chromium: Отличены значения на прямой и параболе по одной и той же функции; степенной путь даёт разные точные предельные значения."
+      }
+    },
+    "nepreryvnost-function-neskolkih-peremennyh": {
+      "gms": {
+        "sha256": "cc4cdefd981ac576f5d240a29e0fdf56aefc0b2273fcbd8c0027b810a45f686b",
+        "evidence": "Desktop and mobile Chromium: Два направления дают одинаковое расстояние; в начале назначенное значение меняет непрерывность, но не предел."
+      }
+    },
+    "chastnaya-derivative": {
+      "gms": {
+        "sha256": "6edfaf65e58a91ae5f699d49b01fdf300405be1f640e5d7a6775468f7d64f106",
+        "evidence": "Desktop and mobile Chromium: Независимые координатные сечения, сближение секущей с производной и корректный отказ делить на нулевой шаг."
+      }
+    },
+    "polnyy-differentsial": {
+      "gms": {
+        "sha256": "8f266830a6c9108dde172640bf39eabed7f70c07f7acdc0bbc12eefbb17534cc",
+        "evidence": "Desktop and mobile Chromium: Уменьшение шага вдвое превращает ошибку 0,5 в 0,125; при нулевом шаге обе части нулевые, при противоположном знак линейной части меняется."
+      }
+    },
+    "gradient": {
+      "gms": {
+        "sha256": "379d6231c5ce2d87427eb01c128080c693e277b0865da3046adf53f4d131433e",
+        "evidence": "Desktop and mobile Chromium: Проверены положительное и отрицательное направления, нулевая точка, исчезновение настоящей стрелки и восстановление."
+      }
+    },
+    "derivative-po-napravleniyu": {
+      "gms": {
+        "sha256": "84f27d100a0a4b638eb124a17aa1350f87882fea6bf051bd64adf86084c6ce59",
+        "evidence": "Desktop and mobile Chromium: Длина исходной стрелки не меняет единичное направление; нулевой вектор отвергнут, касательное направление даёт 0, градиентное направление даёт максимум."
+      }
+    },
+    "ekstremum-function-neskolkih-peremennyh": {
+      "gms": {
+        "sha256": "552d6edb4dcce4ab3e404d5ab3a4e62e9cc1787294ad067730349bfcc0090389",
+        "evidence": "Desktop and mobile Chromium: Проверены максимум, простой седловой контрпример и xy, когда обе координатные оси дают одинаковые значения, а диагонали — разные знаки."
+      }
+    },
+    "neobhodimoe-uslovie-ekstremuma": {
+      "gms": {
+        "sha256": "0f94aebd18bf84d10968f73b1d212115fa24f18dc569e3929206c2fe5b6c6de7",
+        "evidence": "Desktop and mobile Chromium: Проверены стационарное седло, граничный минимум с ненулевым градиентом и внутренний минимум без производной."
+      }
+    },
+    "dostatochnoe-uslovie-ekstremuma": {
+      "gms": {
+        "sha256": "552d6edb4dcce4ab3e404d5ab3a4e62e9cc1787294ad067730349bfcc0090389",
+        "evidence": "Desktop and mobile Chromium: Один и тот же D=0 приводит к разным типам; сечения при фиксированном t подтверждают знак, затем D>0 и отрицательное fₓₓ дают максимум."
+      }
+    },
+    "uslovnyy-ekstremum": {
+      "gms": {
+        "sha256": "a4501dbfcc78e09fd56ab0d3a39e385eff471819dd4a2803115ecabe88df0c30",
+        "evidence": "Desktop and mobile Chromium: Компактная окружность, неограниченная прямая и вырожденное одноточечное ограничение проверены реальными действиями."
+      }
+    },
+    "metod-mnozhiteley-lagranzha": {
+      "gms": {
+        "sha256": "a4501dbfcc78e09fd56ab0d3a39e385eff471819dd4a2803115ecabe88df0c30",
+        "evidence": "Desktop and mobile Chromium: На регулярной окружности проверены непараллельность, множители обоих знаков в максимуме и минимуме и отказ правила при нулевом ранге."
+      }
+    },
+    "proof-ot-protivnogo": {
+      "gms": {
+        "sha256": "af7d2251c7361d3457ddebc375f17766d8e77192b24fbed235f785893104738e",
+        "evidence": "Desktop and mobile Chromium: От единственного показанного перпендикуляра к предположению о второй прямой; отличающаяся прямая образует треугольник, и два угла не могут быть по 90°."
+      }
+    },
+    "vpisat-okruzhnost-v-ugol": {
+      "gms": {
+        "sha256": "7cdf826b0ba0ce92f6d49bd64fac57ce6058d561f4ed8d13f855ba89137a0685",
+        "evidence": "Desktop and mobile Chromium: Положение реального центра и радиус меняются. Переключение показывает параллельную прямую; заданный радиус 2→4 даёт два равных перпендикуляра 2→4."
+      }
+    },
+    "poisk-v-shirinu-bfs": {
+      "gms": {
+        "sha256": "4a6f3c67de53f549d20ba87c35bdcb2b98144406a2614824060fa8566e6d9e1e",
+        "evidence": "Desktop and mobile Chromium: changes the actual FIFO frontier and levels, discovers the minimal distance to F, and removes its only true incident edge (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "poisk-v-glubinu-dfs": {
+      "gms": {
+        "sha256": "35b4354b3e022ccce0f75516653b89ae3d389b71a1d6f40f7b9d26f0919bab5f",
+        "evidence": "Desktop and mobile Chromium: traces LIFO DFS expansion and backtracking with separately plotted active stack and prior discovery edges (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "algoritm-deykstry": {
+      "gms": {
+        "sha256": "f2fe08efb9d62336240add14657f661b8c9bec6f2b0b8d9770a6af2530124d56",
+        "evidence": "Desktop and mobile Chromium: shows real tentative-distance relaxations and recalculates shortest routes after a weight change (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "problem-kommivoyazhera": {
+      "gms": {
+        "sha256": "4c374b726c474a0b85408c6f9f880bdfafbbfdc5fe838890422a8f0117422aaf",
+        "evidence": "Desktop and mobile Chromium: plots nearest-neighbor and true optimal tours, including the return edge and a weight edit that changes the result (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "setevye-potoki": {
+      "gms": {
+        "sha256": "4e5e6e719a38bd225e816de8aca2ebc057b67a0c4bcd3db6bafb5254b6be245b",
+        "evidence": "Desktop and mobile Chromium: changes actual directed arc amounts; distinguishes capacity violation, local conservation failure despite equal totals, and valid flow (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "theorem-forda-falkersona": {
+      "gms": {
+        "sha256": "ef280d2c1e773ee79339f08d192aaf8055acde0cb7dc82367328aa342d139688",
+        "evidence": "Desktop and mobile Chromium: traces genuine residual arrow reversal and cancels an earlier unit on AB to increase the total before reaching a terminal state (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "maksimalnyy-potok-i-minimalnyy-razrez": {
+      "gms": {
+        "sha256": "fceb61cc66075ac1bb5d0fda432ec44e011b2c7a4b0efa051dd6634c4f89fbdf",
+        "evidence": "Desktop and mobile Chromium: recomputes oriented cut certificates, including a nonminimal cut and an arc capacity upgrade that raises the exact optimum (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "planarnyy-graf": {
+      "gms": {
+        "sha256": "ba66955940f4616527148359eb470e320320ea9cef7bfe6218a1a667cb885d47",
+        "evidence": "Desktop and mobile Chromium: moves one vertex without changing K4 adjacency, visibly removes a crossing, then computes an independent bipartite nonplanarity bound (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "formula-eylera-dlya-planarnyh-grafov": {
+      "gms": {
+        "sha256": "66c50199e29205cb4376e6b6ac34c9b09f9103031162347e01a40c05721ebb47",
+        "evidence": "Desktop and mobile Chromium: changes an actual edge and face split before verifying the common outer face for disconnected plane graphs (actual plotted graph and independent finite semantics)"
       }
     }
   }
