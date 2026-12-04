@@ -26,7 +26,10 @@ draw Text { name = "tx"; pos = (9.6, -4.4); text = "x"; size = 0.9; align = righ
 
 new UI { name = "sF"; type = select; label = "распределение"; variable = fam; options = ("norm", "unif", "expo", "mix"); labels = ("нормальное", "равномерное", "экспоненциальное", "смесь двух нормальных"); default = "norm" }
 
+new UI { type = select; label = "событие"; variable = eventKind; options = ("interval", "point"); labels = ("Интервал", "Одна точка"); default = "interval" }
+
 // ---- Логика ----
+string eventKind = "interval";
 string fam = "norm"; string fkey = ""; float key = -1; float lo = -3; float hi = 3.2; float fac = 1; float built = 0;
 float mu = 0; float dv = 0; float tot = 0; float area = 0; float lastx = 0; float lastb = 0;
 list cf = [0]; list df = [0];
@@ -41,6 +44,8 @@ Function dens(x) {
 }
 // интеграл плотности от −10 до x по таблице (шаг 0,05)
 Function cdf(x) {
+  if (fam == "unif") { return min(1, max(0, (x + 4) / 9)); }
+  if (fam == "expo") { if (x <= -6) { return 0; } return 1 - exp(-0.5 * (x + 6)); }
   float u = (min(max(x, -10), 10) + 10) / 0.05; float j = min(floor(u), 399);
   return cf[j] + (cf[j + 1] - cf[j]) * (u - j);
 }
@@ -48,13 +53,14 @@ Function cdf(x) {
 Update {
   if (built == 0) { repeat (400) { push(cf, 0); push(df, 0); } built = 1; }
   if (fkey != fam) {
-    float pk = 0; float s1 = 0; float s2 = 0;
+    float pk = 0;
     repeat (401) { df[i] = dens(-10 + 0.05 * i); pk = max(pk, df[i]); }
     cf[0] = 0;
     repeat (400) { cf[i + 1] = cf[i] + 0.025 * (df[i] + df[i + 1]); }
-    repeat (401) { s1 = s1 + (-10 + 0.05 * i) * df[i] * 0.05; }
-    repeat (401) { s2 = s2 + (-10 + 0.05 * i - s1) * (-10 + 0.05 * i - s1) * df[i] * 0.05; }
-    mu = s1; dv = s2; tot = cf[400]; fac = 9.5 / pk;
+    mu = 0; dv = 4; tot = cf[400]; fac = 9.5 / pk;
+    if (fam == "unif") { mu = 0.5; dv = 6.75; }
+    if (fam == "expo") { mu = -4; dv = 4; }
+    if (fam == "mix") { mu = 0.25; dv = 12.9025; }
     gc = newGraph(); gg = newGraph();
     repeat (401) { addNode(gc, "c" + format(i, 0), [-10 + 0.05 * i, -5 + fac * df[i]]); }
     repeat (400) { addEdge(gc, "c" + format(i, 0), "c" + format(i + 1, 0)); }
@@ -63,7 +69,7 @@ Update {
     addNode(gg, "z1", [5, -5]); addNode(gg, "z2", [5, 5.2]); addEdge(gg, "z1", "z2");
     fkey = fam; key = -1;
   }
-  lo = min(PA.pos.x, PB.pos.x); hi = max(PA.pos.x, PB.pos.x);
+  lo = min(PA.pos.x, PB.pos.x); hi = max(PA.pos.x, PB.pos.x); if (eventKind == "point") { hi = lo; }
   if (key != round(lo * 20) * 1000 + round(hi * 20)) {
     gf = newGraph();
     repeat (round((hi - lo) / 0.1) + 1) {
@@ -75,8 +81,8 @@ Update {
     if (fam == "unif") { nm = "равномерное на [−4; 5]"; }
     if (fam == "expo") { nm = "экспоненциальное, λ = 0,5, сдвинутое на −6 (плотность 0 левее −6)"; }
     if (fam == "mix") { nm = "смесь ½N(−3; 1,2²) + ½N(3,5; 1,8²)"; }
-    info = "**Непрерывное распределение:** " + nm + ". Плотность f(x) ≥ 0, полная площадь под кривой ∫f(x)dx = " + format(tot, 3) + " ≈ 1.\n\n**P(a < X < b) = ∫ₐᵇ f(x)dx = F(b) − F(a)** — площадь над отрезком [" + num(lo, 2) + "; " + num(hi, 2) + "]: " + format(cdf(hi), 3) + " − " + format(cdf(lo), 3) + " = **" + format(area, 3) + "**. Функция распределения F непрерывна.";
-    if (hi - lo < 0.15) { info = info + " Отрезок стянулся в точку: **P(X = x) = 0** — вероятность одного значения равна нулю, хотя f(x) может быть положительной."; }
+    info = "**Непрерывное распределение:** " + nm + ". Плотность f(x) ≥ 0, полная площадь под кривой равна 1. На окне от −10 до 10 площадь ≈ " + format(tot, 3) + ".\n\n**P(a < X < b) = ∫ₐᵇ f(x)dx = F(b) − F(a)** — площадь над отрезком [" + num(lo, 2) + "; " + num(hi, 2) + "]: " + format(cdf(hi), 3) + " − " + format(cdf(lo), 3) + " = **" + format(area, 3) + "**. Функция распределения F непрерывна.";
+    if (hi - lo < 0.15) { info = info + " Для отдельной точки: **P(X = x) = 0** — вероятность одного значения равна нулю, хотя f(x) может быть положительной."; }
     info = info + "\n\n**Моменты:** E[X] = ∫x·f(x)dx = " + num(mu, 2) + ", D[X] = ∫(x − E[X])²·f(x)dx = " + format(dv, 2) + ".";
     key = round(lo * 20) * 1000 + round(hi * 20);
   }
