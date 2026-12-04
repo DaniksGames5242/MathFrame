@@ -29,7 +29,9 @@
     var b = document.createElement('div');
     b.id = 'mf-consent';
     var slot = document.querySelector('[data-mf-consent-slot]');
-    b.setAttribute('role', slot && !trigger ? 'region' : 'dialog');
+    var footer = !trigger && document.getElementById('app-footer');
+    b.setAttribute('role', !trigger && (slot || footer) ? 'region' : 'dialog');
+    if (!slot && footer) b.classList.add('mf-consent-inline-mobile');
     b.setAttribute('aria-label', 'Статистика посещений');
     b.innerHTML = '<p>Мы используем Яндекс.Метрику, чтобы понимать, какие разделы полезны. Она использует cookie и ваш IP-адрес. ' +
       'Сайт работает и без неё. <a href="/privacy/">Подробнее</a></p>' +
@@ -48,6 +50,7 @@
       }
     });
     if (slot && !trigger) slot.appendChild(b);
+    else if (footer) footer.before(b);
     else document.body.appendChild(b);
     if (trigger) b.querySelector('button').focus();
   }
