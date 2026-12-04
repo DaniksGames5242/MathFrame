@@ -1,0 +1,64 @@
+{
+  "gms": {
+    "neizvestnoe-v-slozhenii-i-vychitanii": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 15,
+          "index": 0
+        },
+        {
+          "kind": "button",
+          "label": "Неизвестно, сколько было"
+        },
+        {
+          "kind": "button",
+          "label": "Неизвестно, сколько убрали"
+        },
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 1
+        }
+      ],
+      "checkpoints": [
+        "Из целого вычитаем часть: 20 − 5 = 15",
+        "Складываем части: 15 \\+ 5 = 20.*20 − 5 = 15",
+        "Из прежнего вычитаем остаток: 20 − 15 = 5",
+        null
+      ],
+      "expect": "Из прежнего вычитаем остаток: 22 − 15 = 7.*22 − 7 = 15",
+      "evidence": "switches where the unknown quantity is, shows the corresponding part–whole relationship, and checks all three results visibly",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        }
+      ]
+    }
+  }
+}

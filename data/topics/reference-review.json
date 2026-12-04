@@ -242,6 +242,198 @@
       "title": "Первый точный односторонний тест с явной альтернативой",
       "status": "closed",
       "evidence": "ФРП, с. 78 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_ugl.pdf#page=78; proverka-statisticheskih-gipotez. Desktop and mobile Chromium: Two observed sequences lead to different exact one-sided tails and decisions; comparing the 9-head tail against two fixed thresholds illustrates the test rule."
+    },
+    {
+      "key": "federal-crosswalk-odna-dolya-velichiny",
+      "title": "Доля величины в 3–4 классах",
+      "status": "closed",
+      "evidence": "ФРП, с. 12 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=12; odna-dolya-velichiny. Desktop and mobile Chromium: varies the equal partition from four and five to ten parts, then changes the whole and selects a half"
+    },
+    {
+      "key": "federal-crosswalk-vosstanovlenie-velichiny-po-dole",
+      "title": "Восстановление величины по одной доле",
+      "status": "closed",
+      "evidence": "ФРП, с. 15 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=15; vosstanovlenie-velichiny-po-dole. Desktop and mobile Chromium: starts from a known segment, changes its length and repetition count, and verifies the reciprocal calculation"
+    },
+    {
+      "key": "federal-crosswalk-raznostnoe-i-kratnoe-sravnenie",
+      "title": "Разностное и кратное сравнение",
+      "status": "closed",
+      "evidence": "ФРП, с. 11 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=11; raznostnoe-i-kratnoe-sravnenie. Desktop and mobile Chromium: demonstrates equal groups (difference 0, ratio 1), then varies size and number of equal copies"
+    },
+    {
+      "key": "federal-crosswalk-ploshchad-po-kvadratnym-kletkam",
+      "title": "Измерение площади квадратными сантиметрами",
+      "status": "closed",
+      "evidence": "ФРП, с. 12 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=12; ploshchad-po-kvadratnym-kletkam. Desktop and mobile Chromium: returns to the same twelve square centimetres with a different rectangle and a different perimeter"
+    },
+    {
+      "key": "federal-crosswalk-massa-v-kilogrammah",
+      "title": "Сравнение масс в целых килограммах",
+      "status": "closed",
+      "evidence": "ФРП, с. 8 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=8; massa-v-kilogrammah. Desktop and mobile Chromium: rebalances equal kilogram masses before reversing which pan is lower"
+    },
+    {
+      "key": "federal-crosswalk-vmestimost-sosuda-v-litrah",
+      "title": "Измерение вместимости сосуда в литрах",
+      "status": "closed",
+      "evidence": "ФРП, с. 15 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=15; vmestimost-sosuda-v-litrah. Desktop and mobile Chromium: compares empty, overflowing, and a larger vessel holding the full poured volume"
+    },
+    {
+      "key": "federal-crosswalk-tri-velichiny-v-zadache-na-dvizhenie",
+      "title": "Скорость, время и путь; три взаимосвязанных расчёта",
+      "status": "closed",
+      "evidence": "ФРП, с. 15 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=15; tri-velichiny-v-zadache-na-dvizhenie. Desktop and mobile Chromium: calculates distance, speed and time on a common route, choosing the correct divisor and unit in each inverse question"
+    },
+    {
+      "key": "federal-crosswalk-proizvoditelnost-vremya-obem-raboty",
+      "title": "Производительность, время и объём работы",
+      "status": "closed",
+      "evidence": "ФРП, с. 15 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=15; proizvoditelnost-vremya-obem-raboty. Desktop and mobile Chromium: changes distinct rows and box counts, reading rate and time from the total with different divisors"
+    },
+    {
+      "key": "federal-crosswalk-gruppirovka-po-dvum-priznakam",
+      "title": "Классификация по двум признакам",
+      "status": "closed",
+      "evidence": "ФРП, с. 12 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=12; gruppirovka-po-dvum-priznakam. Desktop and mobile Chromium: switches across same-attribute cells; a zero-count intersection and the total stay distinct"
+    },
+    {
+      "key": "federal-crosswalk-kontrprimer-k-utverzhdeniyu-vse",
+      "title": "Контрпример к общему утверждению",
+      "status": "closed",
+      "evidence": "ФРП, с. 25 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=25; kontrprimer-k-utverzhdeniyu-vse. Desktop and mobile Chromium: changes the object that violates the rule; adding more confirming examples does not remove a counterexample"
+    },
+    {
+      "key": "federal-crosswalk-raschet-stoimosti-pokupok",
+      "title": "Цена, количество и стоимость покупки",
+      "status": "closed",
+      "evidence": "ФРП, с. 11 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=11; raschet-stoimosti-pokupok. Desktop and mobile Chromium: price, quantity and total use the same rendered group; each inverse applies its own divisor without a discount or mixed graph scales"
+    },
+    {
+      "key": "federal-crosswalk-kak-chitat-chasy-so-strelkami",
+      "title": "Определение времени по часам",
+      "status": "closed",
+      "evidence": "ФРП, с. 22 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=22; kak-chitat-chasy-so-strelkami. Desktop and mobile Chromium: moving the minute hand from 59 to 00 changes the hour; at evening 20:35 hands have the same positions as at 08:35"
+    },
+    {
+      "key": "federal-crosswalk-umnozhenie-stolbikom-na-odnoznachnoe",
+      "title": "Письменное умножение на однозначное число в пределах ста",
+      "status": "closed",
+      "evidence": "ФРП, с. 12 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=12; umnozhenie-stolbikom-na-odnoznachnoe. Desktop and mobile Chromium: tracks the carry in the ones column and then checks a multiplication with zero carry"
+    },
+    {
+      "key": "federal-crosswalk-delenie-ugolkom-na-dvuznachnoe",
+      "title": "Письменное деление на двузначное число",
+      "status": "closed",
+      "evidence": "ФРП, с. 15 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=15; delenie-ugolkom-na-dvuznachnoe. Desktop and mobile Chromium: practices bringing down a digit, placing a zero in the ones column, and checking quotient plus remainder"
+    },
+    {
+      "key": "federal-crosswalk-neizvestnoe-v-slozhenii-i-vychitanii",
+      "title": "Неизвестный компонент сложения и вычитания 2 класса",
+      "status": "closed",
+      "evidence": "ФРП, с. 22 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=22; neizvestnoe-v-slozhenii-i-vychitanii. Desktop and mobile Chromium: switches where the unknown quantity is, shows the corresponding part–whole relationship, and checks all three results visibly"
+    },
+    {
+      "key": "federal-crosswalk-transportir-izmerenie-i-postroenie",
+      "title": "Транспортир, измерение и построение угла",
+      "status": "closed",
+      "evidence": "ФРП, с. 23 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=23; transportir-izmerenie-i-postroenie. Desktop and mobile Chromium: Переключены считываемые шкалы и направления луча, число градуса и число другой шкалы различаются верно. (actual canvas changes verified)"
+    },
+    {
+      "key": "federal-crosswalk-uzor-iz-okruzhnostey-tsirkulem",
+      "title": "Геометрический узор циркулем",
+      "status": "closed",
+      "evidence": "ФРП, с. 23 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=23; uzor-iz-okruzhnostey-tsirkulem. Desktop and mobile Chromium: Из первого круга пошагово получены шесть окружностей, смена раствора изменяет весь узор, расстояние соседних центров равно радиусу. (actual canvas changes verified)"
+    },
+    {
+      "key": "federal-crosswalk-izmerenie-otnosheniya-okruzhnosti-k-diametru",
+      "title": "Практическое сравнение длины окружности и диаметра",
+      "status": "closed",
+      "evidence": "ФРП, с. 33 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=33; izmerenie-otnosheniya-okruzhnosti-k-diametru. Desktop and mobile Chromium: Уменьшение диаметра вдвое не меняет отношение при том же разбиении; 48 хорд дают 3.1394 вместо 3.1058."
+    },
+    {
+      "key": "federal-crosswalk-svoystvo-priznak-i-obratnoe-utverzhdenie-shkola",
+      "title": "Свойство, признак и обратное утверждение",
+      "status": "closed",
+      "evidence": "ФРП, с. 70 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=70; svoystvo-priznak-i-obratnoe-utverzhdenie-shkola. Desktop and mobile Chromium: Изменение отношения сторон разрушает утверждение о квадрате, четыре прямых угла сохраняются."
+    },
+    {
+      "key": "federal-crosswalk-kak-postroit-simmetrichnuyu-figuru-na-kletkah",
+      "title": "Построение осевой и центральной симметрии на бумаге",
+      "status": "closed",
+      "evidence": "ФРП, с. 33 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=33; kak-postroit-simmetrichnuyu-figuru-na-kletkah. Desktop and mobile Chromium: Одни вершины смещаются по сетке; отражение в оси сохраняет высоту A, отражение в центре меняет вертикальную сторону и использует общую середину. (actual canvas changes verified)"
+    },
+    {
+      "key": "federal-crosswalk-redkie-i-prakticheski-dostovernye-sobytiya",
+      "title": "Редкое и практически достоверное событие",
+      "status": "closed",
+      "evidence": "ФРП, с. 92 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=92; redkie-i-prakticheski-dostovernye-sobytiya. Desktop and mobile Chromium: 100 actually drawn equal-probability cards: zero red, all red, then two red and 98 blue; distinguishes rare and certain endpoints."
+    },
+    {
+      "key": "federal-crosswalk-sluchaynaya-izmenchivost-shkola",
+      "title": "Случайная изменчивость данных при равном среднем",
+      "status": "closed",
+      "evidence": "ФРП, с. 97 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=97; sluchaynaya-izmenchivost-shkola. Desktop and mobile Chromium: Two series with same mean 11 but observed ranges 2 and 8."
+    },
+    {
+      "key": "federal-crosswalk-operatsii-nad-mnozhestvami",
+      "title": "Распределимость операций над множествами",
+      "status": "closed",
+      "evidence": "ФРП, с. 101 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=101; operatsii-nad-mnozhestvami. Desktop and mobile Chromium: Both distributive laws independently evaluate graphic membership of 8 students; expected sets are {6,7,8} and {4,5,6,7,8}."
+    },
+    {
+      "key": "federal-crosswalk-realnye-dannye-grafik-i-tablitsa-noaa",
+      "title": "Переход между реальными табличными данными и графиком",
+      "status": "closed",
+      "evidence": "ФРП, с. 93 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=93; realnye-dannye-grafik-i-tablitsa-noaa. Desktop and mobile Chromium: NOAA values from 2009 and 2010 selected: exact difference 2.46 ppm. The chart scale is explicitly disclosed."
+    },
+    {
+      "key": "federal-crosswalk-fizicheskiy-smysl-opredelennogo-integrala",
+      "title": "Определённый интеграл как накопленная физическая величина",
+      "status": "closed",
+      "evidence": "ФРП, с. 17 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=17; fizicheskiy-smysl-opredelennogo-integrala. Desktop and mobile Chromium: При t=4 тело вернулось, путь 4 м; при t=0 обе величины нулевые; при t=5 путь 6,5 м, а перемещение −2,5 м."
+    },
+    {
+      "key": "federal-crosswalk-model-differentsialnoe-uravnenie-nachalnoe-uslovie",
+      "title": "Вводное дифференциальное уравнение и начальное условие",
+      "status": "closed",
+      "evidence": "ФРП, с. 18 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_ugl.pdf#page=18; model-differentsialnoe-uravnenie-nachalnoe-uslovie. Desktop and mobile Chromium: Начальное условие меняет сдвиг с 2 на 4 л; при скорости −1 и t=4 резервуар пуст, то есть изменение −4 л."
+    },
+    {
+      "key": "federal-crosswalk-irratsionalnoe-neravenstvo-shkola",
+      "title": "Иррациональное неравенство, область и знак правой части",
+      "status": "closed",
+      "evidence": "ФРП, с. 22 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=22; irratsionalnoe-neravenstvo-shkola. Desktop and mobile Chromium: Строгий знак исключает правый конец, но не левый конец ОДЗ. Нулевая граница даёт точку либо пустое множество; при отрицательной правой части знак полностью задаёт ответ, без возведения в квадрат."
+    },
+    {
+      "key": "federal-crosswalk-opredelitel-2x2-sistema-shkola",
+      "title": "Определитель 2×2 и число решений системы",
+      "status": "closed",
+      "evidence": "ФРП, с. 16 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_ugl.pdf#page=16; opredelitel-2x2-sistema-shkola. Desktop and mobile Chromium: Нулевой определитель даёт несовместность либо бесконечно много решений; при k=−1 площадь 2, ориентированный определитель −2, решение (3;1)."
+    },
+    {
+      "key": "federal-crosswalk-drobno-lineynaya-funktsiya-shkola",
+      "title": "Дробно-линейная функция и исключённая точка",
+      "status": "closed",
+      "evidence": "ФРП, с. 20 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_ugl.pdf#page=20; drobno-lineynaya-funktsiya-shkola. Desktop and mobile Chromium: Точки подтверждают исходный школьный график и его сдвиг; при k=0 остаётся выколотая точка и нет вертикальной асимптоты; смена знака меняет ветви."
+    },
+    {
+      "key": "federal-crosswalk-otbor-korney-trigonometricheskogo-uravneniya-shkola",
+      "title": "Отбор решений тригонометрического уравнения на промежутке",
+      "status": "closed",
+      "evidence": "ФРП, с. 32 https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_ugl.pdf#page=32; otbor-korney-trigonometricheskogo-uravneniya-shkola. Desktop and mobile Chromium: Открытие концов по одному исключает соответствующее отрицательное или положительное граничное решение; при (6;13] остаётся 13, обратный интервал пуст."
+    },
+    {
+      "key": "federal-crosswalk-diametr-dereva-shkola",
+      "title": "Путь между выбранными вершинами и диаметр дерева",
+      "status": "closed",
+      "evidence": "ФРП, с. 102 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=102; diametr-dereva-shkola. Desktop and mobile Chromium: Adding G increases the actual diameter from four to five edges; highlighted F–E remains three edges."
+    },
+    {
+      "key": "federal-crosswalk-binarnoe-derevo",
+      "title": "Двоичное дерево и перебор вариантов",
+      "status": "closed",
+      "evidence": "ФРП, с. 102 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=102; binarnoe-derevo. Desktop and mobile Chromium: Actual tree has one removed descendant; full root-to-leaf choice count changes from 4 to 3 while selected path remains valid."
     }
   ],
   "descriptions": {},
@@ -290,8 +482,8 @@
     },
     "elementarnoe-sobytie-ishod": {
       "gms": {
-        "sha256": "624d8c837dba75cf72f45a33ff319c37286910479a267462fd072e1c8c9f49ff",
-        "evidence": "Chromium: смена модели на «число орлов» показывает неравновозможные исходы."
+        "sha256": "ba9772eb731dc95f76aca744b28f8e75e9001336b123d7ae17552da2b09bc0a9",
+        "evidence": "Desktop and mobile Chromium: Exact two-coin distinction: one ordered outcome OR has 1/4; one head corresponds to two ordered outcomes and 1/2."
       }
     },
     "prostranstvo-elementarnyh-sobytiy": {
@@ -302,8 +494,8 @@
     },
     "sluchaynoe-sobytie": {
       "gms": {
-        "sha256": "1d2d5700638418b40e1ae457dba2eaad8429db9b9b8befdd9314884fa9b61c4c",
-        "evidence": "Chromium: при паре (4,4) условие чётной суммы выполняется."
+        "sha256": "1055aeecb4717f343f7e6026058bcc69d405089dd4abf4c71cf28b3c3698bc8f",
+        "evidence": "Desktop and mobile Chromium: Changing the recorded outcome from (3,4) to (6,4) keeps the 11 matching event outcomes, and only changes occurrence."
       }
     },
     "nesovmestnye-sobytiya": {
@@ -320,8 +512,8 @@
     },
     "klassicheskoe-opredelenie-veroyatnosti": {
       "gms": {
-        "sha256": "b5610e7cc6771d741bb79fb88bcc6706ece0e2e3783127b49486002c570b1350",
-        "evidence": "Chromium: уменьшение общего числа исходов до 2 ограничивает число подходящих и даёт вероятность 1."
+        "sha256": "e0f883d2cd27537985b2019b1ef5ffee1bd6422695e8793a25a5bdad4955bfc6",
+        "evidence": "Desktop and mobile Chromium: Independent weighted-outcome sum gives 0.70 for three of six faces, unlike classical 3/6; one face can have probability 0.50."
       }
     },
     "obedinenie-sobytiy": {
@@ -524,8 +716,8 @@
     },
     "otnositelnaya-chastota": {
       "gms": {
-        "sha256": "3388f383e9a3f3be2918fc894ebbe940a798ea5beb378e72fba3633623e20924",
-        "evidence": "Chromium desktop and mobile: select value 4; it occurs in 3 of 8 observations, giving 0.375"
+        "sha256": "9db67cebe84ae12d39a38fe02aad0e338c122ba7618164f244dd93e17d41090f",
+        "evidence": "Desktop and mobile Chromium: Different actual toss prefixes at the same sample size, with a fixed theoretical p=1/2."
       }
     },
     "vyborochnaya-median": {
@@ -1382,8 +1574,8 @@
     },
     "irratsionalnoe-equation": {
       "gms": {
-        "sha256": "68d2b8e8313673fa25556aa8ff6480a5e8dc755a2b3528b44fefe6f8448b3895",
-        "evidence": "Chromium desktop and mobile: with b=−2, squaring creates x=4, correctly rejected"
+        "sha256": "c4e1935987f0bfdcaf8185e81d089af0ffe03389088ef3ece67dc13515771008",
+        "evidence": "Desktop and mobile Chromium: Сохранён старый тест b=−2 для постоянной RHS; добавлена переменная RHS: 0 отбрасывается и 3 подходит; при b=−1 включаются обе точки, в том числе край ОДЗ; при b=−2 квадратное не даёт кандидатов."
       }
     },
     "postroenie-grafika-kvadratichnoy-function": {
@@ -1988,8 +2180,8 @@
     },
     "edinitsy-ploschadi": {
       "gms": {
-        "sha256": "82587d8c64678cfe4768e36a328f786a6e7bb514d832cc73a4a457e220213c46",
-        "evidence": "Chromium desktop, interactive GMS model: Сторона 1,5 м даёт 2,25 м², или 22 500 см²."
+        "sha256": "60e3c96284d895b02f86594c72e7c27eca8e87e43b65114d71eaba8f43b194ae",
+        "evidence": "Desktop and mobile Chromium: compares the same square in square metres and square centimetres after changing the decimal side"
       }
     },
     "area-treugolnika": {
@@ -2145,7 +2337,7 @@
     "formula-slozhnyh-protsentov": {
       "gms": {
         "sha256": "cbd632e2d20f619476294344752fd9c9b9d981fba841a317d5489bafcb9610c7",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: At t=0 total 200 and income zero; after two 10% periods total 242."
+        "evidence": "Desktop and mobile Chromium: At t=0 total 200 and income zero; after two 10% periods total 242."
       }
     },
     "bankovskie-raschety": {
@@ -2187,7 +2379,7 @@
     "postroenie-otrezka-ravnogo-dannomu": {
       "gms": {
         "sha256": "6489ecba25ba5e83f191aea66aa8e6199fb6061fe3a63bbbc5f05c4b24cd4cd9",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: исходный отрезок стал около 4,00; засечка переносит ту же длину"
+        "evidence": "Desktop and mobile Chromium: Основная тема 7 класса в навигации 5; раствор по AB изменён до примерно 4 и передан от O."
       }
     },
     "postroenie-ugla-ravnogo-dannomu": {
@@ -2246,8 +2438,8 @@
     },
     "circle-i-circle": {
       "gms": {
-        "sha256": "aa841c041c55e8a0f6fc3d825f24b2962e6ccca03e0a189f86844a75c940b17a",
-        "evidence": "Chromium desktop, actual reference viewer: Радиус снизился до 2,5, граница и внутренняя область остаются разными объектами."
+        "sha256": "eb1c93bf158a5740b39d7b45b6b17a42ab823821dd708855dc537cbb7418b4d5",
+        "evidence": "Desktop and mobile Chromium: Один URL доступен в 4, 5, 7 и 8 классах. При 2.5 см точка внутри, на границе и снаружи; при увеличении радиуса закрашенный круг и сама окружность увеличиваются. (actual canvas changes verified)"
       }
     },
     "radius-3": {
@@ -3447,7 +3639,7 @@
     "izmerenie-otrezka-lineykoy-shkola": {
       "gms": {
         "sha256": "3a1fe5b4d082ca0d0226dcaebbd2c334e40834ffaa57aa89299a5d0ddec6b003",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Translating the segment leaves its length 5, then scaling it changes its length to 3."
+        "evidence": "Desktop and mobile Chromium: Основная тема 1 класса в навигации 5; перенос линейки сохраняет длину 5."
       }
     },
     "equation-s-odnoy-peremennoy": {
@@ -3777,7 +3969,7 @@
     "edinitsy-massy": {
       "gms": {
         "sha256": "01237d480d238fe85ae2db58308611f0bfa9e67a2faf9be5203e475284f7a18b",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Same mass in three units."
+        "evidence": "Desktop and mobile Chromium: changes 3.2 kg to 3,200 g and 3,200,000 mg in the decimal-unit route"
       }
     },
     "edinitsy-vremeni": {
@@ -3789,7 +3981,7 @@
     "edinitsy-obema-i-vmestimosti": {
       "gms": {
         "sha256": "75ad3953077a396510abfb7014ff69f2661e2d398ec96432e86da1ae8662fc7d",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: A half-metre cube occupies 0.125 m³ or 125 litres."
+        "evidence": "Desktop and mobile Chromium: converts a cube with edge 1.1 m to 1.331 cubic metres and 1,331 litres"
       }
     },
     "edinitsy-skorosti": {
@@ -3866,8 +4058,8 @@
     },
     "raschet-stoimosti-pokupok": {
       "gms": {
-        "sha256": "1c4f9cfd741d995967e55e07c13b3b6a6c410d71d51d122d7e4cac86803f97f3",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Quantity 21 crosses the model’s stated discount boundary."
+        "sha256": "bf423446fddbef1dd893701a3f85ea47e288c0fc3950c08ac22fff5228a78d41",
+        "evidence": "Desktop and mobile Chromium: price, quantity and total use the same rendered group; each inverse applies its own divisor without a discount or mixed graph scales"
       }
     },
     "kurs-valyuty": {
@@ -6790,6 +6982,198 @@
       "gms": {
         "sha256": "6e31dd475320dbfe20ea18fd436f9acbd3644d5f00040cabf268d4bcbb2cc8a7",
         "evidence": "Desktop and mobile Chromium: Два разных случая вычитания дают 12 и 7. Затем неизвестное делимое даёт 15, неизвестный делитель 5; при n=8: 24:x=3, x=8, подстановка 24:8=3."
+      }
+    },
+    "odna-dolya-velichiny": {
+      "gms": {
+        "sha256": "f15ecca8e34d8f90e102af6bf3ad18efb77a77d989f54b76aa654a1ed6803c0d",
+        "evidence": "Desktop and mobile Chromium: varies the equal partition from four and five to ten parts, then changes the whole and selects a half"
+      }
+    },
+    "vosstanovlenie-velichiny-po-dole": {
+      "gms": {
+        "sha256": "cbd0fd04c940e5b6a897c0ef44e6ce44160e45db81aeb0ba09fd3763f5d5a0d2",
+        "evidence": "Desktop and mobile Chromium: starts from a known segment, changes its length and repetition count, and verifies the reciprocal calculation"
+      }
+    },
+    "raznostnoe-i-kratnoe-sravnenie": {
+      "gms": {
+        "sha256": "e993f5888a99bc377798dccc959d2896c813a4a75448b69e413e39058528bcb2",
+        "evidence": "Desktop and mobile Chromium: demonstrates equal groups (difference 0, ratio 1), then varies size and number of equal copies"
+      }
+    },
+    "ploshchad-po-kvadratnym-kletkam": {
+      "gms": {
+        "sha256": "7561e1080319aae0c5378d9116308a76d9cf6a81db44eafd2a51ba0136af0adb",
+        "evidence": "Desktop and mobile Chromium: returns to the same twelve square centimetres with a different rectangle and a different perimeter"
+      }
+    },
+    "massa-v-kilogrammah": {
+      "gms": {
+        "sha256": "05f3935cdefdcdd95bf366eddc2354d1abd1d062b0c535b12c2a2e2bd0b58754",
+        "evidence": "Desktop and mobile Chromium: rebalances equal kilogram masses before reversing which pan is lower"
+      }
+    },
+    "vmestimost-sosuda-v-litrah": {
+      "gms": {
+        "sha256": "816f07b7b59d8ae0aa5c63ed6edae7f941dec1d1e417a807c7ff39a3d9017b91",
+        "evidence": "Desktop and mobile Chromium: compares empty, overflowing, and a larger vessel holding the full poured volume"
+      }
+    },
+    "tri-velichiny-v-zadache-na-dvizhenie": {
+      "gms": {
+        "sha256": "4d12839e030181c4ee0f8a4401095e975e2272a374bd168bdba8cc1b685af19b",
+        "evidence": "Desktop and mobile Chromium: calculates distance, speed and time on a common route, choosing the correct divisor and unit in each inverse question"
+      }
+    },
+    "proizvoditelnost-vremya-obem-raboty": {
+      "gms": {
+        "sha256": "6c5c3ef94debb9e400bd9fbe35dd73b5de8074b76977ccb75ac1cba1a1a8972b",
+        "evidence": "Desktop and mobile Chromium: changes distinct rows and box counts, reading rate and time from the total with different divisors"
+      }
+    },
+    "gruppirovka-po-dvum-priznakam": {
+      "gms": {
+        "sha256": "e88c04b1e07d15dbff6a81b6b5f1182e7c4cf2b7d662d8bf38443c7a6b3903cc",
+        "evidence": "Desktop and mobile Chromium: switches across same-attribute cells; a zero-count intersection and the total stay distinct"
+      }
+    },
+    "kontrprimer-k-utverzhdeniyu-vse": {
+      "gms": {
+        "sha256": "056756ef8dfdba0091ba062b2144a6f4a38ec71393313614e45bc09a27e1d8d6",
+        "evidence": "Desktop and mobile Chromium: changes the object that violates the rule; adding more confirming examples does not remove a counterexample"
+      }
+    },
+    "kak-chitat-chasy-so-strelkami": {
+      "gms": {
+        "sha256": "132f0ca486da7f73605eaa7ab9f0cbcdc09e1134674a2249aa59bbc01c19bfb3",
+        "evidence": "Desktop and mobile Chromium: moving the minute hand from 59 to 00 changes the hour; at evening 20:35 hands have the same positions as at 08:35"
+      }
+    },
+    "umnozhenie-stolbikom-na-odnoznachnoe": {
+      "gms": {
+        "sha256": "33155871b61c633c4824ea20501c52d058546dd05ae550646e20e39762f45404",
+        "evidence": "Desktop and mobile Chromium: tracks the carry in the ones column and then checks a multiplication with zero carry"
+      }
+    },
+    "delenie-ugolkom-na-dvuznachnoe": {
+      "gms": {
+        "sha256": "0a875aa9040ab76cd3b3456778d1a9945dc2b3d8beb6ff1e7b0af79c09d8ea29",
+        "evidence": "Desktop and mobile Chromium: practices bringing down a digit, placing a zero in the ones column, and checking quotient plus remainder"
+      }
+    },
+    "neizvestnoe-v-slozhenii-i-vychitanii": {
+      "gms": {
+        "sha256": "28015e30b17e2a202942293b01a2a8b837b5427ce2e492145455a9a7f5d64adc",
+        "evidence": "Desktop and mobile Chromium: switches where the unknown quantity is, shows the corresponding part–whole relationship, and checks all three results visibly"
+      }
+    },
+    "transportir-izmerenie-i-postroenie": {
+      "gms": {
+        "sha256": "cc3a1ed0c0cca43400f045ff2167f8e35bf2c675cef0ba464df097b4c1f97995",
+        "evidence": "Desktop and mobile Chromium: Переключены считываемые шкалы и направления луча, число градуса и число другой шкалы различаются верно. (actual canvas changes verified)"
+      }
+    },
+    "uzor-iz-okruzhnostey-tsirkulem": {
+      "gms": {
+        "sha256": "a4671513efe42fa0aee195c42fdeeac82fcd0215b9a28d76b359096a1222d452",
+        "evidence": "Desktop and mobile Chromium: Из первого круга пошагово получены шесть окружностей, смена раствора изменяет весь узор, расстояние соседних центров равно радиусу. (actual canvas changes verified)"
+      }
+    },
+    "svoystvo-priznak-i-obratnoe-utverzhdenie-shkola": {
+      "gms": {
+        "sha256": "15a36de458c62ab3ef4b517e4b8845a98b9cbc26d1bbf303cfac2377918be52d",
+        "evidence": "Desktop and mobile Chromium: Изменение отношения сторон разрушает утверждение о квадрате, четыре прямых угла сохраняются."
+      }
+    },
+    "izmerenie-otnosheniya-okruzhnosti-k-diametru": {
+      "gms": {
+        "sha256": "25ffc69950b9a6b9f93e6e2ba58774e5670e8fe6a1616b6803ea3b97471e1d73",
+        "evidence": "Desktop and mobile Chromium: Уменьшение диаметра вдвое не меняет отношение при том же разбиении; 48 хорд дают 3.1394 вместо 3.1058."
+      }
+    },
+    "kak-postroit-simmetrichnuyu-figuru-na-kletkah": {
+      "gms": {
+        "sha256": "25b934a71e273a640b1fa050192448ab5b55eaf6a4cb6c3c7144237d63e6b32c",
+        "evidence": "Desktop and mobile Chromium: Одни вершины смещаются по сетке; отражение в оси сохраняет высоту A, отражение в центре меняет вертикальную сторону и использует общую середину. (actual canvas changes verified)"
+      }
+    },
+    "srok-nakopleniya-slozhnye-protsenty": {
+      "gms": {
+        "sha256": "a3a8805949ef742b5b398905cfd2d78b5f3bcfc91e21a0de968e95d9b3a0db8b",
+        "evidence": "Desktop and mobile Chromium: Цель 1400 требует 4 начисления, нулевая ставка её не достигает, цель 900 достигнута сразу и ровно 1100 достигается за 1 начисление."
+      }
+    },
+    "fizicheskiy-smysl-opredelennogo-integrala": {
+      "gms": {
+        "sha256": "1cd404832324c8f9faebe468b4787ff13b201948f578741de57b35641cd922c7",
+        "evidence": "Desktop and mobile Chromium: При t=4 тело вернулось, путь 4 м; при t=0 обе величины нулевые; при t=5 путь 6,5 м, а перемещение −2,5 м."
+      }
+    },
+    "model-differentsialnoe-uravnenie-nachalnoe-uslovie": {
+      "gms": {
+        "sha256": "72014a5a92da7b817229ce5ec1447c0a0c376ac0cb97e58c13d446d5568d14e0",
+        "evidence": "Desktop and mobile Chromium: Начальное условие меняет сдвиг с 2 на 4 л; при скорости −1 и t=4 резервуар пуст, то есть изменение −4 л."
+      }
+    },
+    "irratsionalnoe-neravenstvo-shkola": {
+      "gms": {
+        "sha256": "73b5e4059e51099445f2a44863bd3946b19e365d50b4ac267fc17c616e920541",
+        "evidence": "Desktop and mobile Chromium: Строгий знак исключает правый конец, но не левый конец ОДЗ. Нулевая граница даёт точку либо пустое множество; при отрицательной правой части знак полностью задаёт ответ, без возведения в квадрат."
+      }
+    },
+    "opredelitel-2x2-sistema-shkola": {
+      "gms": {
+        "sha256": "c662c6fb6ee4e1a5fc1b564c2b90a98d06a6079fcf0326c8621da637c1fe72d1",
+        "evidence": "Desktop and mobile Chromium: Нулевой определитель даёт несовместность либо бесконечно много решений; при k=−1 площадь 2, ориентированный определитель −2, решение (3;1)."
+      }
+    },
+    "drobno-lineynaya-funktsiya-shkola": {
+      "gms": {
+        "sha256": "baa01c14e1edb98497d9002b453bac1d2b64da89818d432edbf7d35b05287fca",
+        "evidence": "Desktop and mobile Chromium: Точки подтверждают исходный школьный график и его сдвиг; при k=0 остаётся выколотая точка и нет вертикальной асимптоты; смена знака меняет ветви."
+      }
+    },
+    "otbor-korney-trigonometricheskogo-uravneniya-shkola": {
+      "gms": {
+        "sha256": "c476857bf27b3c6ae1a5eaade3da8aee00eeae1b88e99393034b1ec2276a37a3",
+        "evidence": "Desktop and mobile Chromium: Открытие концов по одному исключает соответствующее отрицательное или положительное граничное решение; при (6;13] остаётся 13, обратный интервал пуст."
+      }
+    },
+    "redkie-i-prakticheski-dostovernye-sobytiya": {
+      "gms": {
+        "sha256": "fe1e20f6314e4eb03e416be73348f4cc82d8ef5fd540f3e514f80d4bd24560a0",
+        "evidence": "Desktop and mobile Chromium: 100 actually drawn equal-probability cards: zero red, all red, then two red and 98 blue; distinguishes rare and certain endpoints."
+      }
+    },
+    "sluchaynaya-izmenchivost-shkola": {
+      "gms": {
+        "sha256": "b2d138e265434da427324bf8beb968b85fb59f37521fda68970827fcf3b3d9ea",
+        "evidence": "Desktop and mobile Chromium: Two series with same mean 11 but observed ranges 2 and 8."
+      }
+    },
+    "operatsii-nad-mnozhestvami": {
+      "gms": {
+        "sha256": "7c772fbb3434f62a13195851339d8735eb73b0a4c53fc0cfc7a3f7a47c1041a6",
+        "evidence": "Desktop and mobile Chromium: Both distributive laws independently evaluate graphic membership of 8 students; expected sets are {6,7,8} and {4,5,6,7,8}."
+      }
+    },
+    "realnye-dannye-grafik-i-tablitsa-noaa": {
+      "gms": {
+        "sha256": "b4e8d6a660147325f7551ae28bd16598cf333cdd68d6d0ff077d6f3fde40b675",
+        "evidence": "Desktop and mobile Chromium: NOAA values from 2009 and 2010 selected: exact difference 2.46 ppm. The chart scale is explicitly disclosed."
+      }
+    },
+    "diametr-dereva-shkola": {
+      "gms": {
+        "sha256": "91a44d2ec53951f4653edf5e1d429dbc926f29873fc9b632fd851b09a1804f14",
+        "evidence": "Desktop and mobile Chromium: Adding G increases the actual diameter from four to five edges; highlighted F–E remains three edges."
+      }
+    },
+    "binarnoe-derevo": {
+      "gms": {
+        "sha256": "502549f5846c0c7094dbf5f9f752be70c2121dc7ccd5abce86516d780795371c",
+        "evidence": "Desktop and mobile Chromium: Actual tree has one removed descendant; full root-to-leaf choice count changes from 4 to 3 while selected path remains valid."
       }
     }
   }

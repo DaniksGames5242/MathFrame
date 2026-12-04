@@ -1,21 +1,28 @@
 [
 description = "{info}"
-field width = 12; field height = 8;
-camera type = fixed;
-float qty = 20; float price = 50; string info = ""; float total = 0; float discount = 0; float final = 0;
-draw Graph { name = "gb"; graph = "g"; nodeRadius = 0; edgeWidth = 30; labels = false; interactive = false }
-draw Text { name = "l1"; pos = (-3, -3.5); text = "цена × 10"; size = 0.9 }
-draw Text { name = "l2"; pos = (0, -3.5); text = "кол-во"; size = 0.9 }
-draw Text { name = "l3"; pos = (3, -3.5); text = "итого÷100"; size = 0.9 }
-new UI { type = slider; label = "количество товара"; variable = qty; min = 1; max = 50; step = 1; default = 20 }
-new UI { type = slider; label = "цена за единицу (₽)"; variable = price; min = 10; max = 200; step = 10; default = 50 }
-Function bar(n, x, v, c) { addNode(g, n + "0", [x, -3]); addNode(g, n + "1", [x, -3 + 6 * v / VMAX]); addEdge(g, n + "0", n + "1", 1, c); }
-float VMAX = 500;
+field width = 17; field height = 11; camera type = fixed;
+float price=30; float qty=4; float mode=0; float oldQ=-1; string info=""; string pText=""; string sText="";
+new UI {type=slider; label="Сколько тетрадей"; variable=qty; min=1; max=8; step=1; default=4}
+new UI {type=slider; label="Цена одной тетради, ₽"; variable=price; min=10; max=50; step=5; default=30}
+new UI {type=button; label="Найти стоимость"; action="mode=0"}
+new UI {type=button; label="Найти цену одной"; action="mode=1"}
+new UI {type=button; label="Найти количество"; action="mode=2"}
+draw Graph {name="notebooks"; graph="g"; nodeRadius=9; labels=true; interactive=false}
+draw Text {name="caption"; pos=(0,3.55); text=pText; size=0.85}
+draw Text {name="calculation"; pos=(0,-3.9); text=sText; size=0.9}
 Update {
-  total = qty * price;
-  discount = qty > 20 ? total * 0.1 : 0;
-  final = total - discount;
-  g = newGraph(); bar("p", -3, price / 10, "#3b82f6"); bar("q", 0, qty, "#f59e0b"); bar("t", 3, final / 100, "#22c55e");
-  info = "Покупка " + format(qty, 0) + " товаров по " + format(price, 0) + "₽. Стоимость: " + format(qty, 0) + " × " + format(price, 0) + " = " + format(total, 0) + "₽. " + (discount > 0 ? "Скидка (10% при кол-во > 20): " + format(discount, 0) + "₽. " : "") + "Итого: **" + format(final, 0) + "₽**.";
+ float sum=price*qty;
+ if(oldQ!=qty){
+  g=newGraph(); repeat(qty){
+     float row=floor(i/4);float col=i-4*row;
+     addNode(g,"book"+format(i,0),[-4.8+3.2*col,1.2-1.6*row],"▤");
+  }
+  oldQ=qty;
+ }
+ pText="Тетрадей: "+format(qty,0)+"; по "+format(price,0)+" ₽ каждая.";
+ sText="Стоимость: "+format(qty,0)+" × "+format(price,0)+" = "+format(sum,0)+" ₽.";
+ if(mode == 1){sText="Цена одной: "+format(sum,0)+" : "+format(qty,0)+" = "+format(price,0)+" ₽.";}
+ if(mode == 2){sText="Количество: "+format(sum,0)+" : "+format(price,0)+" = "+format(qty,0)+" тетрадей.";}
+ info=pText+" "+sText;
 }
 ]

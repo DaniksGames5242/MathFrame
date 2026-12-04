@@ -1,0 +1,86 @@
+{
+  "gms": {
+    "umnozhenie-stolbikom-na-odnoznachnoe": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "1. Умножить единицы"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 28
+        },
+        {
+          "kind": "button",
+          "label": "2. Умножить десятки"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 20
+        }
+      ],
+      "checkpoints": [
+        "7 × 3 = 21.*Записываем 1.*Перенос в десятки: 2",
+        "8 × 3 = 24.*Записываем 4.*Перенос в десятки: 2",
+        "2 × 3 \\+ 2 = 8.*28 × 3 = 84",
+        null
+      ],
+      "expect": "2 × 3 \\+ 0 = 6.*20 × 3 = 60",
+      "evidence": "tracks the carry in the ones column and then checks a multiplication with zero carry",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        }
+      ]
+    },
+    "delenie-ugolkom-na-dvuznachnoe": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "1. Первая цифра частного"
+        },
+        {
+          "kind": "button",
+          "label": "2. Снести последнюю цифру"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 631
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 20
+        }
+      ],
+      "checkpoints": [
+        "Первая часть 69.*3 × 21 = 63.*6 дес",
+        "Сносим 7: получаем 67.*Частное 33, остаток 4",
+        "Сносим 1: получаем 1.*единиц частного: 0.*Частное 30, остаток 1",
+        null
+      ],
+      "expect": "Сносим 1: получаем 31.*Частное 31, остаток 11.*20 × 31 \\+ 11 = 631",
+      "evidence": "practices bringing down a digit, placing a zero in the ones column, and checking quotient plus remainder"
+    }
+  }
+}

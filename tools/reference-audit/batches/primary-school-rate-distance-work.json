@@ -1,0 +1,86 @@
+{
+  "gms": {
+    "tri-velichiny-v-zadache-na-dvizhenie": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 8
+        },
+        {
+          "kind": "button",
+          "label": "Найти скорость"
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "button",
+          "label": "Найти время"
+        }
+      ],
+      "checkpoints": [
+        "Путь: 8 × 3 = 24 км",
+        "Скорость: 24 : 3 = 8 км/ч",
+        "Скорость: 32 : 4 = 8 км/ч",
+        null
+      ],
+      "expect": "Время: 32 : 8 = 4 ч",
+      "evidence": "calculates distance, speed and time on a common route, choosing the correct divisor and unit in each inverse question",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        }
+      ]
+    },
+    "proizvoditelnost-vremya-obem-raboty": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        },
+        {
+          "kind": "button",
+          "label": "Сколько за час"
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "button",
+          "label": "Сколько часов"
+        }
+      ],
+      "checkpoints": [
+        "Всего коробок: 5 × 3 = 15",
+        "Производительность: 15 : 3 = 5 коробок за час",
+        "Производительность: 20 : 4 = 5 коробок за час",
+        null
+      ],
+      "expect": "Время работы: 20 : 5 = 4 ч",
+      "evidence": "changes distinct rows and box counts, reading rate and time from the total with different divisors"
+    }
+  }
+}

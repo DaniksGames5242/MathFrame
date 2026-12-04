@@ -1,0 +1,45 @@
+{
+  "gms": {
+    "raschet-stoimosti-pokupok": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 0
+        },
+        {
+          "kind": "button",
+          "label": "Найти цену одной"
+        },
+        {
+          "kind": "range",
+          "value": 25,
+          "index": 1
+        },
+        {
+          "kind": "button",
+          "label": "Найти количество"
+        }
+      ],
+      "checkpoints": [
+        "Стоимость: 5 × 30 = 150 ₽",
+        "Цена одной: 150 : 5 = 30 ₽",
+        "Цена одной: 125 : 5 = 25 ₽",
+        null
+      ],
+      "expect": "Количество: 125 : 25 = 5 тетрадей",
+      "evidence": "price, quantity and total use the same rendered group; each inverse applies its own divisor without a discount or mixed graph scales"
+    }
+  },
+  "sharedGrades": {
+    "raschet-stoimosti-pokupok": {
+      "grades": [
+        "3",
+        "4",
+        "5"
+      ],
+      "excluded": "2"
+    }
+  }
+}

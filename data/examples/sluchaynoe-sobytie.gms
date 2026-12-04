@@ -2,7 +2,7 @@
 description = "{info}"
 field width = 16; field height = 10;
 camera type = fixed;
-string pp = "even"; string lp = ""; float cust = 0; float wa = 3; float wb = 4; float clicks = 0; string info = "";
+string pp = "even"; string lp = ""; float cust = 0; float wa = 3; float wb = 4; float clicks = 0; float oldA=-1; float oldB=-1; bool changed=true; string info = "";
 list M = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 draw Graph { name = "gW"; graph = "gw"; nodeColor = #f59e0b; nodeRadius = 27; labels = false; interactive = false; showWeights = false; layer = 1 }
 draw Graph { name = "gI"; graph = "gi"; nodeColor = #3b82f6; nodeRadius = 20; labels = false; interactive = false; showWeights = false; layer = 5 }
@@ -29,18 +29,28 @@ Function cellOf(mx, my) { float j0 = floor((mx - cx(0)) / 1.3 + 0.5); float i0 =
   if (i0 >= 0 && i0 < 6 && j0 >= 0 && j0 < 6) { return i0 * 6 + j0; } return -1; }
 Function pr(n) { return format(n, 0) + "/36"; }
 Update {
-  if (pp != lp) { lp = pp; cust = 0; repeat (36) { M[i] = pre(pp, i); } }
-  if (mouseClickCount != clicks) { clicks = mouseClickCount; float q = cellOf(mouseClickX, mouseClickY); if (q >= 0) { M[q] = 1 - M[q]; cust = 1; } }
-  gi = newGraph(); go = newGraph(); gw = newGraph(); float n = 0;
-  repeat (36) { float r = floor(i / 6); float c = i - 6 * r; if (M[i] == 1) { addNode(gi, "n" + format(i, 0), [cx(c), cy(r)]); n = n + 1; } else { addNode(go, "n" + format(i, 0), [cx(c), cy(r)]); } }
-  addNode(gw, "w", [cx(wb - 1), cy(wa - 1)]);
-  ga = newGraph(); repeat (6) { addNode(ga, "r" + format(i, 0), [cx(-1), cy(i)], format(i + 1, 0)); addNode(ga, "c" + format(i, 0), [cx(i), cy(-1)], format(i + 1, 0)); } addNode(ga, "ta", [cx(-1), cy(-1)], "a\\b");
+  if (pp != lp) { changed=true; lp = pp; cust = 0; repeat (36) { M[i] = pre(pp, i); } }
+  if (mouseClickCount != clicks) { clicks = mouseClickCount; float q = cellOf(mouseClickX, mouseClickY); if (q >= 0) { M[q] = 1 - M[q]; cust = 1; changed=true; } }
+  float n = 0;
+  if (changed) { gi = newGraph(); go = newGraph(); }
+  repeat (36) {
+    float r = floor(i/6); float c=i-6*r;
+    if (M[i] == 1) { n=n+1; if(changed) { addNode(gi,"n"+format(i,0),[cx(c),cy(r)]); } }
+    else if (changed) { addNode(go,"n"+format(i,0),[cx(c),cy(r)]); }
+  }
+  if (oldA != wa || oldB != wb) { gw=newGraph(); addNode(gw,"w",[cx(wb-1),cy(wa-1)]); oldA=wa; oldB=wb; }
+  if (changed) {
+    ga=newGraph();
+    repeat(6) { addNode(ga,"r"+format(i,0),[cx(-1),cy(i)],format(i+1,0)); addNode(ga,"c"+format(i,0),[cx(i),cy(-1)],format(i+1,0)); }
+    addNode(ga,"ta",[cx(-1),cy(-1)],"a / b");
+    changed=false;
+  }
   float w = (wa - 1) * 6 + wb - 1;
   info = "**Случайное событие** — подмножество A пространства элементарных событий Ω: набор исходов с общим наблюдаемым признаком. Событие наступило, если реализовавшийся исход ω лежит в A, и не наступило иначе. Синие клетки — исходы события A, рамка — результат опыта ω = (a, b).\n\n";
   string nm = pn(pp); if (cust == 1) { nm = "множество, заданное вручную"; }
   info = info + "**A:** " + nm + ", |A| = " + format(n, 0) + " из 36 исходов, P(A) = " + pr(n) + ". ";
   info = info + "Выпало ω = (" + format(wa, 0) + ", " + format(wb, 0) + "): ";
   if (M[w] == 1) { info = info + "ω ∈ A — событие **наступило**."; } else { info = info + "ω ∉ A — событие **не наступило**."; }
-  info = info + " Событие — суждение о результате, у него ровно два значения; два события с одним и тем же множеством исходов равны. Щелчок по клетке добавляет или убирает исход.";
+  info = info + " При смене выпавшей пары оранжевая рамка перемещается, но набор синих исходов события не меняется. Щелчок по клетке меняет само событие, добавляя или убирая исход.";
 }
 ]

@@ -1,0 +1,41 @@
+{
+  "gms": {
+    "diametr-dereva-shkola": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Добавить G у E",
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "Путь F—E",
+          "index": 1
+        }
+      ],
+      "expect": "Вершин 7, рёбер 6.*Диаметр = 5 рёбер.*A и G.*F → C → D → E, длина 3 ребра",
+      "evidence": "Adding G increases the actual diameter from four to five edges; highlighted F–E remains three edges.",
+      "checkpoints": [
+        "Диаметр = 5 рёбер.*A и G"
+      ]
+    },
+    "binarnoe-derevo": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Какао без маршмеллоу",
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "Какао без добавки",
+          "index": 1
+        }
+      ],
+      "expect": "2 \\+ 1 = 3 листа.*2 × 2 нельзя.*начало → какао → без добавки",
+      "evidence": "Actual tree has one removed descendant; full root-to-leaf choice count changes from 4 to 3 while selected path remains valid."
+    }
+  }
+}

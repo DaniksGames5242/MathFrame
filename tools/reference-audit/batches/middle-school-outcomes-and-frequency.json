@@ -1,0 +1,94 @@
+{
+  "gms": {
+    "otnositelnaya-chastota": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Монета: серия A",
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        },
+        {
+          "kind": "select",
+          "label": "Монета: серия B",
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 20
+        }
+      ],
+      "expect": "серия B.*Первые 20 результатов.*Орлов 8.*8/20 = 0[.,]40.*Вероятность.*0[.,]50",
+      "evidence": "Different actual toss prefixes at the same sample size, with a fixed theoretical p=1/2.",
+      "checkpoints": [
+        null,
+        "Первые 5.*Орлов 4.*4/5 = 0[.,]80",
+        "Первые 5.*Орлов 1.*1/5 = 0[.,]20"
+      ]
+    },
+    "elementarnoe-sobytie-ishod": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Два броска: орёл, решка"
+        },
+        {
+          "kind": "button",
+          "label": "Два броска: один орёл"
+        }
+      ],
+      "expect": "число орлов.*3 исходов.*не равновозможные.*P = 2/4.*объединение 2 исходов: РО ОР",
+      "evidence": "Exact two-coin distinction: one ordered outcome OR has 1/4; one head corresponds to two ordered outcomes and 1/2.",
+      "checkpoints": [
+        "упорядоченный набор.*4 исходов.*P = 1/4.*ОР"
+      ]
+    },
+    "sluchaynoe-sobytie": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "есть шестёрка",
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 6
+        }
+      ],
+      "expect": "\\|A\\| = 11 из 36.*P\\(A\\) = 11/36.*Выпало ω = \\(6, 4\\).*событие наступило",
+      "evidence": "Changing the recorded outcome from (3,4) to (6,4) keeps the 11 matching event outcomes, and only changes occurrence.",
+      "checkpoints": [
+        "11 из 36.*Выпало ω = \\(3, 4\\).*событие не наступило"
+      ]
+    },
+    "klassicheskoe-opredelenie-veroyatnosti": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Кубик с разными шансами",
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "Чётное число",
+          "index": 1
+        }
+      ],
+      "expect": "чётное число.*Подходящих граней 3 из 6.*не равновозможны.*0[.,]1 \\+ 0[.,]1 \\+ 0[.,]5 = 0[.,]70",
+      "evidence": "Independent weighted-outcome sum gives 0.70 for three of six faces, unlike classical 3/6; one face can have probability 0.50.",
+      "checkpoints": [
+        "шестёрка.*Подходящих граней 1 из 6.*0[.,]5 = 0[.,]50"
+      ]
+    }
+  }
+}
