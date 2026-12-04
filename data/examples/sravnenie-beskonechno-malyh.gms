@@ -10,8 +10,9 @@ draw Function { name = "gg"; f = "g"; xmin = -6; xmax = 6; color = #3b82f6; thic
 new UI { type = slider; label = "x"; variable = t; min = -3; max = 3; step = 0.02; default = 1 }
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
-  if (abs(t) < 0.02) { t = 0.02; }
+  if (abs(t) < 0.00000001) { info = "x = 0: отношение не определено. При любом другом x отношение равно x, а его предел равен 0."; } else {
   float r = (t * t) / t;
   info = "**Сравнение бесконечно малых при x → 0:** оранжевый график α(x) = x, синий β(x) = x². Их отношение β(x)/α(x) = x → 0, значит β — бесконечно малая более высокого порядка, чем α.\n\nПри x = " + num(t, 2) + ": β/α = " + num(r, 2) + ".";
+  }
 }
 ]

@@ -1,0 +1,117 @@
+{
+  "gms": {
+    "chasti-shara": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Шаровой слой"
+        },
+        {
+          "kind": "button",
+          "label": "Шаровой сектор"
+        }
+      ],
+      "expect": "Шаровой сектор.*120°.*радиусы из центра.*сферической части",
+      "evidence": "switching from layer to sector changes two plane cuts into radial directions from the center",
+      "checkpoints": [
+        "Шаровой слой.*Высота слоя h = 2[.,]00",
+        null
+      ]
+    },
+    "sharovoy-segment": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 0
+        }
+      ],
+      "expect": "h = 3[.,]00.*полушар",
+      "evidence": "height three in a radius-three ball puts the cut through the center, yielding a hemispherical segment"
+    },
+    "sharovoy-sloy": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 1
+        }
+      ],
+      "expect": "h = 1[.,]00.*r₂ = 0[.,]00.*запрошена высота 2[.,]00.*ограничена",
+      "evidence": "requested height two at plane coordinate two in radius three ball; actual height is visibly limited to one and top radius zero"
+    },
+    "sharovoy-sektor": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 120,
+          "index": 0
+        }
+      ],
+      "expect": "120°.*h = R.*4[.,]50.*84[.,]82.*75[.,]0.*вычитается",
+      "evidence": "at beta 120° verified height 4.5, volume ≈84.82, 75% of ball, and cone subtracts rather than has negative volume"
+    },
+    "ponyatie-obema": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 3
+        }
+      ],
+      "expect": "V = abc = 24.*плоскость x = 2.*V₁.*= 12.*V₂.*= 12.*V₁ \\+ V₂ = 24",
+      "evidence": "moving the cut from 1 to 2 partitions the same 24 unit cubes into 12 and 12"
+    },
+    "properties-obema-additivnost-equality-ravnyh-figur": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 4
+        }
+      ],
+      "expect": "V₁ \\+ V₂ = 45[.,]00.*вектор \\(3[.,]0;.*V₂ = 27[.,]00",
+      "evidence": "translated the second piece three units and checked that volumes 18+27=45 remain unchanged"
+    },
+    "volume-pryamougolnogo-parallelepipeda": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2.5,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 2
+        }
+      ],
+      "expect": "a = 2[.,]5.*b = 2[.,]0.*c = 3[.,]0.*V = abc = 15[.,]000.*Рёбра не целые",
+      "evidence": "a=2.5, b=2, c=3 give volume 15 despite fractional edge"
+    },
+    "printsip-kavaleri": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.8,
+          "index": 1
+        }
+      ],
+      "expect": "высоте 3[.,]20.*S₁ = 6[.,]000.*S₂ = 6[.,]000.*V₁ = V₂.*24[.,]00",
+      "evidence": "at a different height the moving/stretched cross section still has area six, preserving volume 24"
+    }
+  }
+}

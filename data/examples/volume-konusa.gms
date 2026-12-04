@@ -21,7 +21,7 @@ new Line3D { name = "ax"; pos = (A, O); interact = false; thickness = 2 }
 
 new UI { name = "sR"; type = slider; label = "радиус r"; variable = r; min = 1; max = 3; step = 0.1; default = 2 }
 new UI { name = "sH"; type = slider; label = "высота h"; variable = h; min = 1.5; max = 5.5; step = 0.1; default = 4 }
-new UI { name = "sX"; type = slider; label = "x / h"; variable = q; min = 0; max = 1; step = 0.01; default = 0.5 }
+new UI { name = "sX"; type = slider; label = "доля высоты от вершины x / h"; variable = q; min = 0; max = 1; step = 0.01; default = 0.5 }
 
 // ---- Логика ----
 float r = 2; float h = 4; float q = 0.5; float xs = 2; float rs = 1;
@@ -36,6 +36,10 @@ Update {
   info = "**Объём конуса** равен трети произведения площади основания на высоту: V = ⅓ S_осн · h = ⅓πr²h.\n\n";
   info = info + "r = " + format(r, 1) + ", h = " + format(h, 1) + ":   S_осн = πr² = " + format(sb, 2) + ",   V = " + format(vc, 2) + ".\n\n";
   info = info + "Описанный цилиндр (то же основание и та же высота) имеет объём πr²h = " + format(sb * h, 2) + ": конус занимает ровно треть, V_конуса : V_цилиндра = " + format(vc / (sb * h), 3) + ".\n\n";
-  info = info + "Принцип Кавальери. На расстоянии x = " + format(xs, 2) + " от вершины сечение цилиндра — круг площади πr² = " + format(sb, 2) + " (зелёный), а сечение конуса — круг радиуса rx/h = " + format(rs, 2) + " и площади π(rx/h)² = " + format(pi * rs * rs, 2) + " (жёлтый). Площадь сечения конуса растёт как x², поэтому V = ∫₀ʰ π(rx/h)² dx = ⅓πr²h.";
+  info = info + "На расстоянии x = " + format(xs, 2) + " от вершины ";
+  if (q == 0) { info = info + "сечение конуса — точка."; }
+  else if (q == 1) { info = info + "сечение совпадает с основанием, его площадь равна " + format(sb, 2) + "."; }
+  else { info = info + "сечение конуса — круг радиуса rx/h = " + format(rs, 2) + " и площади π(rx/h)² = " + format(pi * rs * rs, 2) + " (жёлтый)."; }
+  info = info + " Сечение цилиндра имеет площадь " + format(sb, 2) + " на любой высоте. Сравнение этих сечений не доказывает формулу объёма конуса: площади неодинаковы, кроме основания.";
 }
 ]

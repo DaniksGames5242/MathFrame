@@ -5633,6 +5633,480 @@
         "sha256": "a3ca5549da609d01da51a3fc781c29e3808ccc0f08bf4245e78aa0cd3c58e3a6",
         "evidence": "Desktop and mobile Chromium: Поставить высоту 3, сместить вершину на 2, взять сечение на половине высоты. Объём 11,52, в три раза меньше призмы; промежуточное сечение имеет площадь 2,88."
       }
+    },
+    "chasti-shara": {
+      "gms": {
+        "sha256": "3794db716074d7ea17e353eb4cad1e4477ed3a4733ce4e6be8be97039e6d8edf",
+        "evidence": "Desktop and mobile Chromium: switching from layer to sector changes two plane cuts into radial directions from the center"
+      }
+    },
+    "sharovoy-segment": {
+      "gms": {
+        "sha256": "fa92f8ccc478c92b48c7937c5b78f5070f52105132a769f6c7c15efa1ed82ae4",
+        "evidence": "Desktop and mobile Chromium: height three in a radius-three ball puts the cut through the center, yielding a hemispherical segment"
+      }
+    },
+    "sharovoy-sloy": {
+      "gms": {
+        "sha256": "bae6d8e32dd2adae42463aabd92125be3892457f93861bb37c07ecd5a2e5ed30",
+        "evidence": "Desktop and mobile Chromium: requested height two at plane coordinate two in radius three ball; actual height is visibly limited to one and top radius zero"
+      }
+    },
+    "sharovoy-sektor": {
+      "gms": {
+        "sha256": "39c1b0117adc248e80df3aeb0a3a850eb0fd19d121579e87763ddb9434398a13",
+        "evidence": "Desktop and mobile Chromium: at beta 120° verified height 4.5, volume ≈84.82, 75% of ball, and cone subtracts rather than has negative volume"
+      }
+    },
+    "ponyatie-obema": {
+      "gms": {
+        "sha256": "67a21c296e7631c4166bb1b51e028d3168a2d6d95826568be6bc9faa38edc7b0",
+        "evidence": "Desktop and mobile Chromium: moving the cut from 1 to 2 partitions the same 24 unit cubes into 12 and 12"
+      }
+    },
+    "properties-obema-additivnost-equality-ravnyh-figur": {
+      "gms": {
+        "sha256": "ef8af9501177dcfc6f8d3b02a63ee78aae610e3e0dc2c3b22c5e01ec5ab96233",
+        "evidence": "Desktop and mobile Chromium: translated the second piece three units and checked that volumes 18+27=45 remain unchanged"
+      }
+    },
+    "volume-pryamougolnogo-parallelepipeda": {
+      "gms": {
+        "sha256": "975d60c25210fa47ff1689aad23bd60c9c326959a49f1bd55818c6a725dec25d",
+        "evidence": "Desktop and mobile Chromium: a=2.5, b=2, c=3 give volume 15 despite fractional edge"
+      }
+    },
+    "printsip-kavaleri": {
+      "gms": {
+        "sha256": "bbe35ddfdffe5e4d4e30d3e79308ba2c2dbbfacdad25d9a1b2a578967949b9ab",
+        "evidence": "Desktop and mobile Chromium: at a different height the moving/stretched cross section still has area six, preserving volume 24"
+      }
+    },
+    "theorem-boltsano-veyershtrassa": {
+      "gms": {
+        "sha256": "bbc151eea4f581cc19343183803e578db71b1895120f584a6fbcf470d0c17ba7",
+        "evidence": "Desktop and mobile Chromium: five halvings of width four leave width 0.125; finite plotting is labeled an illustration, not proof"
+      }
+    },
+    "kriteriy-koshi-shodimosti-posledovatelnosti": {
+      "gms": {
+        "sha256": "a3dcb32303a0372e51bb5a5475ee80280160737f9134e260bf77ba17d87287b6",
+        "evidence": "Desktop and mobile Chromium: selected the alternation scaled by 1/n and verified that the finite sampled spread is distinguished from the analytic convergence claim"
+      }
+    },
+    "theorem-shtoltsa-chezaro": {
+      "gms": {
+        "sha256": "000ab93cb70a5ae550cf4e20e6dea0e657231ca0487e9d43b2526656667fb50b",
+        "evidence": "Desktop and mobile Chromium: selected counterexample: original ratio tends to 1 while difference ratio oscillates −1 and 3"
+      }
+    },
+    "pervyy-zamechatelnyy-limit": {
+      "gms": {
+        "sha256": "0304ab8b66c32bc106610d22f81bae54834a53c6b4ea636facc2154fd3f3ad84",
+        "evidence": "Desktop and mobile Chromium: x=0 is undefined; at x=0.1 radians sinc≈0.9983"
+      }
+    },
+    "vtoroy-zamechatelnyy-limit": {
+      "gms": {
+        "sha256": "cdaaab754f3a102f70ed62bb8ffa04aff84513abfbcc6081dd97f694f564e6d7",
+        "evidence": "Desktop and mobile Chromium: increased x to 20 and verified the repeated small growth gives 2.6533, below e"
+      }
+    },
+    "predely-na-beskonechnosti": {
+      "gms": {
+        "sha256": "fb8bba0259ab9cfdbe2ad67b46e51def435d83565a5fe8ae1655f6a786931169",
+        "evidence": "Desktop and mobile Chromium: a=3 and x=10 give 3.1, with horizontal asymptote y=3"
+      }
+    },
+    "beskonechno-malaya-velichina": {
+      "gms": {
+        "sha256": "927a0127b38239e78000e278f4ba220edd04b72a5aa2251491ce569c805e171d",
+        "evidence": "Desktop and mobile Chromium: tightened ε to 0.2 and verified that |x|=0.1 lies inside the strict band"
+      }
+    },
+    "beskonechno-bolshaya-velichina": {
+      "gms": {
+        "sha256": "a80291fe79568c3b199090ac4a6678e2dfaf0ec67876d13daafcbf128a5a1cf9",
+        "evidence": "Desktop and mobile Chromium: x=0 undefined, at −0.02 the expression gives −50 rather than being silently clamped to the other side"
+      }
+    },
+    "sravnenie-beskonechno-malyh": {
+      "gms": {
+        "sha256": "5b81e20d451320dec0a69a33f2f1e4fbfe8f574a361a1fc5260ff98a22274621",
+        "evidence": "Desktop and mobile Chromium: at x=0 the quotient is undefined, at x=0.10 the ratio x²/x is 0.10"
+      }
+    },
+    "ekvivalentnye-beskonechno-malye": {
+      "gms": {
+        "sha256": "5cab7ffa0f9bd984def42a9d447a2f44cb6604c05a91994f5744ac6311c5a792",
+        "evidence": "Desktop and mobile Chromium: ratio is undefined at zero and is about 0.9983 at x=0.1"
+      }
+    },
+    "o-bolshoe-simvol-o": {
+      "gms": {
+        "sha256": "5537bf4c51029129264515f21a5309cb8f830d6dc1988bfb13f8ee8f069311d0",
+        "evidence": "Desktop and mobile Chromium: at x=8, the ratio (x+3)/x is 1.375, within the constant bound"
+      }
+    },
+    "o-maloe-simvol-o": {
+      "gms": {
+        "sha256": "1d8c7c8ae0cd923e356b1ef5f989102f36567dce09381a534f7187549065ea88",
+        "evidence": "Desktop and mobile Chromium: approached zero with x=0.13; the ratio x²/x is 0.13"
+      }
+    },
+    "raskrytie-neopredelennostey": {
+      "gms": {
+        "sha256": "b2c4299bd82b67e8bf6fd8281ca4243cb24c491823ae7528fc676070a92c55e6",
+        "evidence": "Desktop and mobile Chromium: tested that x=1 stays a hole, and the original quotient equals x+1=1.9 at x=0.9"
+      }
+    },
+    "pravilo-lopitalya": {
+      "gms": {
+        "sha256": "e53e3803bf97c82103fd3159a5823ccbb33b00e73dc63ed38c04acc83e4081d5",
+        "evidence": "Desktop and mobile Chromium: at zero original undefined; at x=0.1 quotient and derivative ratio differ but approach the same limit"
+      }
+    },
+    "cone": {
+      "gms": {
+        "sha256": "402d80a5718effc6e5f55de9074e501f7a4951ce90c581885e931650d8df6f4f",
+        "evidence": "Desktop and mobile Chromium: Установите h = 4, завершите полный оборот и поставьте сечение посередине высоты. Образующая равна 5, а радиус промежуточного сечения равен 1,5."
+      }
+    },
+    "base-konusa": {
+      "gms": {
+        "sha256": "fdaa75c6f2e2fb8f36703b0c0109d410b416ce16418002736c18f9396b3258fc",
+        "evidence": "Desktop and mobile Chromium: Поставьте r = 4 и передвиньте точку M по границе до 120°. Площадь круга около 50,27, а длина окружности около 25,13."
+      }
+    },
+    "vershina-konusa": {
+      "gms": {
+        "sha256": "5fdad0e1f467db275b7140ea93a0aeb90eefd1850b06185a8d0d2662decf5771",
+        "evidence": "Desktop and mobile Chromium: Установите высоту 4 и поверните M на 135°. Обе образующие к противоположным концам диаметра равны 5."
+      }
+    },
+    "obrazuyuschaya-konusa": {
+      "gms": {
+        "sha256": "900e2b304a633609e0a465114add5c3b50212b6269a4e9cc1621c91bf85d680d",
+        "evidence": "Desktop and mobile Chromium: Установите h = 4, поверните M на 270°. Образующая остаётся равной 5 и даёт сектор с углом 216°."
+      }
+    },
+    "os-i-height-konusa": {
+      "gms": {
+        "sha256": "03402dca90da2be999ccddce2798b04d1c8cea695949b2b361133276700e9cb1",
+        "evidence": "Desktop and mobile Chromium: С высотой 4 сместите вершину на 3, затем верните смещение в 0. SO меняется с 5 на 4, SH остаётся 4."
+      }
+    },
+    "usechennyy-cone": {
+      "gms": {
+        "sha256": "ba6a852629765303c159058d0d195f5930993118e66106d7e2d62051ee4d2a87",
+        "evidence": "Desktop and mobile Chromium: Поднимите плоскость до половины полной высоты. Радиус верхнего основания станет 1,5, а основания осевого сечения будут 6 и 3."
+      }
+    },
+    "secheniya-konusa": {
+      "gms": {
+        "sha256": "6fddc39eac1764d89c06eaae750f6308c170e3ddc44511a6d727889b1872e44c",
+        "evidence": "Desktop and mobile Chromium: Поставьте угол плоскости с осью в 90°. Жёлтая кривая замкнётся в окружность, её эксцентриситет равен нулю."
+      }
+    },
+    "konicheskie-secheniya-sm-planimetry-vectors-i-coordinates-eq": {
+      "gms": {
+        "sha256": "6fddc39eac1764d89c06eaae750f6308c170e3ddc44511a6d727889b1872e44c",
+        "evidence": "Desktop and mobile Chromium: Установите α = 30° и измените φ с 30° на 20°. Парабола превращается в гиперболу с двумя ветвями, эксцентриситет становится больше единицы."
+      }
+    },
+    "area-poverhnosti-konusa": {
+      "gms": {
+        "sha256": "ea8ffec5ab06e7011def6b87ef66dc4fdbaacbec5ae1c950bc07d3b20da701a9",
+        "evidence": "Desktop and mobile Chromium: Измените радиус до 1,5 при h = 2. Модель отдельно показывает площадь развёртки 11,78 и круга 7,07."
+      }
+    },
+    "area-bokovoy-poverhnosti-konusa": {
+      "gms": {
+        "sha256": "52c05ad2e8d88c91129986b770f8a78bc671aa357f755d7aa731ee6c4c31aa0c",
+        "evidence": "Desktop and mobile Chromium: Поставьте r = 1,5 и l = 3. Развёртка станет полукругом: угол 180°, площадь 4,5π ≈ 14,14."
+      }
+    },
+    "area-polnoy-poverhnosti-konusa": {
+      "gms": {
+        "sha256": "a8328392a0d2cf235fe9ca08c81a6e48336f6f921271a7652a3ecde85d762070",
+        "evidence": "Desktop and mobile Chromium: Установите радиус 1, высоту 2,4. Образующая равна 2,6; боковая площадь 8,17 и площадь основания 3,14 дают 11,31."
+      }
+    },
+    "volume-konusa": {
+      "gms": {
+        "sha256": "13026627045f7caf820d6451babc8041203a4cf7b32da4439845ac0388fccda1",
+        "evidence": "Desktop and mobile Chromium: Сдвиньте плоскость от вершины до основания. У вершины сечение — точка; у основания оно совпадает с кругом площади 4π ≈ 12,57."
+      }
+    },
+    "volume-usechennogo-konusa": {
+      "gms": {
+        "sha256": "ba4b75059731eb63c512cae1a9581ed3ae6f976c4e0e0a16e20c8c237c5649d1",
+        "evidence": "Desktop and mobile Chromium: Передвиньте сечение к верхнему основанию и измените r/R с 0 до 1. Сначала получается вершина конуса, затем верхнее основание цилиндра радиуса 2,4."
+      }
+    },
+    "shar-i-sphere": {
+      "gms": {
+        "sha256": "5088f5e6d60f818a67680413c7b8018c59c7064283c444d43633c5d915b1c8d4",
+        "evidence": "Desktop and mobile Chromium: Поставьте OM = R = 2,5 и завершите вращение до 360°. Точка M окажется на замкнутой поверхности."
+      }
+    },
+    "sechenie-shara-ploskostyu": {
+      "gms": {
+        "sha256": "b647753e1ed973d9e369223e44f83baf687b89646bf1f2b5797b973f19f50e03",
+        "evidence": "Desktop and mobile Chromium: Измените d последовательно от 0 до 3 и 3,5. Большой круг сменится точкой касания, затем плоскость перестанет пересекать шар."
+      }
+    },
+    "kasatelnaya-plane-k-sfere": {
+      "gms": {
+        "sha256": "c56d4200ef337f8d502dc66e4c8636df6f6a53c76493ef025d00bca376e727f1",
+        "evidence": "Desktop and mobile Chromium: Измените расстояние d с 2 на 3 и 3,1. Окружность радиуса около 2,24 сменится точкой, а затем исчезнет."
+      }
+    },
+    "area-sfery": {
+      "gms": {
+        "sha256": "b7c1cc9c7e10525753f89556eb0f19d59511f64fa5b6e43f2a6e11119e1f017a",
+        "evidence": "Desktop and mobile Chromium: Поставьте радиус 2, а высоту пояса — 2R. Пояс покроет всю сферу, его площадь равна 16π ≈ 50,27."
+      }
+    },
+    "volume-shara": {
+      "gms": {
+        "sha256": "a898b1b2098616e5fe2a6c32d70d5da2e5ccdcdba106a3fd04762249a5d0771d",
+        "evidence": "Desktop and mobile Chromium: Поставьте R = 2 и t/R = 0,75. Площади круга и кольца на высоте 1,5 совпадут (около 5,50), а объём шара составит около 33,51."
+      }
+    },
+    "area-bokovoy-poverhnosti-piramidy": {
+      "gms": {
+        "sha256": "60aff2f03c581bbbcd84a553dfef3cab954c8d2a52d6d32b838d700bfb8a7674",
+        "evidence": "Desktop and mobile Chromium: Поставить 4 стороны и высоту 3. Четыре равные грани площадью 5,85 дают 23,40."
+      }
+    },
+    "area-polnoy-poverhnosti-piramidy": {
+      "gms": {
+        "sha256": "9de85fd3aad3e073faab25a6665c4ae9f95090d1f19c2ebe2294731fc64657d8",
+        "evidence": "Desktop and mobile Chromium: Поставить 4 стороны, высоту 3 и нулевое смещение. Поверхность 34,92: боковые грани 23,40, одно основание 11,52."
+      }
+    },
+    "volume-usechennoy-piramidy": {
+      "gms": {
+        "sha256": "eda52d2e66a840ad4cf7059a5fd5532b003429f0645142104229d5754b6d6ea4",
+        "evidence": "Desktop and mobile Chromium: Поставить полную высоту 4 и долю усечения 0,50. Объём 13,44 по формуле и независимо вычитанием."
+      }
+    },
+    "secheniya-piramidy": {
+      "gms": {
+        "sha256": "de934bf9a26acea9395b5da7b02471525c17f820d12dbf8a2b84b57f6d0a8bee",
+        "evidence": "Desktop and mobile Chromium: Сделать секущую плоскость параллельной основанию на половине высоты. Четырёхугольник подобен основанию с коэффициентом 0,50 и площадью вчетверо меньше."
+      }
+    },
+    "pravilnye-mnogogranniki": {
+      "gms": {
+        "sha256": "bd533a110334355fea877068d9686eccad27dc053f7c876990ba9580d73b83a7",
+        "evidence": "Desktop and mobile Chromium: Выбрать треугольные грани и пять граней в вершине. Углы дают 300°, модель строит икосаэдр с V=12, E=30, F=20."
+      }
+    },
+    "pravilnyy-tetraedr": {
+      "gms": {
+        "sha256": "a5413566fdf2afc6db8cce687e0d48532f1f4ea105a5037e75fdb4e9e3e4ab6c",
+        "evidence": "Desktop and mobile Chromium: Задать ребро 6 и выбрать высоту из A. Площадь 62,35, объём 25,46, высота из A около 4,90."
+      }
+    },
+    "cube-geksaedr": {
+      "gms": {
+        "sha256": "a28f5aa73bbfc1f5c2a6894ff5a926d4fdb3af7b55024a2be2dbd4c7999e257d",
+        "evidence": "Desktop and mobile Chromium: Задать ребро 3. Диагональ грани 4,24 отличается от пространственной 5,20; S=54, V=27."
+      }
+    },
+    "oktaedr": {
+      "gms": {
+        "sha256": "eba74119dba0fea915cabc3e02090ec6ae039e9ea22e4cadd1028a24ec81ef0a",
+        "evidence": "Desktop and mobile Chromium: Выбрать ребро 3 и вершину №2. Площадь 31,18, объём 12,73; из выделенной вершины идут четыре ребра."
+      }
+    },
+    "dodekaedr": {
+      "gms": {
+        "sha256": "f788579e4865ef8f099d5bdb92b7beea22a9efe1a9de082b5e0c551707cc75ac",
+        "evidence": "Desktop and mobile Chromium: Выбрать ребро 2 и вершину №2. Площадь 82,58, объём 61,30; при вершине три ребра."
+      }
+    },
+    "ikosaedr": {
+      "gms": {
+        "sha256": "bc9f8b6b17328f2d406c629c36080c2b8d63db1f86f5522c4f9f7a80e360f4da",
+        "evidence": "Desktop and mobile Chromium: Выбрать ребро 2 и вершину №2. Площадь 34,64, объём 17,45; при вершине пять рёбер."
+      }
+    },
+    "theorem-eylera-dlya-mnogogrannikov-v-r-g-2": {
+      "gms": {
+        "sha256": "f773e9d14b1f8e4545326cca19147ecb167b6e5b1973b782c8e6e553f27e9c8c",
+        "evidence": "Desktop and mobile Chromium: Выбрать бипирамиду и 6 сторон экваториального основания. 8 вершин, 18 рёбер, 12 граней удовлетворяют формуле Эйлера."
+      }
+    },
+    "cylinder": {
+      "gms": {
+        "sha256": "44c6ad9bc347dff3724744b3cacbb0a83c565d534186d5dcd17604ee521bc663",
+        "evidence": "Desktop and mobile Chromium: Сделать полный поворот и поставить r=2, h=5. После полного оборота осевое сечение 4×5."
+      }
+    },
+    "osnovaniya-tsilindra": {
+      "gms": {
+        "sha256": "de1ccb6b1e0c4134d9a38a9892639450f444a0f3958badaa4fb034c1c89cf510",
+        "evidence": "Desktop and mobile Chromium: Поставить r=3 и разнести точки на 180°. Хорда идёт через центр и равна диаметру 6."
+      }
+    },
+    "bokovaya-poverhnost-tsilindra": {
+      "gms": {
+        "sha256": "2cdd5c62c96f77efa7052284b98b6d2ac9ca826aee8f9a03dfbfd9d31d7a54e3",
+        "evidence": "Desktop and mobile Chromium: Задать r=2, h=3, полностью развернуть. Боковая поверхность становится прямоугольником 4π×3, площадь 12π≈37,70."
+      }
+    },
+    "os-tsilindra": {
+      "gms": {
+        "sha256": "ea3926a0aa694031bd070b3b306a19b65c56fca50895a505cdebb92b758cf2f5",
+        "evidence": "Desktop and mobile Chromium: Повернуть точку на 180° и изменить высоту. Расстояние MH осталось равным 2,40; осевое сечение 4,80×4,50."
+      }
+    },
+    "height-tsilindra": {
+      "gms": {
+        "sha256": "e513c38def538ec4cefe8f27b2d5aa0b0ec9adcf48e21d151d15b93df3c1ff67",
+        "evidence": "Desktop and mobile Chromium: Поставить образующую 5 и наклон 60°. Высота равна 2,50 и одинакова для двух перпендикуляров."
+      }
+    },
+    "secheniya-tsilindra": {
+      "gms": {
+        "sha256": "8ff6327bf17b52248c0db16c6fbcf8cb527e5f5e94ea0ccded145b60093457e2",
+        "evidence": "Desktop and mobile Chromium: Поставить r=2, вертикальное сечение, сначала p=2, затем p=0. Касание даёт образующую длиной 5; через ось получается прямоугольник площади 20."
+      }
+    },
+    "area-poverhnosti-tsilindra": {
+      "gms": {
+        "sha256": "97a9eb44375f135e01235a839ba56436916116239a7818db159d39c65b5b06a4",
+        "evidence": "Desktop and mobile Chromium: Переключиться на боковую поверхность. Видна боковая поверхность, модель явно исключает основания; с ними площадь 62,83."
+      }
+    },
+    "area-bokovoy-poverhnosti-tsilindra": {
+      "gms": {
+        "sha256": "b2876f194db2e275bb0625b61f53f4d86d8b4df286d594a6217a6ffcad361f6e",
+        "evidence": "Desktop and mobile Chromium: Поставить высоту 4 при радиусе 2. Площадь боковой поверхности 16π≈50,27."
+      }
+    },
+    "area-polnoy-poverhnosti-tsilindra": {
+      "gms": {
+        "sha256": "6fc97bb448ebdbf329e1efef1dffff0e42170fdec35d70263a401ad0118b10e8",
+        "evidence": "Desktop and mobile Chromium: Поставить высоту 2 при радиусе 2. Боковая поверхность и два основания имеют одинаковый вклад, полная площадь 16π."
+      }
+    },
+    "volume-tsilindra": {
+      "gms": {
+        "sha256": "6d12a6b4d605d59118befb06260f40d9788b7649f6ad6ccb6719fba887bff5dd",
+        "evidence": "Desktop and mobile Chromium: Задать h=3, наклон 45° и сечение на половине высоты. Площадь сечения 4π, объём 12π≈37,70, образующая 4,24 не заменяет высоту 3."
+      }
+    },
+    "derivative": {
+      "gms": {
+        "sha256": "85d6a1b0e58d7592af0b72253a69980aa64f4456b3f6f1b164cb2d45eb632702",
+        "evidence": "Desktop and mobile Chromium: У симметричных точек параболы наклоны −1,2 и 1,2."
+      }
+    },
+    "opredelenie-proizvodnoy": {
+      "gms": {
+        "sha256": "6c2ddf5bdf54433334280df9a7c0efaadd528bf92a887543967b7a47959426cd",
+        "evidence": "Desktop and mobile Chromium: Секущие 0,570 и 0,630; при h=0 дробь не определена, показана касательная 0,6."
+      }
+    },
+    "geometricheskiy-smysl-proizvodnoy": {
+      "gms": {
+        "sha256": "b3f035f3c619af5d8318b674bcd72cc50ab34513109b1d32e76c8625742ec436",
+        "evidence": "Desktop and mobile Chromium: В вершине параболы наклон касательной 0."
+      }
+    },
+    "fizicheskiy-smysl-proizvodnoy": {
+      "gms": {
+        "sha256": "f217cc404be08d91ca3db6caa97da107efbc1a725d2d575417f6cb9a84427c7b",
+        "evidence": "Desktop and mobile Chromium: Средняя становится 4,10 м/с, мгновенная остаётся 4,00 м/с."
+      }
+    },
+    "differentsiruemost-function": {
+      "gms": {
+        "sha256": "0e3554613b6319d8f8b43c0f443042f5cdcfecf571770b966217c34e019ef582",
+        "evidence": "Desktop and mobile Chromium: Сначала левый наклон −1, потом непрерывный излом с разными наклонами."
+      }
+    },
+    "pravila-differentsirovaniya": {
+      "gms": {
+        "sha256": "8d41f0dedac1f5dd78d105566be8c31f3b784c74d5b9a4eb725c9ca1e25c2205",
+        "evidence": "Desktop and mobile Chromium: В нуле производная x² равна 0, остаётся b cos0=−2."
+      }
+    },
+    "derivative-summy": {
+      "gms": {
+        "sha256": "091ea90a44e1a39d88a414ed961ef841e068cef9666eb16a22f2c032cfb1c687",
+        "evidence": "Desktop and mobile Chromium: f′=0, g′=−1, производная суммы −1."
+      }
+    },
+    "derivative-proizvedeniya": {
+      "gms": {
+        "sha256": "ab87d6f058c1fc382d19dc3a90744fe91dd749d70a32f94b89022c9a07789435",
+        "evidence": "Desktop and mobile Chromium: У x cos x по правилу произведения производная 1 в нуле."
+      }
+    },
+    "derivative-chastnogo": {
+      "gms": {
+        "sha256": "caf50b6d5681d06325d37c33629ec313bf0aaa678044b8e10aeef3dead7e0606",
+        "evidence": "Desktop and mobile Chromium: В нуле ≈1/3; при нулевом знаменателе нет ни функции, ни производной."
+      }
+    },
+    "derivative-slozhnoy-function-tsepnoe-pravilo": {
+      "gms": {
+        "sha256": "8bb3ac71658fcdcf45dd5783801ce83ee996af1c527aa9029c93814952858fc6",
+        "evidence": "Desktop and mobile Chromium: При x₀=0 внутренний наклон обнуляет производную, при −1 остаётся −2 cos1≈−1,08."
+      }
+    },
+    "derivative-obratnoy-function": {
+      "gms": {
+        "sha256": "21c1f2e7086deb4c332f4951f31fa057077f6c623c5ff7b27cded40f4e2e9e08",
+        "evidence": "Desktop and mobile Chromium: При c=1 наклон обратной 1; для кубического корня в нуле конечного наклона нет."
+      }
+    },
+    "tablitsa-proizvodnyh-elementarnyh-funktsiy": {
+      "gms": {
+        "sha256": "a7e9aa66906f05db2eef9e8a63b1f4aecee3a88c35f9ca70aac69f507a523cc3",
+        "evidence": "Desktop and mobile Chromium: У ln исходная функция не определена; у √x функция есть, производной нет; в 1 производная 0,5."
+      }
+    },
+    "logarifmicheskoe-differentsirovanie": {
+      "gms": {
+        "sha256": "4c0951fbd349f1efc1e4eed7f6fea26e7f11ec28b69df683579a80003fc105ef",
+        "evidence": "Desktop and mobile Chromium: В 2 производная 4(ln2+1)≈6,773; при 0 этот способ неприменим."
+      }
+    },
+    "proizvodnye-vysshih-poryadkov": {
+      "gms": {
+        "sha256": "ed5d213462317cdaa97c45c99b0b9117d97e840afc1c3e70f40325d31e13d862",
+        "evidence": "Desktop and mobile Chromium: f′(2)=12 и f″(2)=12."
+      }
+    },
+    "differentsirovanie-neyavnoy-function": {
+      "gms": {
+        "sha256": "fdde8f24deaed17152162220279bc3aba73c00db110641c62d4b8c0562450a1c",
+        "evidence": "Desktop and mobile Chromium: В верхней точке наклон 0; в правой точке касательная вертикальна и конечного dy/dx нет."
+      }
+    },
+    "differentsirovanie-parametricheski-zadannoy-function": {
+      "gms": {
+        "sha256": "5af298ac63399657246008115521a8fb60f41635cfff17eb148fdceef11127b1",
+        "evidence": "Desktop and mobile Chromium: При −1 наклон −1,5; в нуле отношение 0/0 не определено, а отдельный предел даёт горизонтальную касательную."
+      }
+    },
+    "differentsial-function": {
+      "gms": {
+        "sha256": "3c27d320a493c7493439fc94da07135452224c16a783304cbaeea8b864f7ecb6",
+        "evidence": "Desktop and mobile Chromium: dy=0,080, Δy=0,082, отклонение 0,002."
+      }
+    },
+    "geometricheskiy-smysl-differentsiala": {
+      "gms": {
+        "sha256": "3c55b5044bab88514f445b5bf1ff3401bad6be38bd68676d02658b70e2c06e66",
+        "evidence": "Desktop and mobile Chromium: При отрицательном шаге dy=−0,8, Δy=−0,6, длина BC=0,2; при нулевом все величины 0."
+      }
     }
   }
 }

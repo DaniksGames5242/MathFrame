@@ -9,9 +9,11 @@ new Point { name = "P"; pos = (0, 0); dynamic = false; collision = false; color 
 new UI { type = slider; label = "x"; variable = t; min = -8; max = 8; step = 0.05; default = 2 }
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
-  if (abs(t) < 0.02) { t = 0.02; }
+  P.active = abs(t) >= 0.00000001;
+  if (abs(t) < 0.00000001) { info = "x = 0: дробь sin x / x не определена, но её предел равен 1."; } else {
   float v = sin(t) / t;
   P.pos.x = t; P.pos.y = v;
   info = "**Первый замечательный предел:** lim(x→0) sin x / x = 1.\n\nПри x = " + num(t, 2) + ": sin x / x = " + format(v, 4) + ". Чем ближе x к 0, тем ближе значение к 1.";
+  }
 }
 ]
