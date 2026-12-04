@@ -233,6 +233,13 @@ try{
      try {
      const t=await visit(id);
      assert.ok(t.example,id+' missing GMS');
+     if(c.excludeGrade){
+       assert.ok(![t.class,...(t.additionalGrades||[])].includes(c.excludeGrade),id+' unexpectedly retains grade metadata');
+       await page.$eval('#sprClassFilter',(e,grade)=>{
+         e.value=grade;e.dispatchEvent(new Event('change',{bubbles:true}));
+       },c.excludeGrade);
+       assert.equal(await page.$('li[data-id="'+id+'"]'),null,id+' unexpectedly remains in grade navigation');
+     }
      if(c.grade){
        assert.ok([t.class,...(t.additionalGrades||[])].includes(c.grade), id+' missing grade metadata for '+c.grade);
        await page.$eval('#sprClassFilter',(e,grade)=>{

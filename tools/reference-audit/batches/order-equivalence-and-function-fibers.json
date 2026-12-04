@@ -1,0 +1,415 @@
+{
+  "gms": {
+    "otnoshenie-ekvivalentnosti": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Объединить A и B"
+        },
+        {
+          "kind": "button",
+          "label": "Связать B и C только напрямую"
+        },
+        {
+          "kind": "button",
+          "label": "Досвязать A и C"
+        }
+      ],
+      "checkpoints": [
+        "рефлексивность: да; симметрия: да; транзитивность: да.*классов 2",
+        "рефлексивность: да; симметрия: да; транзитивность: нет.*не эквивалентность"
+      ],
+      "expect": "транзитивность: да.*классов 1",
+      "evidence": "changes actual equivalence blocks and constructs a symmetric reflexive but nontransitive configuration before merging all classes",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        }
+      ]
+    },
+    "klassy-ekvivalentnosti": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Сравнить A и B"
+        },
+        {
+          "kind": "button",
+          "label": "Перестроить классы"
+        },
+        {
+          "kind": "button",
+          "label": "Один общий класс"
+        }
+      ],
+      "checkpoints": [
+        "\\[A\\]=\\{A,B\\}, \\[B\\]=\\{A,B\\}.*Классы совпадают",
+        "\\[A\\]=\\{A\\}, \\[B\\]=\\{B,C,D\\}.*не пересекаются"
+      ],
+      "expect": "\\[A\\]=\\{A,B,C,D\\}, \\[D\\]=\\{A,B,C,D\\}.*совпадают",
+      "evidence": "moves real disjoint class boundaries and changes representatives without changing a class, then changes the partition itself",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "otnoshenie-poryadka": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить обе связи между синглетонами"
+        },
+        {
+          "kind": "button",
+          "label": "Выбрать одно направление для линейного порядка"
+        },
+        {
+          "kind": "button",
+          "label": "Перевернуть включение"
+        }
+      ],
+      "checkpoints": [
+        "связаны в обе стороны.*Антисимметрия: нет",
+        "первая не больше второй.*Антисимметрия: да.*Частичный порядок"
+      ],
+      "expect": "вторая не больше первой.*Антисимметрия: да.*Частичный порядок",
+      "evidence": "shows incomparable subsets, breaks antisymmetry with reciprocal edges, then compares a genuine linear extension and reversed inclusion",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "diagramma-hasse-sm-takzhe-algebra-teoriya-reshetok": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Ромб: все строгие сравнения"
+        },
+        {
+          "kind": "button",
+          "label": "Цепочка: все строгие сравнения"
+        },
+        {
+          "kind": "button",
+          "label": "Цепочка: только покрытия"
+        }
+      ],
+      "checkpoints": [
+        "Строгих сравнений 5, покрытий 4.*все строгие сравнения.*несравнимы",
+        "Строгих сравнений 6, покрытий 3.*все строгие сравнения.*Все пары сравнимы"
+      ],
+      "expect": "Строгих сравнений 6, покрытий 3.*только рёбра покрытия",
+      "evidence": "computes exact cover reduction in a diamond versus chain and switches actual plotted transitive shortcuts on and off",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "inektsiya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Перенаправить B в X"
+        },
+        {
+          "kind": "button",
+          "label": "Две цели заняты, одна дважды"
+        },
+        {
+          "kind": "button",
+          "label": "Восстановить разные образы"
+        }
+      ],
+      "checkpoints": [
+        "Инъекция: нет; сюръекция: нет.*Повтор: X.*Пропущены: Y, W",
+        "Инъекция: нет; сюръекция: да.*Повтор: X"
+      ],
+      "expect": "Инъекция: да; сюръекция: да",
+      "evidence": "changes actual mapping arrows between finite sets and distinguishes used codomain size from unique fibers",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "syurektsiya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить цель Z без новых стрелок"
+        },
+        {
+          "kind": "button",
+          "label": "Достичь всех трёх разными стрелками"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить четвёртый источник D"
+        }
+      ],
+      "checkpoints": [
+        "сюръекция: нет.*Пропущены: Z",
+        "Инъекция: да; сюръекция: да"
+      ],
+      "expect": "Инъекция: нет; сюръекция: да.*Повтор: Z",
+      "evidence": "adds a genuinely unused codomain point without changing the map then restores onto behavior with both unique and repeated fibers",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "biektsiya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Перестановка A→Y, B→Z, C→X"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить W в кодомен"
+        },
+        {
+          "kind": "button",
+          "label": "Другая перестановка"
+        }
+      ],
+      "checkpoints": [
+        "Инъекция: да; сюръекция: да.*Обратное отображение: X→C, Y→A, Z→B",
+        "Инъекция: да; сюръекция: нет.*Пропущены: W.*Обратного отображения"
+      ],
+      "expect": "Обратное отображение: X→B, Y→C, Z→A",
+      "evidence": "constructs real inverse arrows for bijections, distinguishes missing and multiple fibers, and recomputes the inverse after permutation",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

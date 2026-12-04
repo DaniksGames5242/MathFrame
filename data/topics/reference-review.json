@@ -632,6 +632,18 @@
       "title": "Координатное нахождение общих точек прямой и окружностей",
       "status": "closed",
       "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=72 — peresechenie-pryamoy-i-okruzhnostey-v-koordinatah. Desktop and mobile Chromium: Прямая: две точки, касание, пусто. Две окружности: совпадение, реальные точки (0;±4), касание (0;0), пусто."
+    },
+    {
+      "key": "internal-symmetry-grade-9",
+      "title": "Внутренние симметрии фигуры",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=72 — vnutrennie-simmetrii-figury. Desktop and mobile Chromium: Прямоугольник при отражении в собственной диагонали не совпадает; квадрат совпадает при том же действии и при 90°. Для прямоугольника 90° не подходит, а 180° подходит."
+    },
+    {
+      "key": "coordinate-proofs-grade-9",
+      "title": "Метод координат в геометрическом доказательстве",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=72 — metod-koordinat-v-geometricheskom-dokazatelstve. Desktop and mobile Chromium: Сдвиг C на 2 разводит нарисованные середины диагоналей на 1. При возврате они совпадают, а коллинеарный случай с равными серединами не является параллелограммом."
     }
   ],
   "descriptions": {},
@@ -4047,31 +4059,31 @@
     "vectors-v-prostranstve": {
       "gms": {
         "sha256": "5a8210bb5313f975dc60ec276824ebabcdcaf5cc2817cea7d316d49f45bc067d",
-        "evidence": "Chromium desktop, actual reference viewer: Кнопка «Шаги вдоль осей» ставит эти три перемещения и показывает их сумму (2; 3; −1)."
+        "evidence": "Desktop and mobile Chromium: Кнопка «Шаги вдоль осей» ставит эти три перемещения и показывает их сумму (2; 3; −1)."
       }
     },
     "coordinates-vektora-v-prostranstve": {
       "gms": {
         "sha256": "bd5733ac64271d32db88dc2206e9aa2c85fa16d7e5b098bf46c5dcc29ab8b772",
-        "evidence": "Chromium desktop, actual reference viewer: Кнопка устанавливает B в (0; 0; 3), модель показывает AB=(2; 1; 2) и длину 3."
+        "evidence": "Desktop and mobile Chromium: Кнопка устанавливает B в (0; 0; 3), модель показывает AB=(2; 1; 2) и длину 3."
       }
     },
     "vektornoe-proizvedenie": {
       "gms": {
         "sha256": "5374764b56d0b02a1a05320590642e60ef7245459e2d2553d00cc7425c6ea052",
-        "evidence": "Chromium desktop, actual reference viewer: Кнопка «Два перпендикуляра» задаёт оба вектора длины 2: результат (0; 0; 4) и площадь 4."
+        "evidence": "Desktop and mobile Chromium: Кнопка «Два перпендикуляра» задаёт оба вектора длины 2: результат (0; 0; 4) и площадь 4."
       }
     },
     "smeshannoe-proizvedenie": {
       "gms": {
         "sha256": "1cf41bbe8888813d819737be48b149b4aed31829b729bd260048fbe7f9d4b617",
-        "evidence": "Chromium desktop, actual reference viewer: Кнопка «Отрицательный знак» помещает третий вектор по другую сторону основания; модель показывает число −6 и объём 6."
+        "evidence": "Desktop and mobile Chromium: Кнопка «Отрицательный знак» помещает третий вектор по другую сторону основания; модель показывает число −6 и объём 6."
       }
     },
     "komplanarnye-vectors": {
       "gms": {
         "sha256": "a7a12e9823f1c702d05d3d8bef60b77f1808257370922bb942e853454be7be57",
-        "evidence": "Chromium desktop, actual reference viewer: Кнопка переносит c в плоскость, заданную a и b. После этого смешанное произведение округляется до 0,00."
+        "evidence": "Desktop and mobile Chromium: Кнопка переносит c в плоскость, заданную a и b. После этого смешанное произведение округляется до 0,00."
       }
     },
     "coordinates-na-ploskosti": {
@@ -4083,25 +4095,25 @@
     "coordinates-v-prostranstve": {
       "gms": {
         "sha256": "4cd9c74dcf0a2d0f3697e06b0145b5613b33e34577fe3196123cf7136bb6b754",
-        "evidence": "Chromium desktop, actual reference viewer: Кнопка задаёт этот базис и ту же точку. Модель выводит (1; 1; 1)."
+        "evidence": "Desktop and mobile Chromium: Кнопка задаёт этот базис и ту же точку. Модель выводит (1; 1; 1)."
       }
     },
     "pryamougolnaya-system-koordinat-v-prostranstve": {
       "gms": {
         "sha256": "c21ca67875e5dedf51ad4a8ce4118d89b37a74e0c7de18abe04db84f0a843078",
-        "evidence": "Chromium desktop, actual reference viewer: После установки M=(2; −2; 1) модель показывает знаки проекций и расстояние 3."
+        "evidence": "Desktop and mobile Chromium: После установки M=(2; −2; 1) модель показывает знаки проекций и расстояние 3."
       }
     },
     "coordinates-serediny-otrezka-v-prostranstve": {
       "gms": {
         "sha256": "2fb055f76b51f88b3db55c0eef457c15d386903134ccb59e81b10cb8dd243774",
-        "evidence": "Chromium desktop, actual reference viewer: Кнопка устанавливает эти концы, и модель выводит M=(1; 1; 1)."
+        "evidence": "Desktop and mobile Chromium: Кнопка устанавливает эти концы, и модель выводит M=(1; 1; 1)."
       }
     },
     "vectors-i-coordinates-v-prostranstve-sm-planimetry-vectors-i": {
       "gms": {
         "sha256": "c06c76345cc418c6639735cf97687bd6404b63f7c6f5d17129b14fd369c9ea5e",
-        "evidence": "Chromium desktop, actual reference viewer: Вкладка «Вектор AB и расстояние» показывает это перемещение, длину около 7,65 и середину. Это три разных результата для одних и тех же концов."
+        "evidence": "Desktop and mobile Chromium: Вкладка «Вектор AB и расстояние» показывает это перемещение, длину около 7,65 и середину. Это три разных результата для одних и тех же концов."
       }
     },
     "chislovaya-koordinatnaya-pryamaya": {
@@ -9178,6 +9190,156 @@
       "gms": {
         "sha256": "2fa3f953f1bd49d1c5a5e8db34a803c807bdc652a2e3103274c458ec8b2a409d",
         "evidence": "Desktop and mobile Chromium: changes sample composition and size, showing persistent selection bias and a group-weighted correction under explicit assumptions (actual plotted statistical state and independent checks)"
+      }
+    },
+    "kompleksnyy-analiz": {
+      "gms": {
+        "sha256": "97511281803fde733d8fba5e55ecb77299e849d9b37dfbdb6317375496a2deaa",
+        "evidence": "Desktop and mobile Chromium: Два направления дают одинаковый комплексный множитель; нулевой шаг не подменяет производную."
+      }
+    },
+    "function-kompleksnogo-peremennogo": {
+      "gms": {
+        "sha256": "b33105b744f2ff1bfcab71f84cf779349b665ae4b7ecdf5b62d6d5c0ad9f78bf",
+        "evidence": "Desktop and mobile Chromium: Выход в плоскости меняет знаки и совпадает для противоположных входов; две точки реально нарисованы."
+      }
+    },
+    "limit-function-kompleksnogo-peremennogo": {
+      "gms": {
+        "sha256": "3691f5616af83e997d66799b24056a96ee74a114d040aa2c05d94b783ce5f317",
+        "evidence": "Desktop and mobile Chromium: Один и тот же шаг по разным направлениям даёт три разные комплексные константы."
+      }
+    },
+    "nepreryvnost-function-kompleksnogo-peremennogo": {
+      "gms": {
+        "sha256": "84a26b4454f7a7c718e3ebe2846b525ffa68d472ad1d9b3510a3e8621d438164",
+        "evidence": "Desktop and mobile Chromium: Назначение меняет только нулевой вход; мнимая координата сама может нарушить непрерывность."
+      }
+    },
+    "differentsiruemost-v-kompleksnom-smysle": {
+      "gms": {
+        "sha256": "948dbd789d1c69a3f35070cb255b9dc159d4562d73fe4d8c5253f10bf98d7e56",
+        "evidence": "Desktop and mobile Chromium: У квадрата два отношения сходятся к 2, у сопряжения они противоположны при разных шагах."
+      }
+    },
+    "usloviya-koshi-rimana": {
+      "gms": {
+        "sha256": "b1f37544cd11dd76d67a2e29c52f7eae68e10f9c31039fe471572fba46b94693",
+        "evidence": "Desktop and mobile Chromium: Два уравнения проверяются независимо; одно выполненное равенство не выдаёт комплексную производную."
+      }
+    },
+    "golomorfnaya-analiticheskaya-function": {
+      "gms": {
+        "sha256": "5d760ca44da26ed7a8ea6baac935b3542a5754805d4e1a4d46f3a38dd9c163df",
+        "evidence": "Desktop and mobile Chromium: Отличены изолированная производная, голоморфность у ненулевой точки и отсутствие определения в полюсе."
+      }
+    },
+    "integral-po-kompleksnomu-peremennomu": {
+      "gms": {
+        "sha256": "314865264d37e62f9187f4ad176b79e3050828e5dbec9e31ee6f81b0b9df28f7",
+        "evidence": "Desktop and mobile Chromium: Функция z: смена радиуса меняет квадрат, обратная ориентация меняет знак."
+      }
+    },
+    "integralnaya-formula-koshi": {
+      "gms": {
+        "sha256": "c1c662caf199f3469f40d0077508d1681efa90fd76ebff01e7568fb552365a3e",
+        "evidence": "Desktop and mobile Chromium: Перемещение полюса с границы наружу и обратно внутрь меняет тип ответа."
+      }
+    },
+    "series-teylora-v-kompleksnoy-oblasti": {
+      "gms": {
+        "sha256": "77f71c0582b7fd5c8914a6f02433c5acf671418ec80d26235fc41e678f402665",
+        "evidence": "Desktop and mobile Chromium: Граница z=−1 даёт две разные частичные суммы, мнимая точка i/2 даёт 3/4+i/2."
+      }
+    },
+    "osobaya-tochka-function-kompleksnogo-peremennogo": {
+      "gms": {
+        "sha256": "4a7e7f575f07fea2c1da6f2b8d1697aaf5654dcff218347339682fb600645433",
+        "evidence": "Desktop and mobile Chromium: При одном радиусе видны нулевой, полюсный и противоположные пределы двух лучей."
+      }
+    },
+    "integralnaya-theorem-koshi": {
+      "gms": {
+        "sha256": "c8ad220240e1e2afc2cadb472c0c7e09333b64eef305ee9ed173286e900f5bc8",
+        "evidence": "Desktop and mobile Chromium: Выбираются целая функция и z⁻¹ с проколом; радиус обхода не меняет интеграл."
+      }
+    },
+    "vnutrennie-simmetrii-figury": {
+      "gms": {
+        "sha256": "7005b3825ce60fa03453ef1d8fe4c0de0d62227b300c2bf8c00dc138f20b53c0",
+        "evidence": "Desktop and mobile Chromium: Прямоугольник при отражении в собственной диагонали не совпадает; квадрат совпадает при том же действии и при 90°. Для прямоугольника 90° не подходит, а 180° подходит."
+      }
+    },
+    "metod-koordinat-v-geometricheskom-dokazatelstve": {
+      "gms": {
+        "sha256": "d8de7f829f5326006acd6ecdf0de1151eaee630d35002e8031287ab4d8a516d7",
+        "evidence": "Desktop and mobile Chromium: Сдвиг C на 2 разводит нарисованные середины диагоналей на 1. При возврате они совпадают, а коллинеарный случай с равными серединами не является параллелограммом."
+      }
+    },
+    "binarnye-otnosheniya": {
+      "gms": {
+        "sha256": "5b9a9b1b620f6d6823575ffd95adc74475fbbe94fc84ed7d6f5056710f687136",
+        "evidence": "Desktop and mobile Chromium: changes actual ordered matrix cells and reverses the relation, showing the distinction between (B,C) and (C,B) (actual plotted relation/function and independent checks)"
+      }
+    },
+    "refleksivnost-otnosheniya": {
+      "gms": {
+        "sha256": "a4f4674066a37160e88bd70a9de7616036f52ea39c8fd99adbbd45b20fbda9af",
+        "evidence": "Desktop and mobile Chromium: removes a single diagonal witness, restores reflexivity with only loops, contrasts the empty relation on a nonempty carrier (actual plotted relation/function and independent checks)"
+      }
+    },
+    "simmetrichnost-otnosheniya": {
+      "gms": {
+        "sha256": "4c446742184b2bdc484c9116871c592a1c134143e0c650c5a5ded42217f2b2be",
+        "evidence": "Desktop and mobile Chromium: highlights missing transpose cells and demonstrates diagonal entries are independent of symmetry (actual plotted relation/function and independent checks)"
+      }
+    },
+    "tranzitivnost-otnosheniya": {
+      "gms": {
+        "sha256": "7232b7a757e39ce38efd70b9d42bd62e1d54d5090f8ece61cfde8c76b5b01835",
+        "evidence": "Desktop and mobile Chromium: traces a concrete intermediate vertex and visibly adds precisely the missing two-step relation in a transitive closure (actual plotted relation/function and independent checks)"
+      }
+    },
+    "otnoshenie-ekvivalentnosti": {
+      "gms": {
+        "sha256": "683f1a469b3f8d4e9eed739ed5deff3cf83e87feb404bb6e64ea6972960dce2b",
+        "evidence": "Desktop and mobile Chromium: changes actual equivalence blocks and constructs a symmetric reflexive but nontransitive configuration before merging all classes (actual plotted relation/function and independent checks)"
+      }
+    },
+    "klassy-ekvivalentnosti": {
+      "gms": {
+        "sha256": "7c43a1db5f50d77436992356e09799159bfad3bca6b5bc92c8075d470c01e434",
+        "evidence": "Desktop and mobile Chromium: moves real disjoint class boundaries and changes representatives without changing a class, then changes the partition itself (actual plotted relation/function and independent checks)"
+      }
+    },
+    "otnoshenie-poryadka": {
+      "gms": {
+        "sha256": "715f544088d135977ab6fa7704b6cafe7691e1753d904bb30bfe89df38a2e227",
+        "evidence": "Desktop and mobile Chromium: shows incomparable subsets, breaks antisymmetry with reciprocal edges, then compares a genuine linear extension and reversed inclusion (actual plotted relation/function and independent checks)"
+      }
+    },
+    "diagramma-hasse-sm-takzhe-algebra-teoriya-reshetok": {
+      "gms": {
+        "sha256": "83ad543b7c0f641d76c835783e522b803d3c07836cbcee44ad7b7faed06dea5a",
+        "evidence": "Desktop and mobile Chromium: computes exact cover reduction in a diamond versus chain and switches actual plotted transitive shortcuts on and off (actual plotted relation/function and independent checks)"
+      }
+    },
+    "inektsiya": {
+      "gms": {
+        "sha256": "d5da0aa6608600d6624a3b52911a10144e87148123db890c42d9b5561656ecff",
+        "evidence": "Desktop and mobile Chromium: changes actual mapping arrows between finite sets and distinguishes used codomain size from unique fibers (actual plotted relation/function and independent checks)"
+      }
+    },
+    "syurektsiya": {
+      "gms": {
+        "sha256": "be1a8e99f2cfb443fed074a79a5d6eb13cdf43bfc7d57dcd21d9e7e49e94fb50",
+        "evidence": "Desktop and mobile Chromium: adds a genuinely unused codomain point without changing the map then restores onto behavior with both unique and repeated fibers (actual plotted relation/function and independent checks)"
+      }
+    },
+    "biektsiya": {
+      "gms": {
+        "sha256": "b7986f82a095bb3308e9736edfac7b1cee0c8efca264b82625a7aa4dde575789",
+        "evidence": "Desktop and mobile Chromium: constructs real inverse arrows for bijections, distinguishes missing and multiple fibers, and recomputes the inverse after permutation (actual plotted relation/function and independent checks)"
       }
     }
   }
