@@ -10,7 +10,8 @@ new UI { type = slider; label = "b"; variable = b; min = -6; max = 6; step = 0.1
 new UI { type = slider; label = "c"; variable = c; min = -6; max = 6; step = 0.1; default = -3 }
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
-  if (abs(a) < 0.05) { a = 0.1; }
+  if (abs(a) < 0.0001) { info = "При a = 0 это не парабола, формулы вершины и ветвей неприменимы."; }
+  else {
   float xv = -b / (2 * a);
   float yv = a * xv * xv + b * xv + c;
   string direction = "ветвями вверх";
@@ -18,5 +19,6 @@ Update {
   string term_b = (b < 0 ? "− " : "+ ") + format(abs(b), 1);
   string term_c = (c < 0 ? "− " : "+ ") + format(abs(c), 1);
   info = "Парабола y = " + format(a, 1) + "x² " + term_b + "x " + term_c + " имеет вершину (" + num(xv, 1) + ", " + num(yv, 1) + "), " + direction + ".";
+  }
 }
 ]

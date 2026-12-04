@@ -839,6 +839,84 @@
         "sha256": "a3b4ee88c71c017fb9b3e6cf4da91dfb0a401699be642af33e6dd2157b169228",
         "evidence": "Chromium desktop and mobile: verify shortest repeating block for 1/11 and the complete 16-digit block for 1/17"
       }
+    },
+    "privedennoe-quadratic-equation": {
+      "gms": {
+        "sha256": "0f4fea7acd1f182c7aad097f0bd4052632ca38772a5ce50a948def95a7291641",
+        "evidence": "Chromium desktop and mobile: setting q = 1 gives (x−1)² with a double root 1"
+      }
+    },
+    "neprivedennoe-quadratic-equation": {
+      "gms": {
+        "sha256": "8ad6af270d1b414e6b13f9401e5f345b84d7fa817c99137559f778bed682f0a8",
+        "evidence": "Chromium desktop and mobile: a = 0 is not quadratic; a = 1 is already monic"
+      }
+    },
+    "nepolnye-quadratic-equations": {
+      "gms": {
+        "sha256": "1fd5fe752b2209a9ce3ee07d835ea94ba32c5b8847b395b2b31f0ac69462fd1c",
+        "evidence": "Chromium desktop and mobile: switch from ax²+c to x(ax+b), see roots 0 and 4, then check ax²=0 has unique root"
+      }
+    },
+    "formula-korney-kvadratnogo-equations": {
+      "gms": {
+        "sha256": "cad39db8da5b4aa86dbf983789e584c12a7b5281ffbd70cf30703b714a684b7d",
+        "evidence": "Chromium desktop and mobile: increase a to 2; denominator rises to 4, roots are approximately ±1.41"
+      }
+    },
+    "theorem-vieta": {
+      "gms": {
+        "sha256": "aac0674cc711f153bf3788b7c878cbf574e3106f7d5e885095b06c1bee0e1faa",
+        "evidence": "Chromium desktop and mobile: low sum with given product yields no real pair; with sum 4 the stated identities apply"
+      }
+    },
+    "obratnaya-theorem-vieta": {
+      "gms": {
+        "sha256": "d585965b5af793b286d9b31c0135cd51460714b85d3eb536f82534ce9d5cebc9",
+        "evidence": "Chromium desktop and mobile: at sum 2, product 4, no real pair can fulfill the prescribed values"
+      }
+    },
+    "razlozhenie-kvadratnogo-trehchlena-na-linear-mnozhiteli": {
+      "gms": {
+        "sha256": "b2c4e5cd1f5aa81bae38b0ff08d5bfe8cd524033f8ef7949e42068d61af75b14",
+        "evidence": "Chromium desktop and mobile: a = 0 exits the quadratic case; 2x²−2 splits through roots −1 and 1"
+      }
+    },
+    "kvadratichnaya-function": {
+      "gms": {
+        "sha256": "e1b3fc24a79c63bfc459baba60930a1c0674c226d11e162f846034f34687cb32",
+        "evidence": "Chromium desktop and mobile: allow a = 0 without silently changing the value"
+      }
+    },
+    "graph-kvadratichnoy-function-parabola": {
+      "gms": {
+        "sha256": "8f8d6f17caacb4eece463574e2190425c758c971f0939cd25b6ffd89a04ae5a3",
+        "evidence": "Chromium desktop and mobile: negative leading coefficient opens downward; at zero the graph becomes a line"
+      }
+    },
+    "vershina-paraboly": {
+      "gms": {
+        "sha256": "6c9b4b8a7edfaf9f163c899fada757a7c589f69288a7568767e8f8a45dc20e73",
+        "evidence": "Chromium desktop and mobile: h = −3, k = 1 gives vertex (−3, 1)"
+      }
+    },
+    "os-simmetrii-paraboly": {
+      "gms": {
+        "sha256": "8503cf5e49f7bd7085e5066797f93e03ca9ac96d30fce2d65b2cd5ab9a88f016",
+        "evidence": "Chromium desktop and mobile: a = 1 and b = −6 put the axis at x = 3"
+      }
+    },
+    "properties-kvadratichnoy-function": {
+      "gms": {
+        "sha256": "389bf8e3bde7e36b04b0552fa671635f8a54d2b602b23adce6e4db0ac7ec5cd2",
+        "evidence": "Chromium desktop and mobile: for −x²−2x−3 the vertex is (−1,−2) and branches open down"
+      }
+    },
+    "quadratic-inequality": {
+      "gms": {
+        "sha256": "4169a18af60de5e57c1efff6ebc73b04ad549c1acf48f5eba27a3b8e2bc76a67",
+        "evidence": "Chromium desktop and mobile: choose nonpositive: x²−x−2 gives [−1,2], then x²≤0 leaves only zero"
+      }
     }
   }
 }

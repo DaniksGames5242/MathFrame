@@ -12,7 +12,7 @@ new UI { type = slider; label = "q"; variable = q; min = -6; max = 6; step = 0.1
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
   D = p * p - 4 * q;
-  if (D >= 0) { float x1 = (-p - sqrt(D)) / 2; float x2 = (-p + sqrt(D)) / 2; if (abs(R1.pos.x - x1) > 0.0001) { R1.pos.x = x1; R1.pos.y = 0; R2.pos.x = x2; R2.pos.y = 0; } info = "D = " + num(D, 2) + ", x₁ = " + num(x1, 2) + ", x₂ = " + num(x2, 2) + "."; }
+  if (D >= 0) { float x1 = (-p - sqrt(D)) / 2; float x2 = (-p + sqrt(D)) / 2; R1.pos.x = x1; R1.pos.y = 0; R2.pos.x = x2; R2.pos.y = 0; info = "D = " + num(D, 2) + ", x₁ = " + num(x1, 2) + ", x₂ = " + num(x2, 2) + "."; }
   if (D < 0) { info = "D = " + num(D, 2) + " < 0 — корней нет."; }
 }
 ]

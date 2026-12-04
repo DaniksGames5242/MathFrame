@@ -11,8 +11,10 @@ new UI { type = slider; label = "c"; variable = c; min = -5; max = 5; step = 0.1
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function term(x, d) { if (x < 0) { return " − " + format(-x, d); } return " + " + format(x, d); }
 Update {
-  if (abs(a) < 0.05) { a = 0.1; }
+  if (abs(a) < 0.0001) { info = "При a = 0 квадратный член исчезает: это не квадратичная функция."; }
+  else {
   string dir = "ветви вверх"; if (a < 0) { dir = "ветви вниз"; }
   info = "y = " + num(a, 1) + "·x²" + term(b, 1) + "·x" + term(c, 1) + ": парабола с " + dir + ".";
+  }
 }
 ]

@@ -14,7 +14,7 @@ Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(
 Update {
   if (abs(a) < 0.05) { a = 0.2; }
   D = b * b - 4 * a * c;
-  if (D >= 0) { float x1 = (-b - sqrt(D)) / (2 * a); float x2 = (-b + sqrt(D)) / (2 * a); if (abs(R1.pos.x - x1) > 0.0001) { R1.pos.x = x1; R1.pos.y = 0; R2.pos.x = x2; R2.pos.y = 0; } info = "D = " + num(D, 2) + ", x = (−b ± √D)/(2a) = (" + num(-b, 1) + " ± " + format(sqrt(D), 2) + ")/2 = " + num(x1, 2) + "; " + num(x2, 2) + "."; }
-  if (D < 0) { info = "D = " + num(D, 2) + " < 0 — комплексные корни."; }
+  if (D >= 0) { float x1 = (-b - sqrt(D)) / (2 * a); float x2 = (-b + sqrt(D)) / (2 * a); R1.pos.x = x1; R1.pos.y = 0; R2.pos.x = x2; R2.pos.y = 0; info = "D = " + num(D, 2) + ", x = (−b ± √D)/(2a) = (" + num(-b, 1) + " ± " + format(sqrt(D), 2) + ")/" + format(2*a,1) + (D < 0.000001 ? " = " + num(x1, 2) + " — один действительный корень." : " ≈ " + num(x1, 2) + "; " + num(x2, 2) + "."); }
+  if (D < 0) { info = "D = " + num(D, 2) + " < 0 — действительных корней нет."; }
 }
 ]

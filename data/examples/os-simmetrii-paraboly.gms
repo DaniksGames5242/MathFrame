@@ -11,8 +11,10 @@ new UI { type = slider; label = "c"; variable = c; min = -6; max = 6; step = 0.1
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function term(x, d) { if (x < 0) { return " − " + format(-x, d); } return " + " + format(x, d); }
 Update {
-  if (abs(a) < 0.05) { a = 0.1; }
+  if (abs(a) < 0.0001) { info = "При a = 0 график — прямая, уравнение оси параболы неприменимо."; }
+  else {
   float xsym = -b / (2 * a);
   info = "Ось симметрии параболы y = " + num(a, 1) + "·x²" + term(b, 1) + "·x" + term(c, 1) + " — прямая x = " + format(xsym, 1) + ".";
+  }
 }
 ]

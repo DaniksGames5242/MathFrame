@@ -11,7 +11,9 @@ new UI { type = slider; label = "k (y-координата)"; variable = k; min 
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function term(x, d) { if (x < 0) { return " − " + format(-x, d); } return " + " + format(x, d); }
 Update {
-  if (abs(a) < 0.05) { a = 0.1; }
+  if (abs(a) < 0.0001) { info = "При a = 0 график горизонтален: вершины параболы нет."; }
+  else {
   info = "Вершина параболы y = " + num(a, 1) + "·(x" + term(-h, 1) + ")²" + term(k, 1) + " находится в точке (" + format(h, 1) + ", " + format(k, 1) + ").";
+  }
 }
 ]

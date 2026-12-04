@@ -1,0 +1,215 @@
+{
+  "gms": {
+    "privedennoe-quadratic-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "D = 0[.,]00, x₁ = 1[.,]00, x₂ = 1[.,]00",
+      "evidence": "setting q = 1 gives (x−1)² with a double root 1"
+    },
+    "neprivedennoe-quadratic-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "уравнение уже приведённое",
+      "evidence": "a = 0 is not quadratic; a = 1 is already monic",
+      "checkpoints": [
+        "уравнение не квадратное",
+        null
+      ]
+    },
+    "nepolnye-quadratic-equations": {
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Без свободного члена"
+        },
+        {
+          "kind": "select",
+          "label": "Только ax²"
+        }
+      ],
+      "expect": "Единственный корень: 0",
+      "evidence": "switch from ax²+c to x(ax+b), see roots 0 and 4, then check ax²=0 has unique root",
+      "checkpoints": [
+        "Корни: 0 и 4[.,]00",
+        null
+      ]
+    },
+    "formula-korney-kvadratnogo-equations": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "\\)/4[.,]0.*1[.,]41",
+      "evidence": "increase a to 2; denominator rises to 4, roots are approximately ±1.41"
+    },
+    "theorem-vieta": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "x₁ \\+ x₂ = 4[.,]0, x₁·x₂ = 2[.,]0",
+      "evidence": "low sum with given product yields no real pair; with sum 4 the stated identities apply",
+      "checkpoints": [
+        "действительных корней нет",
+        null
+      ]
+    },
+    "obratnaya-theorem-vieta": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "expect": "действительных корней нет",
+      "evidence": "at sum 2, product 4, no real pair can fulfill the prescribed values"
+    },
+    "razlozhenie-kvadratnogo-trehchlena-na-linear-mnozhiteli": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "x₁ = −1[.,]00, x₂ = 1[.,]00",
+      "evidence": "a = 0 exits the quadratic case; 2x²−2 splits through roots −1 and 1",
+      "checkpoints": [
+        "уже не квадратный",
+        null,
+        null
+      ]
+    },
+    "quadratic-inequality": {
+      "actions": [
+        {
+          "kind": "select",
+          "label": "≤ 0"
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        }
+      ],
+      "expect": "Решение: только x = 0[.,]00",
+      "evidence": "choose nonpositive: x²−x−2 gives [−1,2], then x²≤0 leaves only zero",
+      "checkpoints": [
+        "Решение: \\[−1[.,]00; 2[.,]00\\]",
+        null,
+        null
+      ]
+    },
+    "kvadratichnaya-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "квадратный член исчезает",
+      "evidence": "allow a = 0 without silently changing the value"
+    },
+    "graph-kvadratichnoy-function-parabola": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "график — прямая, не парабола",
+      "evidence": "negative leading coefficient opens downward; at zero the graph becomes a line",
+      "checkpoints": [
+        "открыта вниз",
+        null
+      ]
+    },
+    "vershina-paraboly": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -3
+        }
+      ],
+      "expect": "точке \\(-?−?3[.,]0, 1[.,]0\\)",
+      "evidence": "h = −3, k = 1 gives vertex (−3, 1)"
+    },
+    "os-simmetrii-paraboly": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -6
+        }
+      ],
+      "expect": "прямая x = 3[.,]0",
+      "evidence": "a = 1 and b = −6 put the axis at x = 3"
+    },
+    "properties-kvadratichnoy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "вершину \\(−1[.,]0, −2[.,]0\\), ветвями вниз",
+      "evidence": "for −x²−2x−3 the vertex is (−1,−2) and branches open down"
+    }
+  }
+}

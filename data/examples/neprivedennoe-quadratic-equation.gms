@@ -11,8 +11,10 @@ new UI { type = slider; label = "c"; variable = c; min = -6; max = 6; step = 0.1
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function term(x, d) { if (x < 0) { return "− " + format(-x, d); } return "+ " + format(x, d); }
 Update {
-  if (abs(a) < 0.1) { a = 0.1; }
-  string an = "неприведённое"; if (abs(a - 1) < 0.02) { an = "приведённое (a = 1)"; }
-  info = "**Неприведённое квадратное уравнение** " + format(a, 1) + "x² " + term(b, 1) + "x " + term(c, 1) + " = 0 — коэффициент при x² равен a = " + format(a, 1) + " ≠ 1, уравнение " + an + ".\n\nДля решения его делят на a и приводят к виду x² " + term(b / a, 2) + "x " + term(c / a, 2) + " = 0.";
+  if (abs(a) < 0.0001) { info = "При a = 0 уравнение не квадратное: делить на a нельзя."; }
+  else {
+    if (abs(a-1) < 0.0001) { info = "При a = 1 уравнение уже приведённое."; }
+    else { info = "Неприведённое квадратное уравнение: a = " + num(a,1) + ". Делим все члены на a и получаем x² " + term(b/a,2) + "x " + term(c/a,2) + " = 0."; }
+  }
 }
 ]
