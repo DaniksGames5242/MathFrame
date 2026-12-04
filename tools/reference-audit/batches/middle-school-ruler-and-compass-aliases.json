@@ -1,0 +1,54 @@
+{
+  "gms": {
+    "izmerenie-otrezka-lineykoy-shkola": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": "3"
+        }
+      ],
+      "expect": "Начало: 3 см.*Конец: 8 см.*8 − 3 = 5 см",
+      "evidence": "Основная тема 1 класса в навигации 5; перенос линейки сохраняет длину 5."
+    },
+    "postroenie-otrezka-ravnogo-dannomu": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            -3,
+            3
+          ],
+          "to": [
+            -2,
+            2
+          ]
+        }
+      ],
+      "expect": "OC равен отрезку AB.*длина 4[.,]0[0-5]",
+      "evidence": "Основная тема 7 класса в навигации 5; раствор по AB изменён до примерно 4 и передан от O."
+    }
+  },
+  "sharedGrades": {
+    "izmerenie-otrezka-lineykoy-shkola": {
+      "grades": [
+        "1",
+        "5"
+      ],
+      "excluded": "6"
+    },
+    "postroenie-otrezka-ravnogo-dannomu": {
+      "grades": [
+        "5",
+        "7"
+      ],
+      "excluded": "6"
+    }
+  }
+}

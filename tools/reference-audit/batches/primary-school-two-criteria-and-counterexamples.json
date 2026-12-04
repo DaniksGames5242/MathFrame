@@ -1,0 +1,128 @@
+{
+  "gms": {
+    "gruppirovka-po-dvum-priznakam": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Квадраты"
+        },
+        {
+          "kind": "button",
+          "label": "Оранжевые"
+        },
+        {
+          "kind": "button",
+          "label": "Круги"
+        }
+      ],
+      "checkpoints": [
+        "Квадраты, цвет: синие.*признакам: 0.*нет фигур",
+        "Квадраты, цвет: оранжевые.*признакам: 2",
+        null
+      ],
+      "expect": "Круги, цвет: оранжевые.*признакам: 1.*наборе: 6",
+      "evidence": "switches across same-attribute cells; a zero-count intersection and the total stay distinct",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": "initial",
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "kontrprimer-k-utverzhdeniyu-vse": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Оранжевый квадрат"
+        },
+        {
+          "kind": "range",
+          "value": 4
+        },
+        {
+          "kind": "button",
+          "label": "Оранжевый круг"
+        }
+      ],
+      "checkpoints": [
+        "Синих квадратов: 2.*контрпример.*ложно",
+        "Синих квадратов: 4.*контрпример.*ложно",
+        null
+      ],
+      "expect": "Синих квадратов: 4.*Оранжевый круг не квадрат.*верно",
+      "evidence": "changes the object that violates the rule; adding more confirming examples does not remove a counterexample",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": "initial",
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            220,
+            38,
+            38
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            220,
+            38,
+            38
+          ],
+          "present": false
+        }
+      ]
+    }
+  }
+}

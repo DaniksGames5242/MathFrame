@@ -1,0 +1,173 @@
+{
+  "gms": {
+    "odna-dolya-velichiny": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Четверть"
+        },
+        {
+          "kind": "button",
+          "label": "Пятая"
+        },
+        {
+          "kind": "button",
+          "label": "Десятая"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "button",
+          "label": "Половина"
+        }
+      ],
+      "checkpoints": [
+        "четверть\\): 60 : 4 = 15 см",
+        "пятая часть\\): 60 : 5 = 12 см",
+        "десятая часть\\): 60 : 10 = 6 см",
+        "десятая часть\\): 120 : 10 = 12 см",
+        null
+      ],
+      "expect": "половина\\): 120 : 2 = 60 см",
+      "evidence": "varies the equal partition from four and five to ten parts, then changes the whole and selects a half",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            100,
+            116,
+            139
+          ],
+          "present": true
+        }
+      ]
+    },
+    "vosstanovlenie-velichiny-po-dole": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Показать известную долю"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 7
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        },
+        {
+          "kind": "button",
+          "label": "Сложить всё целое"
+        }
+      ],
+      "checkpoints": [
+        "одна часть 6 см.*нужно 4",
+        "одна часть 7 см.*нужно 4",
+        "одна часть 7 см.*нужно 5",
+        null
+      ],
+      "expect": "Целая лента: 7 × 5 = 35 см.*35 : 5 = 7 см",
+      "evidence": "starts from a known segment, changes its length and repetition count, and verifies the reciprocal calculation",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 3,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "raznostnoe-i-kratnoe-sravnenie": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "checkpoints": [
+        "4 − 4 = 0.*4 : 4 = 1.*В группах поровну",
+        "5 − 5 = 0.*5 : 5 = 1.*поровну",
+        null
+      ],
+      "expect": "На сколько: 20 − 5 = 15.*Во сколько раз: 20 : 5 = 4",
+      "evidence": "demonstrates equal groups (difference 0, ratio 1), then varies size and number of equal copies",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    }
+  },
+  "sharedGrades": {
+    "odna-dolya-velichiny": {
+      "grades": [
+        "3",
+        "4"
+      ],
+      "excluded": "6"
+    },
+    "raznostnoe-i-kratnoe-sravnenie": {
+      "grades": [
+        "3",
+        "4"
+      ],
+      "excluded": "6"
+    }
+  }
+}

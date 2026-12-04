@@ -1,0 +1,193 @@
+{
+  "gms": {
+    "srok-nakopleniya-slozhnye-protsenty": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1400
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 900
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1100
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 10
+        }
+      ],
+      "checkpoints": [
+        "Минимум 4 .*число начислений.*1331[.,]00.*1464[.,]10",
+        "Ставка 0%.*1400 недостижима",
+        "Цель уже достигнута: 0 начислений",
+        null
+      ],
+      "expect": "Минимум 1 .*число начислений.*1000[.,]00.*1100[.,]00",
+      "evidence": "Цель 1400 требует 4 начисления, нулевая ставка её не достигает, цель 900 достигнута сразу и ровно 1100 достигается за 1 начисление."
+    },
+    "fizicheskiy-smysl-opredelennogo-integrala": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "Пройденный путь"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "Перемещение"
+        }
+      ],
+      "checkpoints": [
+        "T = 4 с.*Перемещение: 0[.,]00 м",
+        "T = 4 с.*Пройденный путь: 4[.,]00 м",
+        "T = 0 с.*0[.,]00 м",
+        "T = 5 с.*Пройденный путь: 6[.,]50 м"
+      ],
+      "expect": "T = 5 с.*Перемещение: −2[.,]50 м",
+      "evidence": "При t=4 тело вернулось, путь 4 м; при t=0 обе величины нулевые; при t=5 путь 6,5 м, а перемещение −2,5 м."
+    },
+    "model-differentsialnoe-uravnenie-nachalnoe-uslovie": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 4
+        }
+      ],
+      "checkpoints": [
+        "При t = 3 получаем y = 5",
+        "начальное значение y\\(0\\) = 4.*y = 7",
+        "Скорость y′ = −1.*y = 1",
+        "При t = 0 получаем y = 4"
+      ],
+      "expect": "Скорость y′ = −1.*При t = 4 получаем y = 0.*−4",
+      "evidence": "Начальное условие меняет сдвиг с 2 на 4 л; при скорости −1 и t=4 резервуар пуст, то есть изменение −4 л."
+    },
+    "formula-slozhnyh-protsentov": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 2
+        },
+        {
+          "kind": "range",
+          "value": 10,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 2
+        }
+      ],
+      "expect": "t = 2.*S = (?:\\*\\*)?242[.,]00.*I = (?:\\*\\*)?42[.,]00",
+      "evidence": "At t=0 total 200 and income zero; after two 10% periods total 242.",
+      "checkpoints": [
+        "t = 0.*200[.,]00.*I = (?:\\*\\*)?0[.,]00",
+        null,
+        null
+      ]
+    },
+    "obratnaya-function": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 1
+        }
+      ],
+      "expect": "f\\(1\\) = 5[.,]0.*f⁻¹\\(5[.,]0\\) = 1",
+      "evidence": "verified zero slope does not draw an inverse and y=2x+3 sends 1 to 5 and back",
+      "checkpoints": [
+        "k = 0.*обратной функции нет",
+        null,
+        null
+      ]
+    },
+    "lineynyy-i-eksponentsialnyy-rost-shkola": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "checkpoints": [
+        "Шаг n = 1.*1100[.,]00.*1100[.,]00",
+        null
+      ],
+      "expect": "Шаг n = 3.*1300[.,]00.*рост на 10%.*1331[.,]00",
+      "evidence": "При 10% первый шаг совпадает с +100 (1100), третий расходится: 1300 против 1331."
+    }
+  }
+}

@@ -13,7 +13,7 @@
       "evidence": "2.3 metres represents 230 centimetres and 2300 millimetres."
     },
     "edinitsy-massy": {
-      "grade": "2",
+      "grade": "5",
       "actions": [
         {
           "kind": "range",
@@ -37,7 +37,7 @@
       "evidence": "Two and a half hours are 150 min and 9000 s."
     },
     "edinitsy-obema-i-vmestimosti": {
-      "grade": "2",
+      "grade": "5",
       "actions": [
         {
           "kind": "range",
@@ -197,16 +197,35 @@
       "evidence": "Underpayment does not silently snap to the cost."
     },
     "raschet-stoimosti-pokupok": {
-      "grade": "2",
+      "grade": "3",
       "actions": [
         {
           "kind": "range",
-          "value": 21,
+          "value": 5,
           "index": 0
+        },
+        {
+          "kind": "button",
+          "label": "Найти цену одной"
+        },
+        {
+          "kind": "range",
+          "value": 25,
+          "index": 1
+        },
+        {
+          "kind": "button",
+          "label": "Найти количество"
         }
       ],
-      "expect": "21 × 50 = 1050.*скидка.*105.*945",
-      "evidence": "Quantity 21 crosses the model’s stated discount boundary."
+      "checkpoints": [
+        "Стоимость: 5 × 30 = 150 ₽",
+        "Цена одной: 150 : 5 = 30 ₽",
+        "Цена одной: 125 : 5 = 25 ₽",
+        null
+      ],
+      "expect": "Количество: 125 : 25 = 5 тетрадей",
+      "evidence": "price, quantity and total use the same rendered group; each inverse applies its own divisor without a discount or mixed graph scales"
     },
     "kurs-valyuty": {
       "grade": "6",

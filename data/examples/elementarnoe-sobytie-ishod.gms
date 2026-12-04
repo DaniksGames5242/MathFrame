@@ -16,6 +16,9 @@ draw Text { name = "tY"; pos = (-7.7, 4.4); text = "P(ω)"; size = 0.9; align = 
 new UI { name = "sM"; type = select; label = "элементарный исход —"; variable = md; options = ("pair", "cnt"); labels = ("набор результатов", "число орлов"); default = "pair" }
 new UI { name = "sN"; type = slider; label = "подбрасываний m"; variable = m; min = 1; max = 4; step = 1; default = 3 }
 
+new UI { name = "countPair"; type = button; label = "Два броска: один орёл"; action = "m = 2; md = 'cnt'; sel = 1" }
+new UI { name = "orderPair"; type = button; label = "Два броска: орёл, решка"; action = "m = 2; md = 'pair'; sel = 2" }
+
 // ---- Логика ----
 string md = "pair"; float m = 3; float sel = 2; float clicks = 0; float key = -1;
 string info = "";
@@ -54,7 +57,7 @@ Update {
     info = info + "**Исход — упорядоченный набор:** " + format(tn, 0) + " исходов, попарно несовместны (реализуется ровно один), вместе образуют пространство Ω; все равновозможны, P = 1/" + format(tn, 0) + ". Выбран исход «" + word(sel) + "» — он неделим.";
   } else {
     string parts = ""; repeat (tn) { if (pc(i) == sel) { parts = parts + word(i) + " "; } }
-    info = info + "**Исход — число орлов:** " + format(m + 1, 0) + " исходов 0, …, " + format(m, 0) + " с вероятностями C(" + format(m, 0) + ", k)/" + format(tn, 0) + " — уже **не равновозможные**. Выбран исход «" + format(sel, 0) + " орл.»: P = " + format(binom(sel), 0) + "/" + format(tn, 0) + "; в терминах наборов это объединение " + format(binom(sel), 0) + " исходов: " + parts + "— то есть он получен склейкой элементарных исходов первой постановки.";
+    info = info + "**Исход — число орлов:** " + format(m + 1, 0) + " исходов 0, …, " + format(m, 0) + "  — в общем случае **не равновозможные**. Выбран исход «" + format(sel, 0) + " орл.»: P = " + format(binom(sel), 0) + "/" + format(tn, 0) + "; в терминах наборов это объединение " + format(binom(sel), 0) + " исходов: " + parts + "— несколько записей с порядком объединены в одно значение счётчика.";
   }
   info = info + "\n\nЛюбое событие — подмножество Ω, а элементарное событие {ω} состоит из единственного исхода ω.";
 }

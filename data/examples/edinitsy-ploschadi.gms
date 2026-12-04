@@ -7,7 +7,7 @@ draw Graph { name = "gsq"; graph = "g"; nodeRadius = 0; edgeWidth = 4; edgeColor
 new UI { type = slider; label = "сторона квадрата a (м)"; variable = a; min = 0.5; max = 4; step = 0.1; default = 2 }
 Update {
   if (abs(key - a) > 0.0001) {
-    g = newGraph(); float h = a;
+    g = newGraph(); float h = a / 2;
     addNode(g, "A", [-h, -h]); addNode(g, "B", [h, -h]); addNode(g, "C", [h, h]); addNode(g, "D", [-h, h]);
     addEdge(g, "A", "B"); addEdge(g, "B", "C"); addEdge(g, "C", "D"); addEdge(g, "D", "A");
     key = a;

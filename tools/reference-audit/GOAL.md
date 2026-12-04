@@ -70,7 +70,8 @@ node tools/reference-audit/progress.mjs --require-complete
 - [Математика и алгебра 5–9](middle-school-algebra-crosswalk.md):
   [таблица](middle-school-algebra-crosswalk.tsv) различает наличие материала,
   вопрос класса или адаптации и настоящий пробел.
-- [Старшая школа](high-school-crosswalk.md): раздельно базовые и углублённые
+- [Геометрия 5–9](middle-school-geometry-crosswalk.md) и [вероятность и статистика 7–9](middle-school-probability-crosswalk.md): практические построения, язык доказательства, события, данные и модели.
+- [Старшая школа](high-school-crosswalk.md) и [алгебра и анализ 10–11](high-school-algebra-crosswalk.md): раздельно базовые и углублённые
   маршруты; наличие темы не заменяет проверку всего пункта программы.
 
 В `batches/*.json` поле `grade` у сценария GMS обозначает проверяемый

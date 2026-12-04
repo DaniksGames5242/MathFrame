@@ -1,0 +1,53 @@
+{
+  "gms": {
+    "kak-chitat-chasy-so-strelkami": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 59
+        },
+        {
+          "kind": "range",
+          "value": 60
+        },
+        {
+          "kind": "button",
+          "label": "Вечер"
+        },
+        {
+          "kind": "range",
+          "value": 35
+        }
+      ],
+      "checkpoints": [
+        "8:59.*прошла 8.*59 мин",
+        "9:00.*у 9.*длинная у 12",
+        "21:00.*у 9.*длинная у 12",
+        null
+      ],
+      "expect": "20:35.*прошла 8.*35 мин",
+      "evidence": "moving the minute hand from 59 to 00 changes the hour; at evening 20:35 hands have the same positions as at 08:35",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "gms": {
+    "ploshchad-po-kvadratnym-kletkam": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 6
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "checkpoints": [
+        "6 × 3 = 18 см².*Периметр: 18 см",
+        null
+      ],
+      "expect": "6 × 2 = 12 см².*Периметр: 16 см",
+      "evidence": "returns to the same twelve square centimetres with a different rectangle and a different perimeter",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "massa-v-kilogrammah": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 7
+        }
+      ],
+      "checkpoints": [
+        "Слева 5 кг, справа 5 кг.*уравновешены",
+        null
+      ],
+      "expect": "Левая чаша тяжелее на 2 кг и опускается",
+      "evidence": "rebalances equal kilogram masses before reversing which pan is lower",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "vmestimost-sosuda-v-litrah": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 6
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 7
+        }
+      ],
+      "checkpoints": [
+        "В сосуде: 0 л из 5.*Свободно: 5 л",
+        "В сосуде: 5 л из 5.*Перелилось: 1 л",
+        null
+      ],
+      "expect": "В сосуде: 6 л из 7.*Свободно: 1 л",
+      "evidence": "compares empty, overflowing, and a larger vessel holding the full poured volume",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    },
+    "edinitsy-massy": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3.2
+        }
+      ],
+      "expect": "3[.,]2 кг = 3200 г = 3200000 мг",
+      "evidence": "changes 3.2 kg to 3,200 g and 3,200,000 mg in the decimal-unit route"
+    },
+    "edinitsy-ploschadi": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1.5
+        }
+      ],
+      "expect": "2[.,]25 м².*22500 см²",
+      "evidence": "compares the same square in square metres and square centimetres after changing the decimal side",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            59,
+            130,
+            246
+          ],
+          "present": true
+        }
+      ]
+    },
+    "edinitsy-obema-i-vmestimosti": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1.1
+        }
+      ],
+      "expect": "1[.,]331000.*м³.*1331[.,]000.*л",
+      "evidence": "converts a cube with edge 1.1 m to 1.331 cubic metres and 1,331 litres"
+    }
+  },
+  "sharedGrades": {
+    "ploshchad-po-kvadratnym-kletkam": {
+      "grades": [
+        "3",
+        "4"
+      ],
+      "excluded": "2"
+    }
+  }
+}
