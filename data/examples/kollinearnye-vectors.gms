@@ -13,9 +13,13 @@ new Line { name = "cd"; pos = (C, D); color = #22c55e }
 draw Vector { name = "vcd"; edge = "cd" }
 new UI { type = slider; label = "коэффициент λ"; variable = lam; min = -3; max = 3; step = 0.1; default = -1.5 }
 Update {
-  if (abs(lam) < 0.1) { lam = 0.1; }
-  D.pos.x = C.pos.x + lam * (B.pos.x - A.pos.x); D.pos.y = C.pos.y + lam * (B.pos.y - A.pos.y);
+  float dx = B.pos.x - A.pos.x; float dy = B.pos.y - A.pos.y;
+  D.pos.x = C.pos.x + lam * dx; D.pos.y = C.pos.y + lam * dy;
   string dir = "в ту же сторону"; if (lam < 0) { dir = "в противоположную сторону"; }
-  info = "**Вектор CD = λ·AB** при λ = " + format(lam,1) + ": векторы AB и CD коллинеарны — лежат на параллельных прямых и направлены " + dir + ".\n\n|CD| = |λ|·|AB| = " + format(abs(lam),2) + "·|AB|.";
+  string note = "Векторы ненулевые и коллинеарные: несущие прямые параллельны или совпадают, стрелки направлены " + dir + ".";
+  if (abs(lam) < 0.000001 || dx * dx + dy * dy < 0.000000000001) {
+    note = "CD — нулевой вектор: он коллинеарен любому вектору, но не имеет направления.";
+  }
+  info = "**Вектор CD = λ·AB** при λ = " + format(lam, 1) + ". " + note + "\n\n|CD| = |λ|·|AB| = " + format(abs(lam), 2) + "·|AB|.";
 }
 ]

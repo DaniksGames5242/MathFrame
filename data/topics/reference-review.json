@@ -1589,6 +1589,294 @@
         "sha256": "a85ae78eee2e304807e3eebd8ca83e5fbc43530e0404494317d03e728b6bf14b",
         "evidence": "Chromium desktop and mobile, actual reference viewer: Compare diameter-chord case with taller triangle; ratio equals diameter, not radius."
       }
+    },
+    "rasstoyanie-ot-tochki-do-pryamoy": {
+      "gms": {
+        "sha256": "ccbf70d2408992537574c96f8255308b6cf5837ca4962c9e7ee2f0094b58355e",
+        "evidence": "Chromium desktop, actual reference viewer: переместили M ближе к прямой: длина перпендикуляра стала около 1,47"
+      }
+    },
+    "pryamougolnaya-system-koordinat": {
+      "gms": {
+        "sha256": "fe8b0aadefbd8bb4cd409b9bce6c5e081507f4abeb3e945865f029d9c2a6e2c2",
+        "evidence": "Chromium desktop, actual reference viewer: при отрицательном x и положительном y модель относит A ко II четверти"
+      }
+    },
+    "vector": {
+      "gms": {
+        "sha256": "37df0e14554b7d300be76bf9a79a06eea3aef98d4b6a9e04a6d95982cacadf27",
+        "evidence": "Chromium desktop, actual reference viewer: получили длину 5; зелёная копия осталась равна исходному вектору"
+      }
+    },
+    "dlina-vektora": {
+      "gms": {
+        "sha256": "7b6cb0becae398013d261d0b1abb1fcb0bb502c5903973dda9ed03dc08d370ca",
+        "evidence": "Chromium desktop, actual reference viewer: на оси Ox длина OA стала 3,00 — вертикальная составляющая исчезла"
+      }
+    },
+    "kollinearnye-vectors": {
+      "gms": {
+        "sha256": "26c6be2ba4c2b80596c5dca3bead208c5628191095ed13578e4700d364396505",
+        "evidence": "Chromium desktop, actual reference viewer: положительный множитель сделал стрелки сонаправленными, длина копии удвоилась"
+      }
+    },
+    "pravilo-treugolnika": {
+      "gms": {
+        "sha256": "d000ff194299ca40d7c7076bafd6fb27313ce86c3f379bcbe9a6844b873080bb",
+        "evidence": "Chromium desktop, actual reference viewer: после движения C сумма совпала с координатами зелёного AC"
+      }
+    },
+    "pravilo-parallelogramma": {
+      "gms": {
+        "sha256": "7165b74066b208f8b6673c3470a55c7d6a1083b9dbbf730916231a3055223814",
+        "evidence": "Chromium desktop, actual reference viewer: диагональ OC показывает сумму (5;4)"
+      }
+    },
+    "vychitanie-vektorov": {
+      "gms": {
+        "sha256": "c017f60d976dd84e07cc86f61ef1a74a65911bc5c456273ff18f6c605ba4344b",
+        "evidence": "Chromium desktop, actual reference viewer: зелёная BA стала разностью (3;−3)"
+      }
+    },
+    "umnozhenie-na-number": {
+      "gms": {
+        "sha256": "48068a714138cd092db82d1a8ed9b45aa97f200f09c34105950dbb6d71711b61",
+        "evidence": "Chromium desktop, actual reference viewer: при смене знака стрелка стала сонаправленной, координаты (4,5;3)"
+      }
+    },
+    "skalyarnoe-proizvedenie": {
+      "gms": {
+        "sha256": "0d0030f0c4a65c58462c0f94666467f032738e5e08ea1333fcc65d2efc5b4b0a",
+        "evidence": "Chromium desktop, actual reference viewer: компоненты дали −15−6=−21, отрицательное произведение соответствует тупому углу"
+      }
+    },
+    "uslovie-kollinearnosti": {
+      "gms": {
+        "sha256": "d53dcb0f55b1168b18ad454b3b09698c8bba9f46211b5af61b6fe190a26b0ba8",
+        "evidence": "Chromium desktop, actual reference viewer: независимо от близости к прямой определитель ненулевой (около +3), точки не коллинеарны"
+      }
+    },
+    "obschee-equation-pryamoy": {
+      "gms": {
+        "sha256": "5e34933c3bb2e71e996ab9049f6013120350f821f99d3621efbd277d54be667c",
+        "evidence": "Chromium desktop, actual reference viewer: подпись показывает нормаль (2;1) для нового направления прямой"
+      }
+    },
+    "equation-pryamoy-s-uglovym-koeffitsientom": {
+      "gms": {
+        "sha256": "f088a9a73efd92efeb39da390d6f48caf00d2cbd3c99b94183191def324e471e",
+        "evidence": "Chromium desktop, actual reference viewer: график убывает и пересекает Oy в (0;3)"
+      }
+    },
+    "uslovie-parallelnosti-pryamyh": {
+      "gms": {
+        "sha256": "8d3e27355b58027abe25e79b50266f4c17ce9fa2ab1625fd9f332c66556b9a99",
+        "evidence": "Chromium desktop, actual reference viewer: при нуле обе прямые совпали, после сдвига стали различными и параллельными"
+      }
+    },
+    "uslovie-perpendikulyarnosti-pryamyh": {
+      "gms": {
+        "sha256": "0716addb70e48badcd60b03008cafebd8751ef7cfa1afa6ff8b0bb0913e6f7bc",
+        "evidence": "Chromium desktop, actual reference viewer: наклоны 1 и −1 дают −1, прямой угол сохраняется"
+      }
+    },
+    "equation-okruzhnosti": {
+      "gms": {
+        "sha256": "276c3d0af3af4cbbbb8a0c1264e10e4f45728dde847765e4338d7778c8a2474c",
+        "evidence": "Chromium desktop, actual reference viewer: сдвинутый центр дал нужные знаки в скобках; радиус 4 дал справа 16"
+      }
+    },
+    "chislovaya-sequence": {
+      "gms": {
+        "sha256": "afb03c70d9fffd21576a745e263dee9afe244d0dd85320faa95854f579c5a510",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Отображаются восемь членов. В подписи есть точное a₈=1/8 и десятичное значение 0,125."
+      }
+    },
+    "sposoby-zadaniya-posledovatelnosti": {
+      "gms": {
+        "sha256": "643d1fd491a18d6da0673a40ab93a48dc79a8e2f8311c61a702e50bc74051d19",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Описание меняется на начальное a₁=1 и прибавление 2, а показанные точки остаются теми же."
+      }
+    },
+    "monotonnost-posledovatelnosti": {
+      "gms": {
+        "sha256": "c92b592c8cd418908588ca65a357cc383c2701f934c7a2099f546ac0344e5c2a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При k=−1 разность −1 и строгий спад; при k=0 все члены нулевые и подпись «постоянна»."
+      }
+    },
+    "ogranichennost-posledovatelnosti": {
+      "gms": {
+        "sha256": "9d7e6ed4262e6e610fad2069a1e1f3cff65097828ba2a7126771bad29d7192e0",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Подпись показывает границы −M и M, M=3,0; максимум показанных членов по модулю не выше 3."
+      }
+    },
+    "arifmeticheskaya-progression": {
+      "gms": {
+        "sha256": "2978eda2dfeda9a9b0e3283440d6291fe9215559003ab2fdbcd2e016ab1d3c02",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При d=−1 десятый член −8, прогрессия убывает; при d=0 она постоянна, a₁₀=1."
+      }
+    },
+    "formula-n-go-chlena": {
+      "gms": {
+        "sha256": "c9231efafa3a126d310d324db453591d50d4c933c7b3e22f9f3c0395bb05597a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: В подписи подстановка 3 + 2(7−1) и ответ 15,0; выделен столбик с номером 7."
+      }
+    },
+    "harakteristicheskoe-property-arifmeticheskoy-progressii": {
+      "gms": {
+        "sha256": "2c3ae0cfa2166002e41c7b7aa75a6d1332b6cc0c9cc91643e1a20a6daac9baf2",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Сцена показывает первые три члена 2, 1, 0, одинаковые отрезки длины 1; средний член — полусумма 2 и 0."
+      }
+    },
+    "formula-summy-n-pervyh-chlenov": {
+      "gms": {
+        "sha256": "7111dd15ced3364e770dda2d7434f4968d2f4eb5a43f891d7bd1603e2eb190f2",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: В подписи aₙ=8,0 и Sₙ=35,0; итоговый столбик обозначен Sₙ."
+      }
+    },
+    "geometricheskaya-progression": {
+      "gms": {
+        "sha256": "5426f9eb3dfb032711e24316bcabfb2620a9fad95368fa91d622c6b761b78d85",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Сначала знаки чередуются без изменения модуля; при q=1 все члены равны 1."
+      }
+    },
+    "formula-n-go-chlena-2": {
+      "gms": {
+        "sha256": "4a0a17450b0fc827c8bb5fcda025ce1e7854ee8ab4e921e190c3e1e3a45aec5d",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Сцена подставляет показатель 3 и даёт b₄=−16,00."
+      }
+    },
+    "harakteristicheskoe-property-geometricheskoy-progressii": {
+      "gms": {
+        "sha256": "1cb1ffa465487786ff1179f954988106fedad11baef0f82bab92c717a101b668",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Сцена показывает a₂=0,50, a₃=0,25 и одинаковые отношения 0,500; дополнительно 0,5²=1·0,25."
+      }
+    },
+    "formula-summy-n-pervyh-chlenov-2": {
+      "gms": {
+        "sha256": "d76244832a1b29f6e07143299e2c2e078eb2db5779a9d71e1382a34906911f49",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При q=−1 сумма четырёх чередующихся членов 0,00. При q=1 сумма четырёх двоек 8,00, и показано правило для q=1."
+      }
+    },
+    "summa-beskonechno-ubyvayuschey-geometricheskoy-progressii": {
+      "gms": {
+        "sha256": "c12f90aca84f4fcf7bd246a1eec55583f678caeb154a49e01fa5a39764954751",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Бесконечная сумма 2,67 до сотых, первые десять членов модели дают около 2,66; знаки членов чередуются."
+      }
+    },
+    "rekurrentnye-sootnosheniya": {
+      "gms": {
+        "sha256": "5cdd5e0ae8e59794b2220178f5050191cf3af90c9708087476ffc9161b680bca",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: В подписи aₙ=11,0 при n=4, оранжевый столбик отмечает четвёртый член."
+      }
+    },
+    "linear-rekurrentnye-sootnosheniya-s-postoyannymi-koeffitsien": {
+      "gms": {
+        "sha256": "67bc2ef0d61955681159edcfa54f30496ad5ed59d11f6ef801b1cb779ec93ae4",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При начальных 0 и 1 правило даёт 0,1,2,…,8. Подпись aₙ=8,0 при n=9 и график имеет выделенный девятый столбик."
+      }
+    },
+    "numbers-fibonachchi": {
+      "gms": {
+        "sha256": "a43d04b712056d9f95f05ba8c448f841ee4510bc2c8d9f523f8d45249fb26d2a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Подпись показывает F₁₀=55 и отношение 55/34≈1,6176."
+      }
+    },
+    "edinitsy-ploschadi": {
+      "gms": {
+        "sha256": "82587d8c64678cfe4768e36a328f786a6e7bb514d832cc73a4a457e220213c46",
+        "evidence": "Chromium desktop, interactive GMS model: Сторона 1,5 м даёт 2,25 м², или 22 500 см²."
+      }
+    },
+    "area-treugolnika": {
+      "gms": {
+        "sha256": "cf1cd13df803bd61bb2a88764ce85dde243aa8a530c69f4816cf7235aba4d6fc",
+        "evidence": "Chromium desktop, actual reference viewer and collinear edge case: В начальном чертеже выражение $12\\cdot9/2$ даёт 54. Сдвиг вершины вдоль прямой, параллельной основанию, сохраняет площадь; опускание вершины с высоты 9 до высоты 7 уменьшает её до 42."
+      }
+    },
+    "area-pryamougolnogo-treugolnika": {
+      "gms": {
+        "sha256": "b0f66407c6418927447687924bad7f30635fbbc688b1bb350f9febdff9b51065",
+        "evidence": "Chromium desktop, interactive GMS model: При перемещении вершины B до длины катета 9 другой катет остаётся 8, площадь становится $9\\cdot8/2=36$."
+      }
+    },
+    "area-chetyrehugolnikov": {
+      "gms": {
+        "sha256": "497b614548547ba350f1f98e99ca5621e4b8367c7b61aa4e459bc9ff1a98e739",
+        "evidence": "Chromium desktop, interactive GMS model: В модели подъём вершины B на одну клетку увеличивает площадь с 64 до 69 квадратных единиц. Здесь длины сторон тоже меняются; это не пример с фиксированными сторонами."
+      }
+    },
+    "area-parallelogramma": {
+      "gms": {
+        "sha256": "91c0cc950b283f2af127183b375fdced5628f5ae8ebce255736c8a3529260af6",
+        "evidence": "Chromium desktop, interactive GMS model: В чертеже начальные основание и высота дают 63. При переключении на способ через диагонали получается та же площадь: формула меняется, фигура нет."
+      }
+    },
+    "area-pryamougolnika": {
+      "gms": {
+        "sha256": "f0b9ce44c0916325148774a5127e9240eedaab3769470ff613494d0d7ff96b22",
+        "evidence": "Chromium desktop, interactive GMS model: При исходных сторонах 10 и 6 получается 60. Вкладка через диагональ показывает альтернативную проверку того же числа, но для вычисления по сторонам она не нужна."
+      }
+    },
+    "area-romba": {
+      "gms": {
+        "sha256": "a5de491649132e29575e15f609589f99b0d80de4f99d7d5c07ed884c7a08fe93",
+        "evidence": "Chromium desktop, interactive GMS model: В исходной сцене диагонали 8 и 5 дают 20. При удлинении горизонтальной диагонали с 5 до 6 и сохранении вертикальной диагонали площадь становится 24."
+      }
+    },
+    "area-kvadrata": {
+      "gms": {
+        "sha256": "c9217140e160b6904a8891f2bf9fa59cbbe92eb15d69361eae58b2b7c88cb9d7",
+        "evidence": "Chromium desktop, interactive GMS model: В модели диагональ 8 даёт $8^2/2=32$. При увеличении диагонали до 10 площадь становится 50; формула через сторону показывает то же значение."
+      }
+    },
+    "area-trapetsii": {
+      "gms": {
+        "sha256": "3480c065292e5bb78b60a8cbe7180f4ad4f2b80b8272b22f711e58dd761721f3",
+        "evidence": "Chromium desktop, interactive GMS model: При высоте 6 и основаниях 10 и 6 модель даёт 48. Если верхнее основание удлинить до 7, средняя линия становится 8,5, а площадь 51."
+      }
+    },
+    "area-pravilnogo-mnogougolnika": {
+      "gms": {
+        "sha256": "24ed9b676686f350de0f5c1565436f9aa99926b3ce5696fa8faff1b0376f7bb6",
+        "evidence": "Chromium desktop, interactive GMS model: Ползунок числа сторон меняет число равных треугольников: при четырёх сторонах получается квадрат. Для исходного расстояния от центра до вершины площадь квадрата равна 45."
+      }
+    },
+    "area-kruga": {
+      "gms": {
+        "sha256": "1104c20b4f7f7a789659cd14d649b139b5ed6da0148523a122cc159db2744fde",
+        "evidence": "Chromium desktop, interactive GMS model: При радиусе 2 получается $4\\pi\\approx12{,}57$. Увеличение радиуса вдвое до 4 даёт $16\\pi\\approx50{,}27$: площадь увеличивается в четыре раза."
+      }
+    },
+    "dlina-i-area": {
+      "gms": {
+        "sha256": "b5707f0cc80878ab8969beea0f3f0cc3f42e4b0f019a240eae023392555a8ea6",
+        "evidence": "Chromium desktop, interactive GMS model: Модель при радиусах 2 и 4 показывает сначала 12,57 для обеих величин, а затем 25,13 для длины и 50,27 для площади."
+      }
+    },
+    "area-sektora": {
+      "gms": {
+        "sha256": "f17d200c40a73442429a4dbf8d770c4c65bdaf199ef5f57043cd2beb6f2d962b",
+        "evidence": "Chromium desktop, interactive GMS model: При неизменном радиусе 3 переход от 90° к 180° удваивает площадь примерно с 7,07 до 14,14."
+      }
+    },
+    "area-segmenta": {
+      "gms": {
+        "sha256": "0369da4cb49cf1bb6ac2c506c0d30b57083ed9b731527deb2db5f09ab50a4148",
+        "evidence": "Chromium desktop, interactive GMS model: При 90° получается 2,57. Для противоположной дуги 270° берётся большая часть круга: $9\\pi-2{,}57\\approx25{,}71$."
+      }
+    },
+    "velichiny-i-ih-izmerenie": {
+      "gms": {
+        "sha256": "8c0005bf6f57626a8537682643629c50b87ee8c11628788a39167cf179704e39",
+        "evidence": "Chromium desktop, interactive GMS model: Ползунок модели изменяет только длину. При 4,5 м эквивалентное значение в сантиметрах равно 450."
+      }
+    },
+    "perevod-edinits-izmereniya": {
+      "gms": {
+        "sha256": "ff86f7208ef1e97b5862fccfdb2722c307d0c049e291d4d89704a4d13467cd68",
+        "evidence": "Chromium desktop, interactive GMS model: В сцене ползунок переводит длину, а не площадь: при 7 м модель показывает 700 см."
+      }
     }
   }
 }

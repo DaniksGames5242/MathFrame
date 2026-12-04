@@ -14,11 +14,13 @@ new Line { name = "hgt"; pos = (C, H) }
 string info = "";
 Update {
   float dx = B.pos.x - A.pos.x; float dy = B.pos.y - A.pos.y;
-  float t = ((C.pos.x - A.pos.x) * dx + (C.pos.y - A.pos.y) * dy) / (dx * dx + dy * dy);
+  float baseSq = dx * dx + dy * dy;
+  float t = 0; if (baseSq > 0) { t = ((C.pos.x - A.pos.x) * dx + (C.pos.y - A.pos.y) * dy) / baseSq; }
   H.pos.x = A.pos.x + t * dx; H.pos.y = A.pos.y + t * dy;
   float a = ab.length;
-  float S = max(0.02, abs((B.pos.x - A.pos.x) * (C.pos.y - A.pos.y) - (C.pos.x - A.pos.x) * (B.pos.y - A.pos.y)) / 2);
-  float h = 2 * S / a;
+  float S = abs(dx * (C.pos.y - A.pos.y) - dy * (C.pos.x - A.pos.x)) / 2;
+  float h = 0; if (a > 0) { h = 2 * S / a; }
   info = "**Площадь треугольника** через основание AB (a = " + format(a, 2) + ") и высоту h = " + format(h, 2) + ", опущенную из C: S = ½·a·h = ½ · " + format(a, 2) + " · " + format(h, 2) + " = " + format(S, 2) + ".\n\nПлощадь не зависит от выбора стороны за основание — с любой другой стороной результат будет тем же.";
+  if (S < 0.000001) { info = "**Вырожденная фигура**: вершины лежат на одной прямой или совпадают. Площадь равна 0."; }
 }
 ]
