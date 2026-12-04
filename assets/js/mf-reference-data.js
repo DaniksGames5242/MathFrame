@@ -20,6 +20,7 @@
       if(!r||typeof r.base!=='string'||r.base!==fingerprint(t.description))return t;
       const result={...t};
       if(typeof r.description==='string')result.description=r.description;
+      if(typeof r.class==='string'&&r.classBase===t.class)result.class=r.class;
       if(!result.task&&r.task)result.task=r.task;
       if(typeof r.example==='string'&&(t.example||'')===(r.exampleBase||''))result.example=r.example;
       return result;

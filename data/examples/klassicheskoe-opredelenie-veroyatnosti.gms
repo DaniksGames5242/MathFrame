@@ -8,6 +8,7 @@ draw Graph { name = "gFav"; graph = "gf"; nodeRadius = 12; nodeColor = #f59e0b; 
 new UI { type = slider; label = "всего исходов n"; variable = n; min = 2; max = 20; step = 1; default = 10 }
 new UI { type = slider; label = "благоприятных m"; variable = m; min = 0; max = n; step = 1; default = 3 }
 Update {
+  if (m > n) { m = n; }
   ga = newGraph(); gf = newGraph();
   repeat (20) {
     if (i < n) {

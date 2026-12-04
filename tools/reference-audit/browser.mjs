@@ -83,6 +83,79 @@ try{
  const frame=await (await page.$('#sprExampleFrame')).contentFrame();
  await frame.waitForSelector('canvas',{timeout:12000});
  record('new graph opens as a GMS canvas in the reference viewer');
+ const batchPath=process.env.MF_REFERENCE_BATCH;
+ if(batchPath){
+   const batch=JSON.parse(fs.readFileSync(batchPath,'utf8'));
+   const outcomes={tasks:{},gms:{}};
+   async function visit(id){
+     const t=byId.get(id);assert.ok(t,id);
+     await page.evaluate(id=>{location.hash=id;},id);
+     await page.waitForFunction(x=>document.querySelector('#sprTitle')?.textContent===x,{timeout:16000},t.title);
+     return t;
+   }
+   const feedback=()=>page.$eval('#sprTask [role=status]',e=>e.textContent);
+   for(const [id,entry] of Object.entries(batch.tasks||{})){
+     const t=await visit(id),q=t.task;
+     assert.ok(q,id+' missing task');
+     await wait(()=>!!document.querySelector('#sprTask:not([hidden]) .spr-task-check-btn'));
+     if(q.type==='choice'){
+       const i=entry.correct;
+       assert.ok(Number.isInteger(i)&&q.options[i]?.correct,id+' wrong key');
+       const bad=q.options.findIndex((x,n)=>n!==i&&!x.correct);assert.ok(bad>=0);
+       await page.click('#sprTask .spr-task-option:nth-child('+(bad+1)+')');
+       await page.click('#sprTask .spr-task-check-btn');
+       assert.match(await feedback(),/^Неверно/,id);
+       await page.click('#sprTask .spr-task-option:nth-child('+(i+1)+')');
+       await page.click('#sprTask .spr-task-check-btn');
+       assert.match(await feedback(),/^Верно!/,id);
+     }else if(q.type==='input'){
+       const which='#sprTask .spr-task-input';
+       await page.$eval(which,e=>{e.value='ошибка000000';e.focus();});await page.keyboard.press('Enter');
+       assert.match(await feedback(),/^Неверно/,id);
+       await page.$eval(which,(e,v)=>{e.value=v;e.focus();},String(entry.answer));await page.keyboard.press('Enter');
+       assert.match(await feedback(),/^Верно!/,id);
+     }else throw Error('Unsupported batch task type '+q.type);
+     assert.ok(await page.$('#sprTask .spr-task-explanation'),id+' no explanation rendered');
+     outcomes.tasks[id]='Chromium: неверный ответ отклонён, верный принят, пояснение показано.';
+     record('case completed: '+id);
+   }
+   const sceneFailures=[];
+   for(const [id,c] of Object.entries(batch.gms||{})){
+     let f;
+     try {
+     const t=await visit(id);
+     assert.ok(t.example,id+' missing GMS');
+     await page.waitForFunction(x=>document.querySelector('#sprExampleFrame.loaded')?.title===x,{timeout:18000},t.title);
+     f=await (await page.$('#sprExampleFrame')).contentFrame();
+     await f.waitForFunction(()=>document.getElementById('infoText')?.textContent.length>0,{timeout:8000});
+     const initial=await f.$eval('#infoText',e=>e.textContent);
+     for(const a of c.actions){
+       await f.evaluate(a=>{
+         const input=a.kind==='select'
+           ? document.querySelectorAll('select')[a.index||0]
+           : document.querySelectorAll('input[type=range]')[a.index||0];
+         if(!input)throw Error('Missing control '+JSON.stringify(a));
+         const option=a.kind==='select'&&a.label?Array.from(input.options).find(o=>o.textContent.trim()===a.label):null;
+         if(a.label&&!option)throw Error('Missing option '+a.label);
+         input.value=option?option.value:String(a.value);
+         input.dispatchEvent(new Event(a.kind==='select'?'change':'input',{bubbles:true}));
+       },a);
+     }
+     await f.waitForFunction((old,re)=>{
+       const text=document.getElementById('infoText')?.textContent||'';
+       return text!==old&&new RegExp(re,'i').test(text.replace(/\s+/g,' '));
+     },{timeout:9000},initial,c.expect);
+     outcomes.gms[id]='Chromium: '+c.evidence;
+     record('GMS action and expected response: '+id);
+     } catch (e) {
+       const info=f?await f.$eval('#infoText',x=>x.textContent.slice(0,1000)).catch(()=>null):null;
+       sceneFailures.push({id,message:String(e.message),info});
+     }
+   }
+   outcomes.failures=sceneFailures;
+   if(process.env.MF_REFERENCE_EVIDENCE)fs.writeFileSync(process.env.MF_REFERENCE_EVIDENCE,JSON.stringify(outcomes,null,2)+'\n');
+   assert.deepEqual(sceneFailures,[]);
+ }
  failApi=true;
  const localCalls=await go('stolbchataya-diagramma-shkola');
  assert.ok(localCalls.includes('/data/topics/config.json'));

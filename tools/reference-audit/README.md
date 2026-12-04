@@ -35,3 +35,13 @@ fixtures. It covers lazy topic details, static fallback, new exercises,
 rendered GMS, and the interaction itself. External services are not contacted
 in the local test. A passing browser sample does not mark all legacy examples
 or descriptions as reviewed.
+
+To replay a batch of individually tested tasks and GMS interactions, specify
+its cases and optionally record fresh evidence:
+
+```sh
+MF_REFERENCE_DEPS="$PWD/tools/mini-services" \
+  MF_REFERENCE_BATCH=tools/reference-audit/batches/probability-geometry.json \
+  MF_REFERENCE_EVIDENCE=/tmp/reference-evidence.json \
+  node tools/reference-audit/browser.mjs
+```

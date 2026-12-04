@@ -1,0 +1,173 @@
+{
+  "tasks": {
+    "elementarnoe-sobytie-ishod": {
+      "correct": 1
+    },
+    "prostranstvo-elementarnyh-sobytiy": {
+      "correct": 3
+    },
+    "sluchaynoe-sobytie": {
+      "correct": 2
+    },
+    "nesovmestnye-sobytiya": {
+      "correct": 2
+    },
+    "protivopolozhnoe-sobytie": {
+      "correct": 2
+    },
+    "klassicheskoe-opredelenie-veroyatnosti": {
+      "correct": 1
+    },
+    "obedinenie-sobytiy": {
+      "correct": 0
+    },
+    "peresechenie-sobytiy": {
+      "correct": 1
+    },
+    "uslovnaya-probability": {
+      "correct": 2
+    },
+    "theorem-umnozheniya-veroyatnostey": {
+      "correct": 2
+    },
+    "vtoroy-priznak": {
+      "correct": 0
+    },
+    "vneshniy-angle": {
+      "answer": 81
+    },
+    "median-k-gipotenuze": {
+      "answer": 11
+    },
+    "obratnaya-theorem-pifagora": {
+      "correct": 3
+    },
+    "theorem-falesa": {
+      "answer": 10
+    },
+    "srednyaya-liniya-trapetsii": {
+      "answer": 15
+    },
+    "priznak-kasatelnoy": {
+      "correct": 2
+    },
+    "theorem-sinusov": {
+      "answer": 9
+    },
+    "coordinates-vektora": {
+      "correct": 0
+    }
+  },
+  "gms": {
+    "elementarnoe-sobytie-ishod": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "число орлов"
+        }
+      ],
+      "expect": "не равновозможны",
+      "evidence": "смена модели на «число орлов» показывает неравновозможные исходы."
+    },
+    "prostranstvo-elementarnyh-sobytiy": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "упорядоченная пара (a, b)"
+        }
+      ],
+      "expect": "\\|Ω\\|\\s*=\\s*36",
+      "evidence": "переход от сумм к упорядоченным парам даёт 36 исходов."
+    },
+    "sluchaynoe-sobytie": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "выпало ω = \\(4, 4\\).*событие наступило",
+      "evidence": "при паре (4,4) условие чётной суммы выполняется."
+    },
+    "nesovmestnye-sobytiya": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 2,
+          "label": "пусто ∅"
+        }
+      ],
+      "expect": "все три пары несовместны",
+      "evidence": "пустое третье событие делает все три пары попарно несовместными в исходной конфигурации."
+    },
+    "protivopolozhnoe-sobytie": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "сумма чётна"
+        }
+      ],
+      "expect": "\\|A\\|\\s*=\\s*18.*\\|Ā\\|\\s*=\\s*18",
+      "evidence": "выбор чётной суммы даёт 18 исходов события и 18 его дополнения."
+    },
+    "klassicheskoe-opredelenie-veroyatnosti": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "n\\s*=\\s*2.*m\\s*=\\s*2.*2/2\\s*=\\s*1",
+      "evidence": "уменьшение общего числа исходов до 2 ограничивает число подходящих и даёт вероятность 1."
+    },
+    "obedinenie-sobytiy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "P\\(A ∪ B\\).*зелёные.*дважды",
+      "evidence": "изменение радиуса А меняет число подходящих клеток; модель объясняет устранение двойного счёта."
+    },
+    "peresechenie-sobytiy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "пересечение.*135.*зелёные",
+      "evidence": "изменение радиуса меняет пересечение, а подпись выделяет общие клетки."
+    },
+    "uslovnaya-probability": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.1
+        }
+      ],
+      "expect": "0[.,]10\\s*/\\s*0[.,]10\\s*=\\s*1",
+      "evidence": "при уменьшении P(B) до 0,10 модель ограничивает пересечение и выводит условную вероятность 1."
+    },
+    "theorem-umnozheniya-veroyatnostey": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.4
+        }
+      ],
+      "expect": "0[.,]40\\s*×\\s*0[.,]50\\s*=\\s*0[.,]200",
+      "evidence": "при P(A)=0,4 и P(B|A)=0,5 модель показывает вероятность пересечения 0,2."
+    }
+  }
+}
