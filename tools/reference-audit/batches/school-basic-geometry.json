@@ -1,0 +1,345 @@
+{
+  "gms": {
+    "bazovye-obekty": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            -1,
+            3
+          ],
+          "to": [
+            -1,
+            -3
+          ]
+        }
+      ],
+      "expect": "полуплоскость II",
+      "evidence": "P crosses the line and enters the opposite half-plane."
+    },
+    "geometricheskaya-figura": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 0
+        }
+      ],
+      "expect": "P снаружи.*24",
+      "evidence": "At x=3 point is on the boundary, at x=5 it is outside; area unchanged.",
+      "checkpoints": [
+        "P на границе.*24",
+        null
+      ]
+    },
+    "ploskaya-figura": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "отражение вкл/выкл"
+        }
+      ],
+      "expect": "S\\(ABC\\) = ([\\d.,]+) = S\\(A′B′C′\\) = \\1.*противоположная",
+      "evidence": "Reflection changes orientation and preserves the actual area."
+    },
+    "ogranichennaya-figura": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            3.5,
+            1.5
+          ],
+          "to": [
+            2,
+            -1.5
+          ]
+        }
+      ],
+      "expect": "радиус r = AB / 2 = 3[.,]0[0-5]|радиус r = AB / 2 = 2[.,]9[5-9]",
+      "evidence": "A shortened segment near 6 changes the containing radius to about 3."
+    },
+    "neogranichennaya-figura": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 0
+        }
+      ],
+      "expect": "r = 5[.,]0.*r \\+ 2 = 7[.,]0",
+      "evidence": "Changing the trial disk radius to 5 still exhibits a point 7 away."
+    },
+    "tochka": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            2,
+            1
+          ],
+          "to": [
+            -3,
+            2
+          ]
+        }
+      ],
+      "expect": "A\\([−-]3[.,]0; 2[.,]0\\)",
+      "evidence": "Drag point into second quadrant; coordinates reflect its new position."
+    },
+    "prinadlezhnost-tochki-pryamoy": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            0,
+            3
+          ],
+          "to": [
+            0,
+            0.7142857142857143
+          ]
+        }
+      ],
+      "expect": "Точка A на прямой CD или очень близко",
+      "evidence": "Move A to the line; the near-line branch discloses tolerance."
+    },
+    "rasstoyanie-mezhdu-dvumya-tochkami": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            3,
+            2
+          ],
+          "to": [
+            0,
+            2
+          ]
+        }
+      ],
+      "expect": "√\\(3[.,]0² \\+ 4[.,]0²\\) = (?:4[.,]9[5-9]|5[.,]0[0-5])",
+      "evidence": "Move B to offset (3,4); distance becomes approximately 5."
+    },
+    "vzaimnoe-raspolozhenie-pryamyh": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Параллельны"
+        },
+        {
+          "kind": "select",
+          "label": "Совпадают"
+        }
+      ],
+      "expect": "Совпадают: все точки общие.*0",
+      "evidence": "Compare exactly distinct parallel and coincident line cases.",
+      "checkpoints": [
+        "Параллельны: общих точек нет",
+        null
+      ]
+    },
+    "peresekayuschiesya": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            5,
+            3
+          ],
+          "to": [
+            4,
+            0
+          ]
+        },
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            -4,
+            4
+          ],
+          "to": [
+            0,
+            4
+          ]
+        }
+      ],
+      "expect": "Меньший угол около (?:89[.,][0-9]|90[.,]0)°.*соседний около (?:90[.,][0-9]|91[.,]0)°.*дают 180°",
+      "evidence": "Move directions into a near-right angle and check supplementary angles."
+    },
+    "sovpadayuschie": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": -3,
+          "index": 0
+        }
+      ],
+      "expect": "Расстояние: 3. Прямые параллельны и различны",
+      "evidence": "Zero separation gives coincidence; at −3, distance is positive 3.",
+      "checkpoints": [
+        "Расстояние: 0.*совпадают",
+        null
+      ]
+    },
+    "pyatyy-postulat-evklida-i-ego-ekvivalentnye-formulirovki": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Евклида"
+        }
+      ],
+      "expect": "Евклидова плоскость:.*кроме одной.*пересекают",
+      "evidence": "Switch from hyperbolic disk to Euclidean space and find one nonintersecting line."
+    },
+    "geometry-lobachevskogo-giperbolicheskaya-geometry": {
+      "grade": "other",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.7,
+          "index": 0
+        }
+      ],
+      "expect": "Положение синей прямой в семействе: 70%",
+      "evidence": "Move a blue geodesic inside the visually shown family, without changing its nonintersection relation."
+    },
+    "geometry-rimana-ellipticheskaya-geometry": {
+      "grade": "other",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 45,
+          "index": 0
+        }
+      ],
+      "expect": "Поворот 45°:.*две противоположные общие точки.*одна общая точка",
+      "evidence": "Coincident meridians at zero; after rotation two antipodes represent one intersection.",
+      "checkpoints": [
+        "Поворот 0°: меридианы совпадают",
+        null
+      ]
+    },
+    "otrezok": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            4,
+            3
+          ],
+          "to": [
+            3,
+            -2
+          ]
+        }
+      ],
+      "expect": "Длина AB = (?:7[.,]9[5-9]|8[.,]0[0-5])",
+      "evidence": "Move endpoint into same horizontal row, giving length about 8."
+    },
+    "sravnenie-otrezkov": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            14,
+            8
+          ],
+          "from": [
+            -1,
+            -2
+          ],
+          "to": [
+            -2,
+            -2
+          ]
+        }
+      ],
+      "expect": "Длина AB = (?:3[.,]9[5-9]|4[.,]0[0-5]).*CD = 5[.,]00.*AB меньше CD",
+      "evidence": "Shorten AB to about 4; fixed length CD is 5."
+    },
+    "seredina-otrezka": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            4,
+            3
+          ],
+          "to": [
+            3,
+            2
+          ]
+        }
+      ],
+      "expect": "M = .* = \\([−-]1[.,]0; [−-]?0[.,]0\\)",
+      "evidence": "Move B to about (3,2); midpoint is approximately (-1,0)."
+    }
+  }
+}

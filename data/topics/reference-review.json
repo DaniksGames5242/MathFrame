@@ -2267,6 +2267,108 @@
         "sha256": "762003a201f05564e9a8237682b086b349f2d7fa3a557af487673be8c7e01a0f",
         "evidence": "Chromium desktop, actual reference viewer: Сцена показывает начало √3 ≈ 1,73205… и объясняет непериодичность иррациональностью, а не просмотром цифр."
       }
+    },
+    "bazovye-obekty": {
+      "gms": {
+        "sha256": "13507fd6fda0ba9bbec289eabbe0edbb8cf0e0a6bb027077ca1d8beb387e1077",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: P crosses the line and enters the opposite half-plane."
+      }
+    },
+    "geometricheskaya-figura": {
+      "gms": {
+        "sha256": "6b47edc5f82a8f97aad4acd7de03b1f5884de9fcc424f4bac5384f18354d9a3f",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: At x=3 point is on the boundary, at x=5 it is outside; area unchanged."
+      }
+    },
+    "ploskaya-figura": {
+      "gms": {
+        "sha256": "9a78e2183c0850ef1d8b69dc148669164fd18baa6508e152099d4aa8be38916f",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Reflection changes orientation and preserves the actual area."
+      }
+    },
+    "ogranichennaya-figura": {
+      "gms": {
+        "sha256": "7b2a5cda307dcdb84aa62e455b8f1d908912661bac62c3656ac495facd5308cf",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: A shortened segment near 6 changes the containing radius to about 3."
+      }
+    },
+    "neogranichennaya-figura": {
+      "gms": {
+        "sha256": "fdb8c8ad45e70e36e1aafaabf52101eda297d47a98e01807fea48a914c099a7a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Changing the trial disk radius to 5 still exhibits a point 7 away."
+      }
+    },
+    "tochka": {
+      "gms": {
+        "sha256": "9047506b38e07116a543e1a619cf963ab2faa71ae314efe10de39c33a93eedd9",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Drag point into second quadrant; coordinates reflect its new position."
+      }
+    },
+    "prinadlezhnost-tochki-pryamoy": {
+      "gms": {
+        "sha256": "7d292b1acc9818fc3cf4a601b7f4895d66da5861b63f6ca8484f809f8cd2f7e9",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Move A to the line; the near-line branch discloses tolerance."
+      }
+    },
+    "rasstoyanie-mezhdu-dvumya-tochkami": {
+      "gms": {
+        "sha256": "bf8e2fd01cc2f8264fd3e96a2b8d65cf74399b760a2500f4c0de01c7901b0899",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Move B to offset (3,4); distance becomes approximately 5."
+      }
+    },
+    "vzaimnoe-raspolozhenie-pryamyh": {
+      "gms": {
+        "sha256": "674d06dbcbe248240b14cb62fa8d155e7bf1253ad9ea3c9f5a93d4f701ea6572",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Compare exactly distinct parallel and coincident line cases."
+      }
+    },
+    "peresekayuschiesya": {
+      "gms": {
+        "sha256": "bc1e7f535fb3118e2a18c93421a7b7bd61ff0d8038367b6166c1b91effbf523f",
+        "evidence": "Chromium desktop, actual reference viewer: Move directions into a near-right angle and check supplementary angles."
+      }
+    },
+    "sovpadayuschie": {
+      "gms": {
+        "sha256": "3ce9a59a2b445841583af95ab3d8707e4e7d69dac2aca5a882b3bb46471f9a17",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Zero separation gives coincidence; at −3, distance is positive 3."
+      }
+    },
+    "pyatyy-postulat-evklida-i-ego-ekvivalentnye-formulirovki": {
+      "gms": {
+        "sha256": "db7dd654165726c7bc4710eba94b3095c8c68cffa9f27123c48190889ec7a253",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Switch from hyperbolic disk to Euclidean space and find one nonintersecting line."
+      }
+    },
+    "geometry-lobachevskogo-giperbolicheskaya-geometry": {
+      "gms": {
+        "sha256": "cbdb106076c1ce28839d81e3482fa50142f0ad51ca67a319beaee0cdb30997a9",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Move a blue geodesic inside the visually shown family, without changing its nonintersection relation."
+      }
+    },
+    "geometry-rimana-ellipticheskaya-geometry": {
+      "gms": {
+        "sha256": "ea9179cb6e25c4edfc173c9c78cb190a16a320f054fc18a284f47313fb9106cd",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Coincident meridians at zero; after rotation two antipodes represent one intersection."
+      }
+    },
+    "otrezok": {
+      "gms": {
+        "sha256": "52a23ec93ce4c17974d8e806cc53cf2c1d5ae5be95a3030598ae67aaa0606838",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Move endpoint into same horizontal row, giving length about 8."
+      }
+    },
+    "sravnenie-otrezkov": {
+      "gms": {
+        "sha256": "b34330a6bca2933667fe6871fc9fb590f9a60091f1000d21ae9c7cd6e711d3b4",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Shorten AB to about 4; fixed length CD is 5."
+      }
+    },
+    "seredina-otrezka": {
+      "gms": {
+        "sha256": "52d18cc0c4f642bcfcf6de17c9060df23274b92086d6ff2ad8fc51f4b50f41b1",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Move B to about (3,2); midpoint is approximately (-1,0)."
+      }
     }
   }
 }

@@ -17,7 +17,11 @@ Update {
   M1.pos.x = O.pos.x - s2 * ex; M1.pos.y = O.pos.y - s2 * ey; M2.pos.x = O.pos.x + t2 * ex; M2.pos.y = O.pos.y + t2 * ey;
   float cosv = (dx * ex + dy * ey) / (sqrt(dx * dx + dy * dy) * sqrt(ex * ex + ey * ey)); if (cosv > 1) { cosv = 1; } if (cosv < -1) { cosv = -1; }
   float ang = acos(cosv) * 57.29578; if (ang > 90) { ang = 180 - ang; }
-  string k = "непрямой"; if (abs(ang - 90) < 0.5) { k = "прямой"; }
-  info = "Прямые пересекаются в точке O и образуют четыре угла: вертикальные (напротив друг друга) равны, а сумма смежных равна 180°. Угол между прямыми — наименьший из четырёх — равен " + format(ang, 1) + "°, это угол " + k + ".";
+  float cross = dx*ey-dy*ex;
+  if (abs(cross)/(sqrt(dx*dx+dy*dy)*sqrt(ex*ex+ey*ey)) < 0.002) {
+    info = "По рисунку направления практически совпали: две разные пересекающиеся прямые не получились.";
+  } else {
+    info = "Прямые пересекаются в точке O. Меньший угол около " + format(ang,1) + "°, соседний около " + format(180-ang,1) + "°. Вертикальные углы равны, а соседние дают 180°.";
+  }
 }
 ]
