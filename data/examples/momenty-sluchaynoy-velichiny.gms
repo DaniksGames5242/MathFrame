@@ -27,7 +27,7 @@ new UI { name = "sS"; type = slider; label = "сдвиг значений"; vari
 string dist = "right"; string mt = "central"; float kk = 3; float sh = 0;
 list p = (0.3, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02);
 float key = -1; float cc = 0; string lab = ""; string info = "";
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
+Function num(x, d) { if (abs(x) < 0.5 * pow(10, -d)) { x = 0; } if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function vx(v) { return 1.2 * v; }
 Function sup(k) { if (k == 1) { return "¹"; } if (k == 2) { return "²"; } if (k == 3) { return "³"; } if (k == 4) { return "⁴"; } if (k == 5) { return "⁵"; } return "⁶"; }
 Function pw(x, k) { float r = 1; repeat (k) { r = r * x; } return r; }
@@ -63,7 +63,7 @@ Update {
     if (tc == 0) { lab = "слагаемые xᵏ · P(X = x)"; ft = "x" + sup(kk); }
     info = "**Момент порядка k** — среднее значения k-й степени: **начальный** E Xᵏ = Σ xᵏ·P(X = x); **центральный** μₖ = E(X − E X)ᵏ — то же для отклонения от среднего; **абсолютный** — с модулем. E X — начальный момент 1-го порядка, D X = μ₂ — центральный 2-го.\n\n";
     info = info + "**k = " + format(kk, 0) + ", " + sm + ":** Σ " + ft + " · P(X = x) = **" + num(mom, 3) + "** — сумма слагаемых нижней панели.\n\n";
-    info = info + "E X = " + num(ex, 2) + ", D X = " + num(m2, 3) + ", асимметрия μ₃/σ³ = " + num(m3 / pow(m2, 1.5), 2) + ", эксцесс μ₄/σ⁴ = " + num(m4 / (m2 * m2), 2) + ". У распределения конечный носитель, поэтому все моменты существуют.";
+    info = info + "E X = " + num(ex, 2) + ", D X = " + num(m2, 3) + ", асимметрия μ₃/σ³ = " + num(m3 / pow(m2, 1.5), 2) + ", эксцесс μ₄/σ⁴ − 3 = " + num(m4 / (m2 * m2) - 3, 2) + ". У распределения конечный носитель, поэтому все моменты существуют.";
     if (dist == "sym") { if (tc == 1) { if (kk - 2 * floor(kk / 2) == 1) { info = info + "\n\nРаспределение симметрично относительно E X — центральные моменты нечётных порядков равны нулю."; } } }
     if (sh != 0) { info = info + "\n\nСдвиг значений меняет начальные моменты, но не центральные."; }
   }

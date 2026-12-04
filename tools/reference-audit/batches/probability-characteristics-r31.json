@@ -1,0 +1,450 @@
+{
+  "gms": {
+    "sluchaynye-velichiny": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "max(a; b)"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "|a − b|"
+        }
+      ],
+      "checkpoints": [
+        "Исход ω = \\(4; 3\\).*их 7, поэтому P\\(X = 4\\) = 7/36"
+      ],
+      "expect": "Исход ω = \\(4; 3\\).*их 10, поэтому P\\(X = 1\\) = 10/36",
+      "evidence": "selects two different random-variable maps on one outcome, counts actual preimages and highlights them without rebuilding an unchanged canvas",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        }
+      ]
+    },
+    "srednee-kvadraticheskoe-otklonenie": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 5,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 6,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 5,
+          "value": -1
+        }
+      ],
+      "checkpoints": [
+        "У Y вся масса 1 находится в точке b.*σ\\(Y\\).*0[.,]00",
+        "У Y вся масса 1 находится в точке b.*D\\(Y\\).*0[.,]00"
+      ],
+      "expect": "σ\\(Y\\).*1[.,]0.*1[.,]08.*D\\(Y\\).*1[.,]17",
+      "evidence": "collapses the transformed support to a single probability-one bar and tests reflection and shift separately",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        }
+      ]
+    },
+    "median-sluchaynoy-velichiny": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Поровну в 1 и 7"
+        },
+        {
+          "kind": "button",
+          "label": "Три четверти в 1"
+        },
+        {
+          "kind": "button",
+          "label": "Вся масса в 4"
+        }
+      ],
+      "checkpoints": [
+        "медиана неединственна.*не включая x = 7.*отрезка \\[1; 7\\]",
+        "Здесь m = 1.*P\\(X ≤ 1\\) = 0[.,]75"
+      ],
+      "expect": "Здесь m = 4.*P\\(X ≤ 4\\) = 1[.,]00",
+      "evidence": "preserves free drag, adds exact half-mass and degenerate examples, and highlights the full median interval without claiming the CDF plateau includes its next jump",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            15,
+            118,
+            110
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            15,
+            118,
+            110
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        }
+      ]
+    },
+    "momenty-sluchaynoy-velichiny": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "симметричное"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "select",
+          "index": 1,
+          "label": "абсолютный центральный E|X − E X|ᵏ"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "checkpoints": [
+        "k = 3, центральный.*= 0[.,]000.*эксцесс μ₄/σ⁴ − 3 = −0[.,]35",
+        "k = 2, центральный.*= 2[.,]100",
+        "k = 2, абсолютный центральный.*= 2[.,]100"
+      ],
+      "expect": "k = 3, абсолютный центральный.*= 4[.,]700",
+      "evidence": "checks central cancellation, variance and absolute moments with real contribution colors, and corrects excess kurtosis by subtracting three",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        }
+      ]
+    },
+    "matematicheskoe-ozhidanie-nepreryvnoy-sluchaynoy-velichiny": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "равномерное"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "возрастающая на [−1;2]"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "показательное"
+        }
+      ],
+      "checkpoints": [
+        "Здесь E\\(X\\) = 0[.,]500",
+        "Здесь E\\(X\\) = 1[.,]000"
+      ],
+      "expect": "Здесь E\\(X\\) = −2[.,]383",
+      "evidence": "repositions the exact expectation marker as density changes, distinguishes a midpoint and a tilted density, and retains signed area drawing",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        }
+      ]
+    },
+    "dispersiya-nepreryvnoy-sluchaynoy-velichiny": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "равномерное"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1.5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "checkpoints": [
+        "D\\(Y\\) = a²·D\\(X\\) = 1[.,]401",
+        "a = 1[.,]5.*D\\(Y\\) = a²·D\\(X\\) = 3[.,]152"
+      ],
+      "expect": "c = 2[.,]0.*E\\(Y\\) = 2[.,]000.*D\\(Y\\) = a²·D\\(X\\) = 3[.,]152.*Зелёная площадь снизу соответствует D\\(Y\\)",
+      "evidence": "uses analytic moments, plots a real location and scale change, and distinguishes drawn variance area from its square root",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        }
+      ]
+    },
+    "properties-dispersii": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "0 или 5 с вероятностью ½"
+        },
+        {
+          "kind": "select",
+          "index": 1,
+          "label": "Та же величина X"
+        },
+        {
+          "kind": "select",
+          "index": 1,
+          "label": "Противоположная величина −X"
+        }
+      ],
+      "checkpoints": [
+        "Независимая копия: D\\(X\\) = 6[.,]25.*D\\(X \\+ Y\\) = 12[.,]50",
+        "Та же величина X.*D\\(X \\+ Y\\) = 25[.,]00"
+      ],
+      "expect": "Противоположная величина −X.*E\\(X \\+ Y\\) = 0[.,]00.*D\\(X \\+ Y\\) = 0[.,]00",
+      "evidence": "preserves affine controls and adds actual independent, identical and reflected coupling histograms with different variances",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            15,
+            118,
+            110
+          ],
+          "present": true
+        }
+      ]
+    },
+    "moda-sluchaynoy-velichiny": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.5
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "button",
+          "label": "Выделить одну дискретную моду"
+        }
+      ],
+      "checkpoints": [
+        "дискретная:.*моды k = 3, 5.*весами 0[.,]50 и 0[.,]50.*два одинаковых максимума",
+        "один пик на сетке.*положения приблизительны"
+      ],
+      "expect": "мода k = 4.*весами 0[.,]50 и 0[.,]50.*один пик на сетке",
+      "evidence": "changes real mixture weights and peak separation, then raises one discrete bar above an exact tie while preserving free-drag controls",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            15,
+            118,
+            110
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            15,
+            118,
+            110
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}
