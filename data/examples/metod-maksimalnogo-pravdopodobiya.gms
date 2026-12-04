@@ -22,8 +22,11 @@ new UI { name = "sK"; type = slider; label = "успехов k"; variable = k; m
 
 float n = 10; float k = 3; float lmax = 1; float key = -1; string info = "";
 
+Function likelihood(p) { if (k == 0) { return pow(1 - p, n); } if (k == n) { return pow(p, n); } return pow(p, k) * pow(1 - p, n - k); }
+
 Update {
-  lmax = pow(k / n, k) * pow(1 - k / n, n - k);
+  k = min(max(k, 0), n);
+  lmax = likelihood(k / n);
   if (key != n * 100 + k) {
     key = n * 100 + k;
     gs = newGraph(); gf = newGraph(); gm = newGraph(); gax = newGraph();
@@ -34,10 +37,14 @@ Update {
     addNode(gm, "p", [-7.5 + 15 * k / n, -4]); addNode(gm, "q", [-7.5 + 15 * k / n, 2.5]); addEdge(gm, "p", "q");
     addNode(gax, "p", [-7.5, -4]); addNode(gax, "q", [7.5, -4]); addEdge(gax, "p", "q");
   }
-  float pp = (P.pos.x + 7.5) / 15;
-  float lp = pow(pp, k) * pow(1 - pp, n - k);
-  info = "**Метод максимального правдоподобия:** выборка считается фиксированным результатом, а параметр — переменной; за оценку берут значение параметра, при котором вероятность наблюдённой выборки наибольшая. Здесь — n = **" + format(n, 0) + "** испытаний с вероятностью успеха p, наблюдено k = **" + format(k, 0) + "** успехов.\n\n";
-  info = info + "**Правдоподобие:** L(p) = pᵏ(1 − p)ⁿ⁻ᵏ. Условие максимума ln L = k ln p + (n − k) ln(1 − p): k/p − (n − k)/(1 − p) = 0, откуда **p̂ = k/n = " + format(k / n, 3) + "**, L(p̂) = **" + format(lmax, 6) + "**.\n\n";
+  float pp = min(max((P.pos.x + 7.5) / 15, 0), 1);
+  float lp = likelihood(pp);
+  info = "**Метод максимального правдоподобия:** выборка считается фиксированным результатом, а параметр — переменной; за оценку берут значение параметра, при котором правдоподобие наблюдённых данных наибольшее. Здесь — n = **" + format(n, 0) + "** испытаний с вероятностью успеха p, наблюдено k = **" + format(k, 0) + "** успехов.\n\n";
+  info = info + "**Правдоподобие фиксированной последовательности:** L(p) = pᵏ(1 − p)ⁿ⁻ᵏ. ";
+  if (k == 0) { info = info + "Успехов нет: L(p) = (1 − p)ⁿ убывает, максимум на левой границе p = 0."; }
+  if (k == n) { info = info + "Все испытания успешны: L(p) = pⁿ возрастает, максимум на правой границе p = 1."; }
+  if (k > 0 && k < n) { info = info + "Внутри (0;1) производная ln L равна k/p − (n − k)/(1 − p); её единственный ноль даёт максимум."; }
+  info = info + " **p̂ = k/n = " + format(k / n, 3) + "**, L(p̂) = **" + format(lmax, 6) + "**.\n\n";
   info = info + "В точке P: p = **" + format(pp, 3) + "**, L(p) = **" + format(lp, 6) + "**, что составляет **" + format(100 * lp / lmax, 1) + "%** от наибольшего значения.";
 }
 ]
