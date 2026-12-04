@@ -27,11 +27,12 @@
 // (unknown: [...]) — тогда вызывающий код отправляет задачу ИИ (geo-ai.js).
 
 import { normalizeMarkup } from './geo-markup.js';
+import { NUMBER, quantityValue } from './geo-input.js';
 
 // Кириллические буквы, похожие на латинские: ученики часто набирают «АВС» русскими.
 const CYR2LAT = { 'А': 'A', 'В': 'B', 'С': 'C', 'Е': 'E', 'Н': 'H', 'К': 'K', 'М': 'M', 'О': 'O', 'Р': 'P', 'Т': 'T', 'Х': 'X', 'У': 'Y' };
 
-const NUM = '(\\d+(?:[.,]\\d+)?\\s*√\\s*\\d+(?:[.,]\\d+)?|√\\s*\\d+(?:[.,]\\d+)?|\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+)?)';
+const NUM = '(' + NUMBER + ')';
 const UNIT = '(?:\\s*(см|мм|дм|км|м)(?![а-яА-Я])\\.?)?';
 const DEG = '\\s*(?:°|º|градус[а-яА-Я]*|грд\\.?)?';
 const EQ = '\\s*(?:=|равен|равн[а-яА-Я]*|составляет|—)\\s*';
@@ -40,13 +41,7 @@ const EQS = '\\s*(?:=|равен|равн[а-яА-Я]*|составляет|—|
 // «… равна 5» (через слова — только с «равна/=»), «площадь 56» (число сразу после слова)
 const WEQ = '(?:(?:\\s+[а-я]+){0,3}' + EQ + '|\\s+(?:(?:квадрата|ромба|треугольника|прямоугольника|параллелограмма|трапеции)\\s+)?)';
 
-export function parseNumber(s) {
-  s = String(s).replace(/\s+/g, '').replace(',', '.');
-  let m;
-  if ((m = s.match(/^(\d+(?:\.\d+)?)?√(\d+(?:\.\d+)?)$/))) return (m[1] ? parseFloat(m[1]) : 1) * Math.sqrt(parseFloat(m[2]));
-  if ((m = s.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/))) return parseFloat(m[1]) / parseFloat(m[2]);
-  return parseFloat(s);
-}
+export function parseNumber(s) { return quantityValue(s); }
 
 // Текст → удобный для шаблонов вид: ё → е, кириллические «точки» → латиница,
 // ∠ ABC → ∠ABC, единый пробел, «угол B» в любом регистре.
@@ -323,8 +318,14 @@ export function parseProblem(src) {
     ir.given.push({ kind: 'angle', angle: vert, value: v });
   });
   // периметр/площадь
-  each(new RegExp('периметр[а-яА-Я]*(?:\\s+[а-я]+){0,2}(?:\\s+([A-Z]{3,4}))?' + WEQ + NUM + UNIT), m => { ir.given.push({ kind: 'perimeter', of: m[1] || null, value: parseNumber(m[2]) }); });
-  each(new RegExp('площад[а-яА-Я]*(?:\\s+[а-я]+){0,2}(?:\\s+([A-Z]{3,4}))?' + WEQ + NUM + '(?:\\s*(?:кв\\.?\\s*)?(?:см|мм|дм|м)(?:²|2|\\^2)?\\.?)?'), m => { ir.given.push({ kind: 'area', of: m[1] || null, value: parseNumber(m[2]) }); });
+  each(new RegExp('периметр[а-яА-Я]*(?:\\s+[а-я]+){0,2}(?:\\s+([A-Z]{3,4}))?' + WEQ + NUM + UNIT), m => {
+    if (/(?:длин|ширин|сторон|высот|диагонал|радиус)[а-я]*\s+(?:-?\d|√)/i.test(m[0])) return false;
+    ir.given.push({ kind: 'perimeter', of: m[1] || null, value: parseNumber(m[2]) });
+  });
+  each(new RegExp('площад[а-яА-Я]*(?:\\s+[а-я]+){0,2}(?:\\s+([A-Z]{3,4}))?' + WEQ + NUM + '(?:\\s*(?:кв\\.?\\s*)?(?:см|мм|дм|м)(?:²|2|\\^2)?\\.?)?'), m => {
+    if (/(?:длин|ширин|сторон|высот|диагонал|радиус)[а-я]*\s+(?:-?\d|√)/i.test(m[0]) || /(?:см|мм|дм|км|м)\.?$/i.test(m[0]) && !/кв\./i.test(m[0])) return false;
+    ir.given.push({ kind: 'area', of: m[1] || null, value: parseNumber(m[2]) });
+  });
   // «стороны параллелограмма равны 5 и 7», «основания трапеции равны 4 и 10», «катеты равны 3 и 4»
   each(new RegExp('(боков[а-яА-Я]*\\s+(?<![а-я])сторон[а-яА-Я]*|(?<![а-я])сторон[а-яА-Я]*|основани[а-яА-Я]*|катет[а-яА-Я]*|диагонал[а-яА-Я]*)(?:\\s+[а-я]+){0,2}\\s+(?:(?:равен|равн[а-яА-Я]*)\\s+)?' + NUM + UNIT + '\\s+и\\s+' + NUM + UNIT), m => {
     if (!fig) return false;

@@ -2257,6 +2257,12 @@
     exBtn.type = 'button';
     var exI = 0;
     exBtn.addEventListener('click', function () { ta.value = GEO_EXAMPLES[exI++ % GEO_EXAMPLES.length]; solve(); });
+    var mode = el('label', 'sub', box);
+    var noTrig = el('input', null, mode);
+    noTrig.type = 'checkbox';
+    noTrig.id = 'gp-no-trig';
+    el('span', null, mode, ' Без тригонометрии');
+    try { noTrig.checked = sessionStorage.getItem('mf-geo-no-trig') === '1'; } catch (e) {}
     var status = el('div', 'gp-status', box);
     var out = el('div', 'gp-out', box);
 
@@ -2268,10 +2274,11 @@
     function solve() {
       var text = ta.value.trim();
       try { sessionStorage.setItem('mf-geo-problem', ta.value); } catch (e) {}
-      if (!text) { setStatus('Введите условие задачи.', 'err'); return; }
+      if (!text) { out.innerHTML=''; setStatus('Введите условие задачи.', 'err'); return; }
       // несколько задач (с фото — через «---»): решаем каждую отдельно
       var many = text.split(/\n?\s*-{3,}\s*\n?/).map(function (x) { return x.trim(); }).filter(Boolean);
-      if (many.length > 1) { solveMany(many); return; }
+      var constrained = noTrig.checked;
+      if (many.length > 1) { solveMany(many, constrained); return; }
       var my = ++token;
       solveBtn.disabled = true;
       setStatus('Решаю…', 'busy');
@@ -2279,7 +2286,7 @@
         var gp = mods[0], ai = mods[1], gms = mods[2];
         var usedAi = false;
         return gp.solveGeometryProblem(text, {
-          theme: siteTheme(),
+          theme: siteTheme(), noTrig: constrained,
           aiSolve: function (t) { setStatus('Задача вне возможностей локального решателя — решаю с помощью нейросети…', 'busy'); return ai.aiSolveGeometry(t); },
           ai: function (t, draft) { usedAi = true; setStatus('Незнакомая формулировка — разбираю условие с помощью нейросети…', 'busy'); return ai.aiParseGeometry(t, draft); }
         }).then(function (r) { return { r: r, gms: gms, usedAi: usedAi, gp: gp }; });
@@ -2292,7 +2299,7 @@
         setStatus('Ошибка: ' + (e && e.message ? e.message : e), 'err');
       }).then(function () { if (my === token) solveBtn.disabled = false; });
     }
-    function solveMany(list) {
+    function solveMany(list, constrained) {
       var my = ++token;
       out.innerHTML = ''; setStatus('Решаю задачи: ' + list.length + '…', 'busy');
       solveBtn.disabled = true;
@@ -2306,7 +2313,7 @@
             el('div', 'gp-h', box, 'Задача ' + (i + 1));
             el('div', 'gp-note', box).textContent = t;
             var sub = el('div', 'gp-out', box);
-            return gp.solveGeometryProblem(t, { theme: siteTheme(), aiSolve: function (x) { return ai.aiSolveGeometry(x); }, ai: function (x, d) { return ai.aiParseGeometry(x, d); } })
+            return gp.solveGeometryProblem(t, { theme: siteTheme(), noTrig: constrained, aiSolve: function (x) { return ai.aiSolveGeometry(x); }, ai: function (x, d) { return ai.aiParseGeometry(x, d); } })
               .then(function (r) { out = sub; render(r, gms, gp); out = outer; })
               .catch(function (e) { el('div', 'err', sub).textContent = 'Ошибка: ' + (e && e.message ? e.message : e); });
           });
@@ -2314,6 +2321,10 @@
       }).then(function () { if (my === token) setStatus('', ''); }, function (e) { setStatus('Ошибка: ' + (e && e.message ? e.message : e), 'err'); })
         .then(function () { out = outer; if (my === token) solveBtn.disabled = false; });
     }
+    noTrig.addEventListener('change', function () {
+      try { sessionStorage.setItem('mf-geo-no-trig', noTrig.checked ? '1' : '0'); } catch (e) {}
+      if (ta.value.trim()) solve();
+    });
     solveBtn.addEventListener('click', solve);
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); solve(); } });
 

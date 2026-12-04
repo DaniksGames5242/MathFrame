@@ -84,6 +84,21 @@ try {
  await tab('discount');await math('discount 1000 by 20%','800; 200',fld,['1000','20'],/800[\s\S]*200/);
  await open('geo');
  const geo=await all('#work .conv-chip');for(const id of geo){const i=errors.length;await tab(id);const t=await raw('#work .panel');rec('geometry mount '+id,'панель открылась и не бросила исключение',t?.slice(-100),Boolean(t)&&i===errors.length);}
+ await tab('problem');
+ await click('#work #gp-no-trig');
+ const problem=async input=>{
+   await opts('#work .gp-input',[input]);
+   await click('#work .gp-solve');
+   await page.waitForFunction(()=>!document.querySelector('#work .gp-solve')?.disabled,{timeout:12000});
+   return {answer:await raw('#work .gp-answer-val'),steps:await raw('#work .gp-steps'),warning:await raw('#work .gp-out .err')};
+ };
+ const elementary=await problem('В прямоугольном треугольнике ABC с прямым углом C гипотенуза AB = 10 см, угол A равен 30°. Найдите BC.');
+ rec('geometry 30° no-trig UI','5 см; катет равен половине гипотенузы',elementary,
+   /5\s*см/.test(elementary.answer||'')&&/катет|гипотенуз/.test(elementary.steps||'')&&!/\b(?:sin|cos|tan)\b|синус|косинус|тангенс/i.test(elementary.steps||''));
+ const mixed=await problem('Длина прямоугольника 1 м, ширина 10 см. Найдите площадь в квадратных сантиметрах.');
+ rec('geometry mixed units UI','1000 см²',mixed,/1000\s*см²/.test(mixed.answer||''));
+ const impossible=await problem('Найдите периметр треугольника со сторонами 1, 2 и 4.');
+ rec('geometry impossible triangle UI','ответа нет, треугольник не существует',impossible,!impossible.answer&&/не существует|несовмест|противореч/i.test(impossible.warning||''));
  await tab('triangle');
  await math('triangle 3,4,5','площадь 6, угол C 90°',fld,['3','4','5','','',''],/C°\s*90[\s\S]*площадь\s*6\b/);
  await math('triangle 1,2,3','не существует',fld,['1','2','3','','',''],/не существует|неравенство треугольника/);

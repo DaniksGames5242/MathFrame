@@ -15,6 +15,7 @@ import { buildModel, evalQ, isDetermined, assumedQuantities } from './geo-model.
 import { solveProblem, coordinateSolution, num, I, ANG, italicNames } from './geo-reason.js';
 import { buildGms, sketchToGms } from './geo-gms.js';
 import { solveBasic } from './geo-basic.js';
+import { prepareGeometryInput } from './geo-input.js';
 
 const FIG_TYPES = ['triangle', 'parallelogram', 'rhombus', 'rectangle', 'square', 'trapezoid', 'quadrilateral'];
 const RU_Q = { length: 'отрезок', angle: 'угол', area: 'площадь', perimeter: 'периметр', inradius: 'радиус вписанной окружности', circumradius: 'радиус описанной окружности', centersDist: 'расстояние между центрами' };
@@ -166,10 +167,10 @@ export function fixSketch(sk, text) {
 function basicOrNull(text, opts) {
   if (checkProblemText(text)) return null;
   let b;
-  try { b = solveBasic(normalizeMarkup(text)); } catch (e) { b = null; }
+  try { b = solveBasic(text, opts); } catch (e) { b = null; }
   if (!b) return null;
   b.gms = '';
-  if (b.draw) {
+  if (b.ok && b.draw) {
     try {
       const ir = validateIr(JSON.parse(JSON.stringify(b.draw)));
       const m = buildModel(ir);
@@ -179,11 +180,16 @@ function basicOrNull(text, opts) {
   return b;
 }
 export async function solveGeometryProblem(text, opts) {
-  opts = opts || {};
+  const prepared = prepareGeometryInput(text, opts);
+  opts = Object.assign({}, opts, { noTrig: prepared.noTrig, unit: prepared.unit });
+  if (prepared.invalidMeasurement) return { ok: false, invalid: true, error: 'Длины и площади должны быть положительными конечными числами. Проверьте числа и единицы.' };
+  text = prepared.input;
   const basic = basicOrNull(text, opts);
   if (basic) return basic;
   const r = await solveLocalOrIr(text, opts);
-  if (r.ok || r.invalid || !opts.aiSolve) return r;
+  // Без тригонометрии показываем только локально выведенные шаги. ИИ может
+  // помочь разобрать условие, но свободный ответ не проходит проверку метода.
+  if (r.ok || r.invalid || opts.noTrig || !opts.aiSolve) return r;
   // Задача вне модели решателя (окружности, ГМТ, преобразования, буквенные данные):
   // полное решение — нейросетью, чертёж — по её эскизу.
   try {
@@ -212,6 +218,11 @@ async function solveLocalOrIr(text, opts) {
   if (bad) return { ok: false, invalid: true, error: bad };
   const parsed = parseProblem(text);
   let ir = parsed.ir;
+  if (opts.unit) ir.unit = opts.unit;
+  if (ir.given.some(g => ['length', 'perimeter', 'area', 'inradius', 'circumradius', 'midline'].includes(g.kind) && (!(g.value > 0) || !Number.isFinite(g.value)))) {
+    return { ok: false, invalid: true, error: 'Длины и площади должны быть положительными конечными числами. Проверьте условие.' };
+  }
+  const sameAsGiven = ir.find.some(f => !f.extreme && !f.pick && ir.given.some(g => g.kind === f.kind && ((f.seg && g.seg && f.seg.split('').sort().join('') === g.seg.split('').sort().join('')) || (f.angle && g.angle === f.angle) || ((f.kind === 'area' || f.kind === 'perimeter') && (f.of || null) === (g.of || null)))));
   const notes = [];
   // 1) Сначала всегда — локальный решатель, без нейросети. Нераспознанные обрывки
   //    условия не мешают, если по понятой части ответ находится однозначно.
@@ -219,7 +230,6 @@ async function solveLocalOrIr(text, opts) {
     let local = null;
     try { validateIr(ir); local = solveIr(ir, Object.assign({}, opts, { source: 'local', notes: [], partial: parsed.unknown.length ? parsed.unknown : null })); } catch (e) { local = null; }
     // Искомое совпадает с данным — значит, условие понято неверно (например, «третью сторону»).
-    const sameAsGiven = ir.find.some(f => ir.given.some(g => g.kind === f.kind && ((f.seg && g.seg && f.seg.split('').sort().join('') === g.seg.split('').sort().join('')) || (f.angle && g.angle === f.angle) || ((f.kind === 'area' || f.kind === 'perimeter') && (f.of || null) === (g.of || null)))));
     if (sameAsGiven) local = Object.assign({}, local, { ok: false, error: 'Не удалось понять, что нужно найти.' });
     const clean = local && local.ok && local.method !== 'coords' && !local.undetermined;
     const leftoverData = parsed.unknown.some(u => /\d/.test(u));
@@ -228,6 +238,7 @@ async function solveLocalOrIr(text, opts) {
       return local;
     }
     if (local && local.ok && !opts.ai) return local;
+    if (local && local.invalid) return local;
   }
   // 2) Редкий случай: формулировку разбирает нейросеть (результат решает всё равно
   //    локальный решатель — с чертежом и шагами).
@@ -235,11 +246,14 @@ async function solveLocalOrIr(text, opts) {
     try {
       ir = validateIr(await opts.ai(text, parsed.ir, parsed.unknown));
       ir.text = parsed.ir.text;
+      if (opts.unit) ir.unit = opts.unit;
       const r = solveIr(ir, Object.assign({}, opts, { source: 'ai', notes }));
       if (r.ok && r.method !== 'coords') return r;
     } catch (e) { /* дальше — полное решение нейросетью */ }
   }
   if (!parsed.ok) return { ok: false, error: 'Не удалось понять условие задачи: решатель знает треугольники, параллелограммы, ромбы, прямоугольники, квадраты и трапеции (с биссектрисами, медианами, высотами, диагоналями), вписанную и описанную окружности, касательные.', ir, parsed };
+  ir = parsed.ir;
+  if (sameAsGiven) return { ok: false, error: 'Не удалось отличить искомую величину от данных задачи. Уточните условие.' };
   try { validateIr(ir); } catch (e) { return { ok: false, error: 'Условие неполное: ' + e.message + '.', ir, parsed }; }
   return solveIr(ir, Object.assign({}, opts, { source: 'local', notes, partial: parsed.unknown.length ? parsed.unknown : null }));
 }
@@ -273,6 +287,10 @@ function solveIrUnsafe(ir, opts) {
   });
   // Недостающие данные: выбираем «средние» значения и достраиваем модель для чертежа.
   const undetermined = ir.find.filter(f => { try { return !isDetermined(model, f); } catch (e) { return true; } });
+  if (undetermined.length) {
+    if (opts.partial) return { ok: false, error: 'Не удалось полностью понять условие (' + opts.partial.join('; ') + '), а по понятой части ответ однозначно не находится. Попробуйте переформулировать задачу.', ir };
+    return { ok: false, invalid: true, undetermined: true, ir, error: 'Данных в условии недостаточно, чтобы однозначно найти ' + undetermined.map(f => RU_Q[f.kind] + (f.seg ? ' ' + f.seg : f.angle ? ' ' + f.angle : '')).join(', ') + '. Укажите дополнительные данные.' };
+  }
   const assumed = assumedQuantities(model).map(a => ({ q: a.q, value: niceValue(a.q, a.value) }));
   let drawModel = model;
   if (assumed.length) {
@@ -281,33 +299,36 @@ function solveIrUnsafe(ir, opts) {
   }
   const assumedText = assumed.length ? 'для чертежа принято ' + assumed.map(a => (a.q.kind === 'angle' ? '∠' + a.q.angle + ' = ' + num(a.value) + '°' : a.q.seg + ' = ' + num(a.value) + (ir.unit ? ' ' + ir.unit : ''))).join(', ') + ' (в условии не задано)' : '';
 
-  // Решение: сначала как есть, затем с дополнительными построениями.
-  let sol = solveProblem(ir, drawModel);
-  let usedIr = ir, auxUsed = null;
-  if (sol.method === 'coords') {
-    for (const aux of auxCandidates(ir)) {
-      const ir3 = Object.assign({}, ir, { constructions: ir.constructions.concat(aux) });
-      const drawIr = Object.assign({}, ir3, { given: ir3.given.concat(assumed.map(a => Object.assign({}, a.q, { value: a.value, assumed: true }))) });
-      let m3;
-      try { m3 = buildModel(assumed.length ? drawIr : ir3); } catch (e) { continue; }
-      if (!m3.consistent) continue;
-      const s3 = solveProblem(ir3, m3);
-      if (s3.method !== 'coords') { sol = s3; usedIr = ir3; drawModel = m3; auxUsed = aux; break; }
+  // Сначала ищем школьное решение без тригонометрии, в том числе
+  // с дополнительными построениями. Только потом пробуем общий набор правил.
+  const aux = auxCandidates(ir).map(cs => {
+    const trial = Object.assign({}, ir, { constructions: ir.constructions.concat(cs) });
+    return { trial, cs, model: null };
+  });
+  const proof = rules => {
+    const direct = solveProblem(ir, drawModel, rules);
+    if (direct.method !== 'coords') return { sol: direct, usedIr: ir, auxUsed: null, proofModel: drawModel };
+    for (const a of aux) {
+      if (a.model === null) {
+        const drawIr = Object.assign({}, a.trial, { given: a.trial.given.concat(assumed.map(x => Object.assign({}, x.q, { value: x.value, assumed: true }))) });
+        try { a.model = buildModel(assumed.length ? drawIr : a.trial); } catch (e) { a.model = false; }
+      }
+      if (!a.model || !a.model.consistent) continue;
+      const sol = solveProblem(a.trial, a.model, rules);
+      if (sol.method !== 'coords') return { sol, usedIr: a.trial, auxUsed: a.cs, proofModel: a.model };
     }
-  }
-  let steps = sol.steps, answers = sol.answers, method = sol.method;
+    return { sol: direct, usedIr: ir, auxUsed: null, proofModel: drawModel };
+  };
+  let result = proof({ noTrig: true });
+  if (result.sol.method === 'coords' && !opts.noTrig) result = proof(opts);
+  const { sol, usedIr, auxUsed, proofModel } = result;
+  drawModel = proofModel;
+  let { steps, answers, method } = sol;
   if (auxUsed) steps = [{ html: italicNames(auxText(auxUsed)), kind: 'aux' }].concat(steps);
+  if (method === 'coords' && opts.noTrig) return { ok: false, error: 'Локальный решатель не нашёл школьное решение без тригонометрии.', ir };
   if (method === 'coords') {
     const cs = coordinateSolution(ir, drawModel, ir.find, evalQ);
     steps = cs.steps; answers = cs.answers;
-  }
-  if (undetermined.length && opts.partial) {
-    // Условие понято не полностью, и ответа по понятой части не найти — не выдаём
-    // «решение» по придуманным значениям.
-    return { ok: false, error: 'Не удалось полностью понять условие (' + opts.partial.join('; ') + '), а по понятой части ответ однозначно не находится. Попробуйте переформулировать задачу.', ir };
-  }
-  if (undetermined.length) {
-    notes.push('Данных в условии недостаточно, чтобы однозначно найти ' + undetermined.map(f => RU_Q[f.kind] + (f.seg ? ' ' + f.seg : f.angle ? ' ' + f.angle : '')).join(', ') + ': ответ зависит от величин, которых нет в условии. Решение дано для чертежа, где ' + assumedText.replace(/^для чертежа принято /, '').replace(/ \(в условии не задано\)$/, '') + '.');
   }
   // «сумма углов B и C»
   const grp = answers.filter(a => a.f && a.f.sumGroup);

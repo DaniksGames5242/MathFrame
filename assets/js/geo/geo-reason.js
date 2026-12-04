@@ -213,7 +213,7 @@ function makeVars(G, ir) {
 function lin(terms, rhs, meta) { return Object.assign({ type: 'lin', terms, rhs }, meta); }
 function fn(vars, f, meta) { return Object.assign({ type: 'fn', vars, f }, meta); }
 
-export function solveProblem(ir, model) {
+export function solveProblem(ir, model, opts = {}) {
   const G = buildGeometry(ir, model);
   const Q = makeVars(G, ir);
   const eqs = [];
@@ -221,7 +221,8 @@ export function solveProblem(ir, model) {
   const fig = ir.figure;
   const unit = ir.unit || '';
   const figRu = FIG_RU[fig.type] || 'фигуры';
-  const add = e => { if (e) eqs.push(e); return e; };
+  const trigRules = new Set(['rtrig', 'cosine', 'sine', 'sineR', 'area_sin', 'area_par_sin', 'trigRatio', 'trigOfAngle']);
+  const add = e => { if (e && !(opts.noTrig && trigRules.has(e.kind))) eqs.push(e); return e; };
   const angV = v => {   // внутренний угол фигуры при вершине v
     const i = V.indexOf(v), n = V.length;
     return Q.ang(V[(i - 1 + n) % n], v, V[(i + 1) % n]);
@@ -535,6 +536,14 @@ export function solveProblem(ir, model) {
     }
     const sides = { [a]: bc, [b]: ca, [c]: ab };   // противолежащие стороны
     const angs = { [a]: A, [b]: B, [c]: C };
+    // Из равных заданных длин выводим равенство углов, а не считаем
+    // сторону через косинус, если треугольник, например, равносторонний.
+    for (const [x, y, z] of [[a, b, c], [a, c, b], [b, c, a]]) {
+      const sx = sides[x], sy = sides[y];
+      if (Math.abs(Q.vars.get(sx).value - Q.vars.get(sy).value) > 1e-7) continue;
+      const why = 'треугольник ' + I(tri) + ' равнобедренный: ' + I(z + x) + ' = ' + I(z + y);
+      for (const baseAng of [angs[x], angs[y]]) add(lin([[baseAng, 2], [angs[z], 1]], 180, { kind: 'isoBase', tri, why, requires: [sx, sy], cost: 2 }));
+    }
     for (const r of [a, b, c]) {
       const val = Q.vars.get(angs[r]).value;
       if (Math.abs(val - 90) > 1e-6) continue;
@@ -544,10 +553,17 @@ export function solveProblem(ir, model) {
       add(fn([hyp, l1, l2], x => x[0] * x[0] - x[1] * x[1] - x[2] * x[2], { kind: 'pyth', requires: [angs[r]], tri, right: r, cost: 2 }));
       // тригонометрия прямоугольного треугольника
       for (const [leg, opAng, adjAng] of [[l1, angs[q], angs[p]], [l2, angs[p], angs[q]]]) {
-        add(fn([leg, hyp, opAng], x => x[0] - x[1] * Math.sin(x[2] * Math.PI / 180), { kind: 'rtrig', fnName: 'sin', requires: [angs[r]], tri, cost: 2 }));
-        add(fn([leg, hyp, adjAng], x => x[0] - x[1] * Math.cos(x[2] * Math.PI / 180), { kind: 'rtrig', fnName: 'cos', requires: [angs[r]], tri, cost: 2 }));
+        const opp = Q.vars.get(opAng).value;
+        const adj = Q.vars.get(adjAng).value;
+        if (Math.abs(opp - 30) < 1e-6) add(lin([[hyp, 1], [leg, -2]], 0, { kind: 'half', why: 'катет напротив угла 30° равен половине гипотенузы', requires: [angs[r], opAng], cost: 1 }));
+        if (Math.abs(adj - 60) < 1e-6) add(lin([[hyp, 1], [leg, -2]], 0, { kind: 'half', why: 'второй острый угол равен 90° − 60° = 30°, и катет напротив него равен половине гипотенузы', requires: [angs[r], adjAng], cost: 1 }));
+        add(fn([leg, hyp, opAng], x => x[0] - x[1] * Math.sin(x[2] * Math.PI / 180), { kind: 'rtrig', fnName: 'sin', requires: [angs[r]], tri, cost: 8 }));
+        add(fn([leg, hyp, adjAng], x => x[0] - x[1] * Math.cos(x[2] * Math.PI / 180), { kind: 'rtrig', fnName: 'cos', requires: [angs[r]], tri, cost: 8 }));
       }
-      add(fn([l1, l2, angs[q]], x => x[0] - x[1] * Math.tan(x[2] * Math.PI / 180), { kind: 'rtrig', fnName: 'tg', requires: [angs[r]], tri, cost: 2 }));
+      for (const acute of [angs[p], angs[q]]) if (Math.abs(Q.vars.get(acute).value - 45) < 1e-6) {
+        add(lin([[l1, 1], [l2, -1]], 0, { kind: 'half', why: 'второй острый угол также равен 45°, поэтому катеты равны', requires: [angs[r], acute], cost: 1 }));
+      }
+      add(fn([l1, l2, angs[q]], x => x[0] - x[1] * Math.tan(x[2] * Math.PI / 180), { kind: 'rtrig', fnName: 'tg', requires: [angs[r]], tri, cost: 8 }));
       // медиана к гипотенузе
       const mid = G.names.find(m => G.pts[m] && V2.dist(G.pts[m], V2.mid(G.pts[p], G.pts[q])) < 1e-6 * G.L && G.lineOf(m, r));
       if (mid && G.lineOf(p, q) && G.lineOf(p, q).pts.includes(mid)) add(lin([[hyp, 1], [Q.len(r, mid), -2]], 0, { kind: 'half', why: 'медиана, проведённая к гипотенузе, равна её половине', cost: 1 }));

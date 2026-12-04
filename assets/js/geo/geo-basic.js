@@ -9,6 +9,7 @@
 //   solveBasic(text) → null | { ok, figure, steps:[{html}], answers, methods, unit, draw }
 
 import { fmtNum } from './geo-reason.js';
+import { NUMBER, quantityValue } from './geo-input.js';
 
 const PI = Math.PI;
 function num(v) {
@@ -223,18 +224,21 @@ export function parseBasic(text) {
   const fstart = t.search(/найд|найти|вычисл|чему равн|определ|сколько|какова|каков|каково/);
   if (fstart < 0) return null;
   const known = {}, rel = [], order = [], find = [];
+  let conflict = false;
   if (fg.n) known.n = fg.n;
   const assign = (key, v) => {
     if (SEQ[key]) {
       const seq = SEQ[key][fig] || [key.slice(0, -1)];
       const k = seq.find(s => known[s] === undefined) || seq[seq.length - 1];
+      if (known[k] !== undefined && Math.abs(known[k] - v) > 1e-8) conflict = true;
       known[k] = v; order.push(k); return k;
     }
+    if (known[key] !== undefined && Math.abs(known[key] - v) > 1e-8) conflict = true;
     known[key] = v; order.push(key); return key;
   };
   // Слово-величина, за ним — числа (или «в 3 раза меньше»). Слово без числа
   // в части «найдите …» — искомое.
-  const re = new RegExp(KW.source + '|(?:\\d+(?:\\.\\d+)?\\s*)?√\\s*\\(?\\d+(?:\\.\\d+)?\\)?|\\d+(?:\\.\\d+)?|в \\d+(?:\\.\\d+)? раза? (?:больше|меньше|длиннее|короче)|на \\d+(?:\\.\\d+)? \\S+ (?:больше|меньше|длиннее|короче)|[.;?!]|,? если|,? а |,? и ', 'g');
+  const re = new RegExp(KW.source + '|'+ NUMBER + '|в \\d+(?:\\.\\d+)? раза? (?:больше|меньше|длиннее|короче)|на \\d+(?:\\.\\d+)? \\S+ (?:больше|меньше|длиннее|короче)|[.;?!]|,? если|,? а |,? и ', 'g');
   const toks = []; let mt;
   while ((mt = re.exec(t))) toks.push({ w: mt[0], i: mt.index });
   let cur = null, last = null;
@@ -251,6 +255,9 @@ export function parseBasic(text) {
   };
   for (const tk of toks) {
     const w = tk.w.trim();
+    // «высота, проведённая к основанию, равна 6»: это не второе
+    // значение основания, а уточнение, к какой стороне проведена высота.
+    if (cur?.key === 'h' && /^основан/.test(w) && /(?:^|\s)к\s*$/.test(t.slice(0, tk.i))) continue;
     if (/^([.;?!]|,? ?если|,? ?а|,? ?и)$/.test(w) || /^(если|а|и)$/.test(w.replace(/^,\s*/, ''))) { if (!(cur && cur.got && SEQ[cur.key] && /и$/.test(w))) flush(); continue; }
     const mRel = w.match(/^(в|на) (\d+(?:\.\d+)?)/);
     if (mRel && cur && last && !['P', 'S', 'sum', 's2', 'm'].includes(last) && Q[last] && Q[cur.key.replace('*', '')] && Q[last][2] === Q[cur.key.replace('*', '')][2]) {
@@ -260,10 +267,9 @@ export function parseBasic(text) {
       order.push(key); rel.push({ key, from: last, k, mul: mRel[1] === 'в', up });
       cur.got = true; continue;
     }
-    if (/^[\d√]/.test(w)) {
+    if (/^-?[\d√]/.test(w)) {
       if (!cur || (cur.got && !SEQ[cur.key])) continue;
-      const mr = w.match(/^(\d+(?:\.\d+)?)?\s*√\s*\(?(\d+(?:\.\d+)?)/);
-      const val = mr ? (mr[1] ? +mr[1] : 1) * Math.sqrt(+mr[2]) : +w;
+      const val = quantityValue(w);
       let key = cur.key;
       if (key === 'r' || key === 'R') { const ctx = t.slice(Math.max(0, cur.i - 40), tk.i); key = fig === 'circle' && !/вписан|описан/.test(ctx) ? 'r' : /вписан/.test(ctx) ? 'r' : 'R'; }
       last = assign(key, val); cur.got = true;
@@ -280,7 +286,7 @@ export function parseBasic(text) {
   if (fig === 'triangle') find.forEach((k, i) => { if ((k === 'al' || k === 'be') && (known[k] !== undefined || known.s2 !== undefined)) find[i] = 'ga'; });
   if (fig === 'iso') find.forEach((k, i) => { if (k === 'al' && known.al !== undefined) find[i] = 'be'; });
   if (!find.length || (!Object.keys(known).length)) return null;
-  return { fig, known, find, rel, unit: unitOf(t), order };
+  return { fig, known, find, rel, unit: unitOf(t), order, conflict };
 }
 
 /* ---------------------------------------------------------------- решение */
@@ -315,12 +321,28 @@ function stepHtml(f, known, unit, figTitle) {
   return '<b>' + f.name[0].toUpperCase() + f.name.slice(1) + '</b>: ' + f.why + '. ' + sym(f.out) + ' = ' + (showSym ? symb + ' = ' : '') + sub + ' = <b>' + fmtVal(f.out, v, unit) + '</b>' + approx(v) + '.';
 }
 
-export function solveBasic(text) {
+function isValidKnown(fig, k, formulas) {
+  const kinds = key => Q[key]?.[2];
+  if (Object.entries(k).some(([key, v]) => !(v > 0) || !Number.isFinite(v) || (kinds(key) === 'angle' && ['al', 'be', 'ga'].includes(key) && v >= 180))) return false;
+  const triangle = (a, b, c) => [a, b, c].some(v => v === undefined) || 2 * Math.max(a, b, c) < a + b + c - 1e-9 * Math.max(a, b, c);
+  if (['triangle', 'right'].includes(fig) && !triangle(k.a, k.b, k.c)) return false;
+  if (fig === 'iso' && !triangle(k.a, k.b, k.b)) return false;
+  for (const f of formulas) if (k[f.out] !== undefined && f.ins.every(x => k[x] !== undefined)) {
+    const expected = f.f(...f.ins.map(x => k[x]));
+    if (!Number.isFinite(expected) || Math.abs(expected - k[f.out]) > 1e-7 * Math.max(1, Math.abs(k[f.out]))) return false;
+  }
+  return true;
+}
+
+export function solveBasic(text, opts = {}) {
   const pb = parseBasic(text);
   if (!pb) return null;
   const def = FIG[pb.fig];
+  const formulas = def.f.filter(f => !opts.noTrig || !/\b(?:sin|cos|tg|tan)\b/.test(f.expr));
   const unit = pb.unit;
   const known0 = pb.known;
+  const bad = { ok: false, invalid: true, source: 'basic', error: 'Данные задачи противоречат друг другу: такой фигуры не существует. Проверьте числа и единицы.' };
+  if (pb.conflict || !isValidKnown(pb.fig, known0, def.f)) return bad;
   // общий вывод для всех искомых; способы — для последнего искомого
   const intro = [];
   const givenList = Object.keys(known0).filter(k => k !== 'n' || pb.fig === 'poly').map(k => sym(k) + ' = ' + fmtVal(k, known0[k], unit));
@@ -333,7 +355,7 @@ export function solveBasic(text) {
     for (const tg of pb.find) {
       if (known[tg] !== undefined && known0[tg] === undefined) continue;
       if (known0[tg] !== undefined) return null;
-      const d = derive(def.f, known, tg, banned);
+      const d = derive(formulas, known, tg, banned);
       if (!d) return null;
       d.steps.forEach(s => { if (!all.includes(s)) all.push(s); });
       known = d.known;
@@ -342,6 +364,7 @@ export function solveBasic(text) {
   };
   const first = tryOnce(null);
   if (!first) return null;
+  if (!isValidKnown(pb.fig, first.known, def.f)) return bad;
   const add = s => { const sig = s.steps.map(f => def.f.indexOf(f)).join(','); if (sigs.has(sig)) return; sigs.add(sig); methods.push(s); };
   add(first);
   // другие способы: запрещаем по одной формуле из найденного решения
