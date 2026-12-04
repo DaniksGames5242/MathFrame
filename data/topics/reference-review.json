@@ -10235,6 +10235,60 @@
         "sha256": "0604f1bfb4dce039f9cb07cfa779cc5caa46285d2f525261130624e7d4329d35",
         "evidence": "Desktop and mobile Chromium: границы Бернулли k=0 и k=n дают p=0,1 и максимум 1; уменьшение n до 2 ограничивает k, затем 1 успех из 2 даёт p=.5, Lmax=.25."
       }
+    },
+    "lineynaya-regressiya": {
+      "gms": {
+        "sha256": "93ecf1cceb857f58ecb47801d0c5ef85c650182c2bdd1593a559c140e074f805",
+        "evidence": "Desktop and mobile Chromium: далёкая точка опускает наклон примерно до 0, RSS 25,47; постоянное X скрывает неединственную прямую, RSS 21,10; постоянное Y даёт точную горизонталь, R² не определён."
+      }
+    },
+    "metod-naimenshih-kvadratov": {
+      "gms": {
+        "sha256": "3f3bc9389a2aa140b6e824974e57e58917e08fcb16c743fd4498f126254b8c73",
+        "evidence": "Desktop and mobile Chromium: точная прямая при a=1,b=.5 не оставляет квадратов; при b=.6 площадь растёт на 1,088. Постоянное X допускает любой наклон."
+      }
+    },
+    "korrelyatsionnyy-i-regressionnyy-analiz": {
+      "gms": {
+        "sha256": "f61dedff0655ce0052ae62e635207bd6eaa98084c73c0d96b20d50eeca1d7677",
+        "evidence": "Desktop and mobile Chromium: точная симметричная парабола при Pearson r=0,000 показана фиолетовым; после возврата к свободным данным исчезает."
+      }
+    },
+    "matritsa-smezhnosti": {
+      "gms": {
+        "sha256": "b222add787eb3c32f68feb2fdb5bce7bc72e41a1bf53608fd6e08427a1b7226e",
+        "evidence": "Desktop and mobile Chromium: Разворот первого ребра переносит 1 из (A,B) в (B,A); добавление A→C меняет (A,C); без стрелок матрица симметрична."
+      }
+    },
+    "matritsa-intsidentnosti": {
+      "gms": {
+        "sha256": "98029a0b02b15bca202946bcc407d778321a6dabed105cf7cc57f183893c8c73",
+        "evidence": "Desktop and mobile Chromium: Разворот e₁ меняет знак только первого столбца; добавление A→C даёт новый столбец e₃; без стрелок у каждого столбца две единицы."
+      }
+    },
+    "spisok-smezhnosti": {
+      "gms": {
+        "sha256": "4a3bfc7854e5400c80dcb641cfdd2f5d6d2e9a7affde0179bd72a682e012974a",
+        "evidence": "Desktop and mobile Chromium: Разворот A→B опустошает список A и добавляет A к списку B; A→C меняет только A; без стрелок каждый сосед записывается с обеих сторон."
+      }
+    },
+    "fokus-paraboly": {
+      "gms": {
+        "sha256": "6a52e2a655e0f71430910233b96b8ce02b14e5511bd3b65e509bffc43c7863f3",
+        "evidence": "Desktop and mobile Chromium: Изменение расстояния VF отдельно меняет p=2VF; точка ветви и вершина сохраняют MF=MH."
+      }
+    },
+    "direktrisa-paraboly": {
+      "gms": {
+        "sha256": "d17818c0753f2618b27c406c6cc58f96d87db5e5f3bfeb482ee063c0d96afa07",
+        "evidence": "Desktop and mobile Chromium: При переходе директрисы через фокус меняются вершина и направление; при совпадении вместо параболы видна вырожденная прямая."
+      }
+    },
+    "kanonicheskoe-equation-paraboly": {
+      "gms": {
+        "sha256": "d324ae5235307cd7ad21d3b2ddb285afed62262fcea4b179053cd7d6b10856b1",
+        "evidence": "Desktop and mobile Chromium: Сдвиг и три отражения меняют уравнение, фокус и директрису, сохраняя MF=MH; при а=2 параметр p=4."
+      }
     }
   }
 }

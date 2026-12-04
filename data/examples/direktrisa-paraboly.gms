@@ -1,29 +1,48 @@
 [
-description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-float d = -2; float p = 4; float v = 0; float ym = 6; string info = "";
-new Curve { name = "par"; type = parametric; x = "v + ym * (2 * t - 1) * ym * (2 * t - 1) / (2 * p)"; y = "ym * (2 * t - 1)"; segments = 160; color = #3b82f6; thickness = 3 }
-draw Graph { name = "gAx"; graph = "gax"; edgeWidth = 1; nodeRadius = 0; labels = false; interactive = false; showWeights = false; layer = 3 }
-draw Graph { name = "gD"; graph = "gd"; edgeColor = #f59e0b; edgeWidth = 2; nodeRadius = 0; labels = false; interactive = false; showWeights = false; layer = 5 }
-new Point { name = "F"; pos = (2, 0); dynamic = false; collision = false; text = true("F") }
-new Point { name = "D"; pos = (-2, 0); color = #f59e0b; text = true("D"); pauseOnDrag = false; collideWithPoints = false }
-new Point { name = "H"; pos = (-2, 3); dynamic = false; collision = false; text = true("H") }
-new Point { name = "M"; curve = "par"; t = 0.78; text = true("M"); collideWithPoints = false; pauseOnDrag = false; layer = 60 }
-new Line { name = "mf"; pos = (M, F); color = #22c55e }
-new Line { name = "mh"; pos = (M, H); color = #22c55e }
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
+description="{info}"
+field width=16;field height=10;camera type=fixed;
+show axes=true;show grid=true;
+string info="";float a=1;float h=0;float k=0;float dx=1;float dy=0;float u=2;int valid=1;
+Function n(z){if(abs(z)<.0001){return "0,00";}if(z<0){return "−"+format(-z,2);}return format(z,2);}
+Function cx(t){float s=8*t-4;return h+dx*s*s/(4*a)+abs(dy)*s;}
+Function cy(t){float s=8*t-4;return k+dy*s*s/(4*a)+abs(dx)*s;}
+new Curve {name="parabola";type=parametric;x="cx(t)";y="cy(t)";segments=150;color=#2563eb;thickness=4;active=valid==1}
+new Curve {name="directrix";type=parametric;x="h-dx*a+abs(dy)*(16*t-8)";y="k-dy*a+abs(dx)*(10*t-5)";segments=85;color=#7c3aed;thickness=4;active=valid==1}
+new Point {name="F";pos=(1,0);dynamic=false;collision=false;color=#ea580c;text=true("F")}
+new Point {name="V";pos=(0,0);dynamic=false;collision=false;color=#64748b;text=true("V");active=valid==1}
+new Point {name="M";pos=(1,2);dynamic=false;collision=false;color=#2563eb;text=true("M");active=valid==1}
+new Point {name="H";pos=(-1,2);dynamic=false;collision=false;color=#16a34a;text=true("H");active=valid==1}
+new Line {name="MF";pos=(M,F);interact=false;color=#16a34a;thickness=3;active=valid==1}
+new Line {name="MH";pos=(M,H);interact=false;color=#16a34a;thickness=3;active=valid==1}
+float distanceF=0;float distanceD=0;
+Function updateGeometry(){
+ V.pos.x=h;V.pos.y=k;F.pos.x=h+dx*a;F.pos.y=k+dy*a;
+ float long=u*u/(4*a);
+ M.pos.x=h+dx*long+abs(dy)*u;M.pos.y=k+dy*long+abs(dx)*u;
+ H.pos.x=h-dx*a+abs(dy)*u;H.pos.y=k-dy*a+abs(dx)*u;
+ distanceF=sqrt((M.pos.x-F.pos.x)^2+(M.pos.y-F.pos.y)^2);
+ distanceD=sqrt((M.pos.x-H.pos.x)^2+(M.pos.y-H.pos.y)^2);
+ return 0;
+}
+float direct=-2;
+new Curve {name="degenerateDirectrix";type=parametric;x="2";y="10*t-5";segments=50;color=#7c3aed;thickness=4;active=valid==0}
+new Curve {name="locus";type=parametric;x="16*t-8";y="0";segments=70;color=#ea580c;thickness=4;active=valid==0}
+new UI {type=button;label="Директриса x = −2";action="direct=-2"}
+new UI {type=button;label="Директриса x = 1";action="direct=1"}
+new UI {type=button;label="Директриса x = 3";action="direct=3"}
+new UI {type=button;label="Фокус на директрисе";action="direct=2"}
 Update {
-  if (D.pos.x < -6) { D.pos.x = -6; }
-  if (D.pos.x > 1.5) { D.pos.x = 1.5; }
-  if (abs(D.pos.y) > 0.0001) { D.pos.y = 0; }
-  d = D.pos.x; p = 2 - d; v = (2 + d) / 2;
-  ym = min(6, sqrt(2 * p * (10 - v)));
-  gax = newGraph(); addNode(gax, "a1", [-10, 0]); addNode(gax, "a2", [10, 0]); addEdge(gax, "a1", "a2");
-  gd = newGraph(); addNode(gd, "d1", [d, -6]); addNode(gd, "d2", [d, 6]); addEdge(gd, "d1", "d2");
-  H.pos.x = d; H.pos.y = M.pos.y;
-  float df = sqrt((M.pos.x - 2) * (M.pos.x - 2) + M.pos.y * M.pos.y);
-  float dh = M.pos.x - d;
-  info = "**Директриса параболы** — прямая, перпендикулярная оси симметрии, по другую сторону от вершины, чем фокус, и на том же расстоянии от неё. Здесь фокус F(2; 0), директриса x = " + num(d, 2) + " (оранжевая), расстояние от фокуса до директрисы p = " + format(p, 2) + ", вершина (" + num(v, 2) + "; 0).\n\nДля точки M(" + format(M.pos.x, 2) + "; " + num(M.pos.y, 2) + ") на параболе расстояние до фокуса |MF| = " + format(df, 2) + " равно расстоянию до директрисы |MH| = " + format(dh, 2) + ".";
+ h=(2+direct)/2;u=1;valid=1;dx=1;
+ if(direct>2){dx=-1;}
+ a=abs(2-direct)/2;
+ if(a<.001){
+   valid=0;a=1;F.pos.x=2;F.pos.y=0;
+   info="Фокус F лежит на директрисе x = 2. Невырожденной параболы нет: равноудалённые точки образуют прямую y = 0.";
+ }else{
+   updateGeometry();
+   string side="вправо";
+   if(dx<0){side="влево";}
+   info="Фокус (2; 0); директриса x = "+n(direct)+". Вершина V = ("+n(h)+"; 0), ветвь "+side+". MF = "+n(distanceF)+"; MH = "+n(distanceD)+".";
+ }
 }
 ]
