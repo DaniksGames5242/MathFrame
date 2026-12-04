@@ -1875,7 +1875,8 @@ function mfContactHTML(mod) {
    Обычное поведение (без анимации): Ctrl/Cmd/Shift/Alt/средний клик,
    target=_blank, download, чужой домен, та же страница, reduced motion /
    «Анимации: выкл». Страховки: таймеры на обеих сторонах, pageshow(bfcache),
-   проверка типа навигации (Назад/Вперёд/перезагрузка — без маски). */
+   Назад/Вперёд: только входящая часть той же маски при штатном pageshow.
+   Перезагрузка, та же страница и переходы с чужого сайта — без маски. */
 const MF_VEIL_KEY = 'mf-veil';
 const PAGE_TRANSITION_CONFIG = {
     expandDuration: 520,   // раскрытие маски на уходе
@@ -1886,6 +1887,10 @@ const PAGE_TRANSITION_CONFIG = {
 };
 let mfLeaving = false;
 let mfLeaveTimer = 0;
+let mfGoTimer = 0;
+let mfPendingVeil = null;
+let mfLeaveCommitted = false;
+let mfDidRevealHistory = false;
 
 function mfMotionOff() {
     if (window.MathFrameUI && typeof window.MathFrameUI.motionOff === 'function') {
@@ -1936,6 +1941,14 @@ function mfMakeVeil(bg) {
 
 function mfCancelLeave() {
     clearTimeout(mfLeaveTimer);
+    clearTimeout(mfGoTimer);
+    try {
+        if (mfPendingVeil && sessionStorage.getItem(MF_VEIL_KEY) === mfPendingVeil) {
+            sessionStorage.removeItem(MF_VEIL_KEY);
+        }
+    } catch (e) {}
+    mfPendingVeil = null;
+    mfLeaveCommitted = false;
     mfLeaving = false;
     document.documentElement.classList.remove('mf-veil-leaving');
     document.querySelectorAll('.mf-veil-out').forEach(n => n.remove());
@@ -1954,9 +1967,12 @@ function mfStartPageLeave(a, e, page) {
     const R = Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y))) + 4;
 
     try {
-        sessionStorage.setItem(MF_VEIL_KEY, JSON.stringify({
+        const pending = JSON.stringify({
             page, color, fill, light, x: Math.round(x), y: Math.round(y), w: W, h: H, t: Date.now()
-        }));
+        });
+        sessionStorage.setItem(MF_VEIL_KEY, pending);
+        mfPendingVeil = pending;
+        mfLeaveCommitted = false;
     } catch (err) { return false; } // без sessionStorage переход был бы с «морганием» — не анимируем
 
     // Страница начинает грузиться, пока идёт анимация
@@ -1985,12 +2001,14 @@ function mfStartPageLeave(a, e, page) {
 
     let gone = false;
     const go = () => {
-        if (gone) return;
+        if (gone || !mfLeaving) return;
         gone = true;
+        mfLeaveCommitted = true;
+        clearTimeout(mfGoTimer);
         window.location.assign(a.href);
     };
     cover.addEventListener('transitionend', go, { once: true });
-    setTimeout(go, cfg.expandDuration + cfg.ringLead + 80);
+    mfGoTimer = setTimeout(go, cfg.expandDuration + cfg.ringLead + 80);
     clearTimeout(mfLeaveTimer);
     mfLeaveTimer = setTimeout(mfCancelLeave, cfg.leaveTimeout);
     return true;
@@ -2048,18 +2066,19 @@ window.mfNavigate = function (href, ev) {
         !mfStartPageLeave(a, e, mfPageFromUrl(url) || 'home')) location.href = href;
 };
 
-function mfRevealPage() {
-    const v = window.__mfVeil;
+function mfRevealPage(historyVeil) {
+    const v = historyVeil || window.__mfVeil;
     const html = document.documentElement;
     window.__mfVeil = null;
     if (!v) { html.classList.remove('mf-veil-on'); return; }
-    if (!html.classList.contains('mf-veil-on') || mfMotionOff()) {
+    if ((!historyVeil && !html.classList.contains('mf-veil-on')) || mfMotionOff()) {
         html.classList.remove('mf-veil-on');
         return;
     }
     const cfg = PAGE_TRANSITION_CONFIG;
     const veil = mfMakeVeil(v.fill);
     veil.classList.add('mf-veil-in');
+    if (historyVeil) veil.classList.add('mf-veil-history');
     document.documentElement.appendChild(veil);
     // В том же кадре, что и вставка .mf-veil — подмена незаметна
     html.classList.remove('mf-veil-on');
@@ -2094,7 +2113,8 @@ function mfRevealPage() {
         requestAnimationFrame(t => requestAnimationFrame(frame(t)));
     };
     // Даём странице дорисоваться (шрифты, KaTeX, шапка), но недолго
-    if (document.readyState === 'complete') setTimeout(start, 40);
+    if (historyVeil) start();
+    else if (document.readyState === 'complete') setTimeout(start, 40);
     else {
         window.addEventListener('load', () => setTimeout(start, 20), { once: true });
         setTimeout(start, cfg.revealMaxWait);
@@ -2103,16 +2123,65 @@ function mfRevealPage() {
     setTimeout(finish, cfg.revealMaxWait + cfg.revealDuration + 1200);
 }
 
+function mfHistoryVeil() {
+    // performance.navigation.type не даёт URL страницы, с которой пришёл
+    // пользователь. Не угадываем его и не анимируем историю чужих сайтов.
+    const activation = window.navigation?.activation;
+    if (activation?.navigationType !== 'traverse' || !activation.from?.url ||
+        !activation.entry?.url || document.visibilityState === 'hidden' || mfMotionOff()) return null;
+
+    let from, to;
+    try {
+        from = new URL(activation.from.url);
+        to = new URL(activation.entry.url);
+    } catch (e) { return null; }
+
+    if (from.origin !== location.origin || to.origin !== location.origin ||
+        to.pathname !== location.pathname || from.pathname === to.pathname ||
+        !mfPageFromUrl(from)) return null;
+    const page = mfPageFromUrl(to);
+    if (!page) return null;
+    const w = window.innerWidth, h = window.innerHeight;
+    // У стрелок браузера нет координат внутри страницы: открываем из центра.
+    return { ...mfPageColors(page), w, h, x: w / 2, y: h / 2 };
+}
+
+function mfTryHistoryReveal() {
+    if (mfDidRevealHistory || document.querySelector('.mf-veil-in')) return;
+    try {
+        const v = mfHistoryVeil();
+        if (!v) return;
+        mfDidRevealHistory = true;
+        mfRevealPage(v);
+    } catch (e) {}
+}
+
 (function initPageTransitions() {
     document.addEventListener('click', mfOnNavClick);
-    // Возврат кнопкой «Назад» из bfcache: страница восстановлена вместе с
-    // маской ухода — снимаем её.
+    // На холодном возврате не ждём шрифты или сеть до window.load.
+    // При восстановлении из BFCache DOMContentLoaded не повторяется.
+    document.addEventListener('DOMContentLoaded', mfTryHistoryReveal);
+
+    // Стрелка браузера и отложенный переход по ссылке не должны соревноваться.
+    // Событие только наблюдаем: не отменяем навигацию и не меняем историю.
+    window.navigation?.addEventListener('navigate', e => {
+        if (e.navigationType === 'traverse' && mfLeaving) mfCancelLeave();
+    });
+    window.addEventListener('pagehide', () => {
+        mfDidRevealHistory = false;
+        clearTimeout(mfGoTimer);
+        if (!mfLeaveCommitted && mfLeaving) mfCancelLeave();
+        // В BFCache не переносим недоигравшую входящую маску.
+        document.querySelectorAll('.mf-veil-in').forEach(n => n.remove());
+    });
     window.addEventListener('pageshow', ev => {
         if (ev.persisted) {
             mfCancelLeave();
             document.documentElement.classList.remove('mf-veil-on');
+            document.documentElement.style.removeProperty('--mf-veil-fill');
             document.querySelectorAll('.mf-veil').forEach(n => n.remove());
         }
+        mfTryHistoryReveal();
     });
 })();
 
