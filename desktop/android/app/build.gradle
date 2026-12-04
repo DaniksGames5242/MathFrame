@@ -1,5 +1,11 @@
 plugins { id 'com.android.application' }
 
+def boardCiBuild = System.getenv('GITHUB_RUN_NUMBER')
+def boardBuildNumber = Integer.parseInt(boardCiBuild ?: '1')
+if (boardBuildNumber < 1 || boardBuildNumber > 2100000000) {
+    throw new GradleException('MathFrame Board version code is out of range')
+}
+
 android {
     namespace 'ru.mathframe.board'
     compileSdk 34
@@ -8,8 +14,8 @@ android {
         minSdk 24
         targetSdk 34
         // номер сборки из CI — чтобы обновление ставилось поверх предыдущего
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
-        versionName '1.0.0'
+        versionCode = boardBuildNumber
+        versionName = boardCiBuild ? '1.0.' + boardBuildNumber : '1.0.0'
     }
     // Офлайн-копия доски — та же, что у настольной версии (desktop/app, собирается scripts/copy-site.js)
     sourceSets { main { assets.srcDirs = ['../../app'] } }
@@ -28,7 +34,13 @@ android {
         }
     }
     buildTypes {
-        debug { minifyEnabled false }
+        debug {
+            minifyEnabled false
+            if (System.getenv('BOARD_CANDIDATE') == '1') {
+                applicationIdSuffix '.candidate'
+                versionNameSuffix '-candidate'
+            }
+        }
         release {
             minifyEnabled false
             if (System.getenv('ANDROID_KEYSTORE_FILE')) signingConfig signingConfigs.release

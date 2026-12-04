@@ -123,10 +123,11 @@
             const tx = db.transaction('boards', mode), st = tx.objectStore('boards');
             const req = fn(st);
             tx.oncomplete = () => ok(req && req.result);
-            tx.onerror = () => fail(tx.error);
+            tx.onabort = tx.onerror = () => fail(tx.error);
         }));
     }
     const idbGet = (id) => idbDo('readonly', (st) => st.get(id));
+    const idbAdd = (id, v) => idbDo('readwrite', (st) => st.add(v, id));
     const idbPut = (id, v) => idbDo('readwrite', (st) => st.put(v, id));
     const idbDel = (id) => idbDo('readwrite', (st) => st.delete(id));
     // Кэш привязан к вкладке: не показываем его в другой сессии браузера.
@@ -176,7 +177,10 @@
         if (s && Array.isArray(s.items)) {
             items = s.items.map((it, i) => Object.assign({ z: i }, it, { id: it.id || rid(12) }));
             bg = s.bg || 'cells';
-            if (Array.isArray(s.pages) && s.pages.length) pages = s.pages;
+            if (Array.isArray(s.pages) && s.pages.length) {
+                pages = s.pages;
+                curPage = pages[0].id;
+            }
         }
         sortItems();
         setTitle(cur.name);
@@ -191,6 +195,25 @@
             if (b) { b.updated = Date.now(); lsSet(IDX, list); }
         }, 250);
     }
+    // Native installers must not replace the app before the current board is committed.
+    if (DESK) window.MFBoardFlushForUpdate = async () => {
+        if (shared) {
+            const session = shared;
+            const pending = () => session.pending || session.pendingItems || session.pendingBoard || session.writeError;
+            if (pending() || typeof session.db?.waitForPendingWrites !== 'function') return false;
+            try {
+                await session.db.waitForPendingWrites();
+                return shared === session && !pending();
+            } catch { return false; }
+        }
+        if (!localId) return false;
+        const id = localId, pendingAutosave = saveT;
+        try {
+            // Keep the normal autosave scheduled even if this extra write fails.
+            await idbPut(id, { items, bg, view, pages });
+            return !shared && localId === id && saveT === pendingAutosave;
+        } catch { return false; }
+    };
     function syncOwnerCfg() {
         const box = $('bdOwnerCfg'); if (!box) return;
         box.hidden = !(shared && shared.owner);
@@ -5565,8 +5588,8 @@
     async function openBoards() {
         const dlg = $('bdBoardsDlg');
         dlg.hidden = false;
-        const loc = localList().slice().sort((a, b) => b.updated - a.updated);
-        $('bdLocalList').innerHTML = loc.map((b) => boardRow(b, 'local', !shared && b.id === localId, true)).join('');
+        renderLocalBoards();
+        syncBackupControls();
         $('bdCloudList').innerHTML = '<li class="bd-bnote">Загрузка…</li>';
         $('bdRecentList').innerHTML = '';
         $('bdCloudCount').textContent = '';
@@ -5629,10 +5652,92 @@
         } catch (e) { syncError(e); }
         openBoards();
     }
+    function renderLocalBoards() {
+        const loc = localList().slice().sort((a, b) => b.updated - a.updated);
+        $('bdLocalList').innerHTML = loc.map((b) => boardRow(b, 'local', !shared && b.id === localId, true)).join('');
+    }
+    let backupCandidate = null, backupSeq = 0, backupBusy = false;
+    const localBackupActive = () => !!(localId && !shared && !params.get('b') && window.MFBoardPortable);
+    function backupStatus(message) { $('bdBackupStatus').textContent = message; }
+    function syncBackupControls() {
+        const allowed = localBackupActive();
+        $('bdBackupExport').disabled = $('bdBackupChoose').disabled = !allowed || backupBusy;
+        $('bdBackupSave').hidden = !allowed || !backupCandidate;
+        $('bdBackupSave').disabled = backupBusy;
+    }
+    function resetBackup() {
+        backupSeq++;
+        backupCandidate = null;
+        backupStatus('');
+        syncBackupControls();
+    }
+    function exportBackup() {
+        if (!localBackupActive()) return;
+        try {
+            if (textEd) closeText();
+            const name = localList().find(x => x.id === localId)?.name || 'Моя доска';
+            const source = window.MFBoardPortable.encode(name, { items, bg, pages });
+            const a = document.createElement('a');
+            a.download = (name.replace(/[^\u0400-\u04ff\w .-]/g, '_').slice(0, 64) || 'mathframe') + '.mathframe-board.json';
+            a.href = URL.createObjectURL(new Blob([source], {type:'application/json'}));
+            document.body.append(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+            backupStatus('Копия сохранена в файл.');
+        } catch (e) { backupStatus('Копия не создана. ' + e.message); }
+    }
+    async function readBackup(file) {
+        if (!localBackupActive() || !file || backupBusy) return;
+        resetBackup();
+        const seq = backupSeq;
+        try {
+            if (file.size > window.MFBoardPortable.maxBytes) throw new Error('Файл больше 8 МБ.');
+            const x = window.MFBoardPortable.parse(await file.text());
+            if (seq !== backupSeq) return;
+            backupCandidate = x;
+            backupStatus('«' + (x.name || 'Доска') + '»: листов ' + x.pages.length + ', объектов ' + x.items.length + '. Текущая доска не изменится.');
+        } catch (e) {
+            if (seq === backupSeq) backupStatus('Копия не открыта. ' + e.message);
+        } finally { syncBackupControls(); }
+    }
+    async function saveBackupCopy() {
+        if (!localBackupActive() || !backupCandidate || backupBusy) return;
+        const x = backupCandidate;
+        backupBusy = true; syncBackupControls();
+        const id = rid(12), now = Date.now();
+        const name = (x.name || 'Доска').slice(0, 68) + ' (копия)';
+        let inserted = false;
+        try {
+            // add(), а не put(): даже при совпадении id нельзя затереть существующую доску.
+            await idbAdd(id, { items:x.items, bg:x.background, pages:x.pages });
+            inserted = true;
+            const list = localList();
+            list.push({ id, name, created:now, updated:now });
+            // Не используем lsSet, который скрывает ошибки квоты.
+            localStorage.setItem(IDX, JSON.stringify(list));
+            backupCandidate = null;
+            renderLocalBoards();
+            backupStatus('Копия «' + name + '» создана. Откройте её в списке личных досок.');
+        } catch (e) {
+            if (inserted) await idbDel(id).catch(() => {});
+            backupStatus('Копия не создана. Проверьте свободное место в браузере и попробуйте ещё раз.');
+        } finally { backupBusy = false; syncBackupControls(); }
+    }
     function bindBoards() {
         $('bdBoards').onclick = openBoards;
+        $('bdBackupExport').onclick = exportBackup;
+        $('bdBackupChoose').onclick = () => { if (localBackupActive() && !backupBusy) $('bdBackupFile').click(); };
+        $('bdBackupFile').onchange = (e) => {
+            const file = e.target.files[0];
+            e.target.value = '';
+            readBackup(file);
+        };
+        $('bdBackupSave').onclick = saveBackupCopy;
         $('bdBoardsDlg').addEventListener('click', (e) => {
-            if (e.target === $('bdBoardsDlg') || e.target.closest('[data-close]')) { $('bdBoardsDlg').hidden = true; return; }
+            if (e.target === $('bdBoardsDlg') || e.target.closest('[data-close]')) {
+                $('bdBoardsDlg').hidden = true;
+                if (!backupBusy) resetBackup();
+                return;
+            }
             const a = e.target.closest('[data-act]'); if (!a) return;
             const li = a.closest('[data-id]');
             boardAction(a.dataset.act, li && li.dataset.id, li && li.dataset.kind);

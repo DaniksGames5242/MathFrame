@@ -153,6 +153,8 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-bopen{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.05rem;font:inherit;text-align:left;background:none;border:0;color:var(--text-primary);cursor:pointer;padding:.25rem .35rem}
 .bd-bopen b{font-weight:600;font-size:.9rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bd-bopen small{font-size:.75rem;color:var(--text-tertiary)}
+.bd-backup-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
+#bdBackupStatus:empty{display:none}
 .bd-bnote{font-size:.85rem;color:var(--text-secondary);padding:.3rem 0}
 .bd-link{font:inherit;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
 .bd-danger{color:#e5484d!important;margin-right:auto}
@@ -609,9 +611,17 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
       <h2 id="bdBoardsTtl">Доски</h2>
       <div class="bd-bsec">
         <div class="bd-bhead"><h3>Личные</h3><small>хранятся только в этом браузере</small></div>
-        <p class="bd-bnote">Личные доски не появятся на другом устройстве. Очистка данных сайта удалит их. PNG и PDF сохраняют снимок, а не редактируемую доску.</p>
+        <p class="bd-bnote">Личные доски не появятся на другом устройстве. Очистка данных сайта удалит их. PNG и PDF сохраняют только снимок. Для переноса поддерживаемых объектов используйте копию JSON.</p>
         <ul class="bd-blist" id="bdLocalList"></ul>
         <button class="mini-btn" id="bdNewLocal">+ Новая доска</button>
+        <div class="bd-backup-actions">
+          <button type="button" class="mini-btn" id="bdBackupExport">Скачать копию JSON</button>
+          <button type="button" class="mini-btn" id="bdBackupChoose">Выбрать копию JSON</button>
+        </div>
+        <input type="file" id="bdBackupFile" accept=".json,application/json" hidden>
+        <p id="bdBackupStatus" class="bd-bnote" role="status"></p>
+        <button type="button" class="mini-btn" id="bdBackupSave" hidden>Создать отдельную доску</button>
+        <p class="bd-bnote">Копия v1: штрихи, простые фигуры, текст, формулы и стандартные 3D-тела. Вложения, зависимые построения, графики и сечения пока не входят. Если есть неподдерживаемые объекты, копия не создаётся.</p>
       </div>
       <div class="bd-bsec">
         <div class="bd-bhead"><h3>Общие</h3><small>на сервере, рисовать вместе по ссылке · <span id="bdCloudCount"></span></small></div>
@@ -653,6 +663,7 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
 <script src="/assets/js/mf-math.js"></script>
 <script src="/assets/js/mf-solver.js"></script>
 <script src="/assets/js/mf-keyboard.js"></script>
+<script src="/assets/js/board-portable.js"></script>
 <script src="/assets/js/board.js"></script>
 <script>
 /* Анимации закрытия и «рябь» на кнопках доски (выключены в режиме производительности) */

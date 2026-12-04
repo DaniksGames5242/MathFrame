@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/board/";
     private WebView web;
+    private BoardUpdater updater;
 
     private static final Map<String, String> MIME = new HashMap<>();
     static {
@@ -105,7 +106,9 @@ public class MainActivity extends Activity {
             }
         });
 
+        updater = new BoardUpdater(this, web);
         if (state != null) web.restoreState(state); else web.loadUrl(START);
+        updater.schedule();
     }
 
     /** Сохранение PNG/PDF: страница передаёт файл в base64 (см. шим в scripts/copy-site.js). */

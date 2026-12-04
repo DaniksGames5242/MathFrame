@@ -1,0 +1,92 @@
+/* Native board auth. Theme tokens match the website; only the desktop pack loads this sheet. */
+.dc-modal[hidden], .dc-modal [hidden] { display: none !important; }
+html.dc-modal-open { overflow: hidden; }
+.dc-modal {
+  position: fixed; inset: 0; z-index: 11000; display: grid; place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: rgba(2, 4, 10, .62); backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none; transition: opacity .19s ease-out;
+}
+html.light .dc-modal { background: rgba(24, 36, 66, .30); }
+.dc-modal.dc-open { opacity: 1; pointer-events: auto; }
+.dc-card {
+  position: relative; width: min(100%, 452px); min-width: 0; max-height: 100%; overflow: auto;
+  overscroll-behavior: contain; color: var(--text-primary, #f3f5ff);
+  background: var(--bg-raised, #161b2e); border: 1px solid var(--border-strong, #454b65);
+  border-radius: var(--r-xl, 24px); box-shadow: var(--shadow-lg, 0 24px 70px #0005);
+  padding: clamp(1.05rem, 3.8vw, 1.9rem); font: inherit; transform-origin: 50% 35%;
+  transform: perspective(1200px) translateY(12px) rotateX(-7deg) scale(.96);
+  transition: transform .24s cubic-bezier(.2,.8,.25,1.08);
+}
+html.light .dc-card { background: var(--bg-raised, #fff); color: var(--text-primary, #182237); }
+.dc-open .dc-card { transform: perspective(1200px) translateY(0) rotateX(0) scale(1); }
+.dc-card::before, .dc-card::after {
+  content: ''; pointer-events: none; position: absolute; width: 13px; height: 13px;
+  opacity: .48; border: 1.5px solid var(--accent, #8b9bff);
+}
+.dc-card::before { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+.dc-card::after { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
+.dc-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.dc-head h2 { margin: 0; font-size: 1.42rem; }
+.dc-close, .dc-eye, .dc-tabs button, .dc-link {
+  font: inherit; color: var(--text-secondary, #a9b0ca); background: transparent; border: 0; cursor: pointer;
+}
+.dc-close, .dc-eye { min-width: 40px; min-height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.dc-close { font-size: 1.65rem; line-height: 1; transition: transform .18s ease, background .18s ease; }
+.dc-close:hover { background: var(--accent-soft, #9994); color: var(--text-primary); transform: rotate(90deg); }
+.dc-desc { font-size: .91rem; color: var(--text-secondary); margin: .25rem 0 1rem; }
+.dc-tabs { display: flex; margin: .1rem 0 1rem; border-bottom: 1px solid var(--border, #6e7790); }
+.dc-tabs button { flex: 1; padding: .65rem .3rem; font-size: .92rem; font-weight: 650; border-bottom: 2px solid transparent; }
+.dc-tabs button[aria-selected=true] { border-color: var(--accent, #889cff); color: var(--accent, #aabbff); }
+.dc-field { display: flex; flex-direction: column; gap: .31rem; color: var(--text-secondary); font-size: .83rem; font-weight: 600; }
+.dc-card form { display: grid; gap: .78rem; }
+.dc-field input {
+  width: 100%; box-sizing: border-box; padding: .7rem .88rem; min-height: 45px;
+  border-radius: var(--r, 12px); border: 1px solid var(--border-strong, #454b65);
+  font: inherit; font-size: 16px; font-weight: 400;
+  color: var(--text-primary, #f3f5ff); background: var(--bg-sunken, #121528);
+  user-select: text; -webkit-user-select: text;
+}
+.dc-field input[aria-invalid=true] { border-color: var(--danger, #f98080); }
+.dc-field input:focus { border-color: var(--accent, #a3aaff); outline: 0; box-shadow: 0 0 0 3px var(--accent-soft, #9994); }
+.dc-password { position: relative; display: block; }
+.dc-password input { padding-inline-end: 48px; }
+.dc-eye { position: absolute; inset-inline-end: .12rem; top: 50%; transform: translateY(-50%); }
+.dc-eye svg { width: 18px; height: 18px; }
+.dc-eye[aria-pressed=true] { color: var(--accent); }
+.dc-primary {
+  position: relative; width: 100%; min-height: 45px; border-radius: var(--r, 12px); border: 1px solid transparent;
+  background: var(--accent, #5362cd); color: var(--dc-on-primary, #10192b);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+html.light .dc-modal { --dc-on-primary: #fff; }
+.dc-primary:disabled, .dc-card[aria-busy=true] input:disabled { opacity: .7; cursor: wait; }
+.dc-primary.dc-wait { color: transparent; }
+.dc-primary.dc-wait::after, .dc-spinner {
+  content: ''; display: inline-block; width: 17px; height: 17px; border-radius: 50%;
+  border: 2px solid currentColor; border-inline-end-color: transparent; animation: dc-spin .7s linear infinite;
+}
+.dc-primary.dc-wait::after { position: absolute; left: calc(50% - 9px); top: calc(50% - 9px); color: var(--dc-on-primary, #10192b); border-inline-end-color: transparent; }
+.dc-spinner { vertical-align: middle; margin-inline-end: .4rem; }
+.dc-link { justify-self: center; width: fit-content; display: block; border-radius: 6px; padding: .35rem .2rem; font-size: .87rem; }
+a.dc-link { text-decoration: underline; }
+.dc-link:hover { color: var(--accent, #a3aaff); }
+.dc-note { margin: .55rem 0 .1rem; font-size: .81rem; color: var(--text-secondary); line-height: 1.42; }
+.dc-note a { color: var(--accent, #a3aaff); }
+.dc-identity { overflow-wrap: anywhere; font-weight: 650; margin: .25rem 0 .9rem; }
+.dc-message { margin: .25rem 0 .75rem; font-size: .85rem; line-height: 1.4; color: var(--text-secondary); }
+.dc-message:empty { margin: 0; }
+.dc-message[data-kind=error] { color: var(--danger, #ff9696); }
+.dc-message[data-kind=success] { color: var(--success, #75d49a); }
+html.light .dc-message[data-kind=error] { color: #a12033; }
+html.light .dc-message[data-kind=success] { color: #176339; }
+.dc-card :is(button,a):focus-visible { outline: 2px solid var(--accent, #a3aaff); outline-offset: 3px; }
+.dc-card [data-pane].dc-enter { animation: dc-content .18s ease-out both; }
+@keyframes dc-content { from { opacity: .5; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes dc-spin { to { transform: rotate(360deg); } }
+@media (max-width: 520px) { .dc-modal { place-items: center; } .dc-card { max-height: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .dc-modal, .dc-modal * { animation: none !important; transition: none !important; }
+}
+html.mf-perf .dc-modal, html.mf-perf .dc-modal * { animation: none !important; transition: none !important; }

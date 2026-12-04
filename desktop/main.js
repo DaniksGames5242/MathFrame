@@ -6,6 +6,7 @@ const { app, BrowserWindow, Menu, protocol, net, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+const { createBoardUpdater } = require('./updater');
 
 const SITE = 'https://math-frame.vercel.app';
 const SCHEME = 'mf';
@@ -77,6 +78,7 @@ function createWindow() {
   });
 
   win.loadURL(START);
+  createBoardUpdater(win);
   return win;
 }
 
