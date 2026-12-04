@@ -1,0 +1,466 @@
+{
+  "gms": {
+    "eylerov-tsikl": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Домик"
+        },
+        {
+          "kind": "button",
+          "label": "Общая вершина"
+        },
+        {
+          "kind": "button",
+          "label": "Два отдельных треугольника"
+        }
+      ],
+      "checkpoints": [
+        "Эйлеров цикл: нет.*Нечётные степени: A, B",
+        "Эйлеров цикл: есть.*A–B–C–A–D–E–A"
+      ],
+      "expect": "Эйлеров цикл: нет.*Компонент: 2",
+      "evidence": "shows Euler circuit traversing repeated articulation and blocks both parity and disconnected counterexamples",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "gamiltonov-put": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Звезда с тремя листьями"
+        },
+        {
+          "kind": "button",
+          "label": "Два отдельных треугольника"
+        },
+        {
+          "kind": "button",
+          "label": "Общая вершина"
+        }
+      ],
+      "checkpoints": [
+        "Гамильтонов путь: нет.*Три листа",
+        "Гамильтонов путь: нет.*Компонент: 2"
+      ],
+      "expect": "Гамильтонов путь: есть.*B–C–A–D–E",
+      "evidence": "shows an exact Hamiltonian path plus both leaf-count and disconnected obstructions",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "gamiltonov-tsikl": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Открытая цепочка"
+        },
+        {
+          "kind": "button",
+          "label": "Два треугольника с общей вершиной"
+        },
+        {
+          "kind": "button",
+          "label": "Домик с крышей"
+        }
+      ],
+      "checkpoints": [
+        "Гамильтонов цикл: нет.*вершина степени 1",
+        "Гамильтонов цикл: нет.*Удаление A"
+      ],
+      "expect": "Гамильтонов цикл: есть.*A–D–C–B–E–A",
+      "evidence": "checks the closing edge and distinguishes degree and articulation obstructions before finding a concrete Hamiltonian house cycle",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "nezavisimoe-mnozhestvo-vershin-grafa": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Только центр A"
+        },
+        {
+          "kind": "button",
+          "label": "Выбрать три листа"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить ребро BC"
+        }
+      ],
+      "checkpoints": [
+        "Набор A: максимально по включению.*α = 3.*Размер набора: 1",
+        "Набор B, C, D: максимально по включению.*α = 3.*Размер набора: 3"
+      ],
+      "expect": "Набор B, C, D: не независимо.*α = 2.*Внутренние рёбра: BC",
+      "evidence": "shows maximum versus inclusion-maximal independent sets, changes an edge, and highlights the actual violation",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "problem-o-naibolshem-parosochetanii": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Показать чередующийся путь"
+        },
+        {
+          "kind": "button",
+          "label": "Поменять рёбра"
+        },
+        {
+          "kind": "button",
+          "label": "Граф с препятствием"
+        }
+      ],
+      "checkpoints": [
+        "Размер 2; максимум 3.*C–Z–B–X–A–Y.*После смены: 3",
+        "Размер 3; максимум 3.*Увеличивающего пути нет"
+      ],
+      "expect": "Размер 2; максимум 2.*Увеличивающего пути нет",
+      "evidence": "shows a non-greedy length-five alternating augmentation, updates the actual matching, and contrasts a blocked maximum",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "theorem-holla-o-svadbah": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Плохой граф: вся левая доля"
+        },
+        {
+          "kind": "button",
+          "label": "Плохой граф: только A и B"
+        },
+        {
+          "kind": "button",
+          "label": "Вернуть хорошие рёбра для A и B"
+        }
+      ],
+      "checkpoints": [
+        "3 → 3.*Холла нарушено на \\{A, B\\}",
+        "2 → 1.*Холла нарушено"
+      ],
+      "expect": "2 → 3.*Холла выполнено",
+      "evidence": "checks every left subset, showing a smaller Hall defect invisible from the all-left count and visibly highlighting its edges",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "izomorfizm-grafov": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Переименовать вершины"
+        },
+        {
+          "kind": "button",
+          "label": "Сделать два треугольника"
+        },
+        {
+          "kind": "button",
+          "label": "Другая перестановка"
+        }
+      ],
+      "checkpoints": [
+        "граф изоморфен.*Компонент: 1.*Биекция:",
+        "граф не изоморфен.*Степени: 2, 2, 2, 2, 2, 2.*Компонент: 2"
+      ],
+      "expect": "граф изоморфен.*Компонент: 1.*Биекция:",
+      "evidence": "constructs an adjacency-preserving bijection after relabeling and disproves a converse based on degree equality",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "hromaticheskoe-number": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Пятиугольник C₅"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить диагональ AC"
+        },
+        {
+          "kind": "button",
+          "label": "Цепочка из четырёх"
+        }
+      ],
+      "checkpoints": [
+        "χ = 3; наибольшая клика ω = 2",
+        "χ = 3; наибольшая клика ω = 3"
+      ],
+      "expect": "χ = 2; наибольшая клика ω = 2",
+      "evidence": "compares exact coloring minima with an actual maximum clique and shows why equal lower bound is not guaranteed",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

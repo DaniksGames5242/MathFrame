@@ -1,69 +1,34 @@
 [
-description = "{info}"
-
-field width = 20;
-field height = 12;
-camera type = fixed;
-
-// ---- Три окружности: три попарные радикальные оси пересекаются в одной точке Z. ----
-new Point { name = "O1"; pos = (-5, 1.5); text = true("O₁"); pauseOnDrag = false; collideWithPoints = false }
-new Point { name = "O2"; pos = (4.5, 2.5); text = true("O₂"); pauseOnDrag = false; collideWithPoints = false }
-new Point { name = "O3"; pos = (-0.5, -3.5); text = true("O₃"); pauseOnDrag = false; collideWithPoints = false }
-new Circle { name = "w1"; center = O1; radius = r1; color = #3b82f6; thickness = 3 }
-new Circle { name = "w2"; center = O2; radius = r2; color = #22c55e; thickness = 3 }
-new Circle { name = "w3"; center = O3; radius = r3; color = #f59e0b; thickness = 3 }
-draw Graph { name = "gAx"; graph = "ga"; nodeRadius = 0; edgeWidth = 1.5; labels = false; interactive = false; showWeights = false }
-new Point { name = "Z"; pos = (0, 0); dynamic = false; collision = false; text = true("Z"); active = zact > 0.5 }
-new Circle { name = "wz"; center = Z; radius = rz; thickness = 1.5; active = oact > 0.5 }
-
-new UI { type = slider; label = "радиус r₁"; variable = r1; min = 1; max = 4; step = 0.1; default = 2.5 }
-new UI { type = slider; label = "радиус r₂"; variable = r2; min = 1; max = 4; step = 0.1; default = 2 }
-new UI { type = slider; label = "радиус r₃"; variable = r3; min = 1; max = 4; step = 0.1; default = 1.5 }
-
-float r1 = 2.5; float r2 = 2; float r3 = 1.5; float rz = 1; float zact = 0; float oact = 0; string info = "";
-
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
-Function axis(xa, ya, ra, xb, yb, rb, k) {
-  float dx = xb - xa; float dy = yb - ya; float d = sqrt(dx * dx + dy * dy);
-  float a = (d * d + ra * ra - rb * rb) / (2 * d);
-  float hx = xa + a * dx / d; float hy = ya + a * dy / d;
-  addNode(ga, "p" + format(k, 0), [hx + 60 * dy / d, hy - 60 * dx / d]);
-  addNode(ga, "q" + format(k, 0), [hx - 60 * dy / d, hy + 60 * dx / d]);
-  addEdge(ga, "p" + format(k, 0), "q" + format(k, 0));
-  return 0;
-}
-
+description="{info}"
+field width=18; field height=12;
+show grid=false; show axes=false;
+camera type=fixed;
+float modeN=0; float h=3; float r=2; float r3=2; float linesN=1; float y0=0; float x13=0; float x23=0; string info="";
+new UI {name="b1"; type=button; label="Три неколлинеарных центра"; action="modeN=0"}
+new UI {name="b2"; type=button; label="Коллинеарные: нет решения"; action="modeN=1"}
+new UI {name="b3"; type=button; label="Коллинеарные: общая ось"; action="modeN=2"}
+new Point {name="O1"; pos=(-3,0); dynamic=false; collision=false; active=true; color=#64748b; text=true("O1")}
+new Point {name="O2"; pos=(3,0); dynamic=false; collision=false; active=true; color=#64748b; text=true("O2")}
+new Point {name="O3"; pos=(0,3); dynamic=false; collision=false; active=true; color=#64748b; text=true("O3")}
+new Point {name="Z"; pos=(0,0); dynamic=false; collision=false; active=linesN==1; color=#f59e0b; text=true("Z")}
+new Circle {name="w1";center=O1;radius=r;color=#3b82f6;thickness=3;active=true}
+new Circle {name="w2";center=O2;radius=r;color=#22c55e;thickness=3;active=true}
+new Circle {name="w3";center=O3;radius=r3;color=#64748b;thickness=3;active=true}
+new Curve {name="a12";type=parametric;x="0";y="12*t-6";color=#f59e0b;thickness=3;segments=40;active=true}
+new Curve {name="a13";type=parametric;x="9.6*t-4.8";y="y0-9.6*(t-0.5)*3/max(h,0.001)";color=#f59e0b;thickness=3;segments=40;active=linesN==1}
+new Curve {name="a23";type=parametric;x="9.6*t-4.8";y="y0+9.6*(t-0.5)*3/max(h,0.001)";color=#f59e0b;thickness=3;segments=40;active=linesN==1}
+new Curve {name="v13";type=parametric;x="x13";y="12*t-6";color=#f59e0b;thickness=3;segments=40;active=linesN==2}
+new Curve {name="v23";type=parametric;x="x23";y="12*t-6";color=#f59e0b;thickness=3;segments=40;active=linesN==2}
 Update {
-  float x1 = O1.pos.x; float y1 = O1.pos.y; float x2 = O2.pos.x; float y2 = O2.pos.y; float x3 = O3.pos.x; float y3 = O3.pos.y;
-  ga = newGraph();
-  float u = axis(x1, y1, r1, x2, y2, r2, 1); u = axis(x1, y1, r1, x3, y3, r3, 2); u = axis(x2, y2, r2, x3, y3, r3, 3);
-  float a11 = 2 * (x2 - x1); float a12 = 2 * (y2 - y1); float a21 = 2 * (x3 - x1); float a22 = 2 * (y3 - y1);
-  float b1 = (x2 * x2 + y2 * y2 - r2 * r2) - (x1 * x1 + y1 * y1 - r1 * r1);
-  float b2 = (x3 * x3 + y3 * y3 - r3 * r3) - (x1 * x1 + y1 * y1 - r1 * r1);
-  float det = a11 * a22 - a12 * a21;
-  zact = 0; oact = 0;
-  info = "**Радикальный центр** Z — точка, имеющая одинаковую степень относительно трёх окружностей; в ней пересекаются три попарные радикальные оси.\n\n";
-  if (abs(det) > 0.5) {
-    float zx = (b1 * a22 - a12 * b2) / det; float zy = (a11 * b2 - b1 * a21) / det;
-    float pw = (zx - x1) * (zx - x1) + (zy - y1) * (zy - y1) - r1 * r1;
-    if (abs(zx) < fieldMaxX && abs(zy) < fieldMaxY) {
-      zact = 1;
-      if (abs(Z.pos.x - zx) + abs(Z.pos.y - zy) > 0.000001) { Z.pos.x = zx; Z.pos.y = zy; }
-      if (pw > 0.02) { oact = 1; rz = sqrt(pw); }
-    }
-    float p2 = (zx - x2) * (zx - x2) + (zy - y2) * (zy - y2) - r2 * r2;
-    float p3 = (zx - x3) * (zx - x3) + (zy - y3) * (zy - y3) - r3 * r3;
-    info = info + "Z = (" + num(zx, 2) + "; " + num(zy, 2) + "): p₁ = " + num(pw, 2) + ", p₂ = " + num(p2, 2) + ", p₃ = " + num(p3, 2) + " — все три равны.\n\n";
-    if (zact < 0.5) { info = info + "Z лежит вне поля.\n\n"; }
-    if (pw > 0.02) {
-      info = info + "**Z вне окружностей, p > 0:** касательные из Z ко всем трём окружностям равны √p = " + format(sqrt(pw), 2) + ", поэтому окружность с центром Z и радиусом √p пересекает каждую из трёх под прямым углом.";
-    } else if (pw < -0.02) {
-      info = info + "**Z внутри окружностей, p < 0:** степень отрицательна, окружности с центром Z, ортогональной всем трём, нет.";
-    } else {
-      info = info + "**p = 0:** Z лежит на всех трёх окружностях сразу.";
-    }
-  } else {
-    info = info + "**Центры почти на одной прямой:** радикальные оси параллельны (все перпендикулярны линии центров), и радикального центра нет — условие неколлинеарности центров существенно.";
-  }
+h=3; r=2; r3=2; linesN=1; Z.active=true;
+if(modeN==1){h=0; linesN=2; Z.active=false;}
+if(modeN==2){h=0; r=4; r3=sqrt(7); linesN=3; Z.active=false;}
+O3.pos.x=0; O3.pos.y=h;
+if(modeN==1){x13=-1.5; x23=1.5; info="**Три разные параллельные оси.** x = −1,5, x = 0, x = 1,5. Общей точки трёх осей нет."; return;}
+if(modeN==2){info="**Все три оси совпадают с x = 0.** На этой прямой p₁ = p₂ = p₃ = y² − 7; единственной общей точки нет, одинаковую степень имеют все её точки."; return;}
+y0=(h*h-9+r*r-r3*r3)/(2*h);
+Z.pos.x=0; Z.pos.y=y0;
+float powZ=9+y0*y0-r*r;
+info="**Единственный радикальный центр Z = (0; "+format(y0,2)+").** p₁ = p₂ = p₃ = "+format(powZ,2)+". Три оси пересекаются в этой точке.";
 }
 ]

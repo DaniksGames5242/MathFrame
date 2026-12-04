@@ -8525,6 +8525,168 @@
         "sha256": "546cd24fd1ef148c84782dedcc23733bb926ae209c3b3c8334782a72e4a7ec97",
         "evidence": "Desktop and mobile Chromium: changes actual rational and natural witnesses, shows a singleton open obstruction, and contrasts first and second countability implications (actual plotted region and independent finite semantics)"
       }
+    },
+    "obyknovennye-differentsialnye-equations": {
+      "gms": {
+        "sha256": "1498b444abd590c60f28243dd0b9ee3ff8eafd7bb1ef1de7ce8532ccbebd3217",
+        "evidence": "Desktop and mobile Chromium: Вертикальное смещение меняет значение, но не скорость; симметричные моменты одинакового значения имеют разные производные."
+      }
+    },
+    "ponyatie-differentsialnogo-equations": {
+      "gms": {
+        "sha256": "eb549d1128c37c00c320f72d470992787f45224fd6964806818bfe0d6cdc5b80",
+        "evidence": "Desktop and mobile Chromium: Проверяется нулевая невязка в одной точке у неверной функции, затем ненулевая по обе стороны и точное решение."
+      }
+    },
+    "poryadok-differentsialnogo-equations": {
+      "gms": {
+        "sha256": "94eb9df89619284e23643fa5b2d20648b71e7c26605b8f59143d1b5d5b8cf21b",
+        "evidence": "Desktop and mobile Chromium: Изменение свободного наклона только во втором порядке и неизменная заданная вторая производная."
+      }
+    },
+    "differentsialnye-equations-pervogo-poryadka": {
+      "gms": {
+        "sha256": "fac1b1982d58f033efc544345f5f519ce0ac4c6b9b6d23a6adcf29e2d8686277",
+        "evidence": "Desktop and mobile Chromium: Знак скорости по разные стороны уровня 1; точное равновесие, отключение динамики и изменение коэффициента."
+      }
+    },
+    "obschee-solution-differentsialnogo-equations": {
+      "gms": {
+        "sha256": "2958eea420e417ef6bcd4b25ba3145a25b149049a213df2134cf95fdd29f7db4",
+        "evidence": "Desktop and mobile Chromium: Проверены нулевое и отрицательное решения и изменение знака производной, при неизменной форме семейства."
+      }
+    },
+    "chastnoe-solution-differentsialnogo-equations": {
+      "gms": {
+        "sha256": "a8fd89a30e3fc9071955f041b1265cc6ebb351a993f024fb09ad3221006f5ab5",
+        "evidence": "Desktop and mobile Chromium: Следствие начальных значений, случай совпадения и противоположный знак производной разности двух решений."
+      }
+    },
+    "problem-koshi": {
+      "gms": {
+        "sha256": "3c6219f3b46537f94e57f49c03b464180aeb50e851726a61e2b12f30e5af0724",
+        "evidence": "Desktop and mobile Chromium: Два настоящих графика проходят через начальную точку; при изменении задержки значения различаются и уравнение выполняется даже на стыке."
+      }
+    },
+    "chislennye-metody-solutions-differentsialnyh-equations": {
+      "gms": {
+        "sha256": "4fb194a903d3d3df8a464849df5ddd0c68b445345b4d801a9d32b98e11f0c256",
+        "evidence": "Desktop and mobile Chromium: Оба метода стартуют вместе, достигают одной цели и используют укороченный последний шаг как для затухания, так и для роста."
+      }
+    },
+    "metod-eylera": {
+      "gms": {
+        "sha256": "bac9345aa50a179dc9a2191c149b6a33afa4c7a333cf52cd05ae6760146964f6",
+        "evidence": "Desktop and mobile Chromium: Короткий последний шаг и расходимость по знаку при крупном шаге видны в вычислении, без обещания монотонной точности."
+      }
+    },
+    "metod-runge-kutty": {
+      "gms": {
+        "sha256": "5b99eadea11c2b7db292c2035cf71602d529ae7483292d607b61e1b9efaeddd0",
+        "evidence": "Desktop and mobile Chromium: У РК4 проверены два полных полушага, четыре четверти и три шага 0,3 с корректирующим последним."
+      }
+    },
+    "system-differentsialnyh-equations": {
+      "gms": {
+        "sha256": "aa27e3be45899b9eda5084c74ed74db7999c156e50dbd7a9354ee2c051aa03f1",
+        "evidence": "Desktop and mobile Chromium: Системные компоненты обновляются одновременно, фазовая траектория Эйлера выходит за окружность, нулевой и укороченный шаги согласованы."
+      }
+    },
+    "power-tochki-otnositelno-okruzhnosti": {
+      "gms": {
+        "sha256": "3e9b7024916e8c058282490e26480ea24545588b38120aa866ec95379beb44f2",
+        "evidence": "Desktop and mobile Chromium: Степени −5, 0, 16; наклон из внешней точки меняет наличие корней, но не её степень."
+      }
+    },
+    "power-tochki-i-radikalnaya-os": {
+      "gms": {
+        "sha256": "0e6f635b47e5617f9f8c0f7fe48ab53b361c05fda500bc5c89e5d38c25448586",
+        "evidence": "Desktop and mobile Chromium: Перенос одной точки вправо и влево меняет знак разности, ось — ровно нулевое значение."
+      }
+    },
+    "radikalnaya-os-dvuh-okruzhnostey": {
+      "gms": {
+        "sha256": "8196a62e4511c40c4c72c002160a3592df1bbd276205412469ec45803e2dbe16",
+        "evidence": "Desktop and mobile Chromium: Разные центры дают ось и при касании, и при вложении; одинаковые дают пустое либо всё пространство плоскости."
+      }
+    },
+    "radikalnyy-tsentr-treh-okruzhnostey": {
+      "gms": {
+        "sha256": "591a8ce93a860e16d40950c85642ba70b08ea147da1ee67cb1a5c9ec4bf4bcae",
+        "evidence": "Desktop and mobile Chromium: Отличены пустое множество и целая общая ось коллинеарных систем."
+      }
+    },
+    "puchok-okruzhnostey": {
+      "gms": {
+        "sha256": "dafd2a9787efa17419d6c293d5f8e4239e3fde25c1a4f8c9b23d823b317c950f",
+        "evidence": "Desktop and mobile Chromium: Общие две точки пучка сменяются одной точкой касания, затем исчезают и видны предельные точки ±2."
+      }
+    },
+    "power-tochki-otnositelno-sfery": {
+      "gms": {
+        "sha256": "35efc359712effd7cb04334c7a239053b1e2d60fc02d2908aca28abd5a5be8fd",
+        "evidence": "Desktop and mobile Chromium: Из внешнего конуса касательных переходим к касательной плоскости и к полному отсутствию касательных внутри."
+      }
+    },
+    "power-tochki-i-radikalnaya-plane": {
+      "gms": {
+        "sha256": "46a3c8074cf210a78314d10509ec424fc69d71feba04b3e94b3049875821ff6f",
+        "evidence": "Desktop and mobile Chromium: Движение одной пространственной точки меняет разность 11→0 при попадании на реальную плоскость."
+      }
+    },
+    "radikalnaya-plane-dvuh-sfer": {
+      "gms": {
+        "sha256": "7a907edb79b0c2283ec07438c35fb18dd701cc6ca104281bd7b19137739cdc8f",
+        "evidence": "Desktop and mobile Chromium: Радиус сечения стягивается в точку, исчезает при непересечении, а концентрические случаев два: пусто или всё пространство."
+      }
+    },
+    "eylerov-tsikl": {
+      "gms": {
+        "sha256": "09ac84175d803fae4c564d839a536ffbf483fa2e5da22bd196a52b899bce36f6",
+        "evidence": "Desktop and mobile Chromium: shows Euler circuit traversing repeated articulation and blocks both parity and disconnected counterexamples (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "gamiltonov-put": {
+      "gms": {
+        "sha256": "042cae18c2ca17d2ce9a085789a0447203bf4644c734ea1cd2f10afff66f0449",
+        "evidence": "Desktop and mobile Chromium: shows an exact Hamiltonian path plus both leaf-count and disconnected obstructions (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "gamiltonov-tsikl": {
+      "gms": {
+        "sha256": "a5f9e8c51a3083a9e9a06306b9bcd10dce705defe43431e913823c1feb945221",
+        "evidence": "Desktop and mobile Chromium: checks the closing edge and distinguishes degree and articulation obstructions before finding a concrete Hamiltonian house cycle (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "nezavisimoe-mnozhestvo-vershin-grafa": {
+      "gms": {
+        "sha256": "2cdff664d5514edba43f67410bc71c950f21a3157b15a4be6cd2c882ea7841f9",
+        "evidence": "Desktop and mobile Chromium: shows maximum versus inclusion-maximal independent sets, changes an edge, and highlights the actual violation (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "problem-o-naibolshem-parosochetanii": {
+      "gms": {
+        "sha256": "c3a159d29a529b1a2430e341666d6e7487ec2a9b21288779c1fba745bb9d4e9b",
+        "evidence": "Desktop and mobile Chromium: shows a non-greedy length-five alternating augmentation, updates the actual matching, and contrasts a blocked maximum (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "theorem-holla-o-svadbah": {
+      "gms": {
+        "sha256": "a9e3975c32127ad94fa27557402a881cb5b1c8bf05c5c64305da213cd54b4697",
+        "evidence": "Desktop and mobile Chromium: checks every left subset, showing a smaller Hall defect invisible from the all-left count and visibly highlighting its edges (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "izomorfizm-grafov": {
+      "gms": {
+        "sha256": "69aa7c2521c60d04511769ad3d69b79fcb07ad96d47c87518ec6b15b4bef664c",
+        "evidence": "Desktop and mobile Chromium: constructs an adjacency-preserving bijection after relabeling and disproves a converse based on degree equality (actual plotted graph and independent finite semantics)"
+      }
+    },
+    "hromaticheskoe-number": {
+      "gms": {
+        "sha256": "ff964ddc1604d789a09339b7445041b00976a50c44a890dcda2a46ccd9ae2ada",
+        "evidence": "Desktop and mobile Chromium: compares exact coloring minima with an actual maximum clique and shows why equal lower bound is not guaranteed (actual plotted graph and independent finite semantics)"
+      }
     }
   }
 }

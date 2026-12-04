@@ -1,59 +1,41 @@
 [
 description = "{info}"
-
-field width = 16;
-field height = 10;
-camera type = fixed;
-show axes = true;
-
-// ---- Поле направлений уравнения y' = f(x, y) (нормированные чёрточки) ----
-draw Field { name = "fld"; P = "fdx(x, y)"; Q = "fdy(x, y)"; xmin = -8; xmax = 8; ymin = -5; ymax = 5; grid = 17; scale = 0.45 }
-
-// ---- Точное решение через начальную точку M₀ и ломаная Эйлера ----
-func exact(x) = exactVal(x);
-draw Function { name = "gEx"; f = "exact"; xmin = -8; xmax = 8; segments = 400; color = #3b82f6; thickness = 3 }
-draw Graph { name = "gEu"; graph = "ge"; nodeColor = #f59e0b; edgeColor = #f59e0b; nodeRadius = 4; labels = false; interactive = false; showWeights = false; layer = 30 }
-new Point { name = "M0"; pos = (-7, 3); text = true("M₀"); pauseOnDrag = false; layer = 60 }
-
-new UI { name = "sEq"; type = select; label = "уравнение"; variable = eq; options = ("lin", "exp", "gauss"); labels = ("y′ = x − y", "y′ = 0,3y", "y′ = −xy/2"); default = "lin" }
-new UI { name = "sH"; type = slider; label = "шаг h"; variable = h; min = 0.1; max = 2; step = 0.05; default = 0.6 }
-
-// ---- Логика ----
-string eq = "lin";
-float h = 0.6;
-float x0 = -7; float y0 = 3;
-float yEnd = 0; float yExEnd = 0;
-string info = "";
-
-Function f(x, y) {
-  if (eq == "lin") { return x - y; }
-  if (eq == "exp") { return 0.3 * y; }
-  return -x * y / 2;
-}
-Function fdx(x, y) { return 1 / sqrt(1 + f(x, y) ^ 2); }
-Function fdy(x, y) { return f(x, y) / sqrt(1 + f(x, y) ^ 2); }
-// Точное решение задачи Коши y(x₀) = y₀
-Function exactVal(x) {
-  if (eq == "lin") { return x - 1 + (y0 - x0 + 1) * exp(-(x - x0)); }
-  if (eq == "exp") { return y0 * exp(0.3 * (x - x0)); }
-  return y0 * exp(-(x * x - x0 * x0) / 4);
-}
-
+field width = 8; field height = 16; camera type = fixed; drag smoothing = 0;
+show axes = true; show grid = true;
+float lam = -1; float target = 1; float h = 0.3; float viewMode = 1; float sample = -1;
+string eq = "decay"; string info="";
+Function num(v,d){if(v<0 && abs(v)>0.5*pow(10,-d)){return "−"+format(-v,d);}return format(abs(v),d);}
+Function rhs(t,y){return lam*y;}
+func truecurve(z) = exp(lam*z);
+draw Function { name = "truth"; f = "truecurve"; xmin = 0; xmax = 2; segments = 100; color = #2563eb; thickness = 3 }
+draw Graph { name = "graphEuler"; graph = "ge"; nodeColor = #f97316; edgeColor = #f97316; nodeRadius = 5; edgeWidth = 3; labels = false; interactive = false; showWeights = false; active = viewMode != 2 }
+draw Graph { name = "graphRK"; graph = "gr"; nodeColor = #16a34a; edgeColor = #16a34a; nodeRadius = 5; edgeWidth = 3; labels = false; interactive = false; showWeights = false; active = viewMode != 1 }
+new UI { type = select; label = "правая часть f(t,y)"; variable = eq; options = ("decay","rise"); labels = ("y′ = −y","y′ = y"); default = "decay" }
+new UI { type = slider; label = "желаемый шаг h"; variable = h; min = 0.1; max = 1.5; step = 0.05; default = 0.3 }
+new UI { type = slider; label = "цель T"; variable = target; min = 0; max = 2; step = 0.5; default = 1 }
 Update {
-  x0 = M0.pos.x; y0 = M0.pos.y;
-  // Ломаная Эйлера: xₖ₊₁ = xₖ + h, yₖ₊₁ = yₖ + h·f(xₖ, yₖ) — до правого края поля
-  ge = newGraph();
-  float x = x0; float y = y0;
-  addNode(ge, "p0", [x, y]);
-  float k = 0;
-  repeat (200) {
-    if (x + h <= 8.0001 && abs(y) < 40) {
-      float yn = y + h * f(x, y);
-      x = x + h; y = yn; k = k + 1;
-      addNode(ge, "p" + k, [x, y]); addEdge(ge, "p" + (k - 1), "p" + k);
-    }
-  }
-  yEnd = y; yExEnd = exactVal(x);
-  info = "**Метод Эйлера** — простейший численный метод решения задачи Коши y′ = f(x, y), y(x₀) = y₀: из текущей точки делается шаг h вдоль касательной, заданной полем направлений: yₖ₊₁ = yₖ + h·f(xₖ, yₖ).\n\nh = " + format(h, 2) + ", шагов " + format(k, 0) + ":   в точке x = " + format(x, 2) + " метод даёт y ≈ " + format(yEnd, 3) + ", точное значение " + format(yExEnd, 3) + ", погрешность " + format(abs(yEnd - yExEnd), 3) + ".\n\nГлобальная погрешность метода пропорциональна h: уменьшите шаг вдвое — ошибка примерно вдвое уменьшится.";
+ lam=-1; if(eq=="rise"){lam=1;}
+ float key = (lam+1)*100000+h*1000+target;
+ if(key != sample){
+   sample=key; ge=newGraph(); gr=newGraph(); addNode(ge,"e0",[0,1]); addNode(gr,"r0",[0,1]);
+   float t=0; float e=1; float rk=1; float n=0; float last=0;
+   repeat(25){
+     float remain = target-t;
+     if(remain>0.000000001){
+       float delta=min(h,remain); last=delta;
+       float k1=rhs(t,rk); float k2=rhs(t+delta/2,rk+delta*k1/2); float k3=rhs(t+delta/2,rk+delta*k2/2); float k4=rhs(t+delta,rk+delta*k3);
+       e=e+delta*rhs(t,e); rk=rk+delta*(k1+2*k2+2*k3+k4)/6;
+       if(remain<=h+0.000000001){t=target;} else {t=t+delta;}
+       n=n+1; string token=num(n,0); string prev=num(n-1,0);
+       addNode(ge,"e"+token,[t,e]); addEdge(ge,"e"+prev,"e"+token);
+       addNode(gr,"r"+token,[t,rk]); addEdge(gr,"r"+prev,"r"+token);
+     }
+   }
+   float trueEnd=exp(lam*t);
+   info="Правая часть f(t,y) = "+(lam<0?"−y":"y")+"; начальное y(0)=1. Цель T = "+num(target,2)+"; достигнуто t = "+num(t,2)+", шагов "+num(n,0)+", последний δ = "+num(last,2)+". Точное y(T) = "+num(trueEnd,6)+".";
+   if(viewMode != 2){info=info+" Эйлер: "+num(e,6)+", ошибка "+num(abs(e-trueEnd),6)+".";}
+   if(viewMode != 1){info=info+" РК4: "+num(rk,6)+", ошибка "+num(abs(rk-trueEnd),6)+".";}
+   info=info+" На графике синяя линия — точное решение; численное вычисление использует правую часть, а не значения синей линии.";
+ }
 }
 ]

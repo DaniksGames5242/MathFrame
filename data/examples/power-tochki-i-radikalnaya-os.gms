@@ -1,50 +1,24 @@
 [
-description = "{info}"
-
-field width = 18;
-field height = 12;
-camera type = fixed;
-
-// ---- Две окружности (O₁, r₁), (O₂, r₂) и точка M. Степень M относительно каждой: d² − r²;
-// радикальная ось — множество точек с равными степенями (прямая ⟂ O₁O₂). ----
-new Point { name = "O1"; pos = (-4, 0.5); text = true("O₁"); pauseOnDrag = false; collideWithPoints = false }
-new Point { name = "O2"; pos = (4, -0.5); text = true("O₂"); pauseOnDrag = false; collideWithPoints = false }
-new Circle { name = "w1"; center = O1; radius = r1; color = #3b82f6; thickness = 3 }
-new Circle { name = "w2"; center = O2; radius = r2; color = #22c55e; thickness = 3 }
-new Point { name = "M"; pos = (0.5, 3.5); text = true("M"); pauseOnDrag = false; collideWithPoints = false }
-new Line { name = "oo"; pos = (O1, O2); interact = false; thickness = 1 }
-new Line { name = "mo1"; pos = (M, O1); interact = false; thickness = 1; color = #3b82f6 }
-new Line { name = "mo2"; pos = (M, O2); interact = false; thickness = 1; color = #22c55e }
-draw Graph { name = "gAx"; graph = "ga"; edgeColor = #f59e0b; edgeWidth = 3; nodeRadius = 0; labels = false; interactive = false; showWeights = false }
-
-new UI { type = slider; label = "радиус r₁"; variable = r1; min = 1; max = 4.5; step = 0.1; default = 2.5 }
-new UI { type = slider; label = "радиус r₂"; variable = r2; min = 1; max = 4.5; step = 0.1; default = 2 }
-
-float r1 = 2.5; float r2 = 2; string info = "";
-
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
-
+description="{info}"
+field width=18; field height=12;
+show grid=false; show axes=false;
+camera type=fixed;
+float mx=0; float ax=0.625; string info="";
+new UI {name="s"; type=slider; label="Горизонтальное положение M"; variable=mx; min=-4; max=4; step=0.5; default=0}
+new UI {name="b1"; type=button; label="На радикальной оси"; action="mx=0.625"}
+new UI {name="b2"; type=button; label="Справа от оси"; action="mx=2"}
+new UI {name="b3"; type=button; label="Слева от оси"; action="mx=-2"}
+new Point {name="O1"; pos=(-2,0); dynamic=false; collision=false; active=true; color=#64748b; text=true("O1")}
+new Point {name="O2"; pos=(2,0); dynamic=false; collision=false; active=true; color=#64748b; text=true("O2")}
+new Point {name="M"; pos=(0,1); dynamic=false; collision=false; active=true; color=#f59e0b; text=true("M")}
+new Circle {name="w1";center=O1;radius=3;color=#3b82f6;thickness=3;active=true}
+new Circle {name="w2";center=O2;radius=2;color=#22c55e;thickness=3;active=true}
+new Curve {name="axis";type=parametric;x="ax";y="12*t-6";color=#f59e0b;thickness=3;segments=40;active=true}
 Update {
-  float dx = O2.pos.x - O1.pos.x; float dy = O2.pos.y - O1.pos.y;
-  float d = sqrt(dx * dx + dy * dy);
-  float ux = dx / d; float uy = dy / d;
-  float a = (d * d + r1 * r1 - r2 * r2) / (2 * d);
-  float hx = O1.pos.x + a * ux; float hy = O1.pos.y + a * uy;
-  ga = newGraph();
-  addNode(ga, "p", [hx - 40 * uy, hy + 40 * ux]);
-  addNode(ga, "q", [hx + 40 * uy, hy - 40 * ux]);
-  addEdge(ga, "p", "q");
-  float e1 = (M.pos.x - O1.pos.x) * (M.pos.x - O1.pos.x) + (M.pos.y - O1.pos.y) * (M.pos.y - O1.pos.y);
-  float e2 = (M.pos.x - O2.pos.x) * (M.pos.x - O2.pos.x) + (M.pos.y - O2.pos.y) * (M.pos.y - O2.pos.y);
-  float p1 = e1 - r1 * r1; float p2 = e2 - r2 * r2;
-  info = "**Степень точки M** относительно окружности (O, r): p = MO² − r².\n\n";
-  info = info + "Относительно первой: p₁ = " + format(sqrt(e1), 2) + "² − " + format(r1, 1) + "² = " + num(p1, 2) + ". Относительно второй: p₂ = " + format(sqrt(e2), 2) + "² − " + format(r2, 1) + "² = " + num(p2, 2) + ".\n\n";
-  if (abs(p1 - p2) < 0.05) {
-    info = info + "**p₁ = p₂: M лежит на радикальной оси** — прямой, перпендикулярной O₁O₂; она делит линию центров на отрезки " + format(a, 2) + " и " + format(d - a, 2) + " от O₁ и O₂.";
-  } else if (p1 > p2) {
-    info = info + "**p₁ > p₂:** M по ту же сторону от радикальной оси, что и O₂ (p₁ − p₂ = " + format(p1 - p2, 2) + "). Равенство степеней достигается ровно на оси.";
-  } else {
-    info = info + "**p₁ < p₂:** M по ту же сторону от радикальной оси, что и O₁ (p₂ − p₁ = " + format(p2 - p1, 2) + "). Равенство степеней достигается ровно на оси.";
-  }
+M.pos.x=mx; M.pos.y=1;
+float p1=(mx+2)^2+1-9; float p2=(mx-2)^2+1-4; float delta=p1-p2;
+info="**Степени одной точки.** p₁ = "+format(p1,3)+", p₂ = "+format(p2,3)+", p₁ − p₂ = "+format(delta,3)+". ";
+if(abs(delta)<0.00000001){info=info+"M лежит на оси x = 0,625; степени равны.";}
+else if(delta>0){info=info+"M справа от оси: p₁ > p₂.";} else {info=info+"M слева от оси: p₁ < p₂.";}
 }
 ]
