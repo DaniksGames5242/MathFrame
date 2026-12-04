@@ -1,0 +1,207 @@
+{
+  "gms": {
+    "gomotopiya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Снизить до t=¼"
+        },
+        {
+          "kind": "button",
+          "label": "Снизить до t=½"
+        },
+        {
+          "kind": "button",
+          "label": "Получить отрезок t=1"
+        }
+      ],
+      "checkpoints": [
+        "t=0,25.*высоту 1,575.*Концы A и B неподвижны",
+        "t=0,5.*высоту 1,05"
+      ],
+      "expect": "t=1.*высоту 0.*совпал с отрезком",
+      "evidence": "plots actual homotopy intermediate curves with a measurable midpoint and fixed endpoints rather than merely swapping two endpoint images",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "gomotopnaya-ekvivalentnost": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Сжать наружный слой наполовину"
+        },
+        {
+          "kind": "button",
+          "label": "Отобразить на внутреннюю окружность"
+        }
+      ],
+      "checkpoints": [
+        "t=0,5.*Радиус выбранной точки: 1,675.*движется внутри кольца"
+      ],
+      "expect": "t=1.*Радиус выбранной точки: 1.*спроецирован",
+      "evidence": "moves real radial geometry and preserves the inner circle, illustrating both compositions of a homotopy equivalence",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "styagivaemoe-prostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Диск: сжать на половину"
+        },
+        {
+          "kind": "button",
+          "label": "Диск: сжать в точку"
+        },
+        {
+          "kind": "button",
+          "label": "Окружность: такой же шаг"
+        }
+      ],
+      "checkpoints": [
+        "Диск.*радиус образа 1,025.*остаётся внутри диска",
+        "Диск.*радиус образа 0.*постоянная карта"
+      ],
+      "expect": "Окружность.*радиус образа 1,025.*покинула окружность",
+      "evidence": "contrasts the same homotopy applied to a filled disk and its boundary, visibly marking the illegal intermediate image outside S¹",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        }
+      ]
+    },
+    "retrakt": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Заменить на (x/2,0)"
+        },
+        {
+          "kind": "button",
+          "label": "Выбрать целью одну точку O"
+        }
+      ],
+      "checkpoints": [
+        "P↦\\(1,5;0\\), Q↦\\(1,5;0\\).*не ретракция"
+      ],
+      "expect": "Цель \\{O\\}.*Это ретракция на точку",
+      "evidence": "moves an actual point of the proposed target to disprove a retraction and switches to a valid singleton target",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

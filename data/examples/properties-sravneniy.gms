@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Остатки 0…m−1 по кругу. Операции: синий узел — результат для чисел a, b, жёлтый — для их сравнимых «двойников»
 // a′ = a + ka·m, b′ = b + kb·m: узлы совпадают. Режим «умножение на c»: стрелки x → c·x показывают обратимость и сокращение. ----
@@ -24,7 +24,7 @@ new UI { name = "sC"; type = slider; label = "множитель c"; variable = 
 
 // ---- Логика ----
 string op = "mul"; float m = 7; float a = 5; float ka = 2; float b = 12; float kb = -1; float k = 3; float c = 4;
-string info = ""; float key = -1;
+string info = ""; string key = "";
 
 Function md(x, y) { return x - floor(x / y) * y; }
 Function ni(x) { if (x < 0) { return "−" + format(-x, 0); } return format(x, 0); }
@@ -46,17 +46,16 @@ Function cx(t) { return 3.9 * sin(2 * pi * t / m); }
 Function cy(t) { return 0.2 + 3.9 * cos(2 * pi * t / m); }
 
 Update {
-  float kk = m * 1000000 + a * 10000 + ka * 1000 + b * 100 + kb * 10 + k + c * 100000000;
-  if (op == "inv") { kk = kk + 0.5; }
+  string kk = op + "/" + ni(m) + "/" + ni(a) + "/" + ni(b) + "/" + ni(ka) + "/" + ni(kb) + "/" + ni(k) + "/" + ni(c);
   if (kk != key) {
     key = kk;
     ge = newGraph(); gn = newGraph(); gi = newGraph(); gr1 = newGraph(); gr2 = newGraph();
     float g = gd(c, m);
     if (op == "inv") {
+      repeat (m) { addNode(ge, "e"+format(i,0), [cx(i),cy(i)]); }
       repeat (m) {
         float x = i;
         float y = md(c * x, m);
-        addNode(ge, "e" + format(x, 0), [cx(x), cy(x)]);
         if (y != x) { addEdge(ge, "e" + format(x, 0), "e" + format(y, 0)); }
       }
       repeat (m) {
@@ -84,8 +83,9 @@ Update {
       float u = 0; repeat (m) { if (md(c * i, m) == 1) { u = i; } }
       info = info + "**НОД(c, m) = 1:** все m стрелок ведут в разные узлы — умножение на c переставляет остатки. Поэтому есть обратный элемент: c·" + format(u, 0) + " = " + format(c * u, 0) + " ≡ 1 (mod " + format(m, 0) + ") (жёлтый узел), и сравнение cx ≡ cy можно сократить на c: x ≡ y.";
     } else {
-      info = info + "**НОД(c, m) = " + format(g2, 0) + " > 1:** стрелки сливаются, часть узлов серая — в них не попадает ничего, единицы среди значений нет, обратного к c не существует. Сокращать на c нельзя: c·0 ≡ c·" + format(m / g2, 0) + " ≡ 0, хотя 0 ≢ " + format(m / g2, 0) + " (mod " + format(m, 0) + ").";
+      info = info + "**НОД(c, m) = " + format(g2, 0) + " > 1:** стрелки сливаются, часть узлов серая — в них не попадает ничего, единицы среди значений нет, обратного к c не существует. Сокращать на c с сохранением старого модуля нельзя: c·0 ≡ c·" + format(m / g2, 0) + " ≡ 0, хотя 0 ≢ " + format(m / g2, 0) + " (mod " + format(m, 0) + ").";
     }
+    info = info + " При сокращении точное равносильное сравнение x ≡ y имеет модуль " + format(m / g2, 0) + ".";
   } else {
     float a2 = a + ka * m; float b2 = b + kb * m;
     float v1 = opv(a, b); float v2 = opv(a2, b2);
