@@ -25,6 +25,9 @@ const dims = [[300,620],[320,680],[360,760],[390,844],[430,932],[700,360],[360,3
         if (!file.startsWith(base + path.sep)) { res.writeHead(404); return res.end(); }
         try {
             let body = await fs.readFile(file);
+            if (process.env.MFA_BOARD_EDGE && suffix === '/assets/js/board.js') {
+                body = String(body).replace('    const sharedId = (params.get', '    window.__boardEdge = {handles, items: () => items, scale: () => uiZ, actionLimit: () => compactActionLimit};\n    const sharedId = (params.get');
+            }
             if (!app && suffix === '/board/') body = String(body).replace(/(href|src)="\/assets\//g, '$1="/web/assets/').replace(/<script[^>]+src="https:[^"]+"[^>]*><\/script>/g, '');
             res.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream' }); res.end(body);
         } catch (_) { res.writeHead(404); res.end(); }
@@ -37,6 +40,7 @@ const dims = [[300,620],[320,680],[360,760],[390,844],[430,932],[700,360],[360,3
         executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || await chromium.executablePath() });
     try {
         for (const app of (process.env.MFA_BOARD_MODE === 'web' ? [false] : process.env.MFA_BOARD_MODE === 'packaged' ? [true] : [true, false])) for (const [width, height] of dims) {
+            if (process.env.MFA_BOARD_EDGE && !app) continue; // Android packaged edge fixture
             const context = await browser.createBrowserContext();
             const page = await context.newPage();
             const errs = [];
@@ -59,6 +63,43 @@ const dims = [[300,620],[320,680],[360,760],[390,844],[430,932],[700,360],[360,3
                 if (compact) await target.tap(); else await target.click();
             };
             const sheet = async id => page.waitForSelector(id + ':not([hidden])', { visible:true, timeout:3000 });
+            if (process.env.MFA_BOARD_EDGE) {
+                const stage = await page.$eval('#bdStage', e => {
+                    const r = e.getBoundingClientRect();
+                    return { x: r.left, y: r.top, w: r.width, h: r.height };
+                });
+                for (const [edge, vertices] of [
+                    ['right/top', [[0.23,0.34], [0.93,0.34], [0.58,0.025]]],
+                    ['right/bottom', [[0.81,0.92], [0.95,0.92], [0.84,0.88]]],
+                ]) {
+                    await interact('#bdShapesBtn'); await interact('[data-sid=ptri]'); await interact('[data-place]');
+                    const pts = vertices.map(([x,y]) => [stage.x+stage.w*x, stage.y+stage.h*y]);
+                    for (const [x,y] of pts) await page.touchscreen.tap(x,y);
+                    await page.waitForFunction(() => window.__boardEdge.handles().some(x=>x.id==='more'), {timeout:3000});
+                    const before = await page.evaluate(() => {
+                        const {handles,items,scale,actionLimit} = window.__boardEdge;
+                        return {hs:handles(), geom:items().map(({t,p,x,y}) => ({t,p,x,y})), z:scale(), floor:actionLimit()};
+                    });
+                    const targets = before.hs.filter(x=>x.id==='more'||x.id==='del');
+                    for (const h of targets) {
+                        const screen = [stage.x+h.x*before.z,stage.y+h.y*before.z];
+                        assert.ok(h.x*before.z >= 20 && h.x*before.z <= stage.w-20 && h.y >= 20 && h.y <= before.floor-20, edge+JSON.stringify(before));
+                        assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.id,screen),'bdCanvas');
+                    }
+                    assert.ok(Math.hypot(targets[0].x-targets[1].x,targets[0].y-targets[1].y)>40);
+                    const tap = h => page.touchscreen.tap(stage.x+h.x*before.z, stage.y+h.y*before.z);
+                    await tap(targets.find(h=>h.id==='more'));
+                    await page.waitForSelector('#bdSelMenu:not([hidden])',{visible:true,timeout:3000});
+                    assert.equal(await page.$$eval('#bdSelMenu [data-sa]', xs => xs.length), 8);
+                    await tap(targets.find(h=>h.id==='del'));
+                    await page.waitForFunction(n=>window.__boardEdge.items().length===n-4,{timeout:3000},before.geom.length);
+                    await interact('#bdUndo');
+                    assert.deepEqual(await page.evaluate(()=>window.__boardEdge.items().map(({t,p,x,y})=>({t,p,x,y}))),before.geom);
+                    console.log('edge '+edge+': actions visible, separate and tappable; geometry unchanged after Undo');
+                }
+                await context.close();
+                continue;
+            }
             const noClip = await page.evaluate((compact) => {
                 const box = document.querySelector('#board').getBoundingClientRect();
                 const bars = [...document.querySelectorAll('#bdBar,#bdDock,#bdPages')];

@@ -355,6 +355,15 @@
         // большие 4K-панели (интерактивные доски) на слабых ПК: не больше ~8 Мп на холст
         const real = Math.min(window.devicePixelRatio || 1, Math.max(1, Math.sqrt(8e6 / Math.max(1, cw * chh))));
         W = cw / uiZ; H = chh / uiZ; dpr = real * uiZ;
+        compactActionLimit = H;
+        if (boardEl.hasAttribute('data-compact')) {
+            // Toolbar offsets are local physical pixels; canvas handles use logical pixels.
+            // offsetTop ignores entrance animation, unlike getBoundingClientRect().
+            for (const id of ['bdDock', 'bdPages']) {
+                const overlay = $(id);
+                if (overlay.offsetHeight) compactActionLimit = Math.min(compactActionLimit, overlay.offsetTop / uiZ);
+            }
+        }
         const pixelW = Math.round(cw * real), pixelH = Math.round(chh * real);
         if (canvas.width !== pixelW) canvas.width = pixelW;
         if (canvas.height !== pixelH) canvas.height = pixelH;
@@ -943,6 +952,37 @@
 
     // ---------- ручки выделения (экранные координаты)
     const HANDLE = 9;
+    let compactActionLimit = Infinity;
+    const isActionHandle = (h) => h.id === 'del' || h.id === 'more' || h.id === 'edit';
+    function fitCompactActions(hs, count, scale) {
+        if (!boardEl.hasAttribute('data-compact') || !W || !H) return hs;
+        const row = hs.slice(0, count); // delete + more (+ edit on a single point)
+        const inset = Math.max(22 / uiZ, 12 * scale); // finger target and the full painted circle
+        const bottom = Math.min(H, compactActionLimit);
+        const limits = [inset, inset, Math.max(inset, W - inset), Math.max(inset, bottom - inset)];
+        const minX = Math.min(...row.map(h => h.x)), maxX = Math.max(...row.map(h => h.x));
+        const minY = Math.min(...row.map(h => h.y)), maxY = Math.max(...row.map(h => h.y));
+        const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
+        if (minX >= limits[0] && minY >= limits[1] && maxX <= limits[2] && maxY <= limits[3]) return hs;
+
+        // Translate as a unit; never move geometric vertices or resize/rotation handles.
+        const loX = limits[0] - minX, hiX = limits[2] - maxX;
+        const loY = limits[1] - minY, hiY = limits[3] - maxY;
+        if (loX > hiX || loY > hiY) return hs;
+        const baseX = clamp(0, loX, hiX), baseY = clamp(0, loY, hiY);
+        const gap = 26 * scale, geometryHandles = hs.slice(count);
+        let best = Infinity, fitX = baseX, fitY = baseY;
+        for (const dx of [baseX, clamp(baseX - gap, loX, hiX), clamp(baseX + gap, loX, hiX)]) {
+            for (const dy of [baseY, clamp(baseY - gap, loY, hiY), clamp(baseY + gap, loY, hiY)]) {
+                const crowd = row.reduce((sum, h) => sum + geometryHandles.reduce((n, a) =>
+                    n + Math.max(0, (20 * scale) - Math.hypot(h.x + dx - a.x, h.y + dy - a.y)) ** 2, 0), 0);
+                const score = Math.hypot(dx - baseX, dy - baseY) + crowd;
+                if (score < best) { best = score; fitX = dx; fitY = dy; }
+            }
+        }
+        row.forEach(h => { h.x += fitX; h.y += fitY; });
+        return hs;
+    }
     // палец (телефон, интерактивная доска) — ручки крупнее и ловятся издалека; мышь/перо — как обычно
     let coarse = false;
     try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e) {}
@@ -981,7 +1021,7 @@
             out[0] = { id: 'del', x, y };
             out[1] = { id: 'more', x: x + step, y };
             if (canEdit()) out.push({ id: 'edit', x: x + 2 * step, y });
-            return out;
+            return fitCompactActions(out, out.length, S);
         }
         if (one) out.push({ id: 'rot', x: nn.x + up.x * 28 * S, y: nn.y + up.y * 28 * S });
         if (one && one.t === 'solid') {
@@ -997,7 +1037,7 @@
             }
         }
         if (one && GEO[one.t]) getV(one).forEach(([x, y], i) => { const s = toScreen(x, y); out.push({ id: 'v' + i, x: s.x, y: s.y }); });
-        if (one && (one.t === 'line' || one.t === 'arrow' || one.t === 'angle' || one.t === 'circle')) return out;
+        if (one && (one.t === 'line' || one.t === 'arrow' || one.t === 'angle' || one.t === 'circle')) return fitCompactActions(out, 2, S);
         const bigW = f.w * view.k > 34 * S, bigH = f.h * view.k > 34 * S;
         for (const [id, dx, dy] of [['nw', -1, -1], ['ne', 1, -1], ['se', 1, 1], ['sw', -1, 1]]) {
             if (!coarse && (f.w * view.k < 2 || f.h * view.k < 2)) break;
@@ -1005,15 +1045,17 @@
         }
         if (bigH) for (const [id, dx] of [['e', 1], ['w', -1]]) { const s = P(dx, 0); out.push({ id, x: s.x, y: s.y }); }
         if (bigW) for (const [id, dy] of [['n', -1], ['s', 1]]) { const s = P(0, dy); out.push({ id, x: s.x, y: s.y }); }
-        return out;
+        return fitCompactActions(out, 2, S);
     }
     function handleAt(sx, sy) {
         const hs = handles();
         // кнопки и вершины важнее ручек рамки
-        const order = (h) => (h.id === 'del' || h.id === 'edit' || h.id === 'more' ? 0 : h.id === 'rot' || h.id === 'r3' ? 1 : h.id[0] === 'v' ? 2 : 3);
+        const order = (h) => (isActionHandle(h) ? 0 : h.id === 'rot' || h.id === 'r3' ? 1 : h.id[0] === 'v' ? 2 : 3);
         hs.sort((a, b) => order(a) - order(b) ||
-            (a.id.startsWith('v3:') && b.id.startsWith('v3:') ?
-                Math.hypot(a.x-sx,a.y-sy)-Math.hypot(b.x-sx,b.y-sy) || b.depth-a.depth : 0));
+            (boardEl.hasAttribute('data-compact') && isActionHandle(a) && isActionHandle(b) ?
+                Math.hypot(a.x-sx,a.y-sy)-Math.hypot(b.x-sx,b.y-sy) :
+                a.id.startsWith('v3:') && b.id.startsWith('v3:') ?
+                    Math.hypot(a.x-sx,a.y-sy)-Math.hypot(b.x-sx,b.y-sy) || b.depth-a.depth : 0));
         const h = hs.find((q) => Math.hypot(q.x - sx, q.y - sy) < (HANDLE + (q.id === 'del' || q.id === 'edit' || q.id === 'more' ? 4 : 3)) * (coarse ? 1.9 : 1));
         return h ? h.id : null;
     }
@@ -4318,6 +4360,20 @@
         ].filter(Boolean).map(([a, n, k]) => `<button class="bd-smi" data-sa="${a}">${n}<small>${k}</small></button>`).join('');
         const f = its.length > 1 ? groupFrame(its) : frameOf(its[0]), s = toScreen(f.cx + f.w / 2, f.cy - f.h / 2), br = stage.getBoundingClientRect();
         m.hidden = false;
+        const contextual = boardEl.hasAttribute('data-compact') && handles().find(h => h.id === 'more');
+        if (contextual) {
+            const floor = compactActionLimit * uiZ;
+            m.style.maxHeight = Math.max(44, floor - 12) / uiZ + 'px';
+            m.style.overflowY = 'auto';
+            const rect = m.getBoundingClientRect();
+            const x = contextual.x * uiZ, y = contextual.y * uiZ;
+            const idealY = y + rect.height + 22 <= floor ? y + 22 : y - rect.height - 22;
+            m.style.left = Math.max(6, Math.min(x - rect.width / 2, br.width - rect.width - 6)) / uiZ + 'px';
+            m.style.top = Math.max(6, Math.min(idealY, floor - rect.height - 6)) / uiZ + 'px';
+            return;
+        }
+        m.style.removeProperty('max-height');
+        m.style.removeProperty('overflow-y');
         m.style.left = Math.max(6, Math.min(s.x * uiZ + 30, br.width - m.getBoundingClientRect().width - 6)) + 'px';
         m.style.top = Math.max(6, Math.min(s.y * uiZ + 10, br.height - m.getBoundingClientRect().height - 6)) + 'px';
         zfix(m);
