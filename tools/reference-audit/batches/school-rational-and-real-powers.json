@@ -1,0 +1,131 @@
+{
+  "gms": {
+    "power-s-ratsionalnym-pokazatelem": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "Отрицательное основание вне общего правила",
+      "evidence": "При 4 получается 0,5; 0 в отрицательной/нулевой степени не определён, в положительной даёт 0; отрицательное основание вне общей формулы.",
+      "checkpoints": [
+        "показатель −1/2.*0[.,]500",
+        "Нуль в отрицательной степени не определён",
+        "0⁰ не определено",
+        "Нуль в положительной степени равен 0",
+        null
+      ]
+    },
+    "properties-power-s-ratsionalnym-pokazatelem": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -1
+        }
+      ],
+      "expect": "q = [-−]1/2: левая часть ≈ 1[.,]000.*правая часть ≈ 1[.,]000",
+      "evidence": "Две стороны дают 1, поскольку сумма показателей 0."
+    },
+    "properties-power-s-tselym-pokazatelem": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "Произведение не определено.*a = 0",
+      "evidence": "При ненулевом основании сумма показателей ноль и обе стороны равны 1; на нуле выражение не определено.",
+      "checkpoints": [
+        "m \\+ n = 0.*Произведение ≈ 1[.,]000.*≈ 1[.,]000",
+        null
+      ]
+    },
+    "power-s-deystvitelnym-pokazatelem": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        }
+      ],
+      "expect": "r3 = 1[.,]414.*погрешность.*0[.,]00039",
+      "evidence": "r₃=1,414; степень ≈2,66475, погрешность ≈0,00039."
+    },
+    "pokazatelnaya-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        }
+      ],
+      "expect": "a = 0[.,]5, x = −1[.,]0.*aˣ ≈ 2[.,]000.*функция убывает",
+      "evidence": "Получается 2, а функция убывает."
+    },
+    "properties-pokazatelnoy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "постоянна.*Множество значений \\{1\\}",
+      "evidence": "Строгое убывание и область (0;+∞) сменяются постоянной функцией со значениями {1}.",
+      "checkpoints": [
+        "убывает.*\\(0; \\+∞\\)",
+        null
+      ]
+    },
+    "graph-pokazatelnoy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        }
+      ],
+      "expect": "\\(−1; 2[.,]00\\), \\(0; 1\\), \\(1; 0[.,]50\\).*не пересекает",
+      "evidence": "У точек с x=−1 и x=1 ординаты меняются местами: 2 и 0,5; точка (0;1) остаётся."
+    }
+  }
+}

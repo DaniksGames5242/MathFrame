@@ -3551,6 +3551,48 @@
         "sha256": "ff161d7eeccbbc6c82fdd93b46062af6bf1b285998dca19326abbbaf5ec89aee",
         "evidence": "Chromium desktop, actual reference viewer: При установке наклона 60° и неизменной длине 3,5 сцена показывает проекцию 1,75."
       }
+    },
+    "power-s-ratsionalnym-pokazatelem": {
+      "gms": {
+        "sha256": "a845db63e5e8fa5877fd9f8afb364822dcc45012a991fd2fbf97cbb1e2a5103d",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При 4 получается 0,5; 0 в отрицательной/нулевой степени не определён, в положительной даёт 0; отрицательное основание вне общей формулы."
+      }
+    },
+    "properties-power-s-ratsionalnym-pokazatelem": {
+      "gms": {
+        "sha256": "6ab453181bbecb2b467cf659d45f6899f4ba4c6e7fc8f0dfbaa95c1f86e8cba5",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Две стороны дают 1, поскольку сумма показателей 0."
+      }
+    },
+    "properties-power-s-tselym-pokazatelem": {
+      "gms": {
+        "sha256": "c3c65f71276a847f220e06d3287b72ab2870d24c565e4a450cd22a6aac171370",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При ненулевом основании сумма показателей ноль и обе стороны равны 1; на нуле выражение не определено."
+      }
+    },
+    "power-s-deystvitelnym-pokazatelem": {
+      "gms": {
+        "sha256": "d30100bca9c1c81ad543d5da9c9b279b0dc18e4029444864e963fe67bfb19c96",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: r₃=1,414; степень ≈2,66475, погрешность ≈0,00039."
+      }
+    },
+    "pokazatelnaya-function": {
+      "gms": {
+        "sha256": "779e5eecd054073ba5be5e0b6177680982493f2a495c22d5626b2a2857531fee",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Получается 2, а функция убывает."
+      }
+    },
+    "properties-pokazatelnoy-function": {
+      "gms": {
+        "sha256": "48996ef9f3e6b9c836974ca54b30cf59b8f74e84fab745664bc4ac4b4973efe1",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Строгое убывание и область (0;+∞) сменяются постоянной функцией со значениями {1}."
+      }
+    },
+    "graph-pokazatelnoy-function": {
+      "gms": {
+        "sha256": "c1f2c5b7e320204e2ac1f4767238e40a9d2719def033501e1a5966f99678f2bd",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: У точек с x=−1 и x=1 ординаты меняются местами: 2 и 0,5; точка (0;1) остаётся."
+      }
     }
   }
 }
