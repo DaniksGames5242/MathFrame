@@ -1,0 +1,297 @@
+{
+  "gms": {
+    "desyatichnaya-pozitsionnaya-system-schisleniya": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 1
+        }
+      ],
+      "expect": "3 · 10² = 300",
+      "evidence": "The same 3 changes from tens to hundreds."
+    },
+    "razryady-numbers": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3042,
+          "index": 0
+        }
+      ],
+      "expect": "3042.*3·1000 \\+ 0·100 \\+ 4·10 \\+ 2",
+      "evidence": "Zero hundreds stays visible, with four tens."
+    },
+    "klassy-numbers": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 7004009,
+          "index": 0
+        }
+      ],
+      "expect": "Запись по классам: 7 \\| 004 \\| 009",
+      "evidence": "Padded internal thousands and units preserve all positions."
+    },
+    "razvernutaya-zapis-numbers": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 1
+        }
+      ],
+      "expect": "305 = 3×100 \\+ 0×10 \\+ 5 = 300 \\+ 0 \\+ 5",
+      "evidence": "Zero tens do not change the position of 3."
+    },
+    "delenie-naturalnyh-chisel": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 25,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 1,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 6,
+          "index": 1
+        }
+      ],
+      "expect": "25 : 6: частное 4, остаток 1.*6 × 4 \\+ 1 = 25",
+      "evidence": "Check division by 1 unchanged, then concrete quotient/remainder.",
+      "checkpoints": [
+        null,
+        "25 : 1 = 25",
+        null
+      ]
+    },
+    "delenie-ugolkom-stolbikom": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 1,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 6,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 125,
+          "index": 0
+        }
+      ],
+      "expect": "125 : 6: частное 20, остаток 5.*Единицы: 5 → 0 \\(ост. 5\\).*6 × 20 \\+ 5 = 125",
+      "evidence": "Show exact division, then internal steps preserve a zero units digit.",
+      "checkpoints": [
+        "137 : 1: частное 137, остаток 0",
+        null,
+        null
+      ]
+    },
+    "properties-deleniya": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 6,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 1
+        }
+      ],
+      "expect": "b = 6.*q = 4.*6 × 4 = (?:\\*\\*)?24",
+      "evidence": "Recover dividend from divisor 6 and quotient 4."
+    },
+    "okruglenie-chisel": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 345,
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "сотни"
+        }
+      ],
+      "expect": "345.*до 100.*300",
+      "evidence": "345 rounds to 350 by tens but 300 directly by hundreds.",
+      "checkpoints": [
+        "345.*до 10.*350",
+        null
+      ]
+    },
+    "prikidka-rezultata-vychisleniy": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 32,
+          "index": 1
+        }
+      ],
+      "expect": "48 × 32 = 1536.*50 × 30 = (?:\\*\\*)?1500",
+      "evidence": "Rounded product 1500 is not the exact 1536."
+    },
+    "otsenka-rezultata-vychisleniy": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 32,
+          "index": 1
+        }
+      ],
+      "expect": "нижнюю оценку.*1200.*верхнюю.*2000.*1536",
+      "evidence": "Products of down/down and up/up bound the exact product 1536."
+    },
+    "priemy-ustnogo-scheta": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "× 11"
+        }
+      ],
+      "expect": "23 × 11 = 23 × 10 \\+ 23 = 230 \\+ 23 = (?:\\*\\*)?253",
+      "evidence": "Replace multiplying by 11 with multiplying by 10 and adding once."
+    },
+    "proverka-rezultatov-vychisleniy": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": -1,
+          "index": 2
+        }
+      ],
+      "expect": "27 \\+ 15 = 41.*41 − 15 = 26.*Не совпадает.*27",
+      "evidence": "An intentionally illustrated wrong result is caught by inverse calculation."
+    },
+    "proverka-slozheniya-vychitaniem": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 35,
+          "index": 0
+        }
+      ],
+      "expect": "35 \\+ 20 = 55.*55 − 35 = (?:\\*\\*)?20",
+      "evidence": "Inverse subtraction recovers 20."
+    },
+    "proverka-vychitaniya-slozheniem": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 40,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 40,
+          "index": 1
+        }
+      ],
+      "expect": "40 − 40 = 0.*40 \\+ 0 = (?:\\*\\*)?40",
+      "evidence": "Equality leaves zero and verifies by addition."
+    },
+    "proverka-umnozheniya-deleniem": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 6,
+          "index": 0
+        }
+      ],
+      "expect": "6 × 8 = 48.*48 : 6 = (?:\\*\\*)?8",
+      "evidence": "Inverse division recovers the other multiplier."
+    },
+    "proverka-deleniya-umnozheniem": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 6,
+          "index": 1
+        }
+      ],
+      "expect": "56 : 6: частное 9, остаток 2.*9 × 6 \\+ 2 = 56",
+      "evidence": "Remainder must be included in the inverse calculation."
+    },
+    "vybrasyvanie-devyatok-proverka-cherez-ostatok-ot-deleniya-na": {
+      "grade": "other",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 179,
+          "index": 0
+        }
+      ],
+      "expect": "179 от деления на 9 равен 8.*цифр \\(17\\).*равен 8",
+      "evidence": "179 and its digit sum 17 share remainder 8."
+    },
+    "tsifrovoy-root-numbers": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 999,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        }
+      ],
+      "expect": "N = 0.*цифр N = 0.*корень = 0",
+      "evidence": "Positive multiple of nine produces 9; zero remains zero.",
+      "checkpoints": [
+        "N = 999.*цифр N = 27.*корень = 9",
+        null
+      ]
+    },
+    "izmerenie-otrezka-lineykoy-shkola": {
+      "grade": "1",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 1
+        }
+      ],
+      "expect": "Начало: 4 см. Конец: 7 см. Длина: 7 − 4 = 3 см",
+      "evidence": "Translating the segment leaves its length 5, then scaling it changes its length to 3.",
+      "checkpoints": [
+        "Конец: 9 см. Длина: 9 − 4 = 5 см",
+        null
+      ]
+    }
+  }
+}

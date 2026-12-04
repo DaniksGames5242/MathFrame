@@ -14,6 +14,6 @@ float VMAX = 900;
 Update {
   r = h * 100 + t * 10 + 5;
   g = newGraph(); bar("a", -3, h * 100, "#3b82f6"); bar("b", 0, t * 10, "#f59e0b"); bar("c", 3, 5, "#22c55e");
-  info = format(h, 0) + format(t, 0) + "5 = " + format(h, 0) + "×10² " + format(t, 0) + "×10¹ 5×10⁰ = " + format(h * 100, 0) + " " + format(t * 10, 0) + " 5.";
+  info = format(h, 0) + format(t, 0) + "5 = " + format(h, 0) + "×100 + " + format(t, 0) + "×10 + 5 = " + format(h * 100, 0) + " + " + format(t * 10, 0) + " + 5.";
 }
 ]

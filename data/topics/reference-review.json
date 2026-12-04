@@ -62,6 +62,12 @@
       "title": "Спереди и сзади относительно направления взгляда",
       "status": "closed",
       "evidence": "ФРП 1–4, с. 21: https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21. raspolozhenie-predmetov-na-risunke. В браузере при смене вида на глубину и движении мяча проверены обе позиции относительно наблюдателя."
+    },
+    {
+      "key": "grade1-ruler-reading",
+      "title": "Измерение отрезка линейкой (1 класс)",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 21: https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21. izmerenie-otrezka-lineykoy-shkola, проверены смена начала при неизменной длине и новая длина на сантиметровой шкале."
     }
   ],
   "descriptions": {},
@@ -3154,6 +3160,120 @@
       "gms": {
         "sha256": "3acf5f0a7ec3d3e0083ef3e1182d1e6f0846b17ab2f09bb9eec33bb74c14e93f",
         "evidence": "Chromium desktop and mobile, actual reference viewer: Если взять 25 наклеек вместо 23, получается пять полных групп по пять и нулевой остаток."
+      }
+    },
+    "desyatichnaya-pozitsionnaya-system-schisleniya": {
+      "gms": {
+        "sha256": "2e2f6e58bd778a3b564cc5ca3a483f2d4023675e854a793f0353866ea00617cd",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: The same 3 changes from tens to hundreds."
+      }
+    },
+    "razryady-numbers": {
+      "gms": {
+        "sha256": "f5feafc7eaa32ea15f92b93723ee0c472748158dd171ea62bd1f66b3d43b9f49",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Zero hundreds stays visible, with four tens."
+      }
+    },
+    "klassy-numbers": {
+      "gms": {
+        "sha256": "b15463a6c2ed59aae4424f897fab15a661293d65208e6d4de0d21dd5b4241f2b",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Padded internal thousands and units preserve all positions."
+      }
+    },
+    "razvernutaya-zapis-numbers": {
+      "gms": {
+        "sha256": "5e84d20b09a6545e7917173ce4acfbb5168196b574f7bda23da0fdbea2814613",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Zero tens do not change the position of 3."
+      }
+    },
+    "delenie-naturalnyh-chisel": {
+      "gms": {
+        "sha256": "ae89749e602c88025c3d10147a48152160a5ff894dbed9ea84600a798a47cf59",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Check division by 1 unchanged, then concrete quotient/remainder."
+      }
+    },
+    "delenie-ugolkom-stolbikom": {
+      "gms": {
+        "sha256": "5bf04d34ef17d55dfe51b09e5b793cb03b0565467fd709f9e06ffd1aa84d6ad9",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Show exact division, then internal steps preserve a zero units digit."
+      }
+    },
+    "properties-deleniya": {
+      "gms": {
+        "sha256": "d6fc2284491246467184532eb37f8fc2c1e42374c20a3cec554893650622368e",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Recover dividend from divisor 6 and quotient 4."
+      }
+    },
+    "okruglenie-chisel": {
+      "gms": {
+        "sha256": "a15918cca9feaadb40ce8bc4877ea207c2159ff8f870c6d9233522d79547ee1a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: 345 rounds to 350 by tens but 300 directly by hundreds."
+      }
+    },
+    "prikidka-rezultata-vychisleniy": {
+      "gms": {
+        "sha256": "a3f7ef8f7780ff4959ef6062a04c642c36d654860aa593ea2276a6cfcd4c1c43",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Rounded product 1500 is not the exact 1536."
+      }
+    },
+    "otsenka-rezultata-vychisleniy": {
+      "gms": {
+        "sha256": "b8458fe88410741132e4e80e3e0671f5c272f0689b522c25b4f2c03e8c3b3c80",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Products of down/down and up/up bound the exact product 1536."
+      }
+    },
+    "priemy-ustnogo-scheta": {
+      "gms": {
+        "sha256": "cca7d927a3543aeb1f8a554c9e5a4abf544fde6c3d5c84301bed94063b488d52",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Replace multiplying by 11 with multiplying by 10 and adding once."
+      }
+    },
+    "proverka-rezultatov-vychisleniy": {
+      "gms": {
+        "sha256": "019a835c1d1df869713f9c6c8194ae66f08f9661e6a88d8b0c448b1233d2871a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: An intentionally illustrated wrong result is caught by inverse calculation."
+      }
+    },
+    "proverka-slozheniya-vychitaniem": {
+      "gms": {
+        "sha256": "d824fb87b18bb08afc0c0e51a258c8372482ae8f22a28eb6c3e891a501d93b75",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Inverse subtraction recovers 20."
+      }
+    },
+    "proverka-vychitaniya-slozheniem": {
+      "gms": {
+        "sha256": "1f6831afb79848721559002f1e3d91ad60748608e0c9aa52847d28ad1771a6c0",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Equality leaves zero and verifies by addition."
+      }
+    },
+    "proverka-umnozheniya-deleniem": {
+      "gms": {
+        "sha256": "ae1c2c71a18a8683cb2c041e122b61d5045cabf0ba819f38385b5a07ea56badc",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Inverse division recovers the other multiplier."
+      }
+    },
+    "proverka-deleniya-umnozheniem": {
+      "gms": {
+        "sha256": "19c244fec0814b4d644eeadb4109df54e0502657e4dfe37e94e313c18f8e8479",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Remainder must be included in the inverse calculation."
+      }
+    },
+    "vybrasyvanie-devyatok-proverka-cherez-ostatok-ot-deleniya-na": {
+      "gms": {
+        "sha256": "b326f0e23c76c3f1c26950c48ae7f6631723c32628df63fde83c5a2419d1f945",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: 179 and its digit sum 17 share remainder 8."
+      }
+    },
+    "tsifrovoy-root-numbers": {
+      "gms": {
+        "sha256": "88e99cd423e8ede4d241baa90a27277c8c9b23ba55c40dddf19c25b15971f979",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Positive multiple of nine produces 9; zero remains zero."
+      }
+    },
+    "izmerenie-otrezka-lineykoy-shkola": {
+      "gms": {
+        "sha256": "3a1fe5b4d082ca0d0226dcaebbd2c334e40834ffaa57aa89299a5d0ddec6b003",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Translating the segment leaves its length 5, then scaling it changes its length to 3."
       }
     }
   }

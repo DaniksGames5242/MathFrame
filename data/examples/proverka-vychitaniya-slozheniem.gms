@@ -12,9 +12,10 @@ new UI { type = slider; label = "вычитаемое b"; variable = b; min = 10
 Function bar(k, x, v, c) { addNode(g, k + "0", [x, -3]); addNode(g, k + "1", [x, -3 + 6 * v / VMAX]); addEdge(g, k + "0", k + "1", 1, c); }
 float VMAX = 100;
 Update {
-  if (b >= a) { b = a - 5; }
+  if (b > a) { g = newGraph(); info = "Вычитаемое больше уменьшаемого: здесь нет неотрицательного остатка."; } else {
   d = a - b;
   g = newGraph(); bar("a", -3, a, "#3b82f6"); bar("b", 0, b, "#f59e0b"); bar("c", 3, d, "#22c55e");
   info = format(a, 0) + " − " + format(b, 0) + " = " + format(d, 0) + ". Проверка сложением: " + format(b, 0) + " + " + format(d, 0) + " = **" + format(a, 0) + "**.";
+  }
 }
 ]
