@@ -1,0 +1,91 @@
+{
+  "gms": {
+    "tekstovye-problems-arifmeticheskiy-sposob-solutions": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 6
+        }
+      ],
+      "expect": "вместе 20 яблок.*20 − 6 = 14.*14 : 2 = 7.*7 \\+ 6 = 13.*7 \\+ 13 = 20",
+      "evidence": "Если в модели разница становится 6, условие меняется: всего 20 яблок, в корзинах 7 и 13."
+    },
+    "problems-na-nahozhdenie-summy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 8
+        }
+      ],
+      "expect": "10 \\+ 18 = 28",
+      "evidence": "При 10 книгах на первой полке и 18 на второй получается 28 книг."
+    },
+    "problems-na-nahozhdenie-raznosti": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 8
+        }
+      ],
+      "expect": "12 − 8 = 4",
+      "evidence": "При 12 и 8 карандашах разность становится 4."
+    },
+    "problems-na-nahozhdenie-proizvedeniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 6
+        }
+      ],
+      "expect": "4 × 6 = 24.*предмет",
+      "evidence": "При шести рядах по четыре модель показывает 24 предмета."
+    },
+    "problems-na-nahozhdenie-chastnogo": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 16
+        }
+      ],
+      "expect": "Яблоки: 16.*Тарелок: 3.*по 5.*оста[её]тся 1",
+      "evidence": "При 16 яблоках и трёх тарелках модель показывает по пять яблок и одно оставшееся."
+    },
+    "dva-smysla-deleniya-delenie-po-soderzhaniyu-i-delenie-na-rav": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "По сколько в группе"
+        }
+      ],
+      "expect": "12 : 3 = 4.*Группы по 3: 4",
+      "evidence": "При переключении на группы по три модель показывает четыре группы из 12 предметов. В другом режиме то же вычисление даёт четыре предмета в каждой из трёх групп."
+    },
+    "delenie-na-0-nevozmozhnost-deleniya-na-nol": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "0 × 3 = 0.*(?:любого|все|бесконечно|единствен)",
+      "evidence": "При делимом 0 модель показывает, что подходят все пробные числа и единственного частного нет."
+    },
+    "delenie-s-ostatkom": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 25
+        }
+      ],
+      "expect": "25 = 5 × 5 \\+ 0",
+      "evidence": "Если взять 25 наклеек вместо 23, получается пять полных групп по пять и нулевой остаток."
+    }
+  }
+}

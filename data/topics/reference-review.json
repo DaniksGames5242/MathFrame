@@ -3107,6 +3107,54 @@
         "sha256": "9b35b833cc46dbea5bdfedc5593a8f1258dcdf2a4dfdee95b0215d3a3822c9ee",
         "evidence": "Chromium desktop, actual reference viewer: Поставить φ₁=90°, φ₂=−90°. Суммарный угол 0°, второй поворот возвращает фигуру на место."
       }
+    },
+    "tekstovye-problems-arifmeticheskiy-sposob-solutions": {
+      "gms": {
+        "sha256": "fa2809ea65a1bbef4c7eb8fe9a11b2e262b26ce1797c5406d979d697a8bf25c8",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Если в модели разница становится 6, условие меняется: всего 20 яблок, в корзинах 7 и 13."
+      }
+    },
+    "problems-na-nahozhdenie-summy": {
+      "gms": {
+        "sha256": "cea1de68d446d2842abbd00e763cbfd49857e0d77e10d223abf457d046b4a918",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При 10 книгах на первой полке и 18 на второй получается 28 книг."
+      }
+    },
+    "problems-na-nahozhdenie-raznosti": {
+      "gms": {
+        "sha256": "a3634e8704be288017c6e81487a286f5a67a1efea323346698bd43641177edbc",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При 12 и 8 карандашах разность становится 4."
+      }
+    },
+    "problems-na-nahozhdenie-proizvedeniya": {
+      "gms": {
+        "sha256": "bf2c528a6730cf0e78dfa2cb8392e88919967f72dcb7a8dcc51d353a1cd763ab",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При шести рядах по четыре модель показывает 24 предмета."
+      }
+    },
+    "problems-na-nahozhdenie-chastnogo": {
+      "gms": {
+        "sha256": "7580d7c1d3bd062ed668d04c4b70d9dc9371cda33ac4a36b5608365ca7b149f3",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При 16 яблоках и трёх тарелках модель показывает по пять яблок и одно оставшееся."
+      }
+    },
+    "dva-smysla-deleniya-delenie-po-soderzhaniyu-i-delenie-na-rav": {
+      "gms": {
+        "sha256": "f560bc014e9893f535f65640c55fda2d5ef66ba44175a0df31b656152ce1df10",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При переключении на группы по три модель показывает четыре группы из 12 предметов. В другом режиме то же вычисление даёт четыре предмета в каждой из трёх групп."
+      }
+    },
+    "delenie-na-0-nevozmozhnost-deleniya-na-nol": {
+      "gms": {
+        "sha256": "1c551db5e7509eb9ce1aee856e42c297ac61933e383e243ecd4aed2fecc70215",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При делимом 0 модель показывает, что подходят все пробные числа и единственного частного нет."
+      }
+    },
+    "delenie-s-ostatkom": {
+      "gms": {
+        "sha256": "3acf5f0a7ec3d3e0083ef3e1182d1e6f0846b17ab2f09bb9eec33bb74c14e93f",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Если взять 25 наклеек вместо 23, получается пять полных групп по пять и нулевой остаток."
+      }
     }
   }
 }
