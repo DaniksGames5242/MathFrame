@@ -7,6 +7,8 @@ const require=createRequire(import.meta.url);
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const read=relative=>fs.readFileSync(path.join(root,relative));
 const hash=x=>createHash('sha256').update(x).digest('hex');
+const hasEvidence=record=>typeof record?.evidence==='string'&&record.evidence.trim().length>0;
+const matchesReview=(record,content)=>hasEvidence(record)&&record.sha256===hash(content);
 const ledgerPath='data/topics/reference-review.json';
 const config=require('../../data/topics/config.json');
 const edition=require('../../data/topics/teaching.json');
@@ -28,7 +30,7 @@ function state(t) {
  const remaining=[],pathName=rootOf(t);
  roots.add(pathName);
  const evidence=ledger.descriptions[t.id];
- const covered=activeRevisions.has(t.id)||additions.has(t.id)||evidence?.sha256===hash(t.description||'');
+ const covered=activeRevisions.has(t.id)||additions.has(t.id)||matchesReview(evidence,t.description||'');
  if(!covered){remaining.push('description');if(evidence)counts.stale++;}
  else counts.descriptions++;
  const entry=ledger.interactions[t.id]||{};
@@ -38,11 +40,11 @@ function state(t) {
    else {
      if(t.example){
        let blob;try{blob=read(t.example);}catch(e){}
-       if(!blob||entry.gms?.sha256!==hash(blob)){remaining.push('gms-interaction');if(entry.gms)counts.stale++;}
+       if(!blob||!matchesReview(entry.gms,blob)){remaining.push('gms-interaction');if(entry.gms)counts.stale++;}
        else counts.examples++;
      }
      if(t.task){
-       if(entry.task?.sha256!==hash(JSON.stringify(t.task))){remaining.push('task-interaction');if(entry.task)counts.stale++;}
+       if(!matchesReview(entry.task,JSON.stringify(t.task))){remaining.push('task-interaction');if(entry.task)counts.stale++;}
        else counts.activities++;
      }
      if(!remaining.some(x=>x!=='description'))counts.practiceComplete++;
@@ -71,8 +73,8 @@ function schoolOrder(row){
 }
 pending.sort((a,b)=>schoolOrder(a)-schoolOrder(b)||a.remaining.length-b.remaining.length);
 const scopeKeys=['primary-school','middle-school','high-school','existing-advanced'];
-const scopeRemaining=scopeKeys.filter(k=>ledger.scope?.[k]?.status!=='checked'||!ledger.scope[k].evidence);
-const unresolvedGaps=(ledger.gaps||[]).filter(g=>g.status!=='closed'||!g.evidence);
+const scopeRemaining=scopeKeys.filter(k=>ledger.scope?.[k]?.status!=='checked'||!hasEvidence(ledger.scope[k]));
+const unresolvedGaps=(ledger.gaps||[]).filter(g=>g.status!=='closed'||!hasEvidence(g));
 const complete=pending.length===0&&scopeRemaining.length===0&&unresolvedGaps.length===0;
 const report={total:catalog.length,reviewedDescriptions:counts.descriptions,readyInteractions:{topics:counts.practiceComplete,gms:counts.examples,task:counts.activities},
   topicsWithoutPractice:counts.missingPractice,pendingRecords:pending.length,staleEvidence:counts.stale,scopeRemaining,unresolvedGaps,families,complete};
