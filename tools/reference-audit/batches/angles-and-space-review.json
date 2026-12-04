@@ -1,0 +1,184 @@
+{
+  "gms": {
+    "vidy-uglov": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 90,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 180,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 270,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 360,
+          "index": 0
+        }
+      ],
+      "expect": "360°.*полный",
+      "evidence": "selected 90°, 180°, 270°, 0° and 360°; checked that a turn beyond 180° is nonconvex and 360° differs from 0°",
+      "checkpoints": [
+        "90°.*прямой",
+        "180°.*развёрнутый",
+        "270°.*невыпуклый",
+        "0°.*нулевой",
+        null
+      ]
+    },
+    "razvernutyy": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 178,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 180,
+          "index": 0
+        }
+      ],
+      "expect": "180°.*развёрнутый.*противоположны",
+      "evidence": "changed 178° to 180° and verified only the exact half-turn is marked straight",
+      "checkpoints": [
+        "178°.*ещё не противоположны",
+        null
+      ]
+    },
+    "polnyy": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.5,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 1,
+          "index": 0
+        }
+      ],
+      "expect": "Полный угол.*360°",
+      "evidence": "moved through a half-turn to one full turn and verified 180° midway and 360° at the endpoint",
+      "checkpoints": [
+        "180[.,]0°.*из 360°",
+        null
+      ]
+    },
+    "pryamoy": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 6,
+          "index": 0
+        }
+      ],
+      "expect": "90°.*OA = 6",
+      "evidence": "extended OA from length 4 to 6 without changing the right angle"
+    },
+    "ostryy": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 89,
+          "index": 0
+        }
+      ],
+      "expect": "89°",
+      "evidence": "moved the slider to 89° and checked that a degree below a right angle remains acute"
+    },
+    "tupoy": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 179,
+          "index": 0
+        }
+      ],
+      "expect": "179°",
+      "evidence": "moved to 179° and verified an angle one degree short of a straight angle remains obtuse"
+    },
+    "sravnenie-uglov": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 2
+        },
+        {
+          "kind": "range",
+          "value": 70,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 110,
+          "index": 0
+        }
+      ],
+      "expect": "110°.*70°.*больше.*= 5",
+      "evidence": "extended only the blue arms, then tested equality at 70° and the blue angle larger at 110°",
+      "checkpoints": [
+        "45°.*70°.*меньше.*= 5",
+        "70°.*70°.*равен",
+        null
+      ]
+    },
+    "property-smezhnyh-uglov-summa-ravna-180": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 72,
+          "index": 0
+        }
+      ],
+      "expect": "AOC = 108°.*COB = 72°.*180°",
+      "evidence": "rotated OC 72° from OB, checking COB = 72°, AOC = 108°, sum 180°"
+    },
+    "property-vertikalnyh-uglov-ravny-mezhdu-soboy": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 125,
+          "index": 0
+        }
+      ],
+      "expect": "AOC = 55°.*BOD = 55°.*равны",
+      "evidence": "rotated OC 125° from OB and verified both marked vertical angles equal 55°"
+    },
+    "prostranstvennaya-figura": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 0
+        }
+      ],
+      "expect": "x = 4[.,]00.*снаружи тетраэдра",
+      "evidence": "moved point M along the x axis to x = 4 and verified that it leaves the tetrahedron"
+    }
+  }
+}

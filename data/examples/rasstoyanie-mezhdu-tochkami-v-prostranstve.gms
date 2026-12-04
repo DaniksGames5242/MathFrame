@@ -16,6 +16,7 @@ new Line3D { name = "ap"; pos = (A, P); interact = false }
 new Line3D { name = "pb"; pos = (P, B); interact = false }
 
 // ---- Логика ----
+new UI { name = "btnThree"; type = button; label = "Расстояние 3"; action = "A.pos.x = 0; A.pos.y = 0; A.pos.z = 0; B.pos.x = 1; B.pos.y = 2; B.pos.z = 2" }
 string info = "";
 float pax = 0; float pay = 0; float paz = 0;
 float pbx = 0; float pby = 0; float pbz = 0;

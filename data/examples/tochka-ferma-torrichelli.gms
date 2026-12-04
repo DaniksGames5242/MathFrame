@@ -78,7 +78,10 @@ Function apex(px, py, qx, qy, rx, ry) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+float scenePreset = 0;
+new UI { type = button; label = "Угол A больше 120°"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = 0; A.pos.y = 0; B.pos.x = 4; B.pos.y = 0; C.pos.x = -2; C.pos.y = 1; pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; scenePreset = 0; }
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);

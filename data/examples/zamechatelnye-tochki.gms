@@ -75,7 +75,10 @@ Start {
   pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y; pcx = C.pos.x; pcy = C.pos.y;
 }
 
+float scenePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -3; A.pos.y = -3; B.pos.x = 1; B.pos.y = -3; C.pos.x = -3; C.pos.y = 0; pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y; pcx = C.pos.x; pcy = C.pos.y; scenePreset = 0; }
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);
   float mC = abs(C.pos.x - pcx) + abs(C.pos.y - pcy);
@@ -117,6 +120,7 @@ Update {
   float og = dist(O.pos.x, O.pos.y, G.pos.x, G.pos.y);
   float gh = dist(G.pos.x, G.pos.y, H.pos.x, H.pos.y);
 
-  info = "**Три замечательные точки треугольника определяются пересечением разных троек линий, но лежат на одной прямой — прямой Эйлера.** Центроид G — пересечение медиан, центр описанной окружности O — пересечение серединных перпендикуляров, ортоцентр H — пересечение высот.\n\n**Отношение OG : GH = 1 : 2** для любого треугольника: OG = " + format(og, 2) + ", GH = " + format(gh, 2) + ", GH / OG = " + format(gh / og, 2) + ". В равностороннем треугольнике все три точки сливаются в одну.";
+  info = "**Три замечательные точки треугольника определяются пересечением разных троек линий, но лежат на одной прямой — прямой Эйлера.** Центроид G — пересечение медиан, центр описанной окружности O — пересечение серединных перпендикуляров, ортоцентр H — пересечение высот.\n\n**Соотношение GH = 2·OG** для любого треугольника: OG = " + format(og, 2) + ", GH = " + format(gh, 2) + ".";
+  if (og > 0.00001) { info = info + " Отношение GH / OG = " + format(gh / og, 2) + "."; } else { info = info + " Точки слились; отношение нулевых длин не определено."; }
 }
 ]

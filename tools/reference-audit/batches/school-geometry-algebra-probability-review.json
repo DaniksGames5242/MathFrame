@@ -1,0 +1,645 @@
+{
+  "gms": {
+    "chislovye-mnozhestva": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "0"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "√2"
+        }
+      ],
+      "expect": "√2: иррациональное, действительное \\(не рациональное\\)",
+      "evidence": "0 целое, рациональное и действительное; √2 иррациональное и действительное, не рациональное.",
+      "checkpoints": [
+        "0: целое, рациональное, действительное.*N начинается с 1",
+        null
+      ]
+    },
+    "integers-numbers": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -3
+        }
+      ],
+      "expect": "число a = −3.*число −a = 3.*0",
+      "evidence": "Синяя отметка −3, оранжевая 3; сумма 0."
+    },
+    "irratsionalnye-numbers": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 9
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 10
+        }
+      ],
+      "expect": "√10 ≈ 3[.,]1623.*иррациональн",
+      "evidence": "√9=3 — рациональное; √10≈3,1623 — иррациональное.",
+      "checkpoints": [
+        "√9 ≈ 3[.,]0000.*рациональн",
+        null
+      ]
+    },
+    "deystvitelnye-numbers": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 8
+        }
+      ],
+      "expect": "показаны 7 равноотстоящих точек деления.*рациональные, и иррациональные",
+      "evidence": "Между концами показаны 7 точек деления, не все действительные."
+    },
+    "modul-numbers": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Расстояние |a − b|"
+        },
+        {
+          "kind": "button",
+          "label": "График"
+        }
+      ],
+      "expect": "График y = \\|x\\|.*при x ≥ 0.*y = x.*при x < 0.*y = −x",
+      "evidence": "Открывается модель расстояния между точками, затем кусочная зависимость y=|x|.",
+      "checkpoints": [
+        "расстояние между точками a и b.*порядок не важен",
+        null
+      ]
+    },
+    "properties-modulya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        }
+      ],
+      "expect": "\\|a\\| \\+ \\|b\\| = 8[.,]00, \\|a \\+ b\\| = 8[.,]00",
+      "evidence": "Сумма модулей остаётся 8, а модуль суммы меняется с 2 на 8."
+    },
+    "geometricheskiy-smysl-modulya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "При x = 4[.,]0: \\|x\\| = 4[.,]0",
+      "evidence": "Переместили точку из x = −4 в x = 4: расстояние до нуля осталось 4."
+    },
+    "koeffitsient-odnochlena": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "k = 0.*нулю для любого x",
+      "evidence": "При x=2 получаем −12; при k=0 выражение равно нулю при любом x.",
+      "checkpoints": [
+        "k = −3.*равно −12.*меняет знак",
+        null
+      ]
+    },
+    "power-odnochlena": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "expect": "1 \\+ 4 = 5",
+      "evidence": "Сумма показателей 1+4=5."
+    },
+    "vychitanie-podobnyh-odnochlenov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        }
+      ],
+      "expect": "\\(3 − \\(−2\\)\\)ab = 5ab",
+      "evidence": "Исчезновение равных частей, затем 3−(−2)=5 при той же ab.",
+      "checkpoints": [
+        "= 0.*нулевой одночлен",
+        null
+      ]
+    },
+    "delenie-odnochlenov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "b = 0.*деление не определено",
+      "evidence": "Показатель −2, при x=2 результат 1, ОДЗ x≠0; затем деление не определено.",
+      "checkpoints": [
+        null,
+        "m − n = −2.*не одночлен.*x ≠ 0.*≈ 1[.,]00",
+        null
+      ]
+    },
+    "power-mnogochlena": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": -2
+        }
+      ],
+      "expect": "A \\+ B = 0.*нулевой многочлен.*степень не определена",
+      "evidence": "Сначала общий коэффициент 1 и степень 4; затем члены уничтожаются и степень не определена.",
+      "checkpoints": [
+        "A \\+ B = 1.*Степень многочлена равна 4",
+        null
+      ]
+    },
+    "slozhenie-mnogochlenov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 3
+        }
+      ],
+      "expect": "Сумма равна 0",
+      "evidence": "Сначала квадратичные члены исчезают и остаётся x; затем уничтожаются и линейные.",
+      "checkpoints": [
+        "Квадратичные члены уничтожились. Осталось 1[.,]0x",
+        null
+      ]
+    },
+    "formulas-sokraschennogo-umnozheniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        }
+      ],
+      "expect": "\\(a \\+ b\\)² = 1[.,]00.*9[.,]0 − 12[.,]0 \\+ 4[.,]0 = 1[.,]00",
+      "evidence": "Смешанный член −12, обе формы дают 1."
+    },
+    "cube-summy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "3ab² \\+ b³.*Сумма частей = 27[.,]00, куб суммы = 27[.,]00",
+      "evidence": "Последний член b³, сумма частей и куб суммы равны 27."
+    },
+    "cube-raznosti": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "\\(0[.,]0\\)³ = 0[.,]00.*= 0[.,]00",
+      "evidence": "При a<b обе стороны дают −1; при a=b дают 0.",
+      "checkpoints": [
+        null,
+        "\\(−1[.,]0\\)³ = [-−]1[.,]00.*= [-−]1[.,]00",
+        null
+      ]
+    },
+    "summa-kubov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "a³ \\+ b³ = 9[.,]00.*\\(a \\+ b\\)\\(a² − ab \\+ b²\\) = 9[.,]00",
+      "evidence": "Сумма кубов 8+1=9 совпадает с произведением (2+1)(4−2+1)=9."
+    },
+    "sochetaniya-bez-povtoreniy": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 1
+        }
+      ],
+      "expect": "n = 5.*k = 2.*= 10",
+      "evidence": "in a set of five selected eight, then two; impossible groups count as zero and there are ten pairs",
+      "checkpoints": [
+        null,
+        "n = 5.*k = 8.*групп нет",
+        null
+      ]
+    },
+    "properties-numbers-sochetaniy": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 1
+        }
+      ],
+      "expect": "C\\(8,3\\).*C\\(8,5\\).*56.*56 = 21 \\+ 35",
+      "evidence": "selected three of eight and verified complement symmetry and Pascal’s identity 56 = 21 + 35"
+    },
+    "binom-nyutona-sm-algebra-formulas-sokraschennogo-umnozheniya": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 0
+        },
+        {
+          "kind": "button",
+          "label": "Коэффициенты"
+        },
+        {
+          "kind": "select",
+          "label": "(a − b)ⁿ"
+        }
+      ],
+      "expect": "1, 3, 3, 1.*чередует знаки.*равна нулю",
+      "evidence": "set exponent 3 and selected difference; verified coefficients and alternating signs"
+    },
+    "statisticheskoe-chastotnoe-opredelenie-veroyatnosti": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 10,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 100,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 53,
+          "index": 1
+        }
+      ],
+      "expect": "n = 100.*успехов = 53.*0[.,]530",
+      "evidence": "entered 7/10 and then 53/100; verified empirical frequencies 0.700 and 0.530, not exact probabilities",
+      "checkpoints": [
+        null,
+        "n = 10.*успехов = 7.*0[.,]700",
+        null,
+        null
+      ]
+    },
+    "aksiomaticheskoe-opredelenie-veroyatnosti-aksiomy-kolmogorov": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            -2.4,
+            -1
+          ],
+          "to": [
+            -1,
+            -2.25
+          ]
+        }
+      ],
+      "expect": "несовместны.*P\\(A ∪ B\\).*P\\(A\\) \\+ P\\(B\\)",
+      "evidence": "moved the center of the orange disk away from the blue disk; verified disjoint probabilities add"
+    },
+    "area-mnogougolnika": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Трапеция площади 32"
+        }
+      ],
+      "expect": "Гаусса.*32[.,]00.*20[.,]00 \\+ 12[.,]00 = 32[.,]00",
+      "evidence": "Кнопка задаёт эту трапецию. Модель сравнивает вычисление по координатам с разбиением по диагонали: 20 + 12 = 32."
+    },
+    "masshtab-masshtabirovanie-chertezha": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 400
+        }
+      ],
+      "expect": "1 : 400.*5[.,]00 см.*1 : 200.*10[.,]00 см",
+      "evidence": "Установка 1:400 даёт 5 см; модель рядом показывает тот же объект в масштабе 1:200: 10 см. Линии на экране сравниваются в общей относительной шкале."
+    },
+    "rasstoyanie-mezhdu-tochkami-v-prostranstve": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Расстояние 3"
+        }
+      ],
+      "expect": "AP\\| = 2[.,]24.*PB\\| = 2[.,]00.*≈ 3[.,]00",
+      "evidence": "Кнопка задаёт меньший пример: горизонтальные шаги 1 и 2 и вертикальный шаг 2. Сцена показывает горизонтальную длину $\\sqrt5\\approx2{,}24$ и полное расстояние 3."
+    },
+    "equations-liniy": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Нет решений"
+        },
+        {
+          "kind": "button",
+          "label": "Вся плоскость"
+        }
+      ],
+      "expect": "0 = 0.*все точки плоскости",
+      "evidence": "В модели сначала выставлены нулевые коэффициенты при $x$ и $y$. При ненулевой константе точек нет, при нулевой подходят все точки плоскости. Ни один случай не задаёт прямую.",
+      "checkpoints": [
+        "решений нет|нет точек"
+      ]
+    },
+    "equation-pryamoy-v-otrezkah": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Слева и сверху"
+        }
+      ],
+      "expect": "x/a \\+ y/b = 1.*\\([−-]4[.,]0; 0\\).*\\(0; 2[.,]0\\)",
+      "evidence": "Кнопка переставляет пересечение с осью $x$ на −4, сохраняя пересечение с осью $y$ в 2. Если один из отрезков равен нулю, модель не делит на ноль и не рисует выдуманную прямую."
+    },
+    "normalnoe-equation-pryamoy": {
+      "actions": [
+        {
+          "kind": "slider",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "α = 0[.,]00.*расстояние.*4[.,]0.*вертикальная прямая x = 4[.,]0",
+      "evidence": "При установке угла 0 сцена строит настоящую вертикальную прямую $x=4$. Синус нулевого угла не используется как делитель."
+    },
+    "cherez-base-i-vysotu": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "параллелограмма ABDC.*диагональ.*4[.,]00 · 3[.,]00 = 12[.,]00.*S = ½·a·h = 6[.,]00",
+      "evidence": "Построить 3–4–5. Правильный параллелограмм с основанием AB длиной 4 и высотой 3 имеет S=12, треугольник — 6."
+    },
+    "cherez-dve-storony-i-angle": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "a = CB = 5[.,]00, b = CA = 3[.,]00.*53[.,]1°.*= 6[.,]00",
+      "evidence": "Построить 3–4–5. Длины 5 и 3, угол между ними 53,1°; площадь 6."
+    },
+    "formula-gerona": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "a = CB = 5[.,]00, b = CA = 3[.,]00, c = AB = 4[.,]00.*p = .*6[.,]00.*= 6[.,]00",
+      "evidence": "Построить 3–4–5. Полупериметр 6 и площадь √(6·1·3·2)=6."
+    },
+    "zamechatelnye-tochki": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "GH = 2·OG.*OG = 0[.,]83, GH = 1[.,]67.*GH / OG = 2[.,]00",
+      "evidence": "Построить 3–4–5. Длины OG≈0,83 и GH≈1,67, их неокруглённое отношение 2."
+    },
+    "tsentroid-2": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "AG / GMa = 2[.,]00.*= \\([−-]1[.,]67, [−-]2[.,]00\\).*BG / GMb = 2[.,]00",
+      "evidence": "Построить 3–4–5. G≈(−1,67;−2), на обеих медианах отношение 2:1."
+    },
+    "intsentr-2": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "r = 1[.,]00.*\\(5[.,]00 : 3[.,]00 : 4[.,]00\\)",
+      "evidence": "Построить 3–4–5. Радиус равен 1, расстояние до каждой стороны одинаково."
+    },
+    "ortotsentr-2": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "в вершине прямого угла.*из A — 2[.,]40, из B — 4[.,]00, из C — 3[.,]00",
+      "evidence": "Построить 3–4–5. Ортоцентр в вершине A; две высоты совпадают с катетами, третья имеет длину 2,40."
+    },
+    "tsentr-opisannoy-okruzhnosti-2": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "на середине гипотенузы.*OA = OB = OC = R = 2[.,]50",
+      "evidence": "Построить 3–4–5. Центр на середине гипотенузы длины 5, три радиуса равны 2,50."
+    },
+    "tochka-ferma-torrichelli": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Угол A больше 120°"
+        }
+      ],
+      "expect": "при вершине A не меньше 120°.*15[34]°.*точка Ферма совпадает с этой вершиной",
+      "evidence": "Нажать «Угол A больше 120°». Угол A≈153°, точка минимума переносится из внутренности в A."
+    },
+    "tochka-lemuana-simediannaya-tochka": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "BSₐ : SₐC = (1[.,]778) = AB² : AC² = \\1",
+      "evidence": "Построить 3–4–5. Симедиана делит сторону в отношении 16/9≈1,778, а не пополам."
+    },
+    "tochka-zhergonna": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "\\(1[.,]000 : 0[.,]333 : 0[.,]500\\).*s = 6[.,]00",
+      "evidence": "Построить 3–4–5. При p=6 веса пропорциональны 1:1/3:1/2."
+    },
+    "tochka-nagelya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "AN / NNa = a / \\(s − a\\) = 5[.,]00, BN / NNb = b / \\(s − b\\) = 1[.,]00, CN / NNc = c / \\(s − c\\) = 2[.,]00",
+      "evidence": "Построить 3–4–5. Отрезки от вершин к внешним касаниям делятся в отношениях 5, 1, 2."
+    },
+    "tochki-brokara": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Вторая точка"
+        }
+      ],
+      "expect": "Вторая точка Брокара Ω₂.*ω ≈ 2[0-9][.,]\\d°.*∠Ω₂BA = ∠Ω₂CB = ∠Ω₂AC = ω",
+      "evidence": "Нажать «Вторая точка». Порядок сторон меняется на противоположный, а углы по-прежнему равны одному ω."
+    },
+    "angle-brokara": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Равносторонний треугольник"
+        }
+      ],
+      "expect": "30[.,]0° ≈ 30[.,]0° ≈ 30[.,]0°.*ctg ω .*1[.,]732.*ω ≈ 30[.,]0°",
+      "evidence": "Построить равносторонний треугольник. Все три угла по 30° и ctg ω≈1,732; верхняя граница достигается."
+    },
+    "tochka-shpikera-intsentr-medialnogo-treugolnika": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "r/2 = 0[.,]50.*r = 1[.,]00.*GS = 0[.,]17 = ½ · GI = ½ · 0[.,]33",
+      "evidence": "Построить 3–4–5. Радиус уменьшается с 1 до 0,50; GS≈0,17, GI≈0,33."
+    },
+    "tochka-de-longshama": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "OL = 2[.,]50 = OH = 2[.,]50.*HL = 2·OH = 5[.,]00",
+      "evidence": "Построить 3–4–5. OL=OH=2,50; удваивается полный отрезок HL=5, а не OL."
+    },
+    "tochka-bevana-tsentr-okruzhnosti-eks-tsentralnogo-treugolnik": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Треугольник 3–4–5"
+        }
+      ],
+      "expect": "Радиус этой окружности R. = 5[.,]00.*OBe = 1[.,]12, OI = 1[.,]12.*серединой IBe",
+      "evidence": "Построить 3–4–5. Радиус окружности эксцентров равен 5; OBe=OI≈1,12."
+    }
+  }
+}

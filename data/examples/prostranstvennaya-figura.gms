@@ -34,12 +34,14 @@ float pdx = 0; float pdy = 0; float pdz = 0;
 float pmx = 0; float pmy = 0; float pmz = 0;
 float hx = 4.3; float hy = 3.3; float hz = 4.3;
 float V = 0; float inside = 0;
+float mpx = 0;
+new UI { type = slider; label = "координата x точки M"; variable = mpx; min = -4; max = 4; step = 0.25; default = 0 }
 
 Function inField3(x, y, z) {
   return abs(x) <= hx && abs(y) <= hy && abs(z) <= hz;
 }
 
-// Знаковый (учетверённый) объём тетраэдра p1 p2 p3 p4.
+// Знаковый шестикратный объём тетраэдра p1 p2 p3 p4.
 Function vol6(p1x, p1y, p1z, p2x, p2y, p2z, p3x, p3y, p3z, p4x, p4y, p4z) {
   float ux = p2x - p1x; float uy = p2y - p1y; float uz = p2z - p1z;
   float vx = p3x - p1x; float vy = p3y - p1y; float vz = p3z - p1z;
@@ -66,6 +68,7 @@ Start {
 }
 
 Update {
+  M.pos.x = mpx; M.pos.y = 0; M.pos.z = 0;
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay) + abs(A.pos.z - paz);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby) + abs(B.pos.z - pbz);
   float mC = abs(C.pos.x - pcx) + abs(C.pos.y - pcy) + abs(C.pos.z - pcz);
@@ -97,9 +100,11 @@ Update {
   float st = sign(vT);
   inside = 0;
   if (st != 0 && sign(v1) == st && sign(v2) == st && sign(v3) == st && sign(v4) == st) { inside = 1; }
+  if (st != 0 && (sign(v1) == 0 || sign(v1) == st) && (sign(v2) == 0 || sign(v2) == st) && (sign(v3) == 0 || sign(v3) == st) && (sign(v4) == 0 || sign(v4) == st) && inside == 0) { inside = 2; }
   V = abs(vT) / 6;
 
-  info = "**Пространственная фигура** имеет протяжённость сразу в трёх измерениях — тетраэдр ABCD задан четырьмя вершинами, не лежащими в одной плоскости; никакая тройка его точек не определяет всю фигуру. Его **объём** V = " + format(V, 2) + " — мера, которой нет ни у линий, ни у плоских фигур.\n\n**Граница** фигуры — поверхность из четырёх треугольных граней (ABC, ABD, ACD, BCD), отделяющая внутренние точки от внешних.\n\nТочка M сейчас " + iif3(inside > 0.5, "**внутренняя**: у неё есть окрестность, целиком лежащая внутри тетраэдра во всех трёх направлениях", "**внешняя**") + ".\n\nСцену можно вращать мышью.";
+  string statusmsg = "снаружи тетраэдра"; if (inside == 1) { statusmsg = "внутри тетраэдра"; } else if (inside == 2) { statusmsg = "на границе тетраэдра"; }
+  info = "Объём тетраэдра ABCD = " + format(V, 2) + ". Точка M при x = " + format(mpx, 2) + " " + statusmsg + ". Измени x ползунком или поверни сцену.";
 }
 
 Function iif3(c, s1, s2) { if (c) { return s1; } return s2; }

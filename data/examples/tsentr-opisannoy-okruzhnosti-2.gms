@@ -60,7 +60,10 @@ Function slide(px, py, nx, ny, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+float scenePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -3; A.pos.y = -3; B.pos.x = 1; B.pos.y = -3; C.pos.x = -3; C.pos.y = 0; pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; scenePreset = 0; }
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);
@@ -81,7 +84,7 @@ Update {
   float d1x = A.pos.y - B.pos.y; float d1y = B.pos.x - A.pos.x;
   float d2x = B.pos.y - C.pos.y; float d2y = C.pos.x - B.pos.x;
   float den = d1x * d2y - d1y * d2x;
-  float t = ((Mb.pos.x - Mc.pos.x) * d2y - (Mb.pos.y - Mc.pos.y) * d2x) / den;
+  float t = ((Ma.pos.x - Mc.pos.x) * d2y - (Ma.pos.y - Mc.pos.y) * d2x) / den;
   O.pos.x = Mc.pos.x + d1x * t; O.pos.y = Mc.pos.y + d1y * t;
   rc = sqrt((O.pos.x - A.pos.x) ^ 2 + (O.pos.y - A.pos.y) ^ 2);
 
@@ -94,6 +97,7 @@ Update {
   float sgnB = (A.pos.x - C.pos.x) * (B.pos.y - C.pos.y) - (A.pos.y - C.pos.y) * (B.pos.x - C.pos.x);
   if (sgnAB * sgnC < 0 || sgnBC * sgnA < 0 || sgnCA * sgnB < 0) { place = "вне треугольника (он тупоугольный)"; }
 
+  if (abs((B.pos.x - A.pos.x) * (C.pos.x - A.pos.x) + (B.pos.y - A.pos.y) * (C.pos.y - A.pos.y)) < 0.00001 || abs((A.pos.x - B.pos.x) * (C.pos.x - B.pos.x) + (A.pos.y - B.pos.y) * (C.pos.y - B.pos.y)) < 0.00001 || abs((A.pos.x - C.pos.x) * (B.pos.x - C.pos.x) + (A.pos.y - C.pos.y) * (B.pos.y - C.pos.y)) < 0.00001) { place = "на середине гипотенузы прямоугольного треугольника"; }
   info = "**Центр описанной окружности O** — точка пересечения серединных перпендикуляров к сторонам треугольника, одинаково удалённая от всех трёх вершин. Сейчас он лежит " + place + ".\n\n**Расстояние до каждой вершины равно радиусу описанной окружности:** OA = OB = OC = R = " + format(rc, 2) + ".";
 }
 ]

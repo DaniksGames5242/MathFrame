@@ -44,7 +44,10 @@ Function interLL(p1x, p1y, d1x, d1y, p2x, p2y, d2x, d2y) {
 
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 
+float scenePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "scenePreset = 1" }
 Update {
+  if (scenePreset > 0) { A.pos.x = -3; A.pos.y = -3; B.pos.x = 1; B.pos.y = -3; C.pos.x = -3; C.pos.y = 0; scenePreset = 0; }
   float ax = A.pos.x; float ay = A.pos.y;
   float bcx = B.pos.x; float bcy = B.pos.y;
   float cx = C.pos.x; float cy = C.pos.y;
@@ -80,7 +83,7 @@ Update {
       float obe = sqrt((ox - bx) * (ox - bx) + (oy - by) * (oy - by));
       float oi = sqrt((ox - I.pos.x) * (ox - I.pos.x) + (oy - I.pos.y) * (oy - I.pos.y));
 
-      info = "**Be — точка Бевана**, центр окружности, описанной около экс-центрального треугольника I_aI_bI_c (вершины — центры вневписанных окружностей). Радиус этой окружности R' = " + format(br, 2) + ".\n\n**Связь с центром описанной окружности и инцентром.** OBe = " + format(obe, 2) + ", OI = " + format(oi, 2) + " — обе точки O и Be лежат на прямой Эйлера исходного треугольника.";
+      info = "**Be — точка Бевана**, центр окружности, описанной около экс-центрального треугольника I_aI_bI_c (вершины — центры вневписанных окружностей). Радиус этой окружности R' = " + format(br, 2) + ".\n\n**Связь с центром описанной окружности и инцентром.** OBe = " + format(obe, 2) + ", OI = " + format(oi, 2) + " — эти расстояния равны: O является серединой IBe. Поэтому точка Бевана — отражение I относительно O, а не обязательно точка прямой Эйлера.";
     }
   }
 }

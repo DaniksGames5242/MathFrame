@@ -1,26 +1,29 @@
 [
 description = "{info}"
-field width = 16; field height = 8;
+field width = 14; field height = 12;
 camera type = fixed;
 string info = "";
-new Point { name = "O1"; pos = (-6, -3); dynamic = false; collision = false }
-new Point { name = "A1"; pos = (-1, -3) }
-new Point { name = "B1"; pos = (-4, 1) }
-new Line { name = "o1a1"; pos = (O1, A1); color = #3b82f6 }
-new Line { name = "o1b1"; pos = (O1, B1); color = #3b82f6 }
-new Angle { name = "ang1"; lines = (o1a1, o1b1) }
-draw Angle { name = "d1"; angle = "ang1" }
-new Point { name = "O2"; pos = (2, -3); dynamic = false; collision = false }
-new Point { name = "A2"; pos = (7, -3) }
-new Point { name = "B2"; pos = (5, 2) }
-new Line { name = "o2a2"; pos = (O2, A2); color = #f59e0b }
-new Line { name = "o2b2"; pos = (O2, B2); color = #f59e0b }
-new Angle { name = "ang2"; lines = (o2a2, o2b2) }
-draw Angle { name = "d2"; angle = "ang2" }
-Update {
-  string cmp = "равен";
-  if (ang1.measure > ang2.measure) { cmp = "больше"; }
-  if (ang1.measure < ang2.measure) { cmp = "меньше"; }
-  info = "Синий угол = " + format(ang1.measure, 1) + "°, оранжевый угол = " + format(ang2.measure, 1) + "°. Синий угол " + cmp + " оранжевого.";
+
+float degblue=45; float degorange=70; float armLen=4;
+new Point { name = "U"; pos = (-3.8, -1.7); dynamic = false; collision = false; text = true("U") }
+new Point { name = "A"; pos = (0.2, -1.7); dynamic = false; collision = false; text = true("A") }
+new Point { name = "B"; pos = (-1, -1.7); dynamic = false; collision = false; text = true("B") }
+new Point { name = "V"; pos = (3, -1.7); dynamic = false; collision = false; text = true("V") }
+new Point { name = "C"; pos = (6, -1.7); dynamic = false; collision = false; text = true("C") }
+new Point { name = "D"; pos = (3.8, 1); dynamic = false; collision = false; text = true("D") }
+new Line { name = "ua"; pos = (U, A); interact = false; color = #3b82f6 }
+new Line { name = "ub"; pos = (U, B); interact = false; color = #3b82f6 }
+new Line { name = "vc"; pos = (V, C); interact = false; color = #f59e0b }
+new Line { name = "vd"; pos = (V, D); interact = false; color = #f59e0b }
+new UI { type = slider; label = "синий угол, °"; variable = degblue; min = 15; max = 160; step = 1; default = 45 }
+new UI { type = slider; label = "оранжевый угол, °"; variable = degorange; min = 15; max = 160; step = 1; default = 70 }
+new UI { type = slider; label = "длина двух синих отрезков"; variable = armLen; min = 1; max = 5; step = 1; default = 4 }
+new Angle { name = "da"; lines = (ua, ub) }
+new Angle { name = "db"; lines = (vc, vd) }
+draw Angle { name = "ab"; angle = "da" }
+draw Angle { name = "cd"; angle = "db" }
+Update { A.pos.x = -3.8 + armLen; B.pos.x = -3.8 + armLen * cos(degblue * pi / 180); B.pos.y = -1.7 + armLen * sin(degblue * pi / 180); D.pos.x = 3 + 3 * cos(degorange * pi / 180); D.pos.y = -1.7 + 3 * sin(degorange * pi / 180);
+string cmp = "равен"; if (degblue > degorange) { cmp = "больше"; } else if (degblue < degorange) { cmp = "меньше"; }
+info = "Синий = " + format(degblue, 0) + "°, оранжевый = " + format(degorange, 0) + "°. Синий " + cmp + " оранжевого. Видимая длина синих сторон = " + format(armLen, 0) + ".";
 }
 ]

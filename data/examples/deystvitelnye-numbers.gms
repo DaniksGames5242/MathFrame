@@ -1,7 +1,7 @@
 [
 description = "{info}"
 field width = 20; field height = 6;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 show axes = true;
 new Point { name = "A"; pos = (-3, 0); color = #3b82f6 }
 new Point { name = "B"; pos = (3, 0); color = #f59e0b }
@@ -14,6 +14,6 @@ Update {
   float lo = A.pos.x; float hi = B.pos.x; if (lo > hi) { lo = B.pos.x; hi = A.pos.x; }
   g = newGraph();
   repeat (n + 1) { float x = lo + (hi - lo) * i / n; addNode(g, "t" + format(i, 0), [x, 0.6]); addNode(g, "b" + format(i, 0), [x, 0]); addEdge(g, "t" + format(i, 0), "b" + format(i, 0)); }
-  info = "**Действительные числа** плотно и без пробелов заполняют числовую прямую: между A = " + num(A.pos.x, 2) + " и B = " + num(B.pos.x, 2) + " показаны " + format(n - 1, 0) + " равноотстоящих рациональных точек — но при увеличении n их становится сколь угодно много.\n\nМежду любыми двумя из них остаются и иррациональные числа: рациональные и иррациональные вместе, без единого пробела, образуют множество ℝ.";
+  info = "**Действительные числа** плотно и без пробелов заполняют числовую прямую: между A = " + num(A.pos.x, 2) + " и B = " + num(B.pos.x, 2) + " показаны " + format(n - 1, 0) + " равноотстоящих точек деления; они показывают деление отрезка, а не исчерпывают его точки. Между любыми двумя разными действительными числами есть и рациональные, и иррациональные числа.";
 }
 ]
