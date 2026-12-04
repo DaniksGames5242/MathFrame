@@ -14,6 +14,6 @@ float VMAX = 300;
 Update {
   X = B * 100 / p;
   g = newGraph(); bar("a", -3, X, "#3b82f6"); bar("b", 0, B, "#f59e0b"); bar("c", 3, X - B, "#22c55e");
-  info = "Если " + format(p, 0) + "% от X = " + format(B, 0) + ", то X = " + format(B, 0) + " × 100 / " + format(p, 0) + " = **" + format(X, 1) + "**.";
+  info = "Если " + format(p, 0) + "% от X = " + format(B, 0) + ", то X = " + format(B, 0) + " × 100 / " + format(p, 0) + (abs(X - round(X * 10) / 10) < 0.0000001 ? " = **" : " ≈ **") + format(X, 1) + "**.";
 }
 ]

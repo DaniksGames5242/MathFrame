@@ -1,0 +1,12 @@
+{
+  "gms":{
+    "proportion":{"grade":"6","actions":[{"kind":"range","index":1,"value":3}],"expect":"3[.,]0/6[.,]0 = 3[.,]0/x.*= 6[.,]0","evidence":"restore the second numerator to 3; both sides then equal 3/6 and x is 6"},
+    "pryamaya-proportsionalnaya-zavisimost":{"grade":"6","actions":[{"kind":"range","value":2}],"expect":"y = 2[.,]0·x","evidence":"change the direct proportion coefficient to 2, yielding y = 2x"},
+    "obratnaya-proportsionalnaya-zavisimost":{"grade":"6","actions":[{"kind":"range","value":4}],"expect":"y = 4[.,]0/x.*x·y = 4[.,]0","evidence":"set inverse proportion coefficient to 4, verify invariant product x times y"},
+    "masshtab-sm-geometry-preobrazovaniya-ploskosti":{"grade":"6","actions":[{"kind":"select","label":"1 : 1000"}],"expect":"1000.*один сантиметр плана соответствует.*10 м","evidence":"select 1:1000, checking that 1 cm on the map corresponds to 10 m"},
+    "nahozhdenie-protsenta-ot-numbers":{"grade":"5","actions":[{"kind":"range","index":1,"value":25}],"expect":"25% от 200.*= 50[.,]0","evidence":"25 percent of 200 gives 50"},
+    "nahozhdenie-numbers-po-ego-protsentu":{"grade":"5","actions":[{"kind":"range","index":1,"value":25}],"expect":"25% от X = 60.*= 240[.,]0","evidence":"if 25 percent equals 60, the whole is 240"},
+    "nahozhdenie-protsentnogo-otnosheniya-dvuh-chisel":{"grade":"5","actions":[{"kind":"range","index":1,"value":50}],"expect":"50 × 100 / 200 = 25[.,]0%","evidence":"compute 50 as 25 percent of 200"},
+    "uvelichenie-numbers-na-percent":{"grade":"5","actions":[{"kind":"range","index":1,"value":25}],"expect":"Новое значение 200 \\+ 50[.,]0 = 250[.,]0","evidence":"increase 200 by one quarter: add 50 and obtain 250"}
+  }
+}

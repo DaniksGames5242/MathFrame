@@ -14,6 +14,6 @@ float VMAX = 500;
 Update {
   p = A * 100 / B;
   g = newGraph(); bar("a", -3, B, "#3b82f6"); bar("b", 0, A, "#f59e0b"); bar("c", 3, B - A, "#22c55e");
-  info = "A = " + format(A, 0) + " составляет " + format(A, 0) + " × 100 / " + format(B, 0) + " = **" + format(p, 1) + "%** от B = " + format(B, 0) + ".";
+  info = "A = " + format(A, 0) + " составляет " + format(A, 0) + " × 100 / " + format(B, 0) + (abs(p - round(p * 10) / 10) < 0.0000001 ? " = **" : " ≈ **") + format(p, 1) + "%** от B = " + format(B, 0) + ".";
 }
 ]

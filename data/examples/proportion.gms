@@ -15,6 +15,6 @@ Update {
   b = a * 2;
   d = b * c / a;
   g = newGraph(); bar("a", -3, a / b, "#3b82f6"); bar("b", 0, c / d, "#f59e0b"); bar("c", 3, d, "#22c55e");
-  info = "Пропорция: " + format(a, 1) + "/" + format(b, 1) + " = " + format(c, 1) + "/x. Решение: x = " + format(c, 1) + " × " + format(b, 1) + "/" + format(a, 1) + " = **" + format(d, 1) + "**.";
+  info = "Пропорция: " + format(a, 1) + "/" + format(b, 1) + " = " + format(c, 1) + "/x. Решение: x = " + format(c, 1) + " × " + format(b, 1) + "/" + format(a, 1) + (abs(d - round(d * 10) / 10) < 0.0000001 ? " = **" : " ≈ **") + format(d, 1) + "**.";
 }
 ]

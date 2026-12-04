@@ -1067,6 +1067,54 @@
         "sha256": "88f5854a09b6ac0c34534cd64c8f5886dbd8204e7c94fbf63c2ad7b8b6498ec3",
         "evidence": "Chromium desktop and mobile: place endpoints near 0.41 and 0.69 and choose denominator 4; the first fraction is 2/4 inside, not 3/4 outside"
       }
+    },
+    "proportion": {
+      "gms": {
+        "sha256": "92569febde7bb3cd3298b733ff855a53d913444c6d16dd54415296f5d9e50414",
+        "evidence": "Chromium desktop and mobile: restore the second numerator to 3; both sides then equal 3/6 and x is 6"
+      }
+    },
+    "pryamaya-proportsionalnaya-zavisimost": {
+      "gms": {
+        "sha256": "1c1b6af3d750b5e6eaee82c7f134ca23d64de9b6e5ce23cb792c7f86e4a566a6",
+        "evidence": "Chromium desktop and mobile: change the direct proportion coefficient to 2, yielding y = 2x"
+      }
+    },
+    "obratnaya-proportsionalnaya-zavisimost": {
+      "gms": {
+        "sha256": "c94225e8494557391f478b1818c17ebaa98bd0825f4d93a3b2749fc2e7f63314",
+        "evidence": "Chromium desktop and mobile: set inverse proportion coefficient to 4, verify invariant product x times y"
+      }
+    },
+    "masshtab-sm-geometry-preobrazovaniya-ploskosti": {
+      "gms": {
+        "sha256": "2c8c09e74e66bb43fc4f09f66e2dccdf44b8adc58c930a039d43676499645a4d",
+        "evidence": "Chromium desktop and mobile: select 1:1000, checking that 1 cm on the map corresponds to 10 m"
+      }
+    },
+    "nahozhdenie-protsenta-ot-numbers": {
+      "gms": {
+        "sha256": "69f77e9616b841f9d4d9acc5e114ea8f57f41276c238c493ce7429889a9e4de4",
+        "evidence": "Chromium desktop and mobile: 25 percent of 200 gives 50"
+      }
+    },
+    "nahozhdenie-numbers-po-ego-protsentu": {
+      "gms": {
+        "sha256": "1ff283e4e635661cc8ca307e9116cedf385b5de05ea5e8c6e6c81be317598765",
+        "evidence": "Chromium desktop and mobile: if 25 percent equals 60, the whole is 240"
+      }
+    },
+    "nahozhdenie-protsentnogo-otnosheniya-dvuh-chisel": {
+      "gms": {
+        "sha256": "a04c1ee83fb80c7c7d2980b6bd337418ec828f101fad1dda435ddcd6b57caaec",
+        "evidence": "Chromium desktop and mobile: compute 50 as 25 percent of 200"
+      }
+    },
+    "uvelichenie-numbers-na-percent": {
+      "gms": {
+        "sha256": "64747f58eae5a8dff87b81f87222535f136181504456c7cb0c13b2b37060b100",
+        "evidence": "Chromium desktop and mobile: increase 200 by one quarter: add 50 and obtain 250"
+      }
     }
   }
 }
