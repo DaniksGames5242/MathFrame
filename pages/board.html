@@ -356,22 +356,6 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-toast{bottom:60px!important}
 .bd-status{left:calc(58px * var(--bdz,1));right:auto;max-width:calc(100% - 75px);line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .bd.present .bd-dock,.bd.present .bd-props{display:none}
-@media (max-width:640px){
-  .bd-dock{top:auto;bottom:54px;left:6px;right:6px;flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;border-radius:12px}
-  .bd-dock .bd-grp{flex-direction:row}
-  .bd-dock #bdTools{flex-wrap:nowrap}
-  .bd-dock .bd-grp,.bd-dock .bd-btn,.bd-props .bd-sw,.bd-props .bd-btn{flex:none}
-  .bd-bar .bd-mid{display:none}
-  .bd-bar .bd-right{margin-left:auto}
-  .bd-sep{width:1px;height:auto;margin:.2rem .1rem}
-  .bd-props{bottom:8px;left:6px;right:96px;transform:none;max-width:none}
-  .bd-pages{bottom:8px;right:6px}
-  .bd-pages #bdPagePrev,.bd-pages #bdPageNext,.bd-pages #bdPresent{display:none}
-  .bd-bar .bd-right{border-left:0}
-  .bd-boards{max-width:120px}
-  .bd-toast{bottom:110px!important}
-  .bd-status{left:8px;max-width:calc(100% - 16px)}
-}
 /* полный экран и рисование: никаких эффектов вокруг (см. mathframe-ui.js — фон сайта на паузе) */
 /* Щипок по доске и её панелям не масштабирует страницу */
 .bd,.bd *{touch-action:none}
@@ -459,6 +443,9 @@ html.bd-fs #app-header{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.bd *,.bd-dlg *{animation:none!important;transition-duration:0s!important}}
 html.bd-fs *{transition-duration:0s!important}
 /* «Скачать приложение» в меню ⋯ и настольная версия (desktop/, флаг MF_DESKTOP) */
+.bd-consent-slot #mf-consent{
+  position:static;width:auto;transform:none;margin-block-start:1rem;box-shadow:none
+}
 #bdDlApp a.bd-btn{text-decoration:none}
 #bdDlApp a.bd-os{outline:2px solid var(--accent,#6c8cff);outline-offset:-2px;font-weight:600}
 html.mf-desktop #bdDlApp,html.mf-desktop #app-header,html.mf-desktop #app-footer,html.mf-desktop .bd-love,
@@ -466,6 +453,85 @@ html:not(.mf-desktop) #bdJoinRow{display:none}
 html.mf-desktop body{padding-top:0!important;min-height:0}
 html.mf-desktop main{max-width:none;padding:0}
 html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
+
+/* Narrow board: permanent actions fit without sideways scrolling. Secondary
+   controls are the same DOM nodes as on desktop, arranged in labelled trays. */
+.bd-compact,.bd-tray{display:none}
+.bd [hidden]{display:none!important}
+@media (max-width:760px), (max-width:960px) and (max-height:500px) {
+  .bd{--bd-safe-l:max(6px,var(--safe-l,0px));--bd-safe-r:max(6px,var(--safe-r,0px));
+    --bd-safe-b:max(6px,env(safe-area-inset-bottom,0px))}
+  .bd[data-compact] .bd-bar,.bd[data-compact] .bd-dock,.bd[data-compact] .bd-pages,
+  .bd[data-compact] .bd-menu,.bd[data-compact] .bd-tray{zoom:1}
+  .bd[data-compact] .bd-bar{overflow:visible;min-height:0;gap:2px;
+    padding:3px var(--bd-safe-r) 3px var(--bd-safe-l)}
+  .bd.full[data-compact] .bd-bar,html.mf-desktop .bd[data-compact] .bd-bar{
+    padding-top:max(3px,env(safe-area-inset-top,0px))}
+  .bd[data-compact] .bd-left{flex:1;min-width:0}
+  .bd[data-compact] .bd-boards{min-width:44px;max-width:none;flex:1;text-align:left;justify-content:flex-start;gap:4px}
+  .bd[data-compact] .bd-boards svg{flex:none}
+  .bd[data-compact] .bd-boards span{min-width:0;max-width:none}
+  .bd[data-compact] .bd-bar .bd-mid,.bd[data-compact] .bd-bar .bd-right,
+  .bd[data-compact] #bdProps,.bd[data-compact] .bd-mathgrp{display:none}
+  .bd[data-compact] .bd-bar .bd-collab{margin:0;padding:0;border:0}
+  .bd[data-compact] .bd-share{border:1px solid var(--accent)}
+  .bd[data-compact] .bd-share span,.bd[data-compact] .bd-sep{display:none}
+  .bd[data-compact] .bd-btn{min-width:44px;min-height:44px}
+  .bd[data-compact] .bd-compact,.bd[data-compact] .bd-share{display:inline-flex}
+  .bd[data-compact] .bd-dock,.bd[data-compact] .bd-pages{
+    width:max-content;max-width:calc(100% - var(--bd-safe-l) - var(--bd-safe-r));
+    padding:2px;gap:2px;flex-direction:row;overflow:visible;border-radius:14px}
+  .bd[data-compact] .bd-dock{top:auto;left:var(--bd-safe-l);bottom:calc(var(--bd-safe-b) + 54px)}
+  .bd[data-compact] .bd-dock #bdTools{flex-direction:row;flex-wrap:nowrap}
+  .bd[data-compact] .bd-pages{right:var(--bd-safe-r);bottom:var(--bd-safe-b)}
+  .bd[data-compact] .bd-pages .bd-plbl{min-width:54px}
+  .bd[data-compact] .bd-status{left:var(--bd-safe-l);max-width:calc(100% - var(--bd-safe-l) - var(--bd-safe-r))}
+  .bd[data-compact] .bd-toast{bottom:calc(var(--bd-safe-b) + 110px)!important}
+  .bd[data-compact] .bd-menu,.bd[data-compact] .bd-tray{
+    left:var(--bd-safe-l)!important;right:var(--bd-safe-r)!important;top:auto!important;
+    bottom:calc(var(--bd-safe-b) + 108px);width:auto;max-width:430px;
+    max-height:max(56px,calc(100% - var(--bd-safe-b) - 164px));overflow:auto;
+    overscroll-behavior:contain}
+  .bd[data-compact] .bd-tray:not([hidden]){display:block}
+  .bd[data-compact] #bdActionTray,.bd[data-compact] #bdCfgMenu,.bd[data-compact] #bdMoreMenu{
+    bottom:auto;top:max(52px,calc(env(safe-area-inset-top,0px) + 48px))!important;
+    max-height:max(56px,calc(100% - 112px))}
+  .bd[data-compact] .bd-tray .bd-mrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .bd[data-compact] .bd-tray .bd-mrow .bd-btn{
+    justify-content:flex-start;white-space:normal;text-align:left;gap:6px;
+    height:auto;padding:.3rem .4rem;color:var(--text-primary);line-height:1.2}
+  .bd[data-compact] .bd-tray .bd-mrow .bd-btn.on{color:var(--accent)}
+  .bd[data-compact] .bd-tray .bd-mrow svg{flex:none}
+  .bd[data-compact] .bd-tray h3{font-size:.88rem;margin:0 0 .4rem}
+  .bd[data-compact] .bd-tray .bd-tool-label{font-size:.77rem}
+  .bd[data-compact] .bd-tray .bd-mbtn span:not(.bd-tool-label){display:none}
+  .bd[data-compact] .bd-tray #bdPeople,.bd[data-compact] .bd-tray #bdRo{margin:.5rem 0}
+  .bd[data-compact] .bd-tray #bdRo{font-size:.8rem;white-space:normal}
+  .bd[data-compact] .bd-tray .bd-leave,.bd[data-compact] .bd-tray .bd-lead{font-size:.8rem}
+  .bd[data-compact] .bd-tray .bd-grp{flex-wrap:wrap;border:0;margin:0;padding:0}
+  .bd[data-compact] #bdStyleTray #bdColors{margin-bottom:.55rem}
+  .bd[data-compact] #bdStyleTray .bd-sw{width:32px;height:32px;margin:5px}
+  .bd[data-compact] #bdStyleTray label.bd-sw{position:relative}
+  .bd[data-compact] #bdStyleTray label.bd-sw input{position:absolute;inset:0}
+  .bd[data-compact] #bdStyleTray .bd-range-w input{width:68px}
+  .bd[data-compact] #bdStyleTray .bd-sw:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+  .bd[data-compact] #bdStyleToggle::before{content:'';width:15px;height:15px;background:var(--bd-swatch,currentColor);border:1px solid var(--text-tertiary);border-radius:50%}
+  .bd.present[data-compact] .bd-pages{opacity:1}
+  .bd[data-compact] .bd-dlg-card,.bd-dlg-card{max-height:calc(100dvh - 1.5rem);overflow:auto}
+  .bd[data-compact]{min-height:0}
+  .bd.full[data-compact]{height:100dvh}
+  html.mf-desktop .bd[data-compact]{height:var(--bd-viewport-h,100dvh)!important}
+}
+@media (max-width:310px) {
+  .bd[data-compact] .bd-dock,.bd[data-compact] .bd-dock #bdTools{gap:0}
+  .bd[data-compact] .bd-dock{padding:1px}
+}
+@media (min-width:600px) and (max-height:500px) {
+  .bd[data-compact] .bd-dock{bottom:var(--bd-safe-b)}
+  .bd-love + .bd[data-compact]:not(.full){height:max(180px,calc(100dvh - 6.5rem))}
+  .bd[data-compact] .bd-menu,.bd[data-compact] .bd-tray{bottom:calc(var(--bd-safe-b) + 54px);max-height:max(56px,calc(100% - var(--bd-safe-b) - 110px))}
+  .bd[data-compact] .bd-toast{bottom:calc(var(--bd-safe-b) + 58px)!important}
+}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -499,14 +565,18 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
         <button class="bd-btn" id="bdCfg" title="Настройки доски: привязка, курсоры участников" aria-label="Настройки доски"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
         <button class="bd-btn" id="bdFull" title="Во весь экран (F)" aria-label="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
+      <button class="bd-btn bd-compact" id="bdActionToggle" aria-label="Действия доски" aria-controls="bdActionTray" aria-expanded="false">•••</button>
       <div class="bd-grp bd-collab">
         <button class="bd-btn bd-lead" id="bdLead" hidden>Вести урок</button>
         <span class="bd-ro" id="bdRo" hidden title="Владелец доски включил режим «только просмотр»: доступны выбор, сдвиг и указка">👁 Только просмотр</span>
         <div class="bd-people" id="bdPeople"></div>
-        <button class="bd-btn bd-share" id="bdShare" title="Поделиться ссылкой — рисовать вместе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Поделиться</span></button>
+        <button class="bd-btn bd-share" id="bdShare" aria-label="Поделиться" title="Поделиться ссылкой — рисовать вместе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Поделиться</span></button>
         <button class="bd-btn bd-leave" id="bdLeave" title="Вернуться к своей личной доске" aria-label="Моя доска"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/></svg></button>
       </div>
     </div>
+    <div class="bd-menu bd-tray" id="bdActionTray" role="region" aria-labelledby="bdActionTitle" hidden><h3 id="bdActionTitle">Действия доски</h3><div class="bd-mrow"></div></div>
+    <div class="bd-menu bd-tray" id="bdToolTray" role="region" aria-labelledby="bdToolTitle" hidden><h3 id="bdToolTitle">Все инструменты</h3><div class="bd-mrow"></div></div>
+    <div class="bd-menu bd-tray" id="bdStyleTray" role="region" aria-labelledby="bdStyleTitle" hidden><h3 id="bdStyleTitle">Цвет и линия</h3></div>
     <div class="bd-menu bd-moremenu" id="bdMoreMenu" hidden>
       <h4>Фон</h4>
       <select class="bd-sel" id="bdBg" title="Фон доски" aria-label="Фон доски">
@@ -546,6 +616,8 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
       <canvas id="bdCanvas"></canvas>
       <div class="bd-dock" id="bdDock" aria-label="Инструменты">
         <div class="bd-grp" id="bdTools" role="toolbar" aria-label="Инструменты"></div>
+        <button class="bd-btn bd-compact" id="bdStyleToggle" aria-label="Цвет и толщина линии" aria-controls="bdStyleTray" aria-expanded="false"></button>
+        <button class="bd-btn bd-compact" id="bdToolToggle" aria-label="Все инструменты" aria-controls="bdToolTray" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg></button>
         <div class="bd-sep"></div>
         <div class="bd-grp bd-mathgrp" aria-label="Математика">
           <button class="bd-btn bd-mbtn" id="bdGraph" title="График функции" aria-label="График"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M12 3v18"/><path d="M4 20c4-1 5-14 8-14s4 9 8 8" opacity=".75"/></svg><span>График</span></button>
@@ -654,6 +726,7 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
       <div class="bd-dlg-act"><button class="mini-btn" data-close>Готово</button></div>
     </div>
   </div>
+  <div class="bd-consent-slot" data-mf-consent-slot></div>
 </main>
 
 <div id="app-footer"></div>

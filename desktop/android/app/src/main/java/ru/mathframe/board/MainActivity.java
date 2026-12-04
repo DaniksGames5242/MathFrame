@@ -167,5 +167,10 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) immersive(); }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("typeof window.mfDismissBoardTray === 'function' && window.mfDismissBoardTray()", result -> {
+            if ("true".equals(result) || isFinishing() || isDestroyed()) return;
+            if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        });
+    }
 }

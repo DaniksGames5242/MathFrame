@@ -3005,13 +3005,37 @@
     }
 
     // ================= МЕНЮ «ФИГУРЫ», «ЗАГОТОВКИ», НАСТРОЙКИ ПЕРА =================
+    const boardTrays = { bdActionTray: 'bdActionToggle', bdToolTray: 'bdToolToggle', bdStyleTray: 'bdStyleToggle' };
+    const compactBoard = window.matchMedia('(max-width:760px), (max-width:960px) and (max-height:500px)');
+    let compactAnchor = null;
     function closeMenus(except) {
+        for (const [id, btn] of Object.entries(boardTrays)) {
+            if (id === except) continue;
+            $(id).hidden = true;
+            $(btn).setAttribute('aria-expanded', 'false');
+        }
         ['bdShapeMenu', 'bdPresetMenu', 'bdPenCfg', 'bdLsMenu', 'bdCfgMenu', 'bdPageMenu', 'bdInstrMenu', 'bdMoreMenu'].forEach((id) => { if (id !== except && $(id)) $(id).hidden = true; });
     }
     function toggleMenu(id, anchor) {
         const m = $(id);
         closeMenus(id);
         m.hidden = !m.hidden;
+        if (boardEl.hasAttribute('data-compact')) {
+            const originTray = anchor.closest('.bd-tray');
+            if (boardTrays[id]) $(boardTrays[id]).setAttribute('aria-expanded', String(!m.hidden));
+            if (m.hidden) {
+                if (compactAnchor?.isConnected) compactAnchor.focus({ preventScroll: true });
+                compactAnchor = null;
+            } else {
+                compactAnchor = originTray ? $(boardTrays[originTray.id]) : anchor;
+                m.scrollTop = 0;
+                // Some menus (sheet switcher) populate immediately after toggleMenu().
+                requestAnimationFrame(() => {
+                    if (!m.hidden) m.querySelector('button:not([disabled]), input, select, a[href]')?.focus({ preventScroll: true });
+                });
+            }
+            return;
+        }
         if (m.hidden) return;
         const r = anchor.getBoundingClientRect(), br = boardEl.getBoundingClientRect(), mr = m.getBoundingClientRect(), mw = mr.width, mh = mr.height;
         const clampX = (x) => Math.max(4, Math.min(x, br.width - mw - 4)), clampY = (y) => Math.max(4, Math.min(y, br.height - mh - 4));
@@ -3108,7 +3132,7 @@
         $('bdPenSt').checked = penCfg.st;
         $('bdPenSt').addEventListener('change', () => { penCfg.st = $('bdPenSt').checked; savePen(); });
         $('bdPenReset').onclick = () => { Object.assign(penCfg, PEN_DEF); savePen(); ['Sm', 'Th', 'Tp'].forEach((k) => { $('bdPen' + k).value = Math.round(penCfg[k.toLowerCase()] * 100); }); $('bdPenSt').checked = penCfg.st; penPreview(); };
-        document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.bd-menu, #bdShapesBtn, #bdFig, #bdPenBtn, #bdLsBtn, #bdCfg, #bdPageLbl, #bdInstr, #bdMore')) closeMenus(); });
+        document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.bd-menu, #bdShapesBtn, #bdFig, #bdPenBtn, #bdLsBtn, #bdCfg, #bdPageLbl, #bdInstr, #bdMore, .bd-compact')) closeMenus(); });
     }
     // вид линии для новых объектов (и выделенных — при смене)
     const STYLED = { line: 1, arrow: 1, circle: 1, rect: 1, ellipse: 1, poly: 1 };
@@ -5400,7 +5424,13 @@
         $('bdPenBtn').hidden = t !== 'pen';
         if (t !== 'select') sel = [];
         stage.style.cursor = '';
-        document.querySelectorAll('#bdTools [data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t));
+        boardEl.querySelectorAll('[data-tool]').forEach((b) => {
+            b.classList.toggle('on', b.dataset.tool === t);
+            b.setAttribute('aria-pressed', String(b.dataset.tool === t));
+        });
+        const toolToggle = $('bdToolToggle');
+        toolToggle.classList.toggle('on', !!$('bdToolTray').querySelector('[data-tool="' + t + '"]'));
+        toolToggle.setAttribute('aria-label', 'Все инструменты' + (toolToggle.classList.contains('on') ? ' · ' + (TOOLS.find(x => x[0] === t)?.[1] || '') : ''));
         stage.className = 'bd-stage ' + (t === 'pan' ? 't-pan' : t === 'text' ? 't-text' : t === 'select' ? 't-select' : 't-draw');
         render();
     }
@@ -5414,16 +5444,20 @@
         $('bdTools').insertAdjacentHTML('beforeend',
             '<button class="bd-btn bd-shbtn" id="bdShapesBtn" title="Фигуры: плоские фигуры и точные 3D-построения" aria-label="Фигуры"><i></i><b>▾</b></button>' +
             '<button class="bd-btn" id="bdPenBtn" title="Настройки пера: сглаживание, нажим, сужение концов" aria-label="Настройки пера" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>');
-        $('bdTools').addEventListener('click', (e) => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
+        boardEl.addEventListener('click', (e) => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
         buildMenus();
 
         $('bdColors').innerHTML = COLORS.map((c) =>
             `<button class="bd-sw${c === 'contrast' ? ' bd-sw-x' : ''}" data-c="${c}" title="${c === 'ink' ? 'Основной: белый на тёмной теме, чёрный на светлой' : c === 'contrast' ? 'Контрастный: сам подстраивается под фон и всё, что под линией' : c}" aria-label="Цвет ${c === 'ink' ? 'основной' : c === 'contrast' ? 'контрастный' : c}">${c === 'contrast' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="white" stroke="#64748b" stroke-width="1.5"/><path d="M12 1a11 11 0 0 0 0 22Z" fill="#111827"/></svg>' : ''}</button>`).join('') +
             '<label class="bd-sw bd-palette" title="Свой цвет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3Z"/><circle cx="7" cy="10" r="1.5" fill="#3e8bff" stroke="none"/><circle cx="11" cy="7" r="1.5" fill="#e5484d" stroke="none"/><circle cx="16" cy="9" r="1.5" fill="#30a46c" stroke="none"/></svg><input type="color" id="bdPick" aria-label="Свой цвет"></label>';
-        const paintSw = () => document.querySelectorAll('#bdColors [data-c]').forEach((b) => {
-            if (b.dataset.c !== 'contrast') b.style.background = paint(b.dataset.c);
-            b.classList.toggle('on', b.dataset.c === color);
-        });
+        const paintSw = () => {
+            $('bdStyleToggle').style.setProperty('--bd-swatch', color === 'contrast' ? 'linear-gradient(90deg,#111827 50%,white 50%)' : paint(color));
+            document.querySelectorAll('#bdColors [data-c]').forEach((b) => {
+                if (b.dataset.c !== 'contrast') b.style.background = paint(b.dataset.c);
+                b.classList.toggle('on', b.dataset.c === color);
+                b.setAttribute('aria-pressed', String(b.dataset.c === color));
+            });
+        };
         $('bdColors').addEventListener('click', (e) => {
             const b = e.target.closest('[data-c]'); if (!b) return;
             color = b.dataset.c; paintSw();
@@ -5436,7 +5470,7 @@
         $('bdSizes').innerHTML = SIZES.map((s) =>
             `<button class="bd-btn bd-size" data-s="${s}" title="Толщина ${s}" aria-label="Толщина ${s}"><i style="width:${Math.min(4 + s, 18)}px;height:${Math.min(4 + s, 18)}px"></i></button>`).join('');
         $('bdSizes').insertAdjacentHTML('beforeend',
-            '<label class="bd-range-w" title="Толщина линии"><input type="range" id="bdSizeR" min="1" max="40" step="1"><b id="bdSizeV"></b></label>' +
+            '<label class="bd-range-w" title="Толщина линии"><input type="range" id="bdSizeR" aria-label="Толщина линии" min="1" max="40" step="1"><b id="bdSizeV"></b></label>' +
             '<button class="bd-btn bd-lsbtn" id="bdLsBtn" title="Вид линии: сплошная, пунктир, точки, штрихпунктир, двойная" aria-label="Вид линии"></button>');
         const syncSize = () => {
             $('bdSizeR').value = size; $('bdSizeV').textContent = size;
@@ -6208,6 +6242,7 @@
         }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if ((e.key === 'Delete' || e.key === 'Backspace') && sel.length) { e.preventDefault(); deleteSelected(); return; }
+        if (e.code === 'Space' && e.target.closest?.('button, a[href]')) return;
         if (e.code === 'Space') { spaceDown = true; stage.classList.add('t-pan'); e.preventDefault(); return; }
         if (e.code === 'KeyF') { toggleFull(); return; }
         if (e.code === 'KeyI') { $('bdFile').click(); return; }
@@ -6243,11 +6278,106 @@
 
     // окна — прямо в <body>: внутри <main> (свой z-index) их перекрывала шапка сайта
     ['bdMathDlg', 'bdShareDlg', 'bdBoardsDlg'].forEach((id) => document.body.appendChild($(id)));
+
+    function bindCompactBoard() {
+        const toolGroup = $('bdTools');
+        const actionNames = { bdProfile: 'Профиль', bdSearchBtn: 'Поиск', bdImg: 'Изображение',
+            bdMore: 'Фон и экспорт', bdCfg: 'Настройки', bdFull: 'Во весь экран',
+            bdLeave: 'Моя доска', bdZoomOut: 'Отдалить', bdZoomIn: 'Приблизить' };
+        const toolNames = { marker: 'Маркер', line: 'Отрезок', arrow: 'Стрелка', point: 'Точка с подписью',
+            text: 'Текст и формулы', pan: 'Рука: сдвиг', laser: 'Указка', bdPenBtn: 'Настройки пера', bdGraph: 'График',
+            bdFig: 'Заготовки', bdInstr: 'Линейка и циркуль', bdSr: 'Фигуры от руки', bdHand: 'Почерк → текст' };
+        const actions = [...$('bdBar').querySelectorAll('.bd-mid > button, .bd-right > button, #bdLead, #bdLeave')];
+        const tools = [...toolGroup.children].filter(b => !['select', 'pen', 'eraser'].includes(b.dataset.tool) && b.id !== 'bdShapesBtn')
+            .concat([...$('bdDock').querySelectorAll('.bd-mathgrp > button')]);
+        const placements = [];
+        let relocations;
+        const move = (node, to, name) => {
+            const marker = document.createComment('board desktop position');
+            node.before(marker);
+            const label = name ? Object.assign(document.createElement('span'), { className: 'bd-tool-label', textContent: name }) : null;
+            placements.push({ node, marker, to, label });
+        };
+        actions.forEach(node => move(node, $('bdActionTray').querySelector('.bd-mrow'), actionNames[node.id]));
+        tools.forEach(node => move(node, $('bdToolTray').querySelector('.bd-mrow'), toolNames[node.dataset.tool || node.id]));
+        for (const id of ['bdPeople', 'bdRo']) move($(id), $('bdActionTray'));
+        for (const id of ['bdColors', 'bdSizes']) move($(id), $('bdStyleTray'));
+        const update = () => {
+            const active = compactBoard.matches;
+            if (active === relocations) return;
+            const focused = document.activeElement;
+            const focusedPlacement = placements.find(x => x.node === focused || x.node.contains(focused));
+            closeMenus();
+            relocations = active;
+            boardEl.toggleAttribute('data-compact', active);
+            for (const { node, marker, to, label } of placements) {
+                if (active) {
+                    to.append(node);
+                    if (label) node.append(label);
+                } else {
+                    label?.remove();
+                    marker.after(node);
+                }
+            }
+            if (focusedPlacement) {
+                const id = focusedPlacement.to.closest('.bd-tray').id;
+                (active ? $(boardTrays[id]) : focused).focus({ preventScroll: true });
+            }
+        };
+        for (const [id, btn] of Object.entries(boardTrays)) $(btn).onclick = () => toggleMenu(id, $(btn));
+        const keep = new Set(['bdZoomOut', 'bdZoom', 'bdZoomIn', 'bdSr', 'bdLead', 'bdProfile']);
+        for (const id of ['bdActionTray', 'bdToolTray']) $(id).addEventListener('click', (e) => {
+            const b = e.target.closest('button');
+            // Let the original handlers open real dialogs/menus or change tools first.
+            // In particular, search takes focus itself; do not steal it back.
+            if (!b || keep.has(b.id) || $(id).hidden) return;
+            $(id).hidden = true;
+            $(boardTrays[id]).setAttribute('aria-expanded', 'false');
+            if (b.dataset.tool) $(boardTrays[id]).focus({ preventScroll: true });
+        });
+        const dismiss = () => {
+            if (!compactBoard.matches || document.documentElement.classList.contains('dc-modal-open') ||
+                    !boardEl.querySelector('.bd-menu:not([hidden])')) return false;
+            closeMenus();
+            if (compactAnchor?.getClientRects().length) compactAnchor.focus({ preventScroll: true });
+            compactAnchor = null;
+            return true;
+        };
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && dismiss()) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
+        stage.addEventListener('pointerdown', e => {
+            if (e.target === canvas && dismiss()) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
+        // The Android hardware/system Back button dismisses only this board's
+        // open tray before falling through to existing native navigation.
+        if (window.MF_ANDROID) {
+            window.mfDismissBoardTray = dismiss;
+            // Some WebViews shrink the visual viewport, not the CSS viewport,
+            // when the system keyboard appears in immersive mode.
+            const vv = window.visualViewport;
+            if (vv) {
+                const fitHeight = () => boardEl.style.setProperty('--bd-viewport-h', Math.floor(vv.height) + 'px');
+                vv.addEventListener('resize', fitHeight);
+                fitHeight();
+            }
+        }
+        compactBoard.addEventListener('change', update);
+        update();
+    }
+
     const sharedId = (params.get('b') || '').replace(/[^A-Za-z0-9]/g, '');
     (async () => {
     if (!sharedId) await loadLocal(params.get('l')).catch(() => {});
     else await previewShared(sharedId);
     buildBar();
+    bindCompactBoard();
     try { if (sessionStorage.getItem('mf-board-full') === '1') toggleFull(); } catch (e) {}
     setTool('pen');
     syncHistory();
