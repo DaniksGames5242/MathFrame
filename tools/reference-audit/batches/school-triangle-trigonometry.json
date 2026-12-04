@@ -1,0 +1,106 @@
+{
+  "gms": {
+    "trigonometricheskie-function-ostrogo-ugla": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 6
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 8
+        }
+      ],
+      "checkpoints": [
+        null,
+        "sin B: 0[.,]600; cos B: 0[.,]800; tan B: 0[.,]750",
+        null,
+        null
+      ],
+      "expect": "Гипотенуза BC: 10[.,]000.*sin B: 0[.,]600; cos B: 0[.,]800; tan B: 0[.,]750",
+      "evidence": "Compare 3–4–5 with 6–8–10; same sine, cosine and tangent after doubling both legs."
+    },
+    "osnovnoe-trigonometricheskoe-tozhdestvo": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "checkpoints": [
+        null,
+        "sin² B ≈ 0[.,]360, cos² B ≈ 0[.,]640",
+        null
+      ],
+      "expect": "sin² B ≈ 0[.,]500, cos² B ≈ 0[.,]500.*sin² B \\+ cos² B = 1 точно",
+      "evidence": "Compare 3–4–5 with an isosceles right triangle; squared ratios change but sum remains one."
+    },
+    "theorems-sinusov-i-kosinusov": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 60
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 120
+        }
+      ],
+      "checkpoints": [
+        "по формуле: 49[.,]00; по координатам: 49[.,]00",
+        null
+      ],
+      "expect": "по формуле: 129[.,]00; по координатам: 129[.,]00.*13[.,]11; 13[.,]11; 13[.,]11",
+      "evidence": "Compare acute with obtuse included angle, square of third side 49 versus 129, three equal sine-law ratios."
+    },
+    "svyaz-s-teoremoy-sinusov": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 9
+        }
+      ],
+      "checkpoints": [
+        "напротив: 6[.,]00. Диаметр 2R: 6[.,]00. Радиус R: 3[.,]00",
+        null
+      ],
+      "expect": "напротив: 10[.,]00. Диаметр 2R: 10[.,]00. Радиус R: 5[.,]00",
+      "evidence": "Compare diameter-chord case with taller triangle; ratio equals diameter, not radius."
+    }
+  }
+}

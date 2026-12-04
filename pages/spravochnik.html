@@ -5607,11 +5607,13 @@
         els.classFilter.addEventListener('change', () => {
           classFilter = els.classFilter.value;
           renderTree();
+          renderSearchList();
           if (currentId) renderTopic(currentId, { skipScroll: true, noHistory: true });
         });
         els.typeFilter.addEventListener('change', () => {
           typeFilter = els.typeFilter.value;
           renderTree();
+          renderSearchList();
           if (currentId) renderTopic(currentId, { skipScroll: true, noHistory: true });
         });
         els.sortMode.addEventListener('change', () => {
@@ -5781,6 +5783,7 @@
         const classes = new Set();
         for (const t of list) {
           if (t.class) classes.add(t.class);
+          for (const grade of t.additionalGrades || []) classes.add(grade);
         }
         const sel = els.classFilter;
         if (sel) {
@@ -5814,24 +5817,15 @@
       // ===================================================================
       // ФИЛЬТРАЦИЯ И СОРТИРОВКА
       // ===================================================================
+      function matchesFilters(topic) {
+        return (classFilter === 'all' || topic.class === classFilter || topic.additionalGrades?.includes(classFilter))
+          && (typeFilter === 'all' || topic.type === typeFilter);
+      }
+
       function filterTopic(id) {
         const topic = topicsById.get(id);
         if (!topic) return false;
-        if (classFilter !== 'all' && topic.class !== classFilter) {
-          const children = getChildren(id);
-          for (const childId of children) {
-            if (filterTopic(childId)) return true;
-          }
-          return false;
-        }
-        if (typeFilter !== 'all' && topic.type !== typeFilter) {
-          const children = getChildren(id);
-          for (const childId of children) {
-            if (filterTopic(childId)) return true;
-          }
-          return false;
-        }
-        return true;
+        return matchesFilters(topic) || getChildren(id).some(filterTopic);
       }
 
       function getFilteredChildren(parentId) {
@@ -6153,7 +6147,7 @@
         const opts = currentSearchOptions();
         const matches = [];
         for (const topic of topicsById.values()) {
-          if (topic.type === 'folder') continue;
+          if (topic.type === 'folder' || !matchesFilters(topic)) continue;
           if (matchesTopic(topic, query, opts)) {
             matches.push(topic);
             if (matches.length >= 30) break;

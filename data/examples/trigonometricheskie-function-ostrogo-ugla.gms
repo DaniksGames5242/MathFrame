@@ -1,31 +1,25 @@
 [
 description = "{info}"
-
-field width = 18; field height = 12;
-camera type = fixed;
-
-// ---- Прямоугольный треугольник: угол при A заблокирован в 90° (движок держит его прямым
-// при перетаскивании любой вершины). Острый угол B меняется свободно от почти 0° до почти 90° —
-// вместе с ним меняются все четыре отношения сторон. ----
-new Point { name = "A"; pos = (-6, -4); text = true("A"); pauseOnDrag = false }
-new Point { name = "B"; pos = (5, -4); text = true("B"); pauseOnDrag = false }
-new Point { name = "C"; pos = (-6, 4); text = true("C"); pauseOnDrag = false }
-
-new Line { name = "ab"; pos = (A, B) }
-new Line { name = "bc"; pos = (B, C) }
-new Line { name = "ca"; pos = (C, A) }
-new Figure { name = "tri"; elements = (ab, bc, ca) }
-
-new Angle { name = "angA"; lines = (ab, ca); lock = true }
-draw Angle { name = "arcA"; angle = "angA"; measure = false }
-new Angle { name = "angB"; lines = (ab, bc) }
-draw Angle { name = "arcB"; angle = "angB" }
-
-// ---- Логика ----
-string info = "";
-
+field width = 18; field height = 14; camera type = fixed;
+float a = 4; float b = 6; string info = "";
+new UI { type = slider; label = "Катет AC"; variable = a; min = 1; max = 10; step = 1; default = 4 }
+new UI { type = slider; label = "Катет AB"; variable = b; min = 1; max = 12; step = 1; default = 6 }
+new Point { name = "A"; pos = (-6,-5); dynamic = false; collision = false; text = true("A") }
+new Point { name = "B"; pos = (0,-5); dynamic = false; collision = false; text = true("B") }
+new Point { name = "C"; pos = (-6,-1); dynamic = false; collision = false; text = true("C") }
+new Line { name = "ab"; pos = (A,B) }
+new Line { name = "bc"; pos = (B,C) }
+new Line { name = "ca"; pos = (C,A) }
+new Figure { name = "triangle"; elements = (ab,bc,ca) }
+new Angle { name = "right"; lines = (ab,ca) }
+new Angle { name = "angleB"; lines = (ab,bc) }
+draw Angle { angle = "right"; measure = false }
+draw Angle { angle = "angleB" }
 Update {
-  float opp = ca.length; float adj = ab.length; float hyp = bc.length;
-  info = "**Угол B = " + format(angB.measure, 0) + "°.** Противолежащий катет CA = " + format(opp, 2) + ", прилежащий катет AB = " + format(adj, 2) + ", гипотенуза BC = " + format(hyp, 2) + ".\n\nsin B = CA / BC = " + format(opp / hyp, 3) + ", cos B = AB / BC = " + format(adj / hyp, 3) + ", tan B = CA / AB = " + format(opp / adj, 3) + ", cot B = AB / CA = " + format(adj / opp, 3) + ".\n\nЭти отношения зависят только от величины угла B: при увеличении масштаба треугольника (перетащите любую вершину так, чтобы угол не менялся) значения останутся теми же.";
+  B.pos.x = -6 + b;
+  C.pos.y = -5 + a;
+  float c = sqrt(a * a + b * b);
+  float sn = a / c; float cs = b / c;
+  info = "Противолежащий катет AC: " + format(a,0) + ". Прилежащий катет AB: " + format(b,0) + ". Гипотенуза BC: " + format(c,3) + ".\n\nsin B: " + format(sn,3) + "; cos B: " + format(cs,3) + "; tan B: " + format(a/b,3) + "; cot B: " + format(b/a,3) + ". Значения округлены до тысячных.";
 }
 ]

@@ -1565,6 +1565,30 @@
         "sha256": "9b8957adc1c948becae5e1ea0b07e41bba6b58abc2f3392002e223ca95bac5d7",
         "evidence": "Chromium desktop and mobile: select intersecting then parallel and then skew line presets; perpendicular distance in the skew preset is 4"
       }
+    },
+    "trigonometricheskie-function-ostrogo-ugla": {
+      "gms": {
+        "sha256": "9104676bd6a29c429d8a109787e96bdf8cf72296e8b77b9d49c7d09e8d36fdb2",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Compare 3–4–5 with 6–8–10; same sine, cosine and tangent after doubling both legs."
+      }
+    },
+    "osnovnoe-trigonometricheskoe-tozhdestvo": {
+      "gms": {
+        "sha256": "bc97de143649e7c3a003b05642e05bdcc80af3ee47b0f1e92fc3e5c536bcd6f1",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Compare 3–4–5 with an isosceles right triangle; squared ratios change but sum remains one."
+      }
+    },
+    "theorems-sinusov-i-kosinusov": {
+      "gms": {
+        "sha256": "7f6d0277c34e198e65b2956f59a0e571f1672660fd8064e77056c90bfcb8dc56",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Compare acute with obtuse included angle, square of third side 49 versus 129, three equal sine-law ratios."
+      }
+    },
+    "svyaz-s-teoremoy-sinusov": {
+      "gms": {
+        "sha256": "a85ae78eee2e304807e3eebd8ca83e5fbc43530e0404494317d03e728b6bf14b",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Compare diameter-chord case with taller triangle; ratio equals diameter, not radius."
+      }
     }
   }
 }

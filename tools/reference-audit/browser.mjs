@@ -154,6 +154,32 @@ try{
  await expectNoQuiz();
  record('scatter plot preserves the values but changes all observation pairs and the interpretation');
  }
+ const verifySharedGrade=async (id,grades,excluded)=>{
+   const topicSelector='li[data-id="'+id+'"]';
+   const searchResult=()=>page.$$eval('#sprSearchList button',nodes=>nodes.map(x=>x.querySelector('span')?.textContent));
+   const find=async value=>page.$eval('#sprSearchInput',(node,value)=>{
+      node.value=value; node.dispatchEvent(new Event('input',{bubbles:true}));
+   },value);
+   const setGrade=async grade=>page.select('#sprClassFilter',grade);
+   const t=byId.get(id);
+   await go(id); await setGrade('all'); await find(t.title);
+   await page.waitForFunction(title=>Array.from(document.querySelectorAll('#sprSearchList button span')).some(e=>e.textContent===title),{timeout:10000},t.title);
+   for(const grade of grades){
+     await setGrade(grade);
+     assert.equal((await page.$$(topicSelector)).length,1,id+' grade '+grade+' should use one article');
+     assert.equal((await searchResult()).filter(x=>x===t.title).length,1,id+' grade '+grade+' in search');
+   }
+   await setGrade(excluded);
+   assert.equal((await page.$$(topicSelector)).length,0,id+' should not appear in grade '+excluded);
+   assert.ok(!(await searchResult()).includes(t.title),id+' unexpectedly appears in search in grade '+excluded);
+   await setGrade('all'); await find('');
+ };
+ if(!process.argv.includes('--cases-only')){
+   await verifySharedGrade('krugovaya-diagramma-shkola',['7','8','9','11'],'6');
+   await verifySharedGrade('uslovnaya-probability',['8','10'],'6');
+   await verifySharedGrade('formula-bernulli',['9','10','11'],'6');
+   record('shared topics preserve one canonical URL across grades in navigation and search');
+ }
  const batchPath=process.env.MF_REFERENCE_BATCH;
  if(batchPath){
    const batch=JSON.parse(fs.readFileSync(batchPath,'utf8'));
@@ -270,7 +296,8 @@ try{
  await page.$eval('#sprDemo input[type=range]',e=>{e.value='8';e.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.match(await page.$eval('#sprDemo output',e=>e.textContent),/группа Б: 8.*Разность Б − А: 2/);
  await expectNoQuiz();
- record('static fallback preserves new topics and experiments');
+ await verifySharedGrade('stolbchataya-diagramma-shkola',['7','8','9','11'],'6');
+ record('static fallback preserves new topics, experiments and shared grade navigation');
  }
  assert.equal(exceptions.filter(x=>!/firebase is not defined/i.test(x)).length,0,exceptions.join('\n'));
  if(mobile)assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'page should fit mobile viewport');

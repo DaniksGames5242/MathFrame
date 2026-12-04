@@ -15,18 +15,24 @@
     if(!edition||!Array.isArray(edition.revisions))return list;
     const revisions=new Map(edition.revisions.map(r=>[r.id,r]));
     const used=new Set();
+    function withAdditionalGrades(t){
+      const extra=Object.hasOwn(edition.additionalGrades||{},t.id)?edition.additionalGrades[t.id]:null;
+      if(!Array.isArray(extra))return t;
+      const grades=[...new Set(extra.filter(g=>typeof g==='string'&&/^(?:[1-9]|10|11)$/.test(g)&&g!==t.class))];
+      return grades.length?{...t,additionalGrades:grades}:t;
+    }
     const merged=list.map(t=>{
       const r=revisions.get(t.id);used.add(t.id);
-      if(!r||typeof r.base!=='string'||r.base!==fingerprint(t.description))return t;
+      if(!r||typeof r.base!=='string'||r.base!==fingerprint(t.description))return withAdditionalGrades(t);
       const result={...t};
       if(typeof r.description==='string')result.description=r.description;
       if(typeof r.class==='string'&&r.classBase===t.class)result.class=r.class;
       if(!result.demo&&r.demo)result.demo=r.demo;
       if(typeof r.example==='string'&&(t.example||'')===(r.exampleBase||''))result.example=r.example;
-      return result;
+      return withAdditionalGrades(result);
     });
     for(const r of edition.additions||[]){
-      if(r&&typeof r.id==='string'&&!used.has(r.id)){used.add(r.id);merged.push(r);}
+      if(r&&typeof r.id==='string'&&!used.has(r.id)){used.add(r.id);merged.push(withAdditionalGrades(r));}
     }
     return merged;
   }

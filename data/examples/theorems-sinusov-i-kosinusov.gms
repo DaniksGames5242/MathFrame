@@ -1,26 +1,24 @@
 [
 description = "{info}"
-field width = 16; field height = 12;
-camera type = fixed;
-string info = "";
-new Point { name = "A"; pos = (-1, 4) }
-new Point { name = "B"; pos = (-6, -4) }
-new Point { name = "C"; pos = (6, -4) }
-new Line { name = "ab"; pos = (A, B) }
-new Line { name = "bc"; pos = (B, C) }
-new Line { name = "ca"; pos = (C, A) }
-new Figure { name = "t"; elements = (ab, bc, ca) }
-new Angle { name = "angA"; lines = (ab, ca) }
-new Angle { name = "angB"; lines = (ab, bc) }
-new Angle { name = "angC"; lines = (bc, ca) }
-draw Angle { angle = "angA"; count = 1 }
-draw Angle { angle = "angB"; count = 1 }
-draw Angle { angle = "angC"; count = 1 }
+field width = 24; field height = 20; camera type = fixed;
+float theta = 90; string info = "";
+new UI { type = slider; label = "Угол C"; variable = theta; min = 15; max = 165; step = 5; default = 90 }
+new Point { name = "C"; pos = (0,-3); dynamic = false; collision = false; text = true("C") }
+new Point { name = "A"; pos = (8,-3); dynamic = false; collision = false; text = true("A") }
+new Point { name = "B"; pos = (0,2); dynamic = false; collision = false; text = true("B") }
+new Line { name = "ab"; pos = (A,B) }
+new Line { name = "bc"; pos = (B,C) }
+new Line { name = "ca"; pos = (C,A) }
+new Figure { name = "triangle"; elements = (ab,bc,ca) }
+new Angle { name = "angleC"; lines = (bc,ca) }
+draw Angle { angle = "angleC"; measure = false }
 Update {
-  float pi = 3.14159265;
-  float ra = pi * angA.measure / 180; float rb = pi * angB.measure / 180; float rc = pi * angC.measure / 180;
-  float sinR = bc.length / sin(ra);
-  float cosCheck = bc.length * bc.length + ca.length * ca.length - 2 * bc.length * ca.length * cos(rc);
-  info = "**Теорема синусов**: сторона делённая на синус противолежащего угла одинакова для всех трёх сторон — BC/sin A = CA/sin B = AB/sin C = " + format(sinR, 2) + ". **Теорема косинусов**: сторона выражается через две другие и угол между ними — AB² = CA² + CB² − 2·CA·CB·cos C = " + format(cosCheck, 2) + " (факт AB² = " + format(ab.length * ab.length, 2) + "). Вместе они позволяют найти все стороны и углы треугольника по любым трём из них.";
+  float r = theta * 0.0174532925199433;
+  float x = 5 * cos(r); float y = 5 * sin(r);
+  B.pos.x = x; B.pos.y = -3 + y;
+  float selected = 89 - 80 * cos(r);
+  float c = sqrt((8-x)*(8-x)+y*y);
+  float sa = y / c; float sb = 8 * sin(r) / c;
+  info = "Угол C: " + format(theta,0) + "°. CA = 8, CB = 5.\n\nКвадрат AB по формуле: " + format(selected,2) + "; по координатам: " + format(c*c,2) + ".\n\nОтношения сторона / синус угла напротив: " + format(5/sa,2) + "; " + format(8/sb,2) + "; " + format(c/sin(r),2) + ". Значения округлены.";
 }
 ]

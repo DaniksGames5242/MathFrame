@@ -31,6 +31,12 @@ for(const t of rows){
  if(t.task||/Проверь\s+себя|Показать\s+ответ/i.test(t.description||''))addError(t.id,'the reference must not contain answer checks');
  for(const m of (t.description||'').matchAll(/href\s*=\s*['"]topic:([^'"]+)/gi))if(!by.has(m[1]))addError(t.id,'broken topic link '+m[1]);
 }
+for(const [id,grades] of Object.entries(edition.additionalGrades||{})){
+ const topic=by.get(id);
+ if(!topic||!Array.isArray(grades)||!grades.length||new Set(grades).size!==grades.length||
+   grades.some(g=>typeof g!=='string'||!/^(?:[1-9]|10|11)$/.test(g)||g===topic.class))
+   addError(id,'invalid additional school grades');
+}
 const published=new Set();
 for (const r of edition.revisions){
  if(published.has(r.id))addError(r.id,'duplicate editorial entry');
