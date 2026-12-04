@@ -10193,6 +10193,48 @@
         "sha256": "2818d5964918edeb6eec66d849356bdf85c3ac7e11c17712b3183bea0d701e92",
         "evidence": "Desktop and mobile Chromium: у седла Δu=0 и среднее 0 при r=0,8; у чаши Δu=4 и среднее меняется 0,6400→0,2500, отрицательная зона отсутствует."
       }
+    },
+    "metod-variatsii-proizvolnyh-postoyannyh": {
+      "gms": {
+        "sha256": "2ccc90fd78851d16c77ca0d117a8df0e6c24fa8746be953ceda0ec00bcd7a254",
+        "evidence": "Desktop and mobile Chromium: При a=4 смена начальной производной 0→1 изменяет y(π/2) с 3,142 до 4,142. Перенос точки в ноль даёт c₁=0, c₂=1 и y(0)=0; возврат даёт те же c₁,c₂ и y(π/2)."
+      }
+    },
+    "metod-neopredelennyh-koeffitsientov-dlya-lineynyh-du": {
+      "gms": {
+        "sha256": "ab9f2e3cffef03980c6db6d831635c72112910215fdf49c5d419ffd85782fc9f",
+        "evidence": "Desktop and mobile Chromium: При A=2 частота 1 требует множитель t и даёт y(π/2)=1,571; частота 2 возвращает обычную форму и значение 0,667. Увеличение A до 3 даёт 1,000."
+      }
+    },
+    "fazovoe-prostranstvo": {
+      "gms": {
+        "sha256": "4eaa048e802b333a11c2835ee12a0c979e732a516471a4b9a80fa37b73194e8e",
+        "evidence": "Desktop and mobile Chromium: Два состояния при x=0 дают разные направления; четверть периода даёт x=−1 либо x=2, а x²+v² сохраняется."
+      }
+    },
+    "fazovyy-portret": {
+      "gms": {
+        "sha256": "5c2fa7393ee459af43479eae5f6bc930d741c611edf15acd672eef0441f6576c",
+        "evidence": "Desktop and mobile Chromium: При t=1 сток сближается к O, седло вне оси даёт (e;e⁻¹), устойчивое направление даёт (0;e⁻¹), центр остаётся на окружности."
+      }
+    },
+    "ustoychivost-po-lyapunovu": {
+      "gms": {
+        "sha256": "b07a85242bfdf3db2ccd914a9a626d0bdeb04c096c5cd94ae992e24d40e16c68",
+        "evidence": "Desktop and mobile Chromium: Центр сохраняет 0,500, сток сжимает до 0,068; источник выходит даже из старта 1/4, уменьшение старта только сдвигает время выхода ln2 → ln4."
+      }
+    },
+    "metod-momentov": {
+      "gms": {
+        "sha256": "a36acebfead9c4fdaa81e612560aec1eaae9b013aa0d2d46a922d671b77df698",
+        "evidence": "Desktop and mobile Chromium: у U(0;6) с выборкой 39 единиц и одной пятёркой m1=1,1, m2=1,6. Метод моментов θ=2,2 исключает наблюдение и даёт L=0; MLE θ=5."
+      }
+    },
+    "metod-maksimalnogo-pravdopodobiya": {
+      "gms": {
+        "sha256": "0604f1bfb4dce039f9cb07cfa779cc5caa46285d2f525261130624e7d4329d35",
+        "evidence": "Desktop and mobile Chromium: границы Бернулли k=0 и k=n дают p=0,1 и максимум 1; уменьшение n до 2 ограничивает k, затем 1 успех из 2 даёт p=.5, Lmax=.25."
+      }
     }
   }
 }
