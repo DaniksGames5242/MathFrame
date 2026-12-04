@@ -1,0 +1,62 @@
+{
+  "gms": {
+    "otsenivanie-parametrov": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Одно наблюдение: 8",
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "Наблюдения 4, 6, 6, 8",
+          "index": 0
+        }
+      ],
+      "expect": "Данные: 4, 6, 6, 8.*24/4 = 6[.,]00.*3/4.*0[.,]75.*отклонений.*= 8.*8/3 = 2[.,]667",
+      "evidence": "Actual observations 4,6,6,8 give mean 6, frequency 3/4 and corrected variance 8/3; one observation does not define the corrected variance.",
+      "checkpoints": [
+        "исправленная дисперсия не определена.*n − 1 = 0"
+      ]
+    },
+    "proverka-statisticheskih-gipotez": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Серия B",
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "1%",
+          "index": 1
+        },
+        {
+          "kind": "select",
+          "label": "Серия A",
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "5%",
+          "index": 1
+        },
+        {
+          "kind": "select",
+          "label": "Серия B",
+          "index": 0
+        }
+      ],
+      "expect": "Серия B:.*Орлов k = 9.*11/1024.*0[.,]0107.*α = 5%.*отвергаем H₀",
+      "evidence": "Two observed sequences lead to different exact one-sided tails and decisions; comparing the 9-head tail against two fixed thresholds illustrates the test rule.",
+      "checkpoints": [
+        "Орлов k = 9.*11/1024.*0[.,]0107.*α = 5%.*отвергаем H₀",
+        "Орлов k = 9.*11/1024.*α = 1%.*не отвергаем",
+        null,
+        "Серия A:.*Орлов k = 8.*(\\(45 \\+ 10 \\+ 1\\)/1024 = 56/1024).*0[.,]0547.*α = 5%.*не отвергаем H₀.*не доказывает"
+      ]
+    }
+  }
+}

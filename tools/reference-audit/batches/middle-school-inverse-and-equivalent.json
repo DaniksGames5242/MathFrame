@@ -1,0 +1,119 @@
+{
+  "gms": {
+    "neizvestnyy-komponent-deystviya": {
+      "grade": "6",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 6
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "уменьшаемое"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "вычитаемое"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "множитель"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "делимое"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "делитель"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 8
+        }
+      ],
+      "checkpoints": [
+        "x \\+ 7 = 13.*x = 13 − 7 = 6",
+        null,
+        "x − 7 = 5.*x = 5 \\+ 7 = 12",
+        "12 − x = 5.*x = 12 − 5 = 7",
+        "3 · x = 15.*x = 15 : 3 = 5",
+        "x : 3 = 5.*x = 5 · 3 = 15",
+        "15 : x = 3.*x = 15 : 3 = 5"
+      ],
+      "expect": "24 : x = 3.*x = 24 : 3 = 8.*24 : 8 = 3",
+      "evidence": "Два разных случая вычитания дают 12 и 7. Затем неизвестное делимое даёт 15, неизвестный делитель 5; при n=8: 24:x=3, x=8, подстановка 24:8=3."
+    },
+    "inequality-s-odnoy-peremennoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "Положительный множитель +2"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "Отрицательный множитель −2"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "Нулевой множитель"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        null,
+        "Решение.*x\\s*<\\s*2[,.]00",
+        "После умножения на 2: −4[,.]0x \\+ 8[,.]0 > 0.*то же множество",
+        "После умножения на −2: 4[,.]0x − 8[,.]0 < 0.*то же множество",
+        "0 > 0.*теряется"
+      ],
+      "expect": "a\\s*=\\s*0.*при данном b подходят все x",
+      "evidence": "−2x+4>0 даёт x<2; +2 сохраняет знак, −2 меняет знак, решение сохраняется. Нулевой множитель даёт ложное 0>0, а исходное неравенство при a=0,b=4 верно для всех x."
+    }
+  },
+  "sharedGrades": {
+    "neizvestnyy-komponent-deystviya": {
+      "grades": [
+        "5",
+        "6"
+      ],
+      "excluded": "7"
+    },
+    "sistematicheskiy-perebor-shkola": {
+      "grades": [
+        "5",
+        "6"
+      ],
+      "excluded": "7"
+    }
+  }
+}

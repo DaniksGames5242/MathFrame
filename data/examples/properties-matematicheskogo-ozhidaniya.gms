@@ -40,7 +40,7 @@ new UI { type = slider; label = "a"; variable = ka; min = -2; max = 2; step = 0.
 new UI { type = slider; label = "b"; variable = kb; min = -2; max = 2; step = 0.1; default = 1 }
 
 float ka = 1; float kb = 1; float key = -1; string info = "";
-float EX = 0; float EY = 0; float EZ = 0; float bad = 0;
+float EX = 0; float EY = 0; float EZ = 0; float EXY = 0; float bad = 0;
 
 Function num(x, d) { float v = x; if (abs(v) < 0.5 * pow(10, -d)) { v = 0; } if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
 Function pr(k) { if (k == 0) { return 0.1; } if (k == 1) { return 0.2; } if (k == 2) { return 0.25; } if (k == 3) { return 0.2; } if (k == 4) { return 0.15; } return 0.1; }
@@ -86,7 +86,7 @@ Update {
       EX = EX + pr(i) * vx(i); EY = EY + pr(i) * vy(i);
       if (vx(i) > vy(i) + 0.0001) { bad = bad + 1; }
     }
-    EZ = 0; repeat (6) { EZ = EZ + pr(i) * (ka * vx(i) + kb * vy(i)); }
+    EZ = 0; EXY = 0; repeat (6) { EZ = EZ + pr(i) * (ka * vx(i) + kb * vy(i)); EXY = EXY + pr(i)*vx(i)*vy(i); }
     addNode(gex, "a", [-8, EX]); addNode(gex, "b", [8, EX]); addEdge(gex, "a", "b");
     addNode(gey, "a", [-8, EY]); addNode(gey, "b", [8, EY]); addEdge(gey, "a", "b");
     float zc = max(-4.9, min(4.9, EZ)); addNode(gez, "a", [-8, zc]); addNode(gez, "b", [8, zc]); addEdge(gez, "a", "b");
@@ -94,6 +94,7 @@ Update {
   }
   info = "**Математическое ожидание** E(X) = Σ pₖ·X(ωₖ) — среднее значение с весами-вероятностями. Здесь E(X) = " + num(EX, 3) + " (синяя линия), E(Y) = " + num(EY, 3) + " (жёлтая).\n\n";
   info = info + "**Линейность** (независимость не нужна): E(aX + bY) = a·E(X) + b·E(Y) = " + num(ka, 1) + "·" + num(EX, 3) + " + " + num(kb, 1) + "·" + num(EY, 3) + " = " + num(ka * EX + kb * EY, 3) + " — совпадает с E(aX + bY) = " + num(EZ, 3) + " (зелёная линия), посчитанным по исходам. Для постоянной c: E(c) = c.\n\n";
+  if (abs(EXY-EX*EY) > 0.00000001) { info = info + "**X и Y зависимы:** E(XY) = " + num(EXY,3) + ", а E(X)·E(Y) = " + num(EX*EY,3) + ". Равенство для суммы всё равно выполнено.\n\n"; }
   if (bad < 0.5) { info = info + "**Монотонность:** X ≤ Y во всех исходах, значит E(X) ≤ E(Y): " + num(EX, 3) + " ≤ " + num(EY, 3) + "."; }
   else { info = info + "**Монотонность:** X ≤ Y выполнено не во всех исходах (X > Y в " + format(bad, 0) + " из 6), поэтому неравенство E(X) ≤ E(Y) не гарантировано."; }
 }

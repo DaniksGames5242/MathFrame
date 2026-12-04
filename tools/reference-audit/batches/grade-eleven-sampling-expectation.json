@@ -1,0 +1,122 @@
+{
+  "gms": {
+    "vyborochnyy-metod-issledovaniy-shkola": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Только из группы A"
+        },
+        {
+          "kind": "select",
+          "label": "Из общего списка"
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        }
+      ],
+      "expect": "Выборка №5.*из A — 11, из B — 9.*12/20 = 60%.*совокупности 50%",
+      "evidence": "Сравнение смещённого отбора из одного класса, двух воспроизводимых отборов из общего списка и известной доли совокупности.",
+      "checkpoints": [
+        "16/20 = 80%.*Группа B вообще не попадает",
+        null,
+        "Выборка №4.*9/20 = 45%"
+      ]
+    },
+    "raspredelenie-bernulli": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.4
+        }
+      ],
+      "expect": "P\\(X = 1\\) = 0[.,]40.*P\\(X = 0\\) = 0[.,]60.*E\\(X\\) = .*0[.,]40.*D X = .*0[.,]240",
+      "evidence": "Вероятность p=0,4 даёт ожидание 0,4 и дисперсию 0,24; при крайних p величина постоянна.",
+      "checkpoints": [
+        "При p = 0 значение всегда равно 0",
+        "При p = 1 значение всегда равно 1"
+      ]
+    },
+    "properties-matematicheskogo-ozhidaniya": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        }
+      ],
+      "expect": "E\\(aX \\+ bY\\) = 0[.,]700.*X и Y зависимы.*E\\(XY\\) = 2[.,]125.*E\\(X\\)·E\\(Y\\) = 0[.,]300",
+      "evidence": "При зависимых X и Y выполнилась линейность E(2X−Y)=2·0,6−0,5=0,7; равенство для произведения нарушается."
+    },
+    "binomialnoe-raspredelenie": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.4
+        }
+      ],
+      "expect": "5 независимых попытках.*P\\(X = 2\\) = 0[.,]3456.*Сумма вероятностей = 1[.,]0000.*E\\(X\\) = 2[.,]00.*D\\(X\\) = 1[.,]20",
+      "evidence": "Каноническая школьная сцена: n=5 и p=0,4, расчёт P(X=2)=0,3456, E=2, D=1,2. Модель не менялась."
+    },
+    "geometricheskoe-raspredelenie": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        }
+      ],
+      "expect": "E\\[X\\] = 1/p = 2[.,]00.*D\\[X\\] = q/p² = 2[.,]00",
+      "evidence": "Каноническая модель: при p=0,5 математическое ожидание и дисперсия равны 2. Модель не менялась."
+    }
+  },
+  "sharedGrades": {
+    "raspredelenie-bernulli": {
+      "grades": [
+        "10",
+        "11"
+      ],
+      "excluded": "8"
+    },
+    "properties-matematicheskogo-ozhidaniya": {
+      "grades": [
+        "10",
+        "11"
+      ],
+      "excluded": "8"
+    }
+  }
+}

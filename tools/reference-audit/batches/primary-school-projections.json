@@ -1,0 +1,58 @@
+{
+  "gms": {
+    "vid-korobki-sverhu-i-speredi": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "button",
+          "label": "Спереди"
+        },
+        {
+          "kind": "button",
+          "label": "Справа"
+        }
+      ],
+      "expect": "Вид справа: 3 × 4 см",
+      "evidence": "height changes the solid without changing its top projection; the front and right projections include the new height",
+      "checkpoints": [
+        "Вид сверху: 5 × 3 см.*Высота коробки: 4 см",
+        "Вид спереди: 5 × 4 см",
+        null
+      ],
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            51,
+            65,
+            85
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}
