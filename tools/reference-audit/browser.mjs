@@ -134,6 +134,24 @@ try{
  const frame=await (await page.$('#sprExampleFrame')).contentFrame();
  await frame.waitForSelector('canvas',{timeout:12000});
  record('new graph opens as a GMS canvas in the reference viewer');
+ const scatterId='diagramma-rasseivaniya-shkola';
+ await page.evaluate(id=>{location.hash=id;},scatterId);
+ await page.waitForFunction(()=>document.querySelector('#sprTitle')?.textContent==='Диаграмма рассеивания',{timeout:16000});
+ await wait(()=>!!document.querySelector('#sprDemo:not([hidden]) select'));
+ await page.$eval('#sprClassFilter',e=>{e.value='8';e.dispatchEvent(new Event('change',{bubbles:true}));});
+ assert.ok(await page.$('li[data-id="'+scatterId+'"]'),'scatter missing from grade 8 navigation');
+ for(const [mode,ys,expected] of [
+   ['up',[2,3,5,7,9],/положительная/],
+   ['down',[9,7,5,3,2],/отрицательная/],
+   ['mixed',[5,2,9,3,7],/не описывает/]
+ ]){
+   await page.select('#sprDemo select',mode);
+   assert.deepEqual(await page.$$eval('#sprDemo svg [data-pair]',points=>points.map(e=>e.dataset.pair)),ys.map((n,i)=>(i+1)+','+n));
+   assert.match(await demoText(),expected);
+ }
+ await page.$eval('#sprClassFilter',e=>{e.value='all';e.dispatchEvent(new Event('change',{bubbles:true}));});
+ await expectNoQuiz();
+ record('scatter plot preserves the values but changes all observation pairs and the interpretation');
  const batchPath=process.env.MF_REFERENCE_BATCH;
  if(batchPath){
    const batch=JSON.parse(fs.readFileSync(batchPath,'utf8'));

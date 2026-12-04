@@ -20,6 +20,12 @@
       "title": "Базовые вероятностные темы доступны по фильтру 8 класса",
       "status": "closed",
       "evidence": "ФРП 5–9, раздел «Вероятность и статистика», 8 класс (https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=93). Переназначены метки 8 класса у десяти базовых статей; ID и родительские связи сохранены."
+    },
+    {
+      "key": "grade-8-scatter-plot",
+      "title": "Диаграмма рассеивания (8 класс)",
+      "status": "closed",
+      "evidence": "ФРП 5–9 (база), с. 93: тема отсутствовала как самостоятельный материал. Добавлена diagramma-rasseivaniya-shkola с разбором чтения пар и проверенной моделью трёх наборов пар; доступна в фильтре 8 класса."
     }
   ],
   "descriptions": {},
@@ -128,103 +134,103 @@
     },
     "krugovaya-diagramma-shkola": {
       "demo": {
-        "sha256": "b55844385a146404cf2a2a3f884e18ad4da9d5056011870fc968a4393c6fc171",
+        "sha256": "2a24994497871126814f824df18290df9e848bbd1fe75216d571ba360174db47",
         "evidence": "Chromium desktop and mobile: set sector to 40%; output shows 144°."
       }
     },
     "stolbchataya-diagramma-shkola": {
       "demo": {
-        "sha256": "755a6b00ab3de2bf7c66dce6ca43b1681659793801ef9c7f978338e51b1dcc02",
+        "sha256": "11d16c8209a3a4737fa48b7cd309a3024c741bd5574331435787a2b58aaf1b2f",
         "evidence": "Chromium desktop and mobile: through static fallback, set group Б to 8; output shows Б − А = 2."
       }
     },
     "derevo-veroyatnostey-shkola": {
       "demo": {
-        "sha256": "64979d86ec4bf09b7e70fa84373404aaf49dcc62e5dcccbe61228b4401531b8d",
+        "sha256": "842f4294d624f4c3c58d1b374c33f17c4efef1c8a345beca241bc68e5d6ced70",
         "evidence": "Chromium desktop and mobile: with replacement, four second branch weights 2/3, 1/3, 2/3, 1/3 yield leaves 4/9, 2/9, 2/9, 1/9. Without replacement, weights 1/2, 1/2, 1, 0 yield 1/3, 1/3, 1/3, 0. Both rendered trees show all branches and leaves."
       }
     },
     "shkolnye-tablitsy-dannyh": {
       "demo": {
-        "sha256": "1f11c1b8a41cb7c174f1fec49e251fe69444a8fa954f982a2824c8e778dddd97",
+        "sha256": "183cd3cd54f97a8662617c612ff8e1aa37d40ab08e89dda479a01fcbd7184769",
         "evidence": "Chromium desktop and mobile: highlight the fantasy column; cells 4 and 9 total 13. Select Tuesday; 5 and 9 total 14."
       }
     },
     "lineynaya-diagramma-shkola": {
       "demo": {
-        "sha256": "2d78356d8519d3c7dc358be0c5774379f3b48f9cb5d65c94bcdccd9cd3e6e16e",
+        "sha256": "16e855926d2c021227454205c5232a69852595acd5ddbc9e551f35303c056bc5",
         "evidence": "Chromium desktop and mobile: set noon to 6°C; the polyline moves and changes read −2°C then +4°C."
       }
     },
     "chestnaya-shkala-diagrammy": {
       "demo": {
-        "sha256": "a4e8756fd79b93fa8baf188ed0f4097c0a180f6628b44142ee5150921d35e4d6",
+        "sha256": "a569c5944acb07a81b9d33f4469cfb1655669e76ebc56968a0038ba0caaad56d",
         "evidence": "Chromium desktop and mobile: switch axis baseline from 0 to 96; visible height ratio changes from about 1.02 to 2 with the same difference of 2 people."
       }
     },
     "vliyaniye-vybrosa-na-srednee": {
       "demo": {
-        "sha256": "4a810f2bc1a8b938c87063e2d162e4342c5f4d41c924f540a016f5c24f78582a",
+        "sha256": "148ef36980097ce3adc762247b7b6dd7df4ea37977d2169baa51df8242e4025b",
         "evidence": "Chromium desktop and mobile: change fifth trip from 14 to 70 minutes; mean moves from 12 to 23.2 minutes, median stays 12."
       }
     },
     "schyot-ishodov-dlya-dvuh-kubikov": {
       "demo": {
-        "sha256": "c73d2e939b8864a8a782914a91b203a4d0c81499ea781ed43d69204239a29ec9",
+        "sha256": "1be4e173fc7426dfaa49875ab044dd1a5796d165dff91ddb8cad49b42dea3418",
         "evidence": "Chromium desktop and mobile: sum 7 highlights 6 of 36 pairs; sums 2 and 12 each highlight exactly one pair."
       }
     },
     "osnovnye-ponyatiya-teorii-grafov": {
       "demo": {
-        "sha256": "b6587c8b4948b679805e88844b15e6523100c6e579e6f5494abd77874f11d700",
+        "sha256": "0800f7a421ec1bd3e7fe02da7acbfac19b3c778595167f1d13b09af871da6b5b",
         "evidence": "Chromium desktop and mobile: no → 4 вершины; 4 vertices drawn | yes → 5 вершин.*через X; 5 vertices drawn"
       }
     },
     "vershina-grafa": {
       "demo": {
-        "sha256": "b6587c8b4948b679805e88844b15e6523100c6e579e6f5494abd77874f11d700",
+        "sha256": "0800f7a421ec1bd3e7fe02da7acbfac19b3c778595167f1d13b09af871da6b5b",
         "evidence": "Chromium desktop and mobile: no → из A в B пути нет; 4 vertices drawn | yes → через X; 5 vertices drawn"
       }
     },
     "rebro-grafa": {
       "demo": {
-        "sha256": "f0a0f5b7bcebbc255b078bd8c7d2bb84a879ac848db7e748870bbb8282f12d17",
+        "sha256": "07417309cd6258efabd4e08367fd54bb9cfb480b06585169f48503d8423d5339",
         "evidence": "Chromium desktop and mobile: no → 2 ребра.*B → A → C; 3 vertices drawn | yes → 3 ребра.*напрямую; 3 vertices drawn"
       }
     },
     "svyaznost-grafa": {
       "demo": {
-        "sha256": "2ee246aae5fb9544cecc329f86c5ff63e3aca992eec644575085ac4d1fcd30e7",
+        "sha256": "8015f4a72f32ce8bbcd66cc3cd19cc45f8f1d1a1a73926b2ef2bc7d230c883ee",
         "evidence": "Chromium desktop and mobile: closed → 2 компоненты.*не добраться; 5 vertices drawn | open → 1 компонента.*A → C → D → E; 5 vertices drawn"
       }
     },
     "put-v-grafe": {
       "demo": {
-        "sha256": "ad1cf4e0f91a02ac24009a17e79346e5a064176547ef9ca57217c7ac372e2521",
+        "sha256": "c4a9216030ed09aaea89e6a0d6adaabc8632411532c404609f8b1b0b833f4d02",
         "evidence": "Chromium desktop and mobile: D → A → C → D.*Длина пути: 2; 5 vertices drawn | E → A → C → D → E.*Длина пути: 3; 5 vertices drawn"
       }
     },
     "tsikl-v-grafe": {
       "demo": {
-        "sha256": "bc443feb26541b8b2aec16e5a9502bda384c060ade9cd17ceb4e4255e344827a",
+        "sha256": "51a50e50d821980bb29e8eb79df42c5bbb863f3eb1395d3d2a79ecb8d12a8ec1",
         "evidence": "Chromium desktop and mobile: no → Цикла нет; 4 vertices drawn | yes → A → B → D → C → A: 4 ребра; 4 vertices drawn"
       }
     },
     "eylerov-put": {
       "demo": {
-        "sha256": "fb7da46bc1a8a1932ff23b431f5e1b344b36213656a04d9dcdaaa0d47eef8a1e",
+        "sha256": "cb438658f362fc625d7578e7f4091b1d0c12bb9f131707b566781f382b55a3d9",
         "evidence": "Chromium desktop and mobile: no → Нечётных вершин: 2.*D → B → A → D → E; 4 vertices drawn | yes → Нечётных вершин: 4.*обхода.*нет; 5 vertices drawn"
       }
     },
     "orientirovannyy-graf": {
       "demo": {
-        "sha256": "e78d8d37aeec53be784d3fecc571a14767a39f81591de17f20ab99daeb5a92e8",
+        "sha256": "c8c618ad841782f572d18afa2d3dc1da66ba9799429ac69b8a9293cafb9e66ae",
         "evidence": "Chromium desktop and mobile: forward → Есть путь A → B → D; 3 vertices drawn | back → Из D в A пути нет; 3 vertices drawn"
       }
     },
     "derevo-graf-bez-tsiklov": {
       "demo": {
-        "sha256": "3c953ccedeb76c09ba377e779db70cd3423ed3f38fdeddff6d8cbfc313c4e568",
+        "sha256": "a374325177336cc722b30ffdcd66716c717c3a3ee48deffa46546b41b4ff43ae",
         "evidence": "Chromium desktop and mobile: base → 5 вершин, 4 ребра.*Листья B и E; 5 vertices drawn | add → 5 вершин, 5 рёбер.*цикл; 5 vertices drawn | remove → 5 вершин, 3 ребра.*две компоненты; 5 vertices drawn"
       }
     },
@@ -262,6 +268,54 @@
       "gms": {
         "sha256": "8ad471d622eea94fc225de09472f86c55ce868acbad5083ef7bb6fadcd43b7b9",
         "evidence": "Chromium desktop and mobile: highlight row 6 then lower the last row to 4; highlight moves to row 4 with coefficients 1, 4, 6, 4, 1"
+      }
+    },
+    "diagramma-rasseivaniya-shkola": {
+      "demo": {
+        "sha256": "5b4bc77115eae79ceb8eaa893c2bb9a58e735c75f91655072853bf267b7734d6",
+        "evidence": "Chromium desktop and mobile: grade 8 filter shows the topic. Verified all five SVG coordinate pairs in increasing, decreasing, and shuffled modes, preserving the y values and changing their associations. Interpretation changes accordingly."
+      }
+    },
+    "gistogramma": {
+      "gms": {
+        "sha256": "ee3c6f8481fb69819effddf6a36aa5a67acca48a063dd54746ed66c3724526b5",
+        "evidence": "Chromium desktop and mobile: set the frequency for the last bin to zero; total drops to 10 and the last bin reports zero"
+      }
+    },
+    "vyborochnaya-dispersiya": {
+      "gms": {
+        "sha256": "bf81477676134fe30dd56d5a0928c14b727547b64be8f46c347b974a913eb94d",
+        "evidence": "Chromium desktop and mobile: set x3 to 7, yielding mean 43/6 and variance 197/36, rounded to 7.17 and 5.47"
+      }
+    },
+    "vyborochnoe-standartnoe-otklonenie": {
+      "gms": {
+        "sha256": "c0e0e06c81b649796007b18f05e0d4b42c3a461a85f8ab1c2e9cbd790c3f9d38",
+        "evidence": "Chromium desktop and mobile: set x3 to 7; dispersion 5.47 gives standard deviation 2.34, explicitly distinguished from the mean absolute deviation"
+      }
+    },
+    "razmah-vyborki": {
+      "gms": {
+        "sha256": "bc4654161b71b40456bf1e6fa46fe1579618c0eb86a1107218de6d0f4c0dfadd",
+        "evidence": "Chromium desktop and mobile: moving x3 to 12 changes the extremes to 4 and 12 and gives range 8"
+      }
+    },
+    "chastota": {
+      "gms": {
+        "sha256": "01f3755b687d879d4fa2380a6af6401f3920943506f3c0fe67312a824780fde0",
+        "evidence": "Chromium desktop and mobile: select the unobserved value 6; the frequency is zero"
+      }
+    },
+    "otnositelnaya-chastota": {
+      "gms": {
+        "sha256": "3388f383e9a3f3be2918fc894ebbe940a798ea5beb378e72fba3633623e20924",
+        "evidence": "Chromium desktop and mobile: select value 4; it occurs in 3 of 8 observations, giving 0.375"
+      }
+    },
+    "vyborochnaya-median": {
+      "gms": {
+        "sha256": "e92dee4c036fc137df1d4312f2212b0616e94e2d2695efedc86e9d1308e29f1d",
+        "evidence": "Chromium desktop and mobile: set the fifth value to 1; the model sorts it into first place and returns the middle value 4"
       }
     }
   }

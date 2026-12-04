@@ -207,6 +207,35 @@
       return 'Два красных: 2/3 × '+second[0]+' = '+leaves[0]+'.';
     }
   };
+  models.scatter={
+    label:'Как распределить значения y по значениям x?',
+    options:[['up','Возрастающий порядок'],['down','Убывающий порядок'],['mixed','Перемешать']],
+    draw(value,view){
+      const samples={up:[2,3,5,7,9],down:[9,7,5,3,2],mixed:[5,2,9,3,7]};
+      const interpretation={
+        up:'С ростом x точки поднимаются. В этом наборе связь положительная.',
+        down:'С ростом x точки опускаются. В этом наборе связь отрицательная.',
+        mixed:'Точки то поднимаются, то опускаются. Одно направление здесь не описывает всю картину.'
+      };
+      const ys=samples[value],p=plot('Диаграмма рассеивания: '+ys.map((n,i)=>'('+(i+1)+'; '+n+')').join(', '));
+      const add=p.add,x=i=>54+i*46,y=n=>122-10*n;
+      const label=(x,y,text,attrs={})=>add('text',{x,y,fill:'currentColor','font-size':11,...attrs},text);
+      add('path',{d:'M31 13 V122 H267',fill:'none',stroke:'currentColor','stroke-width':1.4});
+      for(const n of [0,2,4,6,8,10]){
+        add('path',{d:'M31 '+y(n)+' H265',stroke:'currentColor',opacity:.18});
+        label(25,y(n)+4,n,{'text-anchor':'end'});
+      }
+      label(274,125,'x');label(24,12,'y');
+      ys.forEach((v,i)=>{
+        label(x(i),139,i+1,{'text-anchor':'middle'});
+        const c=add('circle',{cx:x(i),cy:y(v),r:5,fill:'#3478ed','data-pair':(i+1)+','+v});
+        const title=document.createElementNS('http://www.w3.org/2000/svg','title');
+        title.textContent='x = '+(i+1)+', y = '+v;c.append(title);
+      });
+      view.append(p.svg,node('p','Набор значений y везде тот же. Меняется только то, в какие пары с x они входят.'));
+      return interpretation[value];
+    }
+  };
   const kinds=Object.freeze(['bars','sector',...Object.keys(models)]);
   function render(panel,kind) {
     if (!kinds.includes(kind)) return false;

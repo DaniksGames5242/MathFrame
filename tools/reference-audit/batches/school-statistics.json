@@ -1,0 +1,39 @@
+{
+  "gms":{
+    "gistogramma":{
+      "grade":"7","actions":[{"kind":"range","value":0}],
+      "expect":"объёма n = 10.*15;20\\) — 0",
+      "evidence":"set the frequency for the last bin to zero; total drops to 10 and the last bin reports zero"
+    },
+    "vyborochnaya-dispersiya":{
+      "grade":"8","actions":[{"kind":"range","value":7}],
+      "expect":"среднем x̄ = 7[.,]17.*= 5[.,]47",
+      "evidence":"set x3 to 7, yielding mean 43/6 and variance 197/36, rounded to 7.17 and 5.47"
+    },
+    "vyborochnoe-standartnoe-otklonenie":{
+      "grade":"8","actions":[{"kind":"range","value":7}],
+      "expect":"5[.,]47 = 2[.,]34.*не среднее",
+      "evidence":"set x3 to 7; dispersion 5.47 gives standard deviation 2.34, explicitly distinguished from the mean absolute deviation"
+    },
+    "razmah-vyborki":{
+      "grade":"7","actions":[{"kind":"range","value":12}],
+      "expect":"12[.,]0 − 4[.,]0 = 8[.,]0",
+      "evidence":"moving x3 to 12 changes the extremes to 4 and 12 and gives range 8"
+    },
+    "chastota":{
+      "grade":"7","actions":[{"kind":"range","value":6}],
+      "expect":"v = 6 встречается 0",
+      "evidence":"select the unobserved value 6; the frequency is zero"
+    },
+    "otnositelnaya-chastota":{
+      "grade":"7","actions":[{"kind":"range","value":4}],
+      "expect":"3/8 = 0[.,]375",
+      "evidence":"select value 4; it occurs in 3 of 8 observations, giving 0.375"
+    },
+    "vyborochnaya-median":{
+      "grade":"7","actions":[{"kind":"range","value":1}],
+      "expect":"1, 2, 4, 6, 7.*Me = 4",
+      "evidence":"set the fifth value to 1; the model sorts it into first place and returns the middle value 4"
+    }
+  }
+}
