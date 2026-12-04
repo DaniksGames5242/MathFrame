@@ -25,6 +25,10 @@ new Point3D { name = "E2"; pos = (0, 0, 0); dynamic = false; collision = false; 
 draw InfPlane { name = "alpha"; points = (A, B, E1); size = 2.2; opacity = 0.18; color = #3b82f6; active = skew }
 draw InfPlane { name = "beta"; points = (C, D, E2); size = 2.2; opacity = 0.18; color = #f59e0b; active = skew }
 
+float preset = 0; float lastPreset = 0;
+new UI { name = "presetSkew"; type = button; label = "Скрещиваются"; action = "preset = 1; lastPreset = 0" }
+new UI { name = "presetCross"; type = button; label = "Пересекаются"; action = "preset = 2; lastPreset = 0" }
+new UI { name = "presetParallel"; type = button; label = "Параллельны"; action = "preset = 3; lastPreset = 0" }
 // ---- Логика ----
 string info = "";
 float pax = 0; float pay = 0; float paz = 0;
@@ -43,6 +47,19 @@ Start {
 }
 
 Update {
+  if (preset != lastPreset) {
+    A.pos.x=-3; A.pos.y=0; A.pos.z=-2;
+    B.pos.x=3; B.pos.y=0; B.pos.z=-2;
+    if (preset == 3) {
+      C.pos.x=-3; C.pos.y=1; C.pos.z=2;
+      D.pos.x=3; D.pos.y=1; D.pos.z=2;
+    } else {
+      C.pos.x=0; C.pos.y=-3; D.pos.x=0; D.pos.y=3;
+      if (preset == 2) { C.pos.z=-2; D.pos.z=-2; }
+      else { C.pos.z=2; D.pos.z=2; }
+    }
+    lastPreset = preset;
+  }
   if (inField3(A.pos.x, A.pos.y, A.pos.z)) { pax = A.pos.x; pay = A.pos.y; paz = A.pos.z; } else { A.pos.x = pax; A.pos.y = pay; A.pos.z = paz; }
   if (inField3(B.pos.x, B.pos.y, B.pos.z)) { pbx = B.pos.x; pby = B.pos.y; pbz = B.pos.z; } else { B.pos.x = pbx; B.pos.y = pby; B.pos.z = pbz; }
   if (inField3(C.pos.x, C.pos.y, C.pos.z)) { pcx = C.pos.x; pcy = C.pos.y; pcz = C.pos.z; } else { C.pos.x = pcx; C.pos.y = pcy; C.pos.z = pcz; }

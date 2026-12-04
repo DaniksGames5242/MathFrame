@@ -1547,6 +1547,24 @@
         "sha256": "d17af7da3bfc51de095ad7904ab1ed009112e870568050bd460226a1f5d88cee",
         "evidence": "Chromium desktop and mobile: data/examples/naimenshee-obschee-kratnoe-nok.gms, блок Update и вывод info."
       }
+    },
+    "priznak-perpendikulyarnosti-pryamoy-i-ploskosti": {
+      "gms": {
+        "sha256": "2073113ed13e7ef5d6ea5519b478844660bacd5994ffebf1c65344cf05a2ddaa",
+        "evidence": "Chromium desktop and mobile: tilt the spatial line by 30° in the default azimuth; only one of the tested reference lines remains perpendicular"
+      }
+    },
+    "secheniya-prizmy": {
+      "gms": {
+        "sha256": "8285c59950c568f2adc52977e63d7c80a350261d60b0ebfd662e60ad9de11c47",
+        "evidence": "Chromium desktop and mobile: choose zero cutting-plane tilt; a parallel plane cuts a congruent copy of the base"
+      }
+    },
+    "skreschivayuschiesya-pryamye": {
+      "gms": {
+        "sha256": "9b8957adc1c948becae5e1ea0b07e41bba6b58abc2f3392002e223ca95bac5d7",
+        "evidence": "Chromium desktop and mobile: select intersecting then parallel and then skew line presets; perpendicular distance in the skew preset is 4"
+      }
     }
   }
 }

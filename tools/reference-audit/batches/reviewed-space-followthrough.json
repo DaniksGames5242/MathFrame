@@ -1,0 +1,52 @@
+{
+  "gms": {
+    "skreschivayuschiesya-pryamye": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Пересекаются"
+        },
+        {
+          "kind": "button",
+          "label": "Скрещиваются"
+        },
+        {
+          "kind": "button",
+          "label": "Параллельны"
+        }
+      ],
+      "checkpoints": [
+        "AB и CD пересекаются",
+        "AB и CD скрещиваются.*PQ = 4[.,]00",
+        null
+      ],
+      "expect": "AB ∥ CD.*параллельность",
+      "evidence": "select intersecting then parallel and then skew line presets; perpendicular distance in the skew preset is 4"
+    },
+    "priznak-perpendikulyarnosti-pryamoy-i-ploskosti": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 30
+        }
+      ],
+      "expect": "одной прямой недостаточно",
+      "evidence": "tilt the spatial line by 30° in the default azimuth; only one of the tested reference lines remains perpendicular"
+    },
+    "secheniya-prizmy": {
+      "grade": "10",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 4,
+          "value": 0
+        }
+      ],
+      "expect": "Плоскость параллельна основаниям — сечение конгруэнтно основанию",
+      "evidence": "choose zero cutting-plane tilt; a parallel plane cuts a congruent copy of the base"
+    }
+  }
+}
