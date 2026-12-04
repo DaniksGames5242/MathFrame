@@ -1,0 +1,236 @@
+{
+  "gms": {
+    "polozhitelnye-i-otritsatelnye-numbers": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "ноль не относится ни к положительным",
+      "evidence": "slider set to −4 updates point and text; at zero neither sign is assigned",
+      "checkpoints": [
+        "число отрицательное",
+        null
+      ]
+    },
+    "koordinatnaya-pryamaya-sm-algebra-chislovye-mnozhestva": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Расстояние и середина"
+        },
+        {
+          "kind": "button",
+          "label": "Сдвиг точки"
+        }
+      ],
+      "expect": "Новая координата.*1[.,]0",
+      "evidence": "switch from midpoint to translation; shift initial point by +3 to approximately −1",
+      "checkpoints": [
+        "Середина отрезка",
+        null
+      ]
+    },
+    "protivopolozhnye-numbers": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "0 противоположно самому себе",
+      "evidence": "slider value −4 gives opposite roots +4; at zero both abscissae are 0",
+      "checkpoints": [
+        "−a = 4[.,]0",
+        null
+      ]
+    },
+    "modul-numbers-sm-algebra-chislovye-mnozhestva": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Расстояние |a − b|"
+        }
+      ],
+      "expect": "Расстояние между точками.*9[.,]7.*9[.,]7",
+      "evidence": "swap order in subtraction: both displayed distances are 9.7"
+    },
+    "sravnenie-polozhitelnyh-i-otritsatelnyh-chisel": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            20,
+            6
+          ],
+          "from": [
+            3,
+            -0.4
+          ],
+          "to": [
+            -8,
+            -0.4
+          ]
+        }
+      ],
+      "expect": "A > B",
+      "evidence": "drag B to −8 left of A = −6; inequality reverses"
+    },
+    "slozhenie-chisel-s-odinakovymi-znakami": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "Ноль при сложении ничего не меняет.*−6",
+      "evidence": "−6 + (−2) = −8; with zero as second term the result remains −6",
+      "checkpoints": [
+        "= −8",
+        null
+      ]
+    },
+    "slozhenie-chisel-s-raznymi-znakami": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -7
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -8
+        }
+      ],
+      "expect": "= −1[.,]0",
+      "evidence": "7+(−7)=0; dropping the second term to −8 makes result −1",
+      "checkpoints": [
+        "= 0[.,]0",
+        null
+      ]
+    },
+    "vychitanie-polozhitelnyh-i-otritsatelnyh-chisel": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "expect": "a − b = 5[.,]0 − 4[.,]0 = 1[.,]0",
+      "evidence": "change subtrahend from −4 to +4, making difference 1"
+    },
+    "umnozhenie-polozhitelnyh-i-otritsatelnyh-chisel": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "= 0[.,]0",
+      "evidence": "−4 times −3 is 12, then zero factor gives zero",
+      "checkpoints": [
+        "= 12[.,]0",
+        null
+      ]
+    },
+    "delenie-polozhitelnyh-i-otritsatelnyh-chisel": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "Деление на ноль не определено",
+      "evidence": "zero numerator with divisor −3 gives zero, then zero divisor is undefined",
+      "checkpoints": [
+        "частное 0",
+        null
+      ]
+    },
+    "pravilo-znakov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "произведение равно 0",
+      "evidence": "two negatives give +6, zero factor gives zero",
+      "checkpoints": [
+        "= 6",
+        null
+      ]
+    },
+    "ratsionalnye-numbers": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -8
+        }
+      ],
+      "expect": "−8/4 = −2[.,]000.*целое",
+      "evidence": "set numerator −8 at denominator 4, test divisibility and integer label"
+    },
+    "plotnost-ratsionalnyh-chisel-na-chislovoy-pryamoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.41
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.69
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 4
+        }
+      ],
+      "expect": "2/4 = 0[.,]500.*лежит между",
+      "evidence": "place endpoints near 0.41 and 0.69 and choose denominator 4; the first fraction is 2/4 inside, not 3/4 outside"
+    }
+  }
+}

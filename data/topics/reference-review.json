@@ -917,6 +917,156 @@
         "sha256": "4169a18af60de5e57c1efff6ebc73b04ad549c1acf48f5eba27a3b8e2bc76a67",
         "evidence": "Chromium desktop and mobile: choose nonpositive: x²−x−2 gives [−1,2], then x²≤0 leaves only zero"
       }
+    },
+    "pryamaya": {
+      "gms": {
+        "sha256": "ab0cf4c615b396104b0331469a398ff9bae1fd81b9e0f324bc66e61c8284eb54",
+        "evidence": "Chromium desktop and mobile: move B to (4,1), check the direction vector from A becomes (7,2)"
+      }
+    },
+    "luch": {
+      "gms": {
+        "sha256": "5b6355a9d5ccac9d5e916654ba406135668a9b8415810f179a5ca425d274e99e",
+        "evidence": "Chromium desktop and mobile: move M onto the horizontal line from A; direction becomes (9,0)"
+      }
+    },
+    "protivopolozhnye-luchi": {
+      "gms": {
+        "sha256": "ab76bccbe75deb46ef2c584c05adfee7e9469c90a9b7de585f528733aa69446a",
+        "evidence": "Chromium desktop and mobile: rotate the pair to vertical; their directions remain opposite at 180 degrees"
+      }
+    },
+    "angle": {
+      "gms": {
+        "sha256": "2bd321757a4642286fd1723139f7cf30dd7d85cde09fd97fe4a175503faf1899",
+        "evidence": "Chromium desktop and mobile: rotate ray OB to horizontal; angle changes to approximately 11.3 degrees"
+      }
+    },
+    "smezhnye-angles": {
+      "gms": {
+        "sha256": "4f88b6b7779033e3bc3d898c885d0dc39c89940de5ad27da8d6401b2c11cfe88",
+        "evidence": "Chromium desktop and mobile: move the shared ray to perpendicular; adjacent angles each 90 and sum 180"
+      }
+    },
+    "vertikalnye-angles": {
+      "gms": {
+        "sha256": "d62fbb9660a7f74cca3b949a432272316b9c78568bd0973247d07c4a0433898b",
+        "evidence": "Chromium desktop and mobile: rotate one line to 60 degrees; marked vertical angles both become 120"
+      }
+    },
+    "bisector-ugla": {
+      "gms": {
+        "sha256": "a339439f7258d7715d88dcad3f0b1cb17aafb88a2da102f57cfd0121a368c570",
+        "evidence": "Chromium desktop and mobile: bisect 120 degrees into 60 and 60, then bisect reflex 240 into 120 and 120"
+      }
+    },
+    "parallelnye": {
+      "gms": {
+        "sha256": "fb58766744a0fb628d3a30b35e28b2878449020aaed89f56b5cef6cd1cab3879",
+        "evidence": "Chromium desktop and mobile: move C to the midpoint of AB; model distinguishes coincidence from two different parallel lines"
+      }
+    },
+    "axiom-parallelnyh": {
+      "gms": {
+        "sha256": "2b7fc8f9a43afe6f9c595a2da303f4b9ada2f882f831ce1ce1b622386e122b54",
+        "evidence": "Chromium desktop and mobile: rotate the line through P by −30° and observe its intersection with AB"
+      }
+    },
+    "perpendikulyarnye-pryamye": {
+      "gms": {
+        "sha256": "c430fd10fe3c57167577da56e6d71a52edd554504f3f928e7aeff516c5d54822",
+        "evidence": "Chromium desktop and mobile: set intersecting lines to 60 degrees; they cease to be perpendicular"
+      }
+    },
+    "rasstoyanie-mezhdu-parallelnymi-pryamymi": {
+      "gms": {
+        "sha256": "93ac375b1c6ef489fb0880000473c6ed69f6d3b4fc4846bdffc9149bcf12b978",
+        "evidence": "Chromium desktop and mobile: change gap from 3 to 1.5; perpendicular distance becomes 1.5"
+      }
+    },
+    "angles-obrazovannye-pri-peresechenii-dvuh-pryamyh-sekuschey": {
+      "gms": {
+        "sha256": "a70af7e361447dfbd03194e67583cda3cef026b65d94e5dc806bd94b27829cab",
+        "evidence": "Chromium desktop and mobile: make lines parallel; adjacent sum stays 180 and the highlighted alternate angles are both 90"
+      }
+    },
+    "polozhitelnye-i-otritsatelnye-numbers": {
+      "gms": {
+        "sha256": "481eb35403119f48855b3a8839902df01b66b65f500bcdab5ab41d0c7df1a205",
+        "evidence": "Chromium desktop and mobile: slider set to −4 updates point and text; at zero neither sign is assigned"
+      }
+    },
+    "koordinatnaya-pryamaya-sm-algebra-chislovye-mnozhestva": {
+      "gms": {
+        "sha256": "d47af7b6a4fb794f2c5a7d5994e54b087b128994484dca12eec0f683292c28d8",
+        "evidence": "Chromium desktop and mobile: switch from midpoint to translation; shift initial point by +3 to approximately −1"
+      }
+    },
+    "protivopolozhnye-numbers": {
+      "gms": {
+        "sha256": "2a3f6783546b317f330c83e631105148324388837a0f3ef437c63df22435b61d",
+        "evidence": "Chromium desktop and mobile: slider value −4 gives opposite roots +4; at zero both abscissae are 0"
+      }
+    },
+    "modul-numbers-sm-algebra-chislovye-mnozhestva": {
+      "gms": {
+        "sha256": "18006e8af6354c86a12131f04841e2333b97d3c880453d82c25305892d617da4",
+        "evidence": "Chromium desktop and mobile: swap order in subtraction: both displayed distances are 9.7"
+      }
+    },
+    "sravnenie-polozhitelnyh-i-otritsatelnyh-chisel": {
+      "gms": {
+        "sha256": "f412c213e4b90c12dc05bb7ea9ad023f69eac38db8f7d9537f2e1c097684de00",
+        "evidence": "Chromium desktop and mobile: drag B to −8 left of A = −6; inequality reverses"
+      }
+    },
+    "slozhenie-chisel-s-odinakovymi-znakami": {
+      "gms": {
+        "sha256": "8d8731d9d8b12166ab3e1e3fcd219d5e7ac87194f3d02eff8549dc9286e49231",
+        "evidence": "Chromium desktop and mobile: −6 + (−2) = −8; with zero as second term the result remains −6"
+      }
+    },
+    "slozhenie-chisel-s-raznymi-znakami": {
+      "gms": {
+        "sha256": "dd9b39eea6b41830c031517d0f3310be69296d6fac1019b4c926b66c4c86324c",
+        "evidence": "Chromium desktop and mobile: 7+(−7)=0; dropping the second term to −8 makes result −1"
+      }
+    },
+    "vychitanie-polozhitelnyh-i-otritsatelnyh-chisel": {
+      "gms": {
+        "sha256": "8db8e236e499ff9d103427ca34193348ee0d92f2792c7b4052e1fbcc9211b7a0",
+        "evidence": "Chromium desktop and mobile: change subtrahend from −4 to +4, making difference 1"
+      }
+    },
+    "umnozhenie-polozhitelnyh-i-otritsatelnyh-chisel": {
+      "gms": {
+        "sha256": "de61875bd44ca7bc32643c5681c9b4434a452258504726d8efd561f8b91e11cb",
+        "evidence": "Chromium desktop and mobile: −4 times −3 is 12, then zero factor gives zero"
+      }
+    },
+    "delenie-polozhitelnyh-i-otritsatelnyh-chisel": {
+      "gms": {
+        "sha256": "7ef66bd55e326ed891df5866f7e3722860d8f51c0f7893626ece590918000af3",
+        "evidence": "Chromium desktop and mobile: zero numerator with divisor −3 gives zero, then zero divisor is undefined"
+      }
+    },
+    "pravilo-znakov": {
+      "gms": {
+        "sha256": "7273c48da5457b841314eb4e892383f529d5b27a2725fd29c61ff33b9ea2a6d8",
+        "evidence": "Chromium desktop and mobile: two negatives give +6, zero factor gives zero"
+      }
+    },
+    "ratsionalnye-numbers": {
+      "gms": {
+        "sha256": "fce7f61c2bf2cda22a3d40348f8b412da33908e5f8d6e93092c483992974c248",
+        "evidence": "Chromium desktop and mobile: set numerator −8 at denominator 4, test divisibility and integer label"
+      }
+    },
+    "plotnost-ratsionalnyh-chisel-na-chislovoy-pryamoy": {
+      "gms": {
+        "sha256": "88f5854a09b6ac0c34534cd64c8f5886dbd8204e7c94fbf63c2ad7b8b6498ec3",
+        "evidence": "Chromium desktop and mobile: place endpoints near 0.41 and 0.69 and choose denominator 4; the first fraction is 2/4 inside, not 3/4 outside"
+      }
     }
   }
 }

@@ -21,10 +21,11 @@ new UI { type = slider; label = "делитель b"; variable = b; min = -9; ma
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function numP(x, d) { if (x < 0) { return "(−" + format(-x, d) + ")"; } return format(x, d); }
 Update {
-  if (abs(b) < 1) { b = 1; }
-  quot = a / b; sc = fieldMaxX / max(abs(a), max(abs(b), max(abs(quot), 1)));
+  quot = 0; if (b != 0) { quot = a / b; } sc = fieldMaxX / max(abs(a), max(abs(b), max(abs(quot), 1)));
   A1.pos.x = a * sc; B2.pos.x = b * sc; S3.pos.x = quot * sc;
   string rule = "разные знаки — частное отрицательно"; if (a * b > 0) { rule = "одинаковые знаки — частное положительно"; }
-  info = "Синяя стрелка — делимое a = " + num(a, 1) + ", оранжевая — делитель b = " + num(b, 1) + " (масштаб общий для всех трёх). По правилу знаков: " + rule + ". Зелёная стрелка — итог: a ÷ b = " + num(a, 1) + " ÷ " + numP(b, 1) + " = **" + num(quot, 2) + "**.";
+  info = "Синяя стрелка — делимое a = " + num(a, 1) + ", оранжевая — делитель b = " + num(b, 1) + " (масштаб общий для всех трёх). По правилу знаков: " + rule + ". Зелёная стрелка — итог: a ÷ b = " + num(a, 1) + " ÷ " + numP(b, 1) + (abs(quot-round(quot*100)/100)<0.0000001 ? " = **" : " ≈ **") + num(quot, 2) + "**.";
+  if (a == 0 && b != 0) { info = "При ненулевом делителе частное 0: 0 ÷ " + numP(b,1) + " = 0."; }
+  if (b == 0) { info = "Деление на ноль не определено. Зелёная стрелка результата отсутствует (её длина ноль только на рисунке)."; }
 }
 ]

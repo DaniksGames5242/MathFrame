@@ -1,0 +1,187 @@
+{
+  "gms": {
+    "pryamaya": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            2,
+            2
+          ],
+          "to": [
+            4,
+            1
+          ]
+        }
+      ],
+      "expect": "смещение от A к B: \\(7[.,]0; 2[.,]0\\)",
+      "evidence": "move B to (4,1), check the direction vector from A becomes (7,2)"
+    },
+    "luch": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            2,
+            2
+          ],
+          "to": [
+            3,
+            0
+          ]
+        }
+      ],
+      "expect": "направление от A к M: \\(9[.,]0; 0[.,]0\\)",
+      "evidence": "move M onto the horizontal line from A; direction becomes (9,0)"
+    },
+    "protivopolozhnye-luchi": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            3,
+            2
+          ],
+          "to": [
+            0,
+            3
+          ]
+        }
+      ],
+      "expect": "180°.*От O к M: \\(0[.,]0; 3[.,]0\\)",
+      "evidence": "rotate the pair to vertical; their directions remain opposite at 180 degrees"
+    },
+    "angle": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            12,
+            10
+          ],
+          "from": [
+            -2,
+            4
+          ],
+          "to": [
+            4,
+            0
+          ]
+        }
+      ],
+      "expect": "∠AOB = 11[.,][0-6]°",
+      "evidence": "rotate ray OB to horizontal; angle changes to approximately 11.3 degrees"
+    },
+    "smezhnye-angles": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 90
+        }
+      ],
+      "expect": "AOC = 90°, COB = 90°.*180°",
+      "evidence": "move the shared ray to perpendicular; adjacent angles each 90 and sum 180"
+    },
+    "vertikalnye-angles": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 60
+        }
+      ],
+      "expect": "AOC = 120°, BOD = 120°",
+      "evidence": "rotate one line to 60 degrees; marked vertical angles both become 120"
+    },
+    "bisector-ugla": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 120
+        },
+        {
+          "kind": "range",
+          "value": 240
+        }
+      ],
+      "expect": "AOB = 240°, AOC = 120°, COB = 120°",
+      "evidence": "bisect 120 degrees into 60 and 60, then bisect reflex 240 into 120 and 120",
+      "checkpoints": [
+        "AOB = 120°, AOC = 60°, COB = 60°",
+        null
+      ]
+    },
+    "parallelnye": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            10
+          ],
+          "from": [
+            -2,
+            3
+          ],
+          "to": [
+            -1,
+            0
+          ]
+        }
+      ],
+      "expect": "при точном попадании прямые совпадают",
+      "evidence": "move C to the midpoint of AB; model distinguishes coincidence from two different parallel lines"
+    },
+    "axiom-parallelnyh": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": -30
+        }
+      ],
+      "expect": "точка пересечения X найдена",
+      "evidence": "rotate the line through P by −30° and observe its intersection with AB"
+    },
+    "perpendikulyarnye-pryamye": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 60
+        }
+      ],
+      "expect": "прямые не перпендикулярны",
+      "evidence": "set intersecting lines to 60 degrees; they cease to be perpendicular"
+    },
+    "rasstoyanie-mezhdu-parallelnymi-pryamymi": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 1.5
+        }
+      ],
+      "expect": "PQ = 1[.,]5",
+      "evidence": "change gap from 3 to 1.5; perpendicular distance becomes 1.5"
+    },
+    "angles-obrazovannye-pri-peresechenii-dvuh-pryamyh-sekuschey": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0
+        }
+      ],
+      "expect": "ang3 \\+ ang4 = 180[.,]0°.*90[.,]0° и 90[.,]0°.*параллельны",
+      "evidence": "make lines parallel; adjacent sum stays 180 and the highlighted alternate angles are both 90"
+    }
+  }
+}

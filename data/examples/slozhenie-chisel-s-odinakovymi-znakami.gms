@@ -18,9 +18,10 @@ draw Text { name = "tS"; pos = (a + b, -1.2); text = num(a + b, 0); size = 0.8 }
 new UI { type = slider; label = "a"; variable = a; min = -9; max = 9; step = 1; default = -6 }
 new UI { type = slider; label = "b"; variable = b; min = -9; max = 9; step = 1; default = -3 }
 Update {
-  if (a == 0) { a = 1; } if (b == 0) { b = 1; } if (a * b < 0) { b = -b; }
   A.pos.x = a; S.pos.x = a + b;
   string sg = "+"; if (a < 0) { sg = "−"; }
   info = "Одинаковые знаки: расстояния от нуля складываются, направление сохраняется. Синяя стрелка — сдвиг на a, оранжевая — сдвиг на b.\n\n" + num(a, 0) + " + (" + num(b, 0) + ") = " + sg + "(" + format(abs(a), 0) + " + " + format(abs(b), 0) + ") = **" + num(a + b, 0) + "**.";
+  if (a * b < 0) { info = "Знаки разные: сейчас шаги направлены в разные стороны. a + b = " + num(a + b,0) + "."; }
+  if (a == 0 || b == 0) { info = "Ноль при сложении ничего не меняет. a + b = " + num(a + b,0) + "."; }
 }
 ]
