@@ -53,24 +53,24 @@ const DIM_LABEL = { edge: 'Ребро', width: 'Ширина (x)', height: 'Вы
 const DIM_DEFAULT = { edge: 2, width: 3, height: 2, depth: 2, radius: 1.5, tube: 0.5, sides: 4 };
 // need — сколько точек кликнуть; hint — подсказка в шапке поля.
 const TOOLS = [
-  { id: 'select', label: 'Выбор', hint: 'Перетаскивайте точки и фигуры, щелчок — выбрать объект' },
-  { id: 'point', label: 'Точка', hint: 'Щёлкните по полю, чтобы поставить точку' },
-  { id: 'segment', label: 'Отрезок', need: 2, hint: 'Щёлкните два конца отрезка' },
-  { id: 'line', label: 'Прямая', need: 2, hint: 'Щёлкните две точки прямой' },
-  { id: 'vector', label: 'Вектор', need: 2, hint: 'Щёлкните начало и конец вектора' },
-  { id: 'circle', label: 'Окружность', need: 2, hint: 'Щёлкните центр, затем точку на окружности' },
-  { id: 'polygon', label: 'Многоугольник', hint: 'Щёлкайте вершины; замкните щелчком по первой (или Enter)' },
-  { id: 'angle', label: 'Угол', need: 3, hint: 'Щёлкните точку на первой стороне, вершину, точку на второй стороне' },
-  { id: 'midpoint', label: 'Середина', need: 2, hint: 'Щёлкните две точки — появится середина отрезка между ними' },
-  { id: 'text', label: 'Подпись', hint: 'Щёлкните, где разместить текст' },
-  { id: 'plane', label: 'Плоскость', need: 3, hint: 'Щёлкните три точки плоскости' },
+  { id: 'select', label: 'Выбор', hint: 'Нажмите на объект, чтобы выбрать его. Точки и фигуры можно перетаскивать' },
+  { id: 'point', label: 'Точка', hint: 'Нажмите на поле, чтобы поставить точку' },
+  { id: 'segment', label: 'Отрезок', need: 2, hint: 'Укажите два конца отрезка' },
+  { id: 'line', label: 'Прямая', need: 2, hint: 'Укажите две точки прямой' },
+  { id: 'vector', label: 'Вектор', need: 2, hint: 'Укажите начало и конец вектора' },
+  { id: 'circle', label: 'Окружность', need: 2, hint: 'Укажите центр, затем точку на окружности' },
+  { id: 'polygon', label: 'Многоугольник', hint: 'Укажите вершины, затем снова нажмите на первую или нажмите Enter' },
+  { id: 'angle', label: 'Угол', need: 3, hint: 'Укажите точку на первой стороне, вершину и точку на второй стороне' },
+  { id: 'midpoint', label: 'Середина', need: 2, hint: 'Укажите две точки: между ними появится середина' },
+  { id: 'text', label: 'Подпись', hint: 'Укажите, где разместить текст' },
+  { id: 'plane', label: 'Плоскость', need: 3, hint: 'Укажите три точки плоскости' },
 ];
 // Какие инструменты есть в каждом режиме.
 const TOOLS_2D = ['select', 'point', 'segment', 'line', 'vector', 'circle', 'polygon', 'angle', 'midpoint', 'text'];
 const TOOLS_3D = ['select', 'point', 'segment', 'vector', 'polygon', 'plane', 'midpoint'];
 const HINT_3D = {
   select: 'Тащите точки и тела (Shift — по вертикали), пустое место — вращать вид, колесо — масштаб',
-  point: 'Щёлкните — точка встанет на рабочую плоскость y = const (высота — в настройках сцены)',
+  point: 'Нажмите на поле: точка появится на рабочей плоскости. Высоту можно изменить в настройках сцены',
 };
 
 let state = load() || freshState();
@@ -367,7 +367,7 @@ function draw() {
   }
   if (!state.objs.length && !pending.length) {
     const t = el('text', { x: view.cx, y: view.cy - 30, 'text-anchor': 'middle', fill: 'var(--text-tertiary)', 'font-size': 14 });
-    t.textContent = 'Выберите инструмент сверху и щёлкните по полю';
+    t.textContent = 'Выберите инструмент сверху и нажмите на поле';
   }
 }
 function drawObj(o, g) {

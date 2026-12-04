@@ -168,6 +168,7 @@ function mfNoticesHost() {
     host = document.createElement('div');
     host.id = 'mf-notices';
     host.className = 'mf-notices';
+    host.setAttribute('aria-live', 'polite');
     const header = document.getElementById('app-header');
     if (header && header.parentNode) header.insertAdjacentElement('afterend', host);
     else document.body.insertBefore(host, document.body.firstChild);
@@ -230,12 +231,11 @@ function mfRenderSiteBanner(b) {
 
     const el = document.createElement('div');
     el.id = 'mf-site-banner';
-    el.className = 'mf-site-banner kind-' + b.kind;
+    el.className = 'mf-site-banner kind-' + b.kind + (b.dismissible ? ' has-dismiss' : '');
     el.setAttribute('role', 'region');
     el.setAttribute('aria-label', 'Объявление');
     el.dataset.sig = sig;
-    // .msb-inner — отступы и рамка строки; у самой полосы их нет, чтобы её
-    // высоту можно было плавно свести к нулю
+    // Рамка внутри: внешний контейнер может плавно сворачивать высоту.
     const inner = document.createElement('div');
     inner.className = 'msb-inner';
     const text = document.createElement('span');
@@ -1782,10 +1782,10 @@ function renderHeader() {
       <img src="/assets/img/logo.png" alt="MathFrame" class="logo-icon"
            data-light-src="/assets/img/logo-light.png" data-dark-src="/assets/img/logo.png" />
     </a>
-    <nav id="app-nav">${navHTML}<a href="/admin/" id="admin-nav-link" class="nav-link${currentPage === 'admin' ? ' active' : ''}" data-nav-page="admin" style="display:none;">Админ панель</a></nav>
+    <nav id="app-nav" aria-label="Основная навигация">${navHTML}<a href="/admin/" id="admin-nav-link" class="nav-link${currentPage === 'admin' ? ' active' : ''}" data-nav-page="admin" style="display:none;">Админ панель</a></nav>
     <div class="header-right">
       <div class="account-circle" id="account-circle" title="Аккаунт"></div>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Меню" aria-expanded="false">
+      <button class="nav-toggle" id="nav-toggle" aria-label="Меню" aria-controls="app-nav" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -1793,19 +1793,41 @@ function renderHeader() {
 
     const nav = document.getElementById('app-nav');
     const navToggle = document.getElementById('nav-toggle');
-    function closeNav() {
-        nav.classList.remove('nav-open');
-        navToggle.classList.remove('active');
-        navToggle.setAttribute('aria-expanded', 'false');
+    const headerRight = navToggle.parentElement;
+    const mobileNav = window.matchMedia('(max-width: 768px)');
+    let navOpen = false;
+
+    function setNavOpen(open, restoreFocus = false) {
+        navOpen = mobileNav.matches && open;
+        if (!navOpen && mobileNav.matches && (restoreFocus || nav.contains(document.activeElement))) {
+            navToggle.focus();
+        }
+        nav.inert = mobileNav.matches && !navOpen;
+        nav.classList.toggle('nav-open', navOpen);
+        navToggle.classList.toggle('active', navOpen);
+        navToggle.setAttribute('aria-expanded', String(navOpen));
     }
-    navToggle.addEventListener('click', () => {
-        const isOpen = nav.classList.toggle('nav-open');
-        navToggle.classList.toggle('active', isOpen);
-        navToggle.setAttribute('aria-expanded', String(isOpen));
+
+    function syncNavLayout() {
+        const focusedLink = nav.contains(document.activeElement) ? document.activeElement : null;
+        // На телефоне Tab идёт от кнопки раскрытия к пунктам меню; на ПК порядок прежний.
+        if (mobileNav.matches) headerRight.after(nav);
+        else headerRight.before(nav);
+        setNavOpen(false, !!focusedLink);
+        if (!mobileNav.matches && focusedLink) focusedLink.focus({ preventScroll: true });
+    }
+
+    syncNavLayout();
+    mobileNav.addEventListener('change', syncNavLayout);
+    navToggle.addEventListener('click', () => setNavOpen(!navOpen));
+    nav.addEventListener('click', (e) => {
+        if (e.target.closest('a')) setNavOpen(false);
     });
-    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeNav));
-    window.addEventListener('resize', () => {
-        if (window.innerWidth > 768) closeNav();
+    header.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !navOpen) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setNavOpen(false, true);
     });
 
     const currentTheme = document.documentElement.classList.contains('light') ? 'light' : 'dark';

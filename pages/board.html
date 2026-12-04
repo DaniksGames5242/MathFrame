@@ -114,7 +114,8 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-toast{
   position:absolute;left:50%;bottom:1rem;transform:translate(-50%,1rem);opacity:0;pointer-events:none;
   background:var(--bg-raised);border:1px solid var(--border-strong);border-radius:var(--r-sm);
-  padding:.5rem .8rem;font-size:.85rem;transition:opacity .2s,transform .2s;max-width:90%
+  padding:.5rem .8rem;font-size:.85rem;transition:opacity .2s,transform .2s;width:max-content;
+  max-width:min(26rem,calc(100% - 1.5rem - 2 * max(var(--safe-l, 0px),var(--safe-r, 0px))));overflow-wrap:anywhere
 }
 .bd-toast.show{opacity:1;transform:translate(-50%,0)}
 .bd-dlg{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:1rem}
@@ -607,7 +608,8 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
     <div class="bd-dlg-card bd-boards-card" role="dialog" aria-modal="true" aria-labelledby="bdBoardsTtl">
       <h2 id="bdBoardsTtl">Доски</h2>
       <div class="bd-bsec">
-        <div class="bd-bhead"><h3>Личные</h3><small>хранятся в этом браузере, без ограничений</small></div>
+        <div class="bd-bhead"><h3>Личные</h3><small>хранятся только в этом браузере</small></div>
+        <p class="bd-bnote">Личные доски не появятся на другом устройстве. Очистка данных сайта удалит их. PNG и PDF сохраняют снимок, а не редактируемую доску.</p>
         <ul class="bd-blist" id="bdLocalList"></ul>
         <button class="mini-btn" id="bdNewLocal">+ Новая доска</button>
       </div>

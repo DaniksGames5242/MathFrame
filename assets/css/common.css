@@ -1305,6 +1305,7 @@ html.mf-mobile .section-card, html.mf-mobile .mf-card { backdrop-filter: none; -
     border-bottom: 1px solid var(--border);
     transition: max-height var(--t-slow) var(--e-out), opacity var(--t) var(--e-out);
   }
+  #app-header nav[inert] { pointer-events: none; }
   #app-header nav.nav-open { max-height: 80vh; opacity: 1; overflow-y: auto; }
   #app-header nav a {
     padding: .95rem 1.4rem; border-bottom: 1px solid var(--border);
@@ -1768,31 +1769,33 @@ html.light .mf-site-banner .msb-link { color: color-mix(in srgb, var(--c) 70%, v
   position: fixed; left: 0; right: 0;
   top: calc(var(--header-height) + var(--safe-t, 0px));
   z-index: 99;
-  display: flex; flex-direction: column;
+  display: flex; flex-direction: column; align-items: center;
+  box-sizing: border-box;
+  padding-inline: calc(.75rem + var(--safe-l, 0px)) calc(.75rem + var(--safe-r, 0px));
   pointer-events: none;
 }
-.mf-notices > * { pointer-events: auto; flex: none; }
+.mf-notices > * {
+  pointer-events: auto; flex: none;
+  width: fit-content; max-width: min(42rem, 100%);
+}
 .mf-notices .mf-site-banner {
-  display: block; padding: 0; border: 0; border-radius: 0;
-  background: color-mix(in srgb, var(--c) 13%, var(--bg-body));
-  /* нижняя граница — inset-тенью: при сворачивании высоты до 0 исчезает вместе со строкой */
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--c) 40%, transparent), 0 10px 22px -18px rgba(0,0,0,.55);
+  display: block; padding: 0; border: 0; background: none;
 }
 .mf-notices .msb-inner {
-  position: relative; max-width: 1120px; margin: 0 auto; text-align: center;
-  padding: .55rem calc(2.9rem + var(--safe-r, 0px)) .55rem calc(2.9rem + var(--safe-l, 0px));
+  position: relative; margin: .35rem 0;
+  padding: .5rem .85rem;
+  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--c) 13%, var(--bg-body));
+  overflow-wrap: anywhere;
 }
-.mf-notices .msb-text { overflow-wrap: anywhere; }
-.mf-notices .msb-link { display: inline-block; margin-left: .7rem; }
+.mf-notices .mf-site-banner.has-dismiss .msb-inner,
+html.agent-page .mf-notices .msb-inner { padding-inline-end: 2.85rem; }
+.mf-notices .msb-link { display: inline-block; margin-inline-start: .45rem; white-space: normal; max-width: 100%; }
 html.light .mf-notices .msb-link { color: color-mix(in srgb, var(--c) 55%, var(--text-primary)); }
-.mf-notices .msb-close { right: calc(.6rem + var(--safe-r, 0px)); }
+.mf-notices .msb-close { right: .3rem; width: 36px; height: 36px; }
 @media (max-width: 768px) {
   .mf-notices .mf-site-banner { font-size: .86rem; line-height: 1.4; }
-  .mf-notices .msb-inner { text-align: left; padding: .5rem calc(2.6rem + var(--safe-r, 0px)) .5rem calc(1rem + var(--safe-l, 0px)); }
-  .mf-notices .msb-link { margin-left: .5rem; }
-  .mf-notices .msb-close { right: calc(.35rem + var(--safe-r, 0px)); }
-}
-@media (max-width: 768px) {
   .mf-site-banner .msb-text { flex-basis: 100%; }
 }
 /* Липкие панели разделов (их файлы стилей не знают о полосе) — ниже неё */
@@ -1845,7 +1848,8 @@ html.mf-maint-on, html.mf-maint-on body { overflow: hidden; }
 .mf-maint-badge {
   text-align: center; font-size: .8rem; font-weight: 600; line-height: 1.2;
   background: color-mix(in srgb, var(--accent-3) 15%, var(--bg-body));
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--accent-3) 42%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-3) 42%, transparent);
+  border-radius: var(--r); margin-block: .35rem;
 }
 .mf-maint-badge .mmb-inner {
   display: inline-flex; align-items: center; gap: .5rem;
@@ -1876,4 +1880,12 @@ html.agent-page .mf-site-banner .msb-close.is-temp { display: flex; }
   border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: 0 8px 30px rgba(0,0,0,.25); font-size: .82rem; line-height: 1.45; }
 #mf-consent p { margin: 0; flex: 1 1 240px; }
 #mf-consent a { color: var(--accent); }
-#mf-consent .mf-consent-btns { display: flex; gap: .5rem; margin-left: auto; }
+#mf-consent .mf-consent-btns { display: flex; gap: .5rem; flex-wrap: wrap; margin-left: auto; }
+/* Главная: выбор не перекрывает контент и следует за основными действиями. */
+.home-consent-slot #mf-consent {
+  position: static; transform: none; width: auto; margin-block-start: 1rem;
+  padding: .8rem; box-shadow: none;
+}
+@media (max-width: 768px) {
+  #mf-consent .mf-consent-btns button { min-height: 44px; }
+}
