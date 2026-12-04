@@ -1,0 +1,479 @@
+{
+  "gms": {
+    "equation-s-razdelyayuschimisya-peremennymi": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "y(0) = 0"
+        },
+        {
+          "kind": "button",
+          "label": "y(0) = 1"
+        },
+        {
+          "kind": "button",
+          "label": "y(0) = −1"
+        }
+      ],
+      "checkpoints": [
+        "Равновесие y = 0.*теряется",
+        "Равновесие y = 1.*теряется",
+        "Интервал \\(−∞; ln 2\\).*знаменатель равен нулю"
+      ],
+      "expect": "Интервал \\(−∞; ln 2\\).*знаменатель равен нулю",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "Постоянные решения 0 и 1 не теряются; для y(0)=−1 показан полюс ln 2, решение только слева от него."
+    },
+    "odnorodnoe-differentsialnoe-equation-pervogo-poryadka": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Ветвь при x < 0"
+        },
+        {
+          "kind": "button",
+          "label": "Постоянное v = 0"
+        },
+        {
+          "kind": "button",
+          "label": "Постоянное v = 1"
+        },
+        {
+          "kind": "button",
+          "label": "Ветвь при x > 0"
+        },
+        {
+          "kind": "button",
+          "label": "Ветвь при x < 0"
+        }
+      ],
+      "checkpoints": [
+        "y\\(−1\\) = −2/3.*ветвь x < 0.*нельзя продолжить",
+        "v = 0 даёт y = 0",
+        "v = 1 даёт y = x",
+        "y\\(1\\) = 2.*0 < x < 2.*полюс",
+        "y\\(−1\\) = −2/3.*ветвь x < 0"
+      ],
+      "expect": "y\\(−1\\) = −2/3.*ветвь x < 0",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": false
+        },
+        {
+          "stage": 3,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": true
+        },
+        {
+          "stage": 4,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": false
+        }
+      ],
+      "evidence": "Подстановка показывает обе постоянные v, положительную ветвь до полюса 2 и независимую отрицательную ветвь; x=0 исключён."
+    },
+    "linear-differentsialnoe-equation-pervogo-poryadka": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "y(2) = 1"
+        },
+        {
+          "kind": "button",
+          "label": "y(−2) = 0"
+        }
+      ],
+      "checkpoints": [
+        "C = 0.*гладкая в нуле.*x = 0 не определено",
+        "C = −2.*интервал x < 0.*x = 0 исключён"
+      ],
+      "expect": "C = −2.*интервал x < 0.*x = 0 исключён",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            124,
+            58,
+            237
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "При C=0 график формулы гладкий, но x=0 исключён; смена начального условия на х<0 переносит график на другую ветвь и меняет C на −2."
+    },
+    "differentsialnye-equations-vysshih-poryadkov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "checkpoints": [
+        "y″\\(0\\) = 1.*y\\(1[,.]0\\) = 2[,.]718",
+        "y″\\(0\\) = 1.*y\\(0[,.]0\\) = 1[,.]000",
+        "y″\\(0\\) = −1.*y\\(0[,.]0\\) = 1[,.]000"
+      ],
+      "expect": "y″\\(0\\) = −1.*y\\(1[,.]0\\) = 1[,.]632",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            163,
+            230,
+            53
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "Поменяли вторую начальную производную с 1 на −1: y(0) осталось 1, y(1) изменилось с 2,718 до 1,632; отмеченная точка и график видимы."
+    },
+    "linear-differentsialnoe-equation-s-postoyannymi-koeffitsient": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.5
+        }
+      ],
+      "checkpoints": [
+        "корень 1 кратности 2.*y\\(1[,.]0\\) = 2[,.]718",
+        "корни 1 ± i.*y\\(1[,.]0\\) = 2[,.]287",
+        "корни 1 ± i.*y\\(0[,.]0\\) = 0[,.]000",
+        "корни 0 и 2.*y\\(0[,.]0\\) = 0[,.]000"
+      ],
+      "expect": "корни 0 и 2.*y\\(0[,.]5\\) = 0[,.]859",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            163,
+            230,
+            53
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "q=1 (двойной корень) даёт y(1)=2,718; q=2 (сопряжённые) даёт 2,287; q=0 (разные вещественные) даёт y(0,5)=0,859. При t=0 значение остаётся нулём."
+    },
+    "harakteristicheskoe-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "checkpoints": [
+        "корень 0 кратности 2.*Решения: 1 и t"
+      ],
+      "expect": "сопряжённые корни: −i и i.*Решения: cos t и sin t",
+      "visual": [
+        {
+          "stage": "initial",
+          "color": [
+            56,
+            189,
+            248
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            56,
+            189,
+            248
+          ],
+          "present": false
+        },
+        {
+          "stage": 0,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            249,
+            115,
+            22
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            192,
+            132,
+            252
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "Вещественная пара → один отмеченный двойной ноль с решениями 1,t → сопряжённая пара на мнимой оси с решениями cos t,sin t. Старые отметки исчезают."
+    },
+    "equation-teploprovodnosti": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "n = 1.*t = 1[.,]00.*0[.,]3679",
+        "n = 2.*t = 1[.,]00.*0[.,]0183"
+      ],
+      "expect": "n = 2.*t = 0[.,]00.*1[.,]0000",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "при t=1 моды 1 и 2 затухают до e⁻¹≈0,3679 и e⁻⁴≈0,0183; при t=0 множитель 1, фиксированные концы нулевые."
+    },
+    "volnovoe-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.25
+        }
+      ],
+      "checkpoints": [
+        "n = 1.*t/π = 0[.,]50.*0[.,]0000.*скорости.*1[.,]0000",
+        "t/π = 1[.,]00.*−1[.,]0000",
+        "n = 2.*t/π = 1[.,]00.*1[.,]0000"
+      ],
+      "expect": "n = 2.*t/π = 0[.,]25.*0[.,]0000.*скорости.*2[.,]0000",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": false
+        }
+      ],
+      "evidence": "при n=1 через π/2 смещение ноль, скорость ненулевая, через π профиль меняет знак; при n=2 ноль смещения наступает в π/4."
+    },
+    "equation-laplasa": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.8
+        },
+        {
+          "kind": "select",
+          "label": "Чаша x² + y²"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        }
+      ],
+      "checkpoints": [
+        "Δu = 2 − 2 = 0.*r = 0[.,]80.*0[.,]0000",
+        "Δu = 2 \\+ 2 = 4.*r = 0[.,]80.*0[.,]6400"
+      ],
+      "expect": "Δu = 2 \\+ 2 = 4.*r = 0[.,]50.*0[.,]2500.*не гармоническое",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            168,
+            85,
+            247
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            168,
+            85,
+            247
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            245,
+            158,
+            11
+          ],
+          "present": true
+        }
+      ],
+      "evidence": "у седла Δu=0 и среднее 0 при r=0,8; у чаши Δu=4 и среднее меняется 0,6400→0,2500, отрицательная зона отсутствует."
+    }
+  }
+}

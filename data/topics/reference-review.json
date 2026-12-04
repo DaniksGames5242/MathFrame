@@ -10139,6 +10139,60 @@
         "sha256": "9bec4e4b639862f3c7738bc8059106195aeaf12ff0249558f821b79b7403f1d1",
         "evidence": "Desktop and mobile Chromium: Положительное и отрицательное вращение; прямой сдвиг имеет rot −1; особенность вихря различена для всех трёх положений контура."
       }
+    },
+    "equation-s-razdelyayuschimisya-peremennymi": {
+      "gms": {
+        "sha256": "633e5cbd0357415be4140bfd3547654ad2b87f657e0cd0c752ec7dbfed34f686",
+        "evidence": "Desktop and mobile Chromium: Постоянные решения 0 и 1 не теряются; для y(0)=−1 показан полюс ln 2, решение только слева от него."
+      }
+    },
+    "odnorodnoe-differentsialnoe-equation-pervogo-poryadka": {
+      "gms": {
+        "sha256": "3f043c15e9e7c4670bdd99621d4cee63d6627140feab240c6715cb26d2b2ec3a",
+        "evidence": "Desktop and mobile Chromium: Подстановка показывает обе постоянные v, положительную ветвь до полюса 2 и независимую отрицательную ветвь; x=0 исключён."
+      }
+    },
+    "linear-differentsialnoe-equation-pervogo-poryadka": {
+      "gms": {
+        "sha256": "2ab486a8acb911fb2f2fa97cc6bdbae72b52c284436dd65350487e7475b2333b",
+        "evidence": "Desktop and mobile Chromium: При C=0 график формулы гладкий, но x=0 исключён; смена начального условия на х<0 переносит график на другую ветвь и меняет C на −2."
+      }
+    },
+    "differentsialnye-equations-vysshih-poryadkov": {
+      "gms": {
+        "sha256": "692e29dae03813034578ab4de96dcffda82cfe5c0bd24f70e854c223223d1c34",
+        "evidence": "Desktop and mobile Chromium: Поменяли вторую начальную производную с 1 на −1: y(0) осталось 1, y(1) изменилось с 2,718 до 1,632; отмеченная точка и график видимы."
+      }
+    },
+    "linear-differentsialnoe-equation-s-postoyannymi-koeffitsient": {
+      "gms": {
+        "sha256": "d6e1c8310e10af4e99a6f58fc8e9687eab776314784feb69b89d3318a24b8c6a",
+        "evidence": "Desktop and mobile Chromium: q=1 (двойной корень) даёт y(1)=2,718; q=2 (сопряжённые) даёт 2,287; q=0 (разные вещественные) даёт y(0,5)=0,859. При t=0 значение остаётся нулём."
+      }
+    },
+    "harakteristicheskoe-equation": {
+      "gms": {
+        "sha256": "924084f8c72dc0e115df69b56c52bb6119771d5f7ee5cdee7b4bc5dc78d6b99f",
+        "evidence": "Desktop and mobile Chromium: Вещественная пара → один отмеченный двойной ноль с решениями 1,t → сопряжённая пара на мнимой оси с решениями cos t,sin t. Старые отметки исчезают."
+      }
+    },
+    "equation-teploprovodnosti": {
+      "gms": {
+        "sha256": "e4b83f18fffae9aff397980146906e7ca5fcf1142ca48df20ebdc916b8b58391",
+        "evidence": "Desktop and mobile Chromium: при t=1 моды 1 и 2 затухают до e⁻¹≈0,3679 и e⁻⁴≈0,0183; при t=0 множитель 1, фиксированные концы нулевые."
+      }
+    },
+    "volnovoe-equation": {
+      "gms": {
+        "sha256": "85e79d8e04e6b6fa644d40c1a143f74f0a53248e170375e2b35e6ec20c869523",
+        "evidence": "Desktop and mobile Chromium: при n=1 через π/2 смещение ноль, скорость ненулевая, через π профиль меняет знак; при n=2 ноль смещения наступает в π/4."
+      }
+    },
+    "equation-laplasa": {
+      "gms": {
+        "sha256": "2818d5964918edeb6eec66d849356bdf85c3ac7e11c17712b3183bea0d701e92",
+        "evidence": "Desktop and mobile Chromium: у седла Δu=0 и среднее 0 при r=0,8; у чаши Δu=4 и среднее меняется 0,6400→0,2500, отрицательная зона отсутствует."
+      }
     }
   }
 }
