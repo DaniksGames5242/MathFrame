@@ -9995,6 +9995,48 @@
         "sha256": "e65ab6c9d851bee87eb67b22faef446f096f6a2987fbcc402d3b76e083ba08b9",
         "evidence": "Desktop and mobile Chromium: при z=2 центр 0,9545; при z=0 начисто исчезает центральная заливка и остаётся вероятность 0, в правом хвосте при z=0 и z=2 остаётся 0,5 и 0,0228."
       }
+    },
+    "lognormalnoe-raspredelenie": {
+      "gms": {
+        "sha256": "e322f23d93d12f313bda10ca279a3a9c81d8bbef8b54143783175e2d5783cb6b",
+        "evidence": "Desktop and mobile Chromium: при μ=0 и σ=0,6→1 мода 0,698→0,368, медиана остаётся 1, а среднее 1,197→1,649; при σ=0 исчезает график плотности, остаётся точечная масса X=1 и дисперсия 0."
+      }
+    },
+    "mnogomernoe-normalnoe-raspredelenie": {
+      "gms": {
+        "sha256": "8739be7f79a16f0fd79e63c1a9a75e2a1899a224e0aa9277af9664950c2220e2",
+        "evidence": "Desktop and mobile Chromium: при σ₁=2, σ₂=1,2 определитель 5,76 при ρ=0 и 0,56 при ρ=0,95; при ρ=±1 исчезает поперечная ось, вырожденная прямая имеет наклон ±0,60 и плоская плотность не вычисляется."
+      }
+    },
+    "krivolineynyy-integral-pervogo-roda": {
+      "gms": {
+        "sha256": "5868ea23cb65df9be7ff5d584bc33df93efc211c0f06b489ed720e7a3ed149a0",
+        "evidence": "Desktop and mobile Chromium: Разворот при R=2 сохраняет πR+2R²; изменение R до 3 меняет результат, повторный разворот его сохраняет."
+      }
+    },
+    "krivolineynyy-integral-vtorogo-roda": {
+      "gms": {
+        "sha256": "8d794daf61f5d6de982a58d304246065ce57736e41230b78c82a562ce8412bab",
+        "evidence": "Desktop and mobile Chromium: Разворот при R=2 даёт −4π; при R=3 обратный обход −9π, следующий разворот даёт +9π."
+      }
+    },
+    "dvoynoy-integral": {
+      "gms": {
+        "sha256": "1d7c26347c7a8a6af631f492db79f01e69084c2ca5a3b65515171a941a4917a0",
+        "evidence": "Desktop and mobile Chromium: Сетка 2×2 даёт нижнюю/верхнюю 3,500/6,500; уточнение до 4×4 даёт 4,250/5,750; точки выборки меняют цвет и положение."
+      }
+    },
+    "polyarnye-coordinates-v-dvoynom-integrale": {
+      "gms": {
+        "sha256": "6079db3e6a3990fde93b721ab663b04bab839c52652e1d3f971730deb7c05ead",
+        "evidence": "Desktop and mobile Chromium: Площади π, 3π/4 и 3π/2; при нулевом внутреннем радиусе внутренняя дуга исчезает, а не становится площадью."
+      }
+    },
+    "zamena-peremennyh-v-kratnom-integrale": {
+      "gms": {
+        "sha256": "656a97ed0f983b0b9eedd45cc8f0c7cef445e4feedd7601367f75c26afcf5beb",
+        "evidence": "Desktop and mobile Chromium: Смена знака det J при той же площади 2, растяжение до площади 4 и вырожденный образ-отрезок площади 0."
+      }
     }
   }
 }
