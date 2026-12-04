@@ -1,66 +1,39 @@
 [
 description = "{info}"
+field width = 17; field height = 13; camera type = fixed; drag smoothing = 0;
+string info = "";
+Function ns(v,d) { if(v < -0.0000001) {return "−"+format(-v,d);} return format(abs(v),d); }
+Function xy(x,y) {return "("+ns(x,2)+"; "+ns(y,2)+")";}
 
-field width = 20;
-field height = 12;
-camera type = fixed;
-show axes = true;
-
-// ---- Целочисленная решётка окна −10…10 × −6…6 (серые точки). Зелёные — целые решения
-// выбранного уравнения. ----
-draw Graph { name = "gL"; graph = "gl"; nodeColor = #3b82f688; nodeRadius = 3; labels = false; interactive = false; showWeights = false; layer = 5 }
-draw Graph { name = "gS"; graph = "gs"; nodeColor = #22c55e; nodeRadius = 8; labels = false; interactive = false; showWeights = false; layer = 10 }
-
-new UI { type = select; label = "уравнение"; variable = tp; options = ("lin", "sum", "dif"); labels = ("ax + by = n", "ax² + by² = n", "ax² − by² = n"); default = "lin" }
-new UI { type = slider; label = "a"; variable = a; min = 1; max = 12; step = 1; default = 3 }
-new UI { type = slider; label = "b"; variable = b; min = 1; max = 12; step = 1; default = 5 }
-new UI { type = slider; label = "n"; variable = n; min = -30; max = 60; step = 1; default = 14 }
-
-string tp = "lin"; float a = 3; float b = 5; float n = 14;
-float key = -1; float cnt = 0; string info = "";
-
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
-Function gcd(x, y) {
-  float u = abs(x); float v = abs(y);
-  repeat (30) { if (v > 0) { float t = u - v * floor(u / v); u = v; v = t; } }
-  return u;
-}
-Function hit(x, y) {
-  float s = a * x + b * y;
-  if (tp == "sum") { s = a * x * x + b * y * y; }
-  if (tp == "dif") { s = a * x * x - b * y * y; }
-  if (abs(s - n) < 0.5) { return 1; }
-  return 0;
-}
-
+float nn=10;
+new UI { type = slider; label = "правая часть N"; variable = nn; min = 0; max = 25; step = 1; default = 10 }
+string row0 = "";
+draw Text { name = "Row0"; pos = (0,3.8); text = row0; size = 1.15; color = #cbd5e1 }
+string row1 = "";
+draw Text { name = "Row1"; pos = (0,2.4499999999999997); text = row1; size = 1.15; color = #cbd5e1 }
+string row2 = "";
+draw Text { name = "Row2"; pos = (0,1.0999999999999996); text = row2; size = 1.15; color = #22c55e }
 Update {
-  float tk = 0; if (tp == "sum") { tk = 1; } if (tp == "dif") { tk = 2; }
-  float kk = ((tk * 13 + a) * 13 + b) * 100 + n + 40;
-  if (key != kk) {
-    gl = newGraph(); gs = newGraph(); cnt = 0;
-    repeat (273) {
-      float x = i - 21 * floor(i / 21) - 10; float y = floor(i / 21) - 6;
-      addNode(gl, "p" + format(i, 0), [x, y]);
-      if (hit(x, y) > 0) { addNode(gs, "s" + format(i, 0), [x, y]); cnt = cnt + 1; }
-    }
-    key = kk;
+
+float residue=nn-4*floor(nn/4);
+string pairs="";float representatives=0;float total=0;
+repeat(6){
+ float ii=i;
+ repeat(6-ii){
+  float jj=ii+i;
+  if(ii*ii+jj*jj==nn){
+   pairs=pairs+"("+ns(ii,0)+"; "+ns(jj,0)+") ";representatives=representatives+1;
+   if(ii==0){if(jj==0){total=total+1;}else{total=total+4;}}
+   else{if(ii==jj){total=total+4;}else{total=total+8;}}
   }
-  float g = gcd(a, b);
-  string eq = "";
-  if (tp == "lin") {
-    eq = num(a, 0) + "x + " + num(b, 0) + "y = " + num(n, 0);
-    info = "**Линейное уравнение " + eq + ".** НОД(" + num(a, 0) + ", " + num(b, 0) + ") = " + num(g, 0) + ". ";
-    if (n - g * floor(n / g) == 0) { info = info + "Свободный член " + num(n, 0) + " делится на " + num(g, 0) + " — решения есть, и их бесконечно много: они лежат на одной прямой, а найдя одно, остальные получаем сдвигом на (" + num(b / g, 0) + "t, −" + num(a / g, 0) + "t), t ∈ ℤ."; }
-    if (n - g * floor(n / g) != 0) { info = info + "Свободный член " + num(n, 0) + " на " + num(g, 0) + " не делится, а левая часть всегда делится — решений нет."; }
-  }
-  if (tp == "sum") {
-    eq = num(a, 0) + "x² + " + num(b, 0) + "y² = " + num(n, 0);
-    info = "**Квадратичное уравнение " + eq + ".** Здесь общей формулы, как для линейного, уже нет: нужно разбираться с каждым случаем. Сумма двух неотрицательных слагаемых равна n, поэтому решений конечное число — они лежат на эллипсе и симметричны относительно осей.";
-  }
-  if (tp == "dif") {
-    eq = num(a, 0) + "x² − " + num(b, 0) + "y² = " + num(n, 0);
-    info = "**Квадратичное уравнение " + eq + ".** Кривая — гипербола (при n = 0 — пара прямых). Целых точек на ней может не быть совсем, может быть несколько, а может быть бесконечно много (как у уравнения Пелля x² − Dy² = 1).";
-  }
-  info = info + "\n\nВ показанном окне (−10 ≤ x ≤ 10, −6 ≤ y ≤ 6) целых решений: **" + format(cnt, 0) + "**. Для уравнений степени выше первой универсального алгоритма, отвечающего «есть ли целые решения», не существует.";
+ }
+}
+row0="N = "+ns(nn,0)+". Остаток по модулю 4: "+ns(residue,0)+".";
+row1="Пары 0 ≤ x ≤ y: "+pairs+".";
+if(representatives==0){row1="Неотрицательных пар нет.";}
+row2="Всего целочисленных решений: "+ns(total,0)+".";
+if(residue==3){row2=row2+" Запрещённый остаток.";}
+
+info=row0+" "+row1+" "+row2;
 }
 ]

@@ -1,76 +1,46 @@
 [
 description = "{info}"
+field width = 17; field height = 13; camera type = fixed; drag smoothing = 0;
+string info = "";
+Function ns(v,d) { if(v < -0.0000001) {return "−"+format(-v,d);} return format(abs(v),d); }
+Function xy(x,y) {return "("+ns(x,2)+"; "+ns(y,2)+")";}
 
-field width = 20;
-field height = 12;
-camera type = fixed;
-show axes = true;
-
-// ---- Прямая ax + by = c и целочисленная решётка. Зелёные точки — целые решения (они
-// идут с постоянным шагом (b/g, −a/g)), жёлтая — частное решение с наименьшим x ≥ 0. ----
-draw Function { name = "ln"; f = "fl"; xmin = -10; xmax = 10; color = #3b82f6; thickness = 2 }
-draw Graph { name = "gL"; graph = "gl"; nodeColor = #3b82f688; nodeRadius = 3; labels = false; interactive = false; showWeights = false; layer = 5 }
-draw Graph { name = "gS"; graph = "gs"; nodeColor = #22c55e; nodeRadius = 8; edgeColor = #22c55e; edgeWidth = 2; labels = false; interactive = false; showWeights = false; layer = 10 }
-draw Graph { name = "gP"; graph = "gp"; nodeColor = #f59e0b; nodeRadius = 10; labels = false; interactive = false; showWeights = false; layer = 12 }
-
-new UI { type = slider; label = "a"; variable = a; min = -9; max = 9; step = 1; default = 4 }
-new UI { type = slider; label = "b"; variable = b; min = 1; max = 9; step = 1; default = 6 }
-new UI { type = slider; label = "c"; variable = c; min = -20; max = 20; step = 1; default = 10 }
-
-float a = 4; float b = 6; float c = 10;
-float key = -1; float cnt = 0; string info = "";
-func fl(x) = (c - a * x) / b;
-
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
-Function term(x, v) {
-  if (x < 0) { return " − " + format(-x, 0) + v; }
-  return " + " + format(x, 0) + v;
-}
-Function gcd(x, y) {
-  float u = abs(x); float v = abs(y);
-  repeat (30) { if (v > 0) { float t = u - v * floor(u / v); u = v; v = t; } }
-  return u;
-}
-// коэффициент s расширенного алгоритма Евклида: |a|·s + b·t = НОД
-Function bez(x, y) {
-  float r0 = abs(x); float r1 = y; float s0 = 1; float s1 = 0;
-  repeat (30) { if (r1 > 0) { float q = floor(r0 / r1); float r2 = r0 - q * r1; float s2 = s0 - q * s1; r0 = r1; r1 = r2; s0 = s1; s1 = s2; } }
-  return s0;
-}
-
+float aa=6;float bb=9;float cc=12;float tt=0;
+new UI { type = slider; label = "коэффициент a"; variable = aa; min = 0; max = 12; step = 1; default = 6 }
+new UI { type = slider; label = "коэффициент b"; variable = bb; min = 0; max = 12; step = 1; default = 9 }
+new UI { type = slider; label = "правая часть c"; variable = cc; min = -15; max = 15; step = 1; default = 12 }
+new UI { type = slider; label = "целый параметр t"; variable = tt; min = -3; max = 3; step = 1; default = 0 }
+string row0 = "";
+draw Text { name = "Row0"; pos = (0,3.8); text = row0; size = 1.15; color = #cbd5e1 }
+string row1 = "";
+draw Text { name = "Row1"; pos = (0,2.4499999999999997); text = row1; size = 1.15; color = #cbd5e1 }
+string row2 = "";
+draw Text { name = "Row2"; pos = (0,1.0999999999999996); text = row2; size = 1.15; color = #22c55e }
 Update {
-  float kk = ((a + 10) * 10 + b) * 50 + c + 25;
-  float g = gcd(a, b);
-  float ok = 0; if (c - g * floor(c / g) == 0) { ok = 1; }
-  float st = b / g;
-  float x0 = 0; float y0 = 0;
-  if (ok > 0) {
-    float s = bez(a, b); if (a < 0) { s = -s; }
-    x0 = s * c / g; x0 = x0 - st * floor(x0 / st); y0 = (c - a * x0) / b;
-  }
-  if (key != kk) {
-    gs = newGraph(); gp = newGraph(); gl = newGraph(); cnt = 0;
-    repeat (273) { addNode(gl, "p" + format(i, 0), [i - 21 * floor(i / 21) - 10, floor(i / 21) - 6]); }
-    float prev = -99;
-    repeat (21) {
-      float x = i - 10; float y = (c - a * x) / b;
-      if (abs(y - round(y)) < 0.0001 && abs(y) <= 6) {
-        addNode(gs, "s" + format(i, 0), [x, round(y)]); cnt = cnt + 1;
-        if (prev >= 0) { addEdge(gs, "s" + format(prev, 0), "s" + format(i, 0)); }
-        prev = i;
-      }
-    }
-    if (ok > 0 && x0 <= 10 && abs(y0) <= 6) { addNode(gp, "q", [x0, y0]); }
-    key = kk;
-  }
-  string eq = num(a, 0) + "x" + term(b, "y") + " = " + num(c, 0);
-  if (a == 0) { eq = "0x" + term(b, "y") + " = " + num(c, 0); }
-  info = "**Уравнение " + eq + ".** НОД(" + num(a, 0) + ", " + num(b, 0) + ") = **" + num(g, 0) + "**.\n\n";
-  if (ok > 0) {
-    info = info + "Свободный член " + num(c, 0) + " делится на " + num(g, 0) + " — решение существует. Расширенный алгоритм Евклида даёт частное решение (x₀, y₀) = (" + num(x0, 0) + ", " + num(y0, 0) + "), а все решения: (x₀ + " + num(st, 0) + "t, y₀ " + term(-a / g, "t") + "), t ∈ ℤ — на поле они идут с постоянным шагом по прямой. В окне решений: **" + format(cnt, 0) + "**.";
-  }
-  if (ok < 1) {
-    info = info + "Свободный член " + num(c, 0) + " не делится на " + num(g, 0) + ", а левая часть ax + by всегда кратна " + num(g, 0) + " — целых решений нет: прямая проходит между узлами решётки.";
-  }
+
+float dd=aa;float dv=bb;
+float pp=1;float pv=0;float qq=0;float qv=1;
+repeat(12){
+ if(dv>0){float k=floor(dd/dv);float tmp=dd-k*dv;dd=dv;dv=tmp;
+ tmp=pp-k*pv;pp=pv;pv=tmp;tmp=qq-k*qv;qq=qv;qv=tmp;}
+}
+row0="a = "+ns(aa,0)+", b = "+ns(bb,0)+", c = "+ns(cc,0)+". НОД = "+ns(dd,0)+".";
+row1="";row2="";
+if(dd==0){
+ if(cc==0){row2="Все целочисленные пары подходят.";}
+ else{row2="Ни одна целочисленная пара не подходит.";}
+} else {
+ float q=floor(cc/dd);
+ if(cc!=dd*q){row2="НОД не делит c: целых решений нет.";}
+ else {
+  float xx0=pp*q;float yy0=qq*q;
+  float sx=bb/dd;float sy=-aa/dd;
+  float xx=xx0+sx*tt;float yy=yy0+sy*tt;
+  row1="Начальная пара ("+ns(xx0,0)+"; "+ns(yy0,0)+"). Шаг ("+ns(sx,0)+"; "+ns(sy,0)+").";
+  row2="Выбранная пара ("+ns(xx,0)+"; "+ns(yy,0)+"). Проверка a·x+b·y = "+ns(aa*xx+bb*yy,0)+".";
+ }
+}
+
+info=row0+" "+row1+" "+row2;
 }
 ]

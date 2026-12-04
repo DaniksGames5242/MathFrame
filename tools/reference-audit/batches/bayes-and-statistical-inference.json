@@ -1,0 +1,527 @@
+{
+  "gms": {
+    "bayesovskaya-statistics": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Увеличить долю A до 50%"
+        },
+        {
+          "kind": "button",
+          "label": "Увеличить долю A до 80%"
+        },
+        {
+          "kind": "button",
+          "label": "Снизить долю A до 20%"
+        }
+      ],
+      "checkpoints": [
+        "От A с меткой: 400, от B с меткой: 100.*P\\(A \\| метка\\)=4/5",
+        "От A с меткой: 640, от B с меткой: 40.*P\\(A \\| метка\\)=16/17"
+      ],
+      "expect": "От A с меткой: 160, от B с меткой: 160.*P\\(A \\| метка\\)=1/2",
+      "evidence": "changes source base rates with likelihoods fixed, plots actual prior and posterior masses, and reaches an exact 160:160 tie visibly",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    },
+    "apriornoe-raspredelenie": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Сузить до Beta(10,10)"
+        },
+        {
+          "kind": "button",
+          "label": "Сдвинуть к меньшим p"
+        }
+      ],
+      "checkpoints": [
+        "Beta\\(10,10\\).*Среднее 1/2.*α\\+β=20"
+      ],
+      "expect": "Beta\\(2,5\\).*Среднее 2/7.*α\\+β=7",
+      "evidence": "replots exact beta densities at equal means and different concentration, then changes the mean without applying any data",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "aposteriornoe-raspredelenie": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Три успеха и одна неудача"
+        },
+        {
+          "kind": "button",
+          "label": "Один успех и три неудачи"
+        },
+        {
+          "kind": "button",
+          "label": "Поровну: четыре и четыре"
+        }
+      ],
+      "checkpoints": [
+        "Успехов 3, неудач 1.*Beta\\(5,3\\).*Среднее 5/8",
+        "Успехов 1, неудач 3.*Beta\\(3,5\\).*Среднее 3/8"
+      ],
+      "expect": "Успехов 4, неудач 4.*Beta\\(6,6\\).*Среднее 1/2",
+      "evidence": "recomputes and plots conjugate posterior beta curves under opposite data and a balanced concentration increase",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "bayesovskoe-otsenivanie": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Абсолютная потеря"
+        },
+        {
+          "kind": "button",
+          "label": "Потеря 0–1"
+        },
+        {
+          "kind": "button",
+          "label": "Перенести массу на 4"
+        }
+      ],
+      "checkpoints": [
+        "Потери: Абсолютная.*действие 1.*Среднее 1,5",
+        "Потери: 0–1.*действие 0.*мода 0"
+      ],
+      "expect": "Веса для 0, 1, 4: 2, 2, 6.*действие 4.*Среднее 2,6",
+      "evidence": "plots the same posterior under three loss functions and moves the actual action marker instead of conflating mean, median and mode",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "intervalnaya-otsenka": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Увеличить второе измерение до 7"
+        },
+        {
+          "kind": "button",
+          "label": "Погрешность не больше 1"
+        },
+        {
+          "kind": "button",
+          "label": "Измерения 4 и 7 при погрешности 1"
+        }
+      ],
+      "checkpoints": [
+        "Интервалы \\[2;6\\] и \\[5;9\\].*Общая оценка \\[5;6\\]",
+        "Интервалы \\[3;5\\] и \\[5;7\\].*Общая оценка \\[5;5\\]"
+      ],
+      "expect": "Интервалы \\[3;5\\] и \\[6;8\\].*Пересечение пусто",
+      "evidence": "intersects real plotted deterministic uncertainty intervals and distinguishes an overlapping range, endpoint contact and incompatible measurements",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        }
+      ]
+    },
+    "doveritelnyy-interval": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Ошибка +2, полуширина 1"
+        },
+        {
+          "kind": "button",
+          "label": "Ошибка +2, полуширина 2"
+        },
+        {
+          "kind": "button",
+          "label": "Ошибка −1, полуширина 1"
+        }
+      ],
+      "checkpoints": [
+        "Интервал \\[6;8\\] не содержит θ.*3 из 5",
+        "Интервал \\[5;9\\] содержит θ.*5 из 5"
+      ],
+      "expect": "Интервал \\[3;5\\] содержит θ.*3 из 5",
+      "evidence": "moves actual observed confidence interval around a fixed true parameter, including a miss, endpoint containment and a wider coverage rule",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "doveritelnaya-probability": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Две стандартные ошибки"
+        },
+        {
+          "kind": "button",
+          "label": "Увеличить n до 16"
+        },
+        {
+          "kind": "button",
+          "label": "Три стандартные ошибки"
+        }
+      ],
+      "checkpoints": [
+        "z=2, n=4.*95,45%.*z/√n=1",
+        "z=2, n=16.*95,45%.*z/√n=0,5"
+      ],
+      "expect": "z=3, n=16.*99,73%.*z/√n=0,75",
+      "evidence": "plots actual normal coverage areas, increases the confidence multiplier, and changes sample size without changing coverage",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "dostatochnaya-statistics": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Переставить успехи"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить успех"
+        },
+        {
+          "kind": "button",
+          "label": "Сравнить с одним успехом"
+        }
+      ],
+      "checkpoints": [
+        "Успехов 2 и 2.*Совпадают при каждом p",
+        "Успехов 2 и 3.*по-разному"
+      ],
+      "expect": "Успехов 2 и 1.*по-разному",
+      "evidence": "measures exact likelihoods for real sample sequences, showing that reordering preserves and changing sufficient count alters the likelihood curve",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "generalnaya-sovokupnost": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Только группа B"
+        },
+        {
+          "kind": "button",
+          "label": "Группы A и C"
+        },
+        {
+          "kind": "button",
+          "label": "Группы A и B"
+        }
+      ],
+      "checkpoints": [
+        "совокупность: B.*Всего 40; с признаком 28.*7/10",
+        "совокупность: A, C.*Всего 80; с признаком 24.*3/10"
+      ],
+      "expect": "совокупность: A, B.*Всего 100; с признаком 40.*2/5",
+      "evidence": "changes the actual population definition and denominator, showing why overall proportions are group-size weighted",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "reprezentativnost-vyborki": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Перекос: 90 и 10"
+        },
+        {
+          "kind": "button",
+          "label": "Удвоить перекошенную выборку"
+        },
+        {
+          "kind": "button",
+          "label": "Перекос в другую сторону: 30 и 70"
+        }
+      ],
+      "checkpoints": [
+        "Объём 100.*Без весов 25%; с весами цели 40%",
+        "Объём 200.*Без весов 25%; с весами цели 40%"
+      ],
+      "expect": "Объём 100.*Без весов 55%; с весами цели 40%",
+      "evidence": "changes sample composition and size, showing persistent selection bias and a group-weighted correction under explicit assumptions",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}
