@@ -1,0 +1,102 @@
+{
+  "gms": {
+    "geometricheskoe-opredelenie-veroyatnosti": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "На полуокружности"
+        },
+        {
+          "kind": "select",
+          "label": "В прямоугольнике"
+        },
+        {
+          "kind": "range",
+          "value": 12
+        }
+      ],
+      "checkpoints": [
+        "дуга стягивает угол 60[.,]0°.*0[.,]333",
+        "выделенной части 4[.,]0 × 4 = 16[.,]0.*0[.,]333",
+        null
+      ],
+      "expect": "выделенной части 12[.,]0 × 4 = 48[.,]0.*1[.,]000",
+      "evidence": "switch between arc and rectangle at the same knob setting: verify 60/180 and 16/48; full rectangle gives 48/48"
+    },
+    "binomialnoe-raspredelenie": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.5
+        }
+      ],
+      "checkpoints": [
+        "P\\(X = 2\\) = 0[.,]0000.*Сумма вероятностей = 1[.,]0000.*E\\(X\\) = 0[.,]00",
+        "E\\(X\\) = 4[.,]00; дисперсия D\\(X\\) = 0[.,]00",
+        null,
+        null
+      ],
+      "expect": "P\\(X = 2\\) = 0[.,]3750.*Сумма вероятностей = 1[.,]0000.*E\\(X\\) = 1[.,]50; дисперсия D\\(X\\) = 0[.,]75",
+      "evidence": "check both deterministic endpoints p = 0 and p = 1, then n = 3 and p = 1/2: mass at 2 is 3/8, total is 1, mean is 1.5 and variance is 0.75"
+    },
+    "theorem-slozheniya-veroyatnostey-dlya-nesovmestnyh-sobytiy": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.6
+        }
+      ],
+      "expect": "0[.,]60 \\+ 0[.,]40 = 1[.,]00",
+      "evidence": "raise disjoint probabilities to 0.6 and 0.4; their union reaches 1 without clipping"
+    },
+    "theorem-slozheniya-veroyatnostey-dlya-sovmestnyh-sobytiy": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.9
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.9
+        }
+      ],
+      "expect": "0[.,]90 \\+ 0[.,]90 − 0[.,]80 = 1[.,]00",
+      "evidence": "raise both marginals to 0.9; the model clamps joint probability to 0.8 and the union remains 1"
+    },
+    "nezavisimye-sobytiya": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.25
+        }
+      ],
+      "expect": "0[.,]25 × 0[.,]40 = 0[.,]100",
+      "evidence": "with marginals 0.25 and 0.4, independent intersection is 0.1"
+    }
+  }
+}

@@ -326,8 +326,8 @@
     },
     "geometricheskoe-opredelenie-veroyatnosti": {
       "gms": {
-        "sha256": "85c48e672f90138383982430f035d7b51d4e45adeec40cc7f8674a8a517323d2",
-        "evidence": "Chromium desktop and mobile: increase the target to the entire length 12, probability reaches 1 and starting point clamps to 0"
+        "sha256": "89d8585e734e4f3427c1531e87e098709ee3b4decebe2421a0574d9338f3f981",
+        "evidence": "Chromium desktop and mobile: switch between arc and rectangle at the same knob setting: verify 60/180 and 16/48; full rectangle gives 48/48"
       }
     },
     "geometricheskoe-raspredelenie": {
@@ -604,6 +604,30 @@
       "gms": {
         "sha256": "21e88c3897a7bafd93cd021b1def62180f244f3b0c167ec860d3d618489454ce",
         "evidence": "Chromium desktop and mobile: select sum 13 for two dice; no outcomes satisfy it"
+      }
+    },
+    "binomialnoe-raspredelenie": {
+      "gms": {
+        "sha256": "909a4a6ec6c1f54045b88891e69196af8ac7f6ff0f8ac09c460db3845432db24",
+        "evidence": "Chromium desktop and mobile: check both deterministic endpoints p = 0 and p = 1, then n = 3 and p = 1/2: mass at 2 is 3/8, total is 1, mean is 1.5 and variance is 0.75"
+      }
+    },
+    "theorem-slozheniya-veroyatnostey-dlya-nesovmestnyh-sobytiy": {
+      "gms": {
+        "sha256": "7866310f31292e3940e9f9614709e585a9d68c0b0c0ab897cb26d240d25301d5",
+        "evidence": "Chromium desktop and mobile: raise disjoint probabilities to 0.6 and 0.4; their union reaches 1 without clipping"
+      }
+    },
+    "theorem-slozheniya-veroyatnostey-dlya-sovmestnyh-sobytiy": {
+      "gms": {
+        "sha256": "48c5a0b036d40763441496a7d079259272fcc3ebf1b741e5c3ee5b3f0f75bf0b",
+        "evidence": "Chromium desktop and mobile: raise both marginals to 0.9; the model clamps joint probability to 0.8 and the union remains 1"
+      }
+    },
+    "nezavisimye-sobytiya": {
+      "gms": {
+        "sha256": "eac8df7616fe2d983a02e73bcb94a8100625260b591bb3c2da5a2d8d0387e2ed",
+        "evidence": "Chromium desktop and mobile: with marginals 0.25 and 0.4, independent intersection is 0.1"
       }
     }
   }
