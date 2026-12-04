@@ -1,75 +1,40 @@
 [
-description = "{info}"
-
-field width = 14; field height = 11; field depth = 14;
-show grid = false; show axes = false;
-camera start rot = (30, 66);
-camera start zoom = 1.3;
-
-float alpha = 30; float phi = 60; float cc = 2; float mk = 0; float k = 0.577; string info = ""; float HH = 4.5;
-
-new Point3D { name = "S"; pos = (0, 0, 0); dynamic = false; collision = false; text = true("S") }
-new Point3D { name = "K"; pos = (0, 2, 0); dynamic = false; collision = false; text = true("K"); color = #f59e0b }
-new Point3D { name = "U"; pos = (1, 2, 0); dynamic = false; collision = false; active = false }
-new Point3D { name = "W"; pos = (0, 2, 1); dynamic = false; collision = false; active = false }
-new Curve3D { name = "rimU"; type = parametric; x = "k * HH * cos(2 * pi * t)"; y = "HH"; z = "k * HH * sin(2 * pi * t)"; segments = 96; thickness = 1 }
-new Curve3D { name = "rimD"; type = parametric; x = "k * HH * cos(2 * pi * t)"; y = "-HH"; z = "k * HH * sin(2 * pi * t)"; segments = 96; thickness = 1 }
-new Curve3D { name = "fanU"; type = parametric; x = "fp(t, 0, 1)"; y = "fp(t, 1, 1)"; z = "fp(t, 2, 1)"; segments = 128; thickness = 1 }
-new Curve3D { name = "fanD"; type = parametric; x = "fp(t, 0, -1)"; y = "fp(t, 1, -1)"; z = "fp(t, 2, -1)"; segments = 128; thickness = 1 }
-draw InfPlane { name = "pl"; points = (K, U, W); size = 4.5; opacity = 0.2; color = #f59e0b }
-new Curve3D { name = "sec1"; type = parametric; x = "sx(t, 1, 0)"; y = "sx(t, 1, 1)"; z = "sx(t, 1, 2)"; segments = 160; color = #f59e0b; thickness = 5 }
-new Curve3D { name = "sec2"; type = parametric; x = "sx(t, 2, 0)"; y = "sx(t, 2, 1)"; z = "sx(t, 2, 2)"; segments = 120; color = #f59e0b; thickness = 5; active = mk > 1 + cc / HH }
-
-new UI { name = "s_a"; type = slider; label = "угол образующей с осью α, °"; variable = alpha; min = 20; max = 55; step = 1; default = 30 }
-new UI { name = "s_p"; type = slider; label = "угол плоскости с осью φ, °"; variable = phi; min = 10; max = 90; step = 1; default = 60 }
-new UI { name = "s_c"; type = slider; label = "высота точки K на оси"; variable = cc; min = 0.5; max = 3; step = 0.1; default = 2 }
-
-Function fp(t, c, sg) {
-  float u = t * 32; float j = floor(u + 0.000001); float f = u - j;
-  if (f < 0) { f = 0; }
-  float q = floor(j / 2); float a = 6.283185 * q / 16;
-  float w = f; if (j - 2 * q > 0.5) { w = 1 - f; }
-  if (c < 0.5) { return w * k * HH * cos(a); }
-  if (c < 1.5) { return sg * w * HH; }
-  return w * k * HH * sin(a);
-}
-// точка сечения: направление образующей (k cos θ, 1, k sin θ), плоскость y = m x + c
-// ветвь 1 — верхняя полость, ветвь 2 — нижняя (у гиперболы)
-Function sx(t, br, c) {
-  float m = cos(radians(phi)) / sin(radians(phi));
-  float mq = m * k;
-  float th = 0;
-  if (br < 1.5) {
-    float rt = 1; if (mq > 0.000001) { rt = (1 - cc / HH) / mq; }
-    float th0 = 0; if (rt < 1) { th0 = acos(max(rt, -1)); }
-    th = th0 + (6.283185 - 2 * th0) * t;
-  } else {
-    float rt = 1; if (mq > 0.000001) { rt = (1 + cc / HH) / mq; }
-    float th1 = 0; if (rt < 1) { th1 = acos(max(rt, -1)); }
-    th = th1 * (2 * t - 1);
-  }
-  float lam = cc / (1 - mq * cos(th));
-  if (c < 0.5) { return lam * k * cos(th); }
-  if (c < 1.5) { return lam; }
-  return lam * k * sin(th);
-}
-
-Update {
-  k = tan(radians(alpha));
-  float m = cos(radians(phi)) / sin(radians(phi));
-  mk = m * k;
-  float ln = sqrt(1 + m * m);
-  K.pos.x = 0; K.pos.y = cc; K.pos.z = 0;
-  U.pos.x = 1 / ln; U.pos.y = cc + m / ln; U.pos.z = 0;
-  W.pos.x = 0; W.pos.y = cc; W.pos.z = 1;
-  float eccentricity = cos(radians(phi)) / cos(radians(alpha));
-  string name = "";
-  if (phi > 89.5) { name = "окружность"; }
-  else if (abs(phi - alpha) < 0.01) { name = "парабола"; }
-  else if (phi > alpha) { name = "эллипс"; }
-  else { name = "гипербола"; }
-  info = "**Кривая пересечения боковой поверхности с плоскостью вне вершины** S. Угол образующих с осью α = " + format(alpha, 0) + "°, угол секущей плоскости с осью φ = " + format(phi, 0) + "°. Конус продолжен в обе стороны от вершины (две полости).\n\n";
-  info = info + "Вид сечения зависит от сравнения φ и α: φ > α — эллипс (плоскость пересекает все образующие одной полости, при φ = 90° — окружность), φ = α — парабола (плоскость параллельна одной образующей), φ < α — гипербола (плоскость пересекает обе полости).\n\n";
-  info = info + "Показан ограниченный фрагмент конуса. Кривая может выходить за границу рисунка. Отрезок SK идёт вдоль оси, это не всегда расстояние до плоскости.\n\nСейчас φ " + (phi > alpha + 0.01 ? "> " : (phi < alpha - 0.01 ? "< " : "= ")) + "α, получается **" + name + "**, эксцентриситет e = cos φ / cos α = " + format(eccentricity, 2) + ".";
+description="{info}";field width=23;field height=16;camera type=fixed;
+float mode=0;float d=3;float k=3;float kind=3;float rad=0;string info="";
+new Point{name="O";pos=(-5,0);dynamic=false;collision=false;text=true("O")}
+new Circle{name="base";center=O;radius=4;color=#3b82f6;thickness=3}
+new Point{name="L";pos=(-2,-5);dynamic=false;collision=false;active=false}
+new Point{name="R";pos=(-2,5);dynamic=false;collision=false;active=false}
+new Line{name="trace";pos=(L,R);active=mode==0;color=#64748b}
+new Point{name="A";pos=(-2,0);dynamic=false;collision=false;active=false}
+new Point{name="B";pos=(-2,0);dynamic=false;collision=false;active=false}
+new Line{name="chord";pos=(A,B);active=kind==3;color=#14b8a6;thickness=3}
+new Point{name="S";pos=(4,4);dynamic=false;collision=false;color=#f97316;text=true("S");active=mode==0 || k==0}
+new Point{name="P";pos=(4,-3);dynamic=false;collision=false;active=false}
+new Point{name="Q";pos=(4,-3);dynamic=false;collision=false;active=false}
+new Line{name="sp";pos=(S,P);color=#f97316;thickness=3;active=kind>=2 && mode==0}
+new Line{name="sq";pos=(S,Q);color=#f97316;thickness=3;active=kind==3}
+new Line{name="pq";pos=(P,Q);color=#f97316;thickness=3;active=kind==3}
+new Point{name="C";pos=(4,0);dynamic=false;collision=false;text=true("C");active=mode==1 && k>0}
+new Circle{name="cut";center=C;radius=rad;color=#f97316;active=mode==1 && k>0;thickness=3}
+new UI{type=button;label="Плоскость через вершину";action="mode=0"}
+new UI{type=button;label="Параллельно основанию";action="mode=1"}
+new UI{type=slider;label="Сдвиг следа d";variable=d;min=0;max=5;step=1;default=3}
+new UI{type=slider;label="Расстояние от вершины k";variable=k;min=0;max=6;step=1;default=3}
+Update{
+ L.pos.x=-5+d;R.pos.x=-5+d;kind=0;rad=0;S.pos.y=4;
+ info="d = "+format(d,0)+": след вне круга основания. Общая часть — только вершина S.";
+ if(mode==0 && d<=4){
+   float w=sqrt(16-d*d);float h=sqrt(36+d*d);
+   A.pos.x=-5+d;A.pos.y=-w;B.pos.x=-5+d;B.pos.y=w;
+   P.pos.x=4-w;P.pos.y=4-h;Q.pos.x=4+w;Q.pos.y=4-h;
+   if(d==4){kind=2;info="d = 4: касание круга основания. Сечение — образующая длиной "+format(h,2)+", площадь 0.";}
+   else{kind=3;info="d = "+format(d,0)+": сечение — равнобедренный треугольник. Основание "+format(2*w,2)+", высота "+format(h,2)+", площадь "+format(w*h,2)+".";}
+ }
+ if(mode==1){
+   rad=4*k/6;
+   info="Параллельно основанию: от вершины "+format(k,0)+", сечение — круг радиуса "+format(rad,2)+".";
+   if(k==0){S.pos.y=0;info="Параллельно основанию через вершину: сечение — одна точка S.";}
+ }
 }
 ]

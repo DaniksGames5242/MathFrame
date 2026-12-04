@@ -644,6 +644,18 @@
       "title": "Метод координат в геометрическом доказательстве",
       "status": "closed",
       "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=72 — metod-koordinat-v-geometricheskom-dokazatelstve. Desktop and mobile Chromium: Сдвиг C на 2 разводит нарисованные середины диагоналей на 1. При возврате они совпадают, а коллинеарный случай с равными серединами не является параллелограммом."
+    },
+    {
+      "key": "projected-solid-views-high-school",
+      "title": "Виды простого объёмного тела",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=35 — vidy-prostogo-tela-sverhu-sboku-snizu. Desktop and mobile Chromium: У ступени визуально меняются высота и проекция; вид снизу скрывает выступ, вид сверху показывает тот же след 2×2, нулевая высота удаляет след."
+    },
+    {
+      "key": "finite-cone-sections-high-school",
+      "title": "Сечение конечного конуса через вершину и параллельно основанию",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=33 — secheniya-konusa. Desktop and mobile Chromium: Реальная геометрия конечного конуса: осевой треугольник, касательная образующая, только вершина; параллельные срезы дают круг радиуса 2, точку и полное основание радиуса 4."
     }
   ],
   "descriptions": {},
@@ -6368,8 +6380,8 @@
     },
     "secheniya-konusa": {
       "gms": {
-        "sha256": "6fddc39eac1764d89c06eaae750f6308c170e3ddc44511a6d727889b1872e44c",
-        "evidence": "Desktop and mobile Chromium: Поставьте угол плоскости с осью в 90°. Жёлтая кривая замкнётся в окружность, её эксцентриситет равен нулю."
+        "sha256": "6c0c944e5d3f7709de9589d0dfa52c121491f2e139973c49ede6c847db2e3412",
+        "evidence": "Desktop and mobile Chromium: Реальная геометрия конечного конуса: осевой треугольник, касательная образующая, только вершина; параллельные срезы дают круг радиуса 2, точку и полное основание радиуса 4."
       }
     },
     "konicheskie-secheniya-sm-planimetry-vectors-i-coordinates-eq": {
@@ -9340,6 +9352,144 @@
       "gms": {
         "sha256": "b7986f82a095bb3308e9736edfac7b1cee0c8efca264b82625a7aa4dde575789",
         "evidence": "Desktop and mobile Chromium: constructs real inverse arrows for bijections, distinguishes missing and multiple fibers, and recomputes the inverse after permutation (actual plotted relation/function and independent checks)"
+      }
+    },
+    "preobrazovanie-fure": {
+      "gms": {
+        "sha256": "3a9389d41bb8d555132facfeece6c3c666e87554afda837b7de45270d943e7ba",
+        "evidence": "Desktop and mobile Chromium: Регулятор ширины меняет положение фиксированного уровня спектра, не меняя площадь и нулевую компоненту."
+      }
+    },
+    "pryamoe-preobrazovanie-fure": {
+      "gms": {
+        "sha256": "4323a90289a41ce72a5b6cd931f9d9c05f21fe78a96f58e4e78fc11a8ee6ea2d",
+        "evidence": "Desktop and mobile Chromium: Нулевую частоту и первый нуль спектра меняют независимо; в нуле нет деления частоты."
+      }
+    },
+    "obratnoe-preobrazovanie-fure": {
+      "gms": {
+        "sha256": "34a31be4fc075d984178c6f519743c9c9ea127f6ddb3e384b3225fdaa03c8a89",
+        "evidence": "Desktop and mobile Chromium: Ширина, знак, нулевая норма и высота восстановленного сигнала проверены независимо."
+      }
+    },
+    "properties-preobrazovaniya-fure": {
+      "gms": {
+        "sha256": "6a57f89109741f95d26fdb42d0a2e8a40135980e37f69ae64bbe48eb0668f21e",
+        "evidence": "Desktop and mobile Chromium: Поворот фазы на −π/2, +π/2 и π при постоянном модуле; отдельно проверена инвариантная нулевая частота."
+      }
+    },
+    "diskretnoe-preobrazovanie-fure": {
+      "gms": {
+        "sha256": "b87006fcdd05575689dfdbe2708fc136aa0da20b207024ab7ee4421a8a7d0c20",
+        "evidence": "Desktop and mobile Chromium: Проверены сопряжённые индексы, совпадение при частоте Найквиста, частотный алиас и изменение только нулевой компоненты константой."
+      }
+    },
+    "series-fure": {
+      "gms": {
+        "sha256": "2aa850158857abe6c0158545bb6752c4f8eaa3dc9e65e2fe2ba0efc384e7e980",
+        "evidence": "Desktop and mobile Chromium: Чётная гармоника отсутствует, добавление третьей меняет сумму, в скачке итог ноль."
+      }
+    },
+    "koeffitsienty-fure": {
+      "gms": {
+        "sha256": "5a449346bbfb9feb860407ff15bc76ed6d0ad4888d1883b5d3cc86202710e3b9",
+        "evidence": "Desktop and mobile Chromium: Среднее, изменение a₀, отсутствующий b₀; выбор второй гармоники даёт только синусный вес."
+      }
+    },
+    "series-fure-po-sinusam": {
+      "gms": {
+        "sha256": "9493b2766cfd65849b5e80b0c2a3fb015c043e33e3773b971b777cbe9a5ab884",
+        "evidence": "Desktop and mobile Chromium: Вторая частичная сумма меняет знак при отражении и равна нулю в начале."
+      }
+    },
+    "usloviya-razlozhimosti-v-series-fure-usloviya-dirihle": {
+      "gms": {
+        "sha256": "60d55e9b7dd9913894847dfd2befc91e5b1592eaa42dfeefdd64966644c4f277",
+        "evidence": "Desktop and mobile Chromium: В скачке обе частичные суммы ровно 1; справа и слева показаны отличные пределы."
+      }
+    },
+    "series-fure-po-kosinusam": {
+      "gms": {
+        "sha256": "5af73944a27369d76c2002943801ff3e09cea57ea3aded001765c95f483107bc",
+        "evidence": "Desktop and mobile Chromium: Сумма сохраняет знак и значение при отражении, третья гармоника приближает |x|."
+      }
+    },
+    "vidy-prostogo-tela-sverhu-sboku-snizu": {
+      "gms": {
+        "sha256": "f56e85517ad14d8010b6ff29cd666ee668f228edb575a582d7ac2c87811ab555",
+        "evidence": "Desktop and mobile Chromium: У ступени визуально меняются высота и проекция; вид снизу скрывает выступ, вид сверху показывает тот же след 2×2, нулевая высота удаляет след."
+      }
+    },
+    "metod-monzha-epyur-dve-i-tri-ploskosti-proektsiy": {
+      "gms": {
+        "sha256": "77a91efb453e1ad672926cc3d4754a73bc0eda8f3d59e8f01141a5b587afaff3",
+        "evidence": "Desktop and mobile Chromium: Два неизменных проекционных отрезка и перевёрнутый оранжевый профиль: одним и тем же видам соответствуют разные пространственные пары."
+      }
+    },
+    "tablitsa-istinnosti": {
+      "gms": {
+        "sha256": "31172d4251167de01f8d730af5255fbc61a8a8f2abfbf7ad934f73bde575d34e",
+        "evidence": "Desktop and mobile Chromium: moves a real row selection across opposite implication inputs and recomputes all outcome cells under conjunction (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "tavtologiya": {
+      "gms": {
+        "sha256": "22bb1f1bd07102205bc1a307b2633059eda1bf67e34d987489109565118abb74",
+        "evidence": "Desktop and mobile Chromium: switches four truth functions and visibly marks a countervaluation instead of relying on a few true rows (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "protivorechie-logicheskaya-formula": {
+      "gms": {
+        "sha256": "7ce6fb8a198340160aada8c981191fb505f458a58b523a4d251b4874301dacbe",
+        "evidence": "Desktop and mobile Chromium: marks a satisfying assignment that defeats purported contradiction, then contrasts a distinct contradiction and XOR (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "logicheskoe-sledovanie": {
+      "gms": {
+        "sha256": "8cc3f1f1e2f1f3c2021de83c3aa5f9c2df5e6d2cd305797828dbb4fd0d261bdc",
+        "evidence": "Desktop and mobile Chromium: changes actual hypothesis and conclusion slots, exhibiting a one-way countermodel and the vacuous case with no true hypotheses (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "formula-logiki-vyskazyvaniy": {
+      "gms": {
+        "sha256": "3f11adad5e816afc1cc13c29287717ff6eaadb827631efcc38a5e19937ef774c",
+        "evidence": "Desktop and mobile Chromium: changes parentheses and evaluates actual inner/whole columns at selected rows, demonstrating scope of negation changes value (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "ravnosilnye-preobrazovaniya-formul": {
+      "gms": {
+        "sha256": "ffd4d23b0e7e8791209abe55d8c5624b9a5065d48ade28d53744409af8ecea1d",
+        "evidence": "Desktop and mobile Chromium: updates full paired truth tables and highlights exact disagreement of a reversed implication before verifying De Morgan (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "dizyunktivnaya-normalnaya-forma-dnf": {
+      "gms": {
+        "sha256": "941a404206b2be8dd762fb1cca0d6ccc1318af1a722744b755ec8bf86c1d24eb",
+        "evidence": "Desktop and mobile Chromium: visibly compares reduced disjunctive terms with actual truth rows, demonstrating when a literal can be omitted (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "konyunktivnaya-normalnaya-forma-knf": {
+      "gms": {
+        "sha256": "05723d64e01474d33d14d77782216eb24bee0aabd141af25a48124c9a26a78f8",
+        "evidence": "Desktop and mobile Chromium: switches clauses and evaluates their conjunction in every row, demonstrating equivalent constraints on false cases (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "sovershennaya-dizyunktivnaya-normalnaya-forma-sdnf": {
+      "gms": {
+        "sha256": "49382af67930a40f9e46f9a8fdc8d3f7c31c23928c3a0670dbb0852d5f9ec650",
+        "evidence": "Desktop and mobile Chromium: creates actual full minterms from one row each, handles the empty disjunction, and plots reconstructed outputs beside the input function (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "sovershennaya-konyunktivnaya-normalnaya-forma-sknf": {
+      "gms": {
+        "sha256": "28a55dc1670a155e5646f06dd3ef57ee72b42c7b2fb3c0a64fbfb1d781fdd777",
+        "evidence": "Desktop and mobile Chromium: builds actual maxterms from false rows with inverted literal rule, demonstrates the empty conjunction, and verifies all reconstructed rows (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "polinom-zhegalkina": {
+      "gms": {
+        "sha256": "db26a9d7c41b627a97c4a9105723dea1edd95fb3964d160c50f259727ebef901",
+        "evidence": "Desktop and mobile Chromium: recomputes four GF(2) coefficient vectors and verifies reconstructed columns, including the zero polynomial (actual plotted truth tables and independent expression checks)"
       }
     }
   }

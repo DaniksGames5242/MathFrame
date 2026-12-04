@@ -1,0 +1,583 @@
+{
+  "gms": {
+    "tablitsa-istinnosti": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Импликация, строка 10"
+        },
+        {
+          "kind": "button",
+          "label": "Импликация, строка 01"
+        },
+        {
+          "kind": "button",
+          "label": "Сменить формулу на P∧Q"
+        }
+      ],
+      "checkpoints": [
+        "Строка 10: значение 0.*Столбец 1101",
+        "Строка 01: значение 1.*Столбец 1101"
+      ],
+      "expect": "P∧Q.*Строка 11: значение 1.*Столбец 0001",
+      "evidence": "moves a real row selection across opposite implication inputs and recomputes all outcome cells under conjunction",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "tavtologiya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Сравнить с P→Q"
+        },
+        {
+          "kind": "button",
+          "label": "Взять (P∧Q)→P"
+        },
+        {
+          "kind": "button",
+          "label": "Взять P↔Q"
+        }
+      ],
+      "checkpoints": [
+        "единиц 3, нулей 1.*не тавтология.*Контрстрока 10",
+        "единиц 4, нулей 0.*Это тавтология"
+      ],
+      "expect": "единиц 2, нулей 2.*не тавтология.*Контрстрока 01",
+      "evidence": "switches four truth functions and visibly marks a countervaluation instead of relying on a few true rows",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "protivorechie-logicheskaya-formula": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Сравнить с P∧Q"
+        },
+        {
+          "kind": "button",
+          "label": "Соединить P∨Q с его отрицанием"
+        },
+        {
+          "kind": "button",
+          "label": "Сравнить с исключающим ИЛИ"
+        }
+      ],
+      "checkpoints": [
+        "единиц 1, нулей 3.*не противоречие.*Контрстрока 11",
+        "единиц 0, нулей 4.*Это противоречие"
+      ],
+      "expect": "единиц 2, нулей 2.*не противоречие.*Контрстрока 01",
+      "evidence": "marks a satisfying assignment that defeats purported contradiction, then contrasts a distinct contradiction and XOR",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "logicheskoe-sledovanie": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Обратить: P ⇒ P∧Q"
+        },
+        {
+          "kind": "button",
+          "label": "Противоречивая гипотеза"
+        },
+        {
+          "kind": "button",
+          "label": "Из P∧Q следует P∨Q"
+        }
+      ],
+      "checkpoints": [
+        "Следования нет.*Контрстрока 10",
+        "Истинных наборов гипотезы 0.*Вывод следует"
+      ],
+      "expect": "Истинных наборов гипотезы 1.*Вывод следует",
+      "evidence": "changes actual hypothesis and conclusion slots, exhibiting a one-way countermodel and the vacuous case with no true hypotheses",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        }
+      ]
+    },
+    "formula-logiki-vyskazyvaniy": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Отрицание скобок в строке 00"
+        },
+        {
+          "kind": "button",
+          "label": "Перенести отрицание к P"
+        },
+        {
+          "kind": "button",
+          "label": "Заменить И на ИЛИ внутри скобок"
+        }
+      ],
+      "checkpoints": [
+        "¬\\(P∧Q\\).*Строка 00: P∧Q=0, итог 1",
+        "¬P∧Q.*Строка 00: ¬P=1, итог 0.*только на P"
+      ],
+      "expect": "¬\\(P∨Q\\).*Строка 01: P∨Q=1, итог 0",
+      "evidence": "changes parentheses and evaluates actual inner/whole columns at selected rows, demonstrating scope of negation changes value",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "ravnosilnye-preobrazovaniya-formul": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Импликация и контрапозиция"
+        },
+        {
+          "kind": "button",
+          "label": "Импликация и обращение"
+        },
+        {
+          "kind": "button",
+          "label": "Преобразование де Моргана"
+        }
+      ],
+      "checkpoints": [
+        "Столбцы 1101 / 1101.*Равносильны",
+        "Столбцы 1101 / 1011.*Не равносильны.*в 01"
+      ],
+      "expect": "Столбцы 1110 / 1110.*Равносильны",
+      "evidence": "updates full paired truth tables and highlights exact disagreement of a reversed implication before verifying De Morgan",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        }
+      ]
+    },
+    "dizyunktivnaya-normalnaya-forma-dnf": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Сократить до P"
+        },
+        {
+          "kind": "button",
+          "label": "Взять исключающее ИЛИ"
+        },
+        {
+          "kind": "button",
+          "label": "Взять P∨Q"
+        }
+      ],
+      "checkpoints": [
+        "ДНФ: P\\. Строки 1: 10, 11.*Число термов: 1",
+        "ДНФ: \\(¬P∧Q\\)∨\\(P∧¬Q\\).*Число термов: 2"
+      ],
+      "expect": "Строки 1: 01, 10, 11.*Число термов: 2",
+      "evidence": "visibly compares reduced disjunctive terms with actual truth rows, demonstrating when a literal can be omitted",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "konyunktivnaya-normalnaya-forma-knf": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Взять равносильность P↔Q"
+        },
+        {
+          "kind": "button",
+          "label": "Сократить до P"
+        },
+        {
+          "kind": "button",
+          "label": "Взять P∧Q"
+        }
+      ],
+      "checkpoints": [
+        "КНФ: \\(P∨¬Q\\)∧\\(¬P∨Q\\).*Строки 0: 01, 10",
+        "КНФ: P\\. Строки 0: 00, 01.*Число дизъюнктов: 1"
+      ],
+      "expect": "Строки 0: 00, 01, 10.*Число дизъюнктов: 2",
+      "evidence": "switches clauses and evaluates their conjunction in every row, demonstrating equivalent constraints on false cases",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "sovershennaya-dizyunktivnaya-normalnaya-forma-sdnf": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Только P"
+        },
+        {
+          "kind": "button",
+          "label": "Убрать все истинные строки"
+        },
+        {
+          "kind": "button",
+          "label": "Две противоположные строки XOR"
+        }
+      ],
+      "checkpoints": [
+        "СДНФ: \\(P∧¬Q\\)∨\\(P∧Q\\).*Строки 1: 10, 11",
+        "СДНФ: 0.*Строки 1: нет.*Число термов: 0"
+      ],
+      "expect": "СДНФ: \\(¬P∧Q\\)∨\\(P∧¬Q\\).*Число термов: 2",
+      "evidence": "creates actual full minterms from one row each, handles the empty disjunction, and plots reconstructed outputs beside the input function",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        }
+      ]
+    },
+    "sovershennaya-konyunktivnaya-normalnaya-forma-sknf": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Три ложные строки у P∧Q"
+        },
+        {
+          "kind": "button",
+          "label": "Убрать все ложные строки"
+        },
+        {
+          "kind": "button",
+          "label": "Две ложные строки у P↔Q"
+        }
+      ],
+      "checkpoints": [
+        "Строки 0: 00, 01, 10.*Число дизъюнктов: 3",
+        "СКНФ: 1.*Строки 0: нет.*Число дизъюнктов: 0"
+      ],
+      "expect": "СКНФ: \\(P∨¬Q\\)∧\\(¬P∨Q\\).*Число дизъюнктов: 2",
+      "evidence": "builds actual maxterms from false rows with inverted literal rule, demonstrates the empty conjunction, and verifies all reconstructed rows",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "polinom-zhegalkina": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Преобразовать исключающее ИЛИ"
+        },
+        {
+          "kind": "button",
+          "label": "Преобразовать импликацию"
+        },
+        {
+          "kind": "button",
+          "label": "Преобразовать противоречие"
+        }
+      ],
+      "checkpoints": [
+        "Полином P⊕Q\\. Коэффициенты.*0,1,1,0.*Строки 0110",
+        "Полином 1⊕P⊕PQ.*1,1,0,1.*Строки 1101"
+      ],
+      "expect": "Полином 0.*0,0,0,0.*Строки 0000",
+      "evidence": "recomputes four GF(2) coefficient vectors and verifies reconstructed columns, including the zero polynomial",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        }
+      ]
+    }
+  }
+}
