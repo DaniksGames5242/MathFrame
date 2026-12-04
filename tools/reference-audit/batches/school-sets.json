@@ -1,0 +1,13 @@
+{
+  "gms":{
+    "ponyatie-mnozhestva":{"grade":"8","actions":[{"kind":"select","label":"Только принадлежность A"}],"expect":"В круге A элементы 1, 2 и 3.*3 лежит также в B","evidence":"select set A and observe all three members highlighted, including the element shared with B"},
+    "podmnozhestvo":{"grade":"8","actions":[{"kind":"button","label":"Число подмножеств"}],"expect":"Число подмножеств множества из","evidence":"select subset count; result includes total and the count with chosen size"},
+    "obedinenie-mnozhestv":{"grade":"8","actions":[{"kind":"button","label":"Три части"}],"expect":"трёх непересекающихся частей","evidence":"union splits into the two exclusive regions and the overlap shown in separate colors"},
+    "peresechenie-mnozhestv":{"grade":"8","actions":[{"kind":"button","label":"Закон де Моргана"}],"expect":"дополнение пересечения равно объединению дополнений","evidence":"switch to De Morgan mode and observe highlighted complement of the overlap"},
+    "dopolnenie-mnozhestva":{"grade":"8","actions":[{"kind":"button","label":"Закон де Моргана"}],"expect":"вне обоих кругов остаётся","evidence":"choose complement of the union; outside-both region is counted"},
+    "diagrammy-venna":{"grade":"8","actions":[{"kind":"select","label":"Вне обоих"}],"expect":"Вне обоих кругов элементы 5 и 6","evidence":"choose outside both circles and see the two members of neither set"},
+    "sluchaynyy-eksperiment-ispytanie":{"grade":"7","actions":[{"kind":"select","label":"пара (a, b)"}],"expect":"36 исходов, все равновозможны","evidence":"switch from sums to ordered pairs and observe 36 equiprobable outcomes"},
+    "dostovernoe-sobytie":{"grade":"7","actions":[{"kind":"range","index":1,"value":11}],"expect":"событие не достоверное.*1 исходов","evidence":"reduce the maximum sum to 11; all pairs except (6,6) remain, so the event is not certain"},
+    "nevozmozhnoe-sobytie":{"grade":"7","actions":[{"kind":"range","index":0,"value":13}],"expect":"A = ∅.*такой суммы","evidence":"select sum 13 for two dice; no outcomes satisfy it"}
+  }
+}

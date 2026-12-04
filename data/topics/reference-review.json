@@ -551,6 +551,60 @@
         "sha256": "b5ed4cf41c5f80d2c7363440efd4ca62c2c94c8fb568f6081a390cab14c40439",
         "evidence": "Chromium desktop and mobile: set a = 4 with b = 3; x > 4 and x < 3 have no common solutions"
       }
+    },
+    "ponyatie-mnozhestva": {
+      "gms": {
+        "sha256": "1ddf0fad6b75c623641403c12b2228803ccf45859186430fc681d26fc9592985",
+        "evidence": "Chromium desktop and mobile: select set A and observe all three members highlighted, including the element shared with B"
+      }
+    },
+    "podmnozhestvo": {
+      "gms": {
+        "sha256": "768da1963baa7d7ff21a9beb2271bd40c1ceccc81da7d614999d2e4b2d841add",
+        "evidence": "Chromium desktop and mobile: select subset count; result includes total and the count with chosen size"
+      }
+    },
+    "obedinenie-mnozhestv": {
+      "gms": {
+        "sha256": "94878cae060620e66f29482ade45b39c26a1e3b93e878b9d6df7137639cd2f18",
+        "evidence": "Chromium desktop and mobile: union splits into the two exclusive regions and the overlap shown in separate colors"
+      }
+    },
+    "peresechenie-mnozhestv": {
+      "gms": {
+        "sha256": "df9ac03cadfaaf114f83a4a78798c86be9cb01b323a1d1a65f24e8259aef71a3",
+        "evidence": "Chromium desktop and mobile: switch to De Morgan mode and observe highlighted complement of the overlap"
+      }
+    },
+    "dopolnenie-mnozhestva": {
+      "gms": {
+        "sha256": "0c0a6239a24dbaa9af6666ae3d8fa79e2cad97f2ba43a429dcfc382457e2d2ab",
+        "evidence": "Chromium desktop and mobile: choose complement of the union; outside-both region is counted"
+      }
+    },
+    "diagrammy-venna": {
+      "gms": {
+        "sha256": "1ddf0fad6b75c623641403c12b2228803ccf45859186430fc681d26fc9592985",
+        "evidence": "Chromium desktop and mobile: choose outside both circles and see the two members of neither set"
+      }
+    },
+    "sluchaynyy-eksperiment-ispytanie": {
+      "gms": {
+        "sha256": "e47e0bb13a8b64de2eb72d1e5064ba4a1f6e2d9612311fc4087d1772be86a4bd",
+        "evidence": "Chromium desktop and mobile: switch from sums to ordered pairs and observe 36 equiprobable outcomes"
+      }
+    },
+    "dostovernoe-sobytie": {
+      "gms": {
+        "sha256": "5b28cca87954e1e0f1238103be8080de8dd56fdca8a78b088daba6ef97116994",
+        "evidence": "Chromium desktop and mobile: reduce the maximum sum to 11; all pairs except (6,6) remain, so the event is not certain"
+      }
+    },
+    "nevozmozhnoe-sobytie": {
+      "gms": {
+        "sha256": "21e88c3897a7bafd93cd021b1def62180f244f3b0c167ec860d3d618489454ce",
+        "evidence": "Chromium desktop and mobile: select sum 13 for two dice; no outcomes satisfy it"
+      }
     }
   }
 }
