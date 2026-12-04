@@ -11,8 +11,13 @@ new UI { type = slider; label = "k₂"; variable = k2; min = -3; max = 3; step =
 new UI { type = slider; label = "b₂"; variable = b2; min = -6; max = 6; step = 0.1; default = 4 }
 Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
 Update {
-  if (abs(k1 - k2) < 0.05) { k2 = k2 + 0.1; }
-  float xr = (b2 - b1) / (k1 - k2); float yr = k1 * xr + b1;
-  info = "**Система линейных уравнений** y = x + 1 и y = " + num(k2, 1) + "x + " + num(b2, 1) + ": решение — точка пересечения графиков.\n\nРешение системы: x = " + num(xr, 2) + ", y = " + num(yr, 2) + " — единственная пара, удовлетворяющая обоим уравнениям одновременно.";
+  string start = "Система: y = x + 1 и y = " + num(k2, 1) + "x " + (b2 < 0 ? "− " : "+ ") + format(abs(b2), 1) + ". ";
+  if (abs(k1 - k2) < 0.0001) {
+    if (abs(b1 - b2) < 0.0001) { info = start + "Прямые совпадают: бесконечно много решений."; }
+    else { info = start + "Прямые параллельны: решений нет."; }
+  } else {
+    float xr = (b2 - b1) / (k1 - k2); float yr = k1 * xr + b1;
+    info = start + "Решение системы: x = " + num(xr, 2) + ", y = " + num(yr, 2) + " — единственная точка пересечения.";
+  }
 }
 ]

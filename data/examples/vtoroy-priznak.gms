@@ -21,6 +21,7 @@ new UI { type = slider; label = "сторона AB"; variable = c; min = 3; max 
 new UI { type = slider; label = "угол A"; variable = ba; min = 20; max = 100; step = 1; default = 55 }
 new UI { type = slider; label = "угол B"; variable = bb; min = 20; max = 150 - ba; step = 1; default = 55 }
 Update {
+  if (bb > 150 - ba) { bb = 150 - ba; }
   float g = 180 - ba - bb; if (g < 5) { g = 5; }
   B1.pos.x = A1.pos.x + c; B1.pos.y = A1.pos.y; float ra = ba * pi / 180; float rb = bb * pi / 180;
   float k = c * sin(rb) / sin((ba + bb) * pi / 180);

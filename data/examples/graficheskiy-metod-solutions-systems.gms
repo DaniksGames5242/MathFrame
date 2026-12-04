@@ -10,7 +10,12 @@ draw Function { name = "g1"; f = "g"; xmin = -10; xmax = 10; color = #3b82f6; th
 new UI { type = slider; label = "коэффициент a"; variable = a; min = -3; max = 3; step = 0.1; default = 2 }
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
-  string s = "имеют "; if (abs(a + 1) < 0.05) { s = "совпадают и "; }
-  info = "Система: y = −x + 3 (оранжевая) и y = " + format(a, 1) + "x − 1 (синяя). Прямые " + s + (abs(a + 1) < 0.05 ? "бесконечное число решений." : "пересекаются в одной точке, откуда находится единственное решение (x; y).");
+  string start = "Система: y = −x + 3 (оранжевая) и y = " + num(a, 1) + "x − 1 (синяя). ";
+  if (abs(a + 1) < 0.0001) {
+    info = start + "Прямые параллельны: одинаковый наклон, но -1 и 3 — разные пересечения с осью y. Решений нет.";
+  } else {
+    float x0 = 4 / (a + 1);
+    info = start + "Точка пересечения: (" + num(x0, 2) + "; " + num(3 - x0, 2) + "). Это единственное решение.";
+  }
 }
 ]

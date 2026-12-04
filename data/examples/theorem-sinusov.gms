@@ -17,9 +17,13 @@ draw Angle { angle = "angA"; count = 1 }
 draw Angle { angle = "angB"; count = 1 }
 draw Angle { angle = "angC"; count = 1 }
 Update {
-  float pi = 3.14159265;
-  float ra = 3.14159265 * angA.measure / 180; float rb = 3.14159265 * angB.measure / 180; float rc = 3.14159265 * angC.measure / 180;
-  float k1 = bc.length / sin(ra); float k2 = ca.length / sin(rb); float k3 = ab.length / sin(rc);
-  info = "Каждая сторона треугольника относится к синусу противолежащего угла одинаково: BC/sin A = " + format(k1, 2) + ", CA/sin B = " + format(k2, 2) + ", AB/sin C = " + format(k3, 2) + " — это и есть удвоенный радиус R = " + format((k1 + k2 + k3) / 6, 2) + " описанной окружности.";
+  float sp = 3.14159265 / 180;
+  float sa = sin(angA.measure * sp); float sb = sin(angB.measure * sp); float sc = sin(angC.measure * sp);
+  if (min(sa, min(sb, sc)) < 0.005) {
+    info = "Точки почти на одной прямой. Для вырожденного треугольника отношения с синусом угла не определены.";
+  } else {
+    float k1 = bc.length / sa; float k2 = ca.length / sb; float k3 = ab.length / sc;
+    info = "Отношения сторона / синус противолежащего угла: BC/sin A = " + format(k1, 2) + ", CA/sin B = " + format(k2, 2) + ", AB/sin C = " + format(k3, 2) + ". Общее отношение равно 2R = " + format((k1 + k2 + k3) / 3, 2) + ", где R = " + format((k1 + k2 + k3) / 6, 2) + " — радиус описанной окружности.";
+  }
 }
 ]

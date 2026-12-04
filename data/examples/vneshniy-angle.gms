@@ -21,6 +21,6 @@ draw Angle { name = "arcExt"; angle = "ext"; color = #f59e0b }
 Update {
   float dx = C.pos.x - B.pos.x; float dy = C.pos.y - B.pos.y; float len = sqrt(dx * dx + dy * dy); if (len < 0.1) { len = 0.1; }
   D.pos.x = C.pos.x + dx / len * 3.5; D.pos.y = C.pos.y + dy / len * 3.5;
-  info = "**Внешний угол** при вершине C (оранжевый) образован стороной CA и продолжением стороны BC за точку C.\n\nОн равен сумме несмежных внутренних углов: A + B = " + format(angA.measure, 0) + "° + " + format(angB.measure, 0) + "° = " + format(angA.measure + angB.measure, 0) + "°, что совпадает с внешним углом " + format(ext.measure, 0) + "°.";
+  info = "**Внешний угол** при C образован стороной CA и продолжением BC. Внешний угол равен сумме удалённых внутренних углов A и B.\n\nУгол A ≈ " + format(angA.measure, 1) + "°, угол B ≈ " + format(angB.measure, 1) + "°. Их сумма ≈ " + format(angA.measure + angB.measure, 1) + "°, внешний угол ≈ " + format(ext.measure, 1) + "°. Измерения округлены.";
 }
 ]

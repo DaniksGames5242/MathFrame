@@ -1,0 +1,176 @@
+{
+  "gms": {
+    "vtoroy-priznak": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 100
+        }
+      ],
+      "expect": "100°.*50°.*= 30°",
+      "evidence": "increase angle A to 100 degrees; B clamps to 50 and the remaining angle is 30"
+    },
+    "vneshniy-angle": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "from": [
+            -1,
+            3
+          ],
+          "to": [
+            -1,
+            0
+          ],
+          "field": [
+            16,
+            10
+          ]
+        }
+      ],
+      "expect": "Угол A ≈ 4[45][.,]\\d°.*угол B ≈ 4[45][.,]\\d°.*сумма ≈ ((?:89|90|91)[.,]\\d)°.*внешний угол ≈ \\1°",
+      "evidence": "drag the apex approximately three units above the midpoint; each base angle is approximately 45°, and the exterior angle matches their sum at the displayed precision"
+    },
+    "median-k-gipotenuze": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "from": [
+            5,
+            -4
+          ],
+          "to": [
+            0,
+            -4
+          ],
+          "field": [
+            18,
+            12
+          ]
+        }
+      ],
+      "expect": "AM = (5[.,]0[0-2]).*BM = MC = \\1",
+      "evidence": "drag to approximately the 6–8–10 right triangle; median and both half-hypotenuse segments match at approximately 5"
+    },
+    "obratnaya-theorem-pifagora": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "drag",
+          "from": [
+            1,
+            4.2
+          ],
+          "to": [
+            0,
+            0
+          ],
+          "field": [
+            16,
+            12
+          ]
+        }
+      ],
+      "expect": "Треугольник тупоугольный",
+      "evidence": "lower the apex to make the large angle obtuse; model classifies it from the squared sides"
+    },
+    "theorem-falesa": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.55
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.55
+        }
+      ],
+      "expect": "Точки A и B совпали",
+      "evidence": "move the two parameters to the same value; explains why coincident secants no longer show the ratio theorem"
+    },
+    "srednyaya-liniya-trapetsii": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "drag",
+          "from": [
+            1,
+            3
+          ],
+          "to": [
+            3,
+            3
+          ],
+          "field": [
+            16,
+            11
+          ]
+        }
+      ],
+      "expect": "MN = 8[.,]0[0-5]",
+      "evidence": "increase the upper base from 4 to about 6; the midline grows from 7 to 8, the mean of the bases"
+    },
+    "priznak-kasatelnoy": {
+      "grade": "8",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 90
+        }
+      ],
+      "expect": "5[.,]00 > r = 3.*общих точек.*нет",
+      "evidence": "rotate the line to vertical through x = 5; center distance 5 is greater than radius 3, so there is no intersection"
+    },
+    "theorem-sinusov": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "drag",
+          "from": [
+            -1,
+            4
+          ],
+          "to": [
+            0,
+            4
+          ],
+          "field": [
+            16,
+            12
+          ]
+        }
+      ],
+      "expect": "2R = 12[.,]50, где R = 6[.,]25",
+      "evidence": "move the apex to form a triangle with sides 10, 10, 12; distinguishes common ratio 12.50 from circumradius 6.25"
+    },
+    "coordinates-vektora": {
+      "grade": "9",
+      "actions": [
+        {
+          "kind": "drag",
+          "from": [
+            4,
+            3
+          ],
+          "to": [
+            1,
+            -2
+          ],
+          "field": [
+            16,
+            10
+          ]
+        }
+      ],
+      "expect": "AB = \\(4[.,]0; 0[.,]0\\)",
+      "evidence": "lower the endpoint onto the horizontal line through the start, checking vector coordinates (4, 0)"
+    }
+  }
+}

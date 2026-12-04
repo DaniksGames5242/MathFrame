@@ -1,0 +1,177 @@
+{
+  "gms": {
+    "quadrilateral": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            12
+          ],
+          "from": [
+            -4,
+            3
+          ],
+          "to": [
+            -3,
+            4
+          ]
+        }
+      ],
+      "expect": "две диагонали.*360°.*Вариньона",
+      "evidence": "drag D to change area; all four angles still sum to 360 degrees and two diagonals remain"
+    },
+    "parallelogram": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Диагонали"
+        }
+      ],
+      "expect": "AO = OC.*BO = OD",
+      "evidence": "switch to diagonal mode; halves match pairwise"
+    },
+    "po-diagonalyam": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            20,
+            12
+          ],
+          "from": [
+            -3.5,
+            2.5
+          ],
+          "to": [
+            -2.5,
+            4
+          ]
+        }
+      ],
+      "expect": "Обе диагонали делятся.*пополам",
+      "evidence": "move D to A + C − B; both diagonals bisect each other"
+    },
+    "po-parallelnosti-i-ravenstvu-storon": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            20,
+            12
+          ],
+          "from": [
+            -3.5,
+            2.5
+          ],
+          "to": [
+            -2.5,
+            4
+          ]
+        }
+      ],
+      "expect": "AB ∥ CD и AB = CD одновременно",
+      "evidence": "move D to A + C − B; AB and CD become parallel and equal"
+    },
+    "rectangle": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Диагонали"
+        }
+      ],
+      "expect": "AO = OC = BO = OD",
+      "evidence": "choose diagonal view and verify equal halves for both diagonals"
+    },
+    "po-ravenstvu-diagonaley": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            20,
+            12
+          ],
+          "from": [
+            -2.5,
+            3.5
+          ],
+          "to": [
+            -6,
+            3.5
+          ]
+        }
+      ],
+      "expect": "Диагонали равны.*90°",
+      "evidence": "drag D over A to form a right angle and obtain equal diagonals"
+    },
+    "rhombus": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Диагонали"
+        }
+      ],
+      "expect": "∠AOB = 90°.*AO = OC.*BO = OD",
+      "evidence": "diagonal view shows perpendicular diagonals and both bisected"
+    },
+    "po-perpendikulyarnosti-diagonaley": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            20,
+            12
+          ],
+          "from": [
+            -6,
+            -3
+          ],
+          "to": [
+            -5.3,
+            -3
+          ]
+        }
+      ],
+      "expect": "Диагонали перпендикулярны — стороны равны",
+      "evidence": "drag A to the perpendicular-diagonal configuration; model confirms rhombus"
+    },
+    "square": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Окружности"
+        }
+      ],
+      "expect": "R = d/2 = 4[.,]24.*r = a/2 = 3[.,]00",
+      "evidence": "circle view gives circumradius 4.24 and inradius 3 for side 6"
+    },
+    "trapezoid": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Диагонали"
+        }
+      ],
+      "expect": "AO : OC = BO : OD = AB : DC",
+      "evidence": "diagonal view shows both displayed ratios equal the ratio of bases"
+    },
+    "vidy": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Равнобедренная"
+        },
+        {
+          "kind": "button",
+          "label": "Прямоугольная"
+        }
+      ],
+      "expect": "Прямоугольная:.*высотой",
+      "evidence": "switch from equal legs and angles to a right trapezoid whose leg is the height",
+      "checkpoints": [
+        "Равнобедренная: боковые стороны равны",
+        null
+      ]
+    }
+  }
+}

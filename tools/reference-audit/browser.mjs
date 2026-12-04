@@ -46,18 +46,20 @@ const go=async id=>{
 };
 const results=[];
 function record(label){results.push(label);console.log('PASS '+label);}
+const expectNoQuiz=async()=>{
+   assert.equal(await page.evaluate(()=>!!document.querySelector(
+     '#sprTask, .spr-task-check-btn, .spr-task-input, #sprDescription details summary')
+     || /Проверь себя|Практическое задание/i.test(document.getElementById('sprDescription').innerText)),false);
+ };
+const demoText=()=>page.$eval('#sprDemo output',e=>e.textContent);
 try{
+ if(!process.argv.includes('--cases-only')){
  const calls=await go('krugovaya-diagramma-shkola');
  assert.equal(await title(),'Круговая диаграмма');
  assert.ok(calls.some(x=>x==='/api/seo/?kind=topics'));
  assert.ok(calls.some(x=>x.includes('&id=krugovaya-diagramma-shkola')));
  assert.ok(!calls.includes('/data/topics/config.json'));
  record('production-style index and lazy detail; 17 MB fallback not fetched');
- const expectNoQuiz=async()=>{
-   assert.equal(await page.evaluate(()=>!!document.querySelector(
-     '#sprTask, .spr-task-check-btn, .spr-task-input, #sprDescription details summary')
-     || /Проверь себя|Практическое задание/i.test(document.getElementById('sprDescription').innerText)),false);
- };
  await wait(()=>!!document.querySelector('#sprDemo input[type=range]'));
  await page.$eval('#sprDemo input[type=range]',e=>{e.value='40';e.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.match(await page.$eval('#sprDemo output',e=>e.textContent),/144°/);
@@ -75,7 +77,6 @@ try{
  const setRange=async n=>page.$eval('#sprDemo input[type=range]',(e,v)=>{
    e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));
  },n);
- const demoText=()=>page.$eval('#sprDemo output',e=>e.textContent);
  await go('lineynaya-diagramma-shkola');
  const line=()=>page.$eval('#sprDemo polyline',e=>e.getAttribute('points'));
  const oldLine=await line();
@@ -152,9 +153,15 @@ try{
  await page.$eval('#sprClassFilter',e=>{e.value='all';e.dispatchEvent(new Event('change',{bubbles:true}));});
  await expectNoQuiz();
  record('scatter plot preserves the values but changes all observation pairs and the interpretation');
+ }
  const batchPath=process.env.MF_REFERENCE_BATCH;
  if(batchPath){
    const batch=JSON.parse(fs.readFileSync(batchPath,'utf8'));
+   if(process.argv.includes('--cases-only')){
+     const first=Object.keys(batch.demos||{})[0]||Object.keys(batch.gms||{})[0];
+     assert.ok(first,'cases-only needs an actionable case');
+     await go(first);
+   }
    const outcomes={gms:{},demo:{}};
    async function visit(id){
      const t=byId.get(id);assert.ok(t,id);
@@ -199,8 +206,32 @@ try{
      f=await (await page.$('#sprExampleFrame')).contentFrame();
      await f.waitForFunction(()=>document.getElementById('infoText')?.textContent.length>0,{timeout:8000});
      const initial=await f.$eval('#infoText',e=>e.textContent);
-     for(const a of c.actions){
-       await f.evaluate(a=>{
+     for(let step=0;step<c.actions.length;step++){
+       const a=c.actions[step];
+       if(a.kind==='button'){
+         await f.evaluate(label=>{
+           const button=Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===label);
+           if(!button)throw Error('Missing button '+label);
+           button.click();
+         },a.label);
+       } else if(a.kind==='drag'){
+         await f.evaluate(async ({from,to,field})=>{
+           const canvas=window.__gc2D_canvas;
+           if(!canvas)throw Error('Missing 2D canvas for drag');
+           const rect=canvas.getBoundingClientRect(),scale=Math.min(rect.width/field[0],rect.height/field[1]);
+           const send=(type,[x,y],buttons)=>canvas.dispatchEvent(new MouseEvent(type,{
+             bubbles:true,cancelable:true,button:0,buttons,
+             clientX:rect.left+rect.width/2+x*scale,clientY:rect.top+rect.height/2-y*scale
+           }));
+           send('mousedown',from,1);
+           for(let i=1;i<=8;i++){
+             send('mousemove',from.map((x,j)=>x+(to[j]-x)*i/8),1);
+             await new Promise(resolve=>requestAnimationFrame(resolve));
+           }
+           await new Promise(resolve=>setTimeout(resolve,220));
+           send('mouseup',to,0);
+         },a);
+       } else await f.evaluate(a=>{
          const input=a.kind==='select'
            ? document.querySelectorAll('select')[a.index||0]
            : document.querySelectorAll('input[type=range]')[a.index||0];
@@ -210,6 +241,11 @@ try{
          input.value=option?option.value:String(a.value);
          input.dispatchEvent(new Event(a.kind==='select'?'change':'input',{bubbles:true}));
        },a);
+       if(c.checkpoints?.[step]){
+         await f.waitForFunction(re=>new RegExp(re,'i').test(
+           (document.getElementById('infoText')?.textContent||'').replace(/\s+/g,' ')
+         ),{timeout:5000},c.checkpoints[step]);
+       }
      }
      await f.waitForFunction((old,re)=>{
        const text=document.getElementById('infoText')?.textContent||'';
@@ -226,6 +262,7 @@ try{
    if(process.env.MF_REFERENCE_EVIDENCE)fs.writeFileSync(process.env.MF_REFERENCE_EVIDENCE,JSON.stringify(outcomes,null,2)+'\n');
    assert.deepEqual(sceneFailures,[]);
  }
+ if(!process.argv.includes('--cases-only')){
  failApi=true;
  const localCalls=await go('stolbchataya-diagramma-shkola');
  assert.ok(localCalls.includes('/data/topics/config.json'));
@@ -234,6 +271,7 @@ try{
  assert.match(await page.$eval('#sprDemo output',e=>e.textContent),/группа Б: 8.*Разность Б − А: 2/);
  await expectNoQuiz();
  record('static fallback preserves new topics and experiments');
+ }
  assert.equal(exceptions.filter(x=>!/firebase is not defined/i.test(x)).length,0,exceptions.join('\n'));
  if(mobile)assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'page should fit mobile viewport');
  console.log(JSON.stringify({mobile,passed:results.length}));

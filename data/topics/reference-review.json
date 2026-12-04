@@ -371,6 +371,186 @@
         "sha256": "d2fcbc5ed83f6f24477621de20b72234e18ab62cd240af08c80eea59c0095909",
         "evidence": "Chromium desktop and mobile: switch to the second computer sequence at 200 trials; verified reproducible count 108 and frequency 0.54 against the reference line 1/2"
       }
+    },
+    "vtoroy-priznak": {
+      "gms": {
+        "sha256": "f8064593d35ed380d541ba92ad611ea063cd94f622f09163a4373f410eb2b4a1",
+        "evidence": "Chromium desktop and mobile: increase angle A to 100 degrees; B clamps to 50 and the remaining angle is 30"
+      }
+    },
+    "vneshniy-angle": {
+      "gms": {
+        "sha256": "8cf39c3dfab8b9d1e530524c445bd543d147c5c32bf1e1e8e7c59b280bb3dc84",
+        "evidence": "Chromium desktop and mobile: drag the apex approximately three units above the midpoint; each base angle is approximately 45°, and the exterior angle matches their sum at the displayed precision"
+      }
+    },
+    "median-k-gipotenuze": {
+      "gms": {
+        "sha256": "7a7adf17fe52fb29d087188961d38a53197b697cbcaf6e00f87bff2015c26500",
+        "evidence": "Chromium desktop and mobile: drag to approximately the 6–8–10 right triangle; median and both half-hypotenuse segments match at approximately 5"
+      }
+    },
+    "obratnaya-theorem-pifagora": {
+      "gms": {
+        "sha256": "d1adb6dff0b0c7a6bc3b7733215279632182b066257249c20ce2cc86ee866133",
+        "evidence": "Chromium desktop and mobile: lower the apex to make the large angle obtuse; model classifies it from the squared sides"
+      }
+    },
+    "theorem-falesa": {
+      "gms": {
+        "sha256": "3c8d093629c6f0ca39e8aec6c3a8a793d5d455bd09abb18066b5b612acaf28b0",
+        "evidence": "Chromium desktop and mobile: move the two parameters to the same value; explains why coincident secants no longer show the ratio theorem"
+      }
+    },
+    "srednyaya-liniya-trapetsii": {
+      "gms": {
+        "sha256": "5d91ab0675b289351dcdb6cf26c3f4b27540590dcfcf68cbeae0962f23cb1020",
+        "evidence": "Chromium desktop and mobile: increase the upper base from 4 to about 6; the midline grows from 7 to 8, the mean of the bases"
+      }
+    },
+    "priznak-kasatelnoy": {
+      "gms": {
+        "sha256": "581ff3bfc199d4be6093ca55a08d55c44f12883f5f3660cea77813a3ea7fbcca",
+        "evidence": "Chromium desktop and mobile: rotate the line to vertical through x = 5; center distance 5 is greater than radius 3, so there is no intersection"
+      }
+    },
+    "theorem-sinusov": {
+      "gms": {
+        "sha256": "5fddbda22a81bc8321733f172708d4a7fa2179219f4f36ce01e32e3f256176ea",
+        "evidence": "Chromium desktop and mobile: move the apex to form a triangle with sides 10, 10, 12; distinguishes common ratio 12.50 from circumradius 6.25"
+      }
+    },
+    "coordinates-vektora": {
+      "gms": {
+        "sha256": "65f021d3b221ba09baf38c46bf7f6fd95fe03200571e77931e919e44d9927482",
+        "evidence": "Chromium desktop and mobile: lower the endpoint onto the horizontal line through the start, checking vector coordinates (4, 0)"
+      }
+    },
+    "system-lineynyh-equations": {
+      "gms": {
+        "sha256": "6937e8157018a4a9d5e8055831d10c66ee1b41f392a082317c84de3250068464",
+        "evidence": "Chromium desktop and mobile: with b2 = 5, get intersection (2,3); k2 = 1 gives no solutions; then b2 = 1 gives coincident lines"
+      }
+    },
+    "metod-podstanovki": {
+      "gms": {
+        "sha256": "d55af56e63ec60fcb5ed2b34499fa0db4f64719acdcb6a60c2df3b7a626f1906",
+        "evidence": "Chromium desktop and mobile: set c = 1; substitution gives x = 0 and y = 1"
+      }
+    },
+    "metod-slozheniya-algebraicheskogo-slozheniya": {
+      "gms": {
+        "sha256": "8d94c057ab32ce57d68a04b05d9715c569ac025893f2b73476d70ef4cd6c700f",
+        "evidence": "Chromium desktop and mobile: set q = 3 with p = 5; elimination yields (4,1)"
+      }
+    },
+    "graficheskiy-metod-solutions-systems": {
+      "gms": {
+        "sha256": "133ef1ba8e4774f7d28f820092689b20a3698792d71390955e9cefe576b6d028",
+        "evidence": "Chromium desktop and mobile: a = 1 gives (2,1); a = −1 gives distinct parallel lines and no solution"
+      }
+    },
+    "number-resheniy-systems-lineynyh-equations": {
+      "gms": {
+        "sha256": "e3af02c2711b358842650956396211e44bd9df9e89b9dc0d447588632c20a260",
+        "evidence": "Chromium desktop and mobile: equal slopes and differing intercepts give no solutions; equal intercepts make the lines coincide"
+      }
+    },
+    "properties-chislovyh-neravenstv": {
+      "gms": {
+        "sha256": "2333f3500178087ae623f20fb6e36b014c85d4693293455eec26be4cefc47db4",
+        "evidence": "Chromium desktop and mobile: multiplying by −2 reverses the order of the two terms"
+      }
+    },
+    "linear-inequality-s-odnoy-peremennoy": {
+      "gms": {
+        "sha256": "29f443f547c454e8948384133a2f9bf8b7cafe06a8d2a97a5fb6516c6b47fd89",
+        "evidence": "Chromium desktop and mobile: change b to −6 with a = 2; solution is x > 3"
+      }
+    },
+    "graph-lineynoy-function": {
+      "gms": {
+        "sha256": "208f7b625402d68ef2a8584f8e7a5f58a4c68c7d4c34dfcb247abb5cc69469bd",
+        "evidence": "Chromium desktop and mobile: set k = 0 and verify horizontal y = 2"
+      }
+    },
+    "vzaimnoe-raspolozhenie-grafikov-lineynyh-funktsiy": {
+      "gms": {
+        "sha256": "dd230aa03dc3264266ced7551de6fec92f5005fd2aef107239a385fa5deab660",
+        "evidence": "Chromium desktop and mobile: k2 = 3 gives intersection (1,2), k2 = 1 gives parallel lines"
+      }
+    },
+    "quadrilateral": {
+      "gms": {
+        "sha256": "d4dec8c9d59adc6424ce6e7fbdc338387801ec1fa402bbb8b6609ccdc7c712ab",
+        "evidence": "Chromium desktop and mobile: drag D to change area; all four angles still sum to 360 degrees and two diagonals remain"
+      }
+    },
+    "parallelogram": {
+      "gms": {
+        "sha256": "4a9c3bbc5ff1f82831c3618ad56847cf3909e573e0f0ff6f77473fc12ed04983",
+        "evidence": "Chromium desktop and mobile: switch to diagonal mode; halves match pairwise"
+      }
+    },
+    "po-diagonalyam": {
+      "gms": {
+        "sha256": "cb8bb670cb9dbe7b28508bde6d1504e5d7ddf14b3c78bb3c6e4ffdc5b16e7079",
+        "evidence": "Chromium desktop and mobile: move D to A + C − B; both diagonals bisect each other"
+      }
+    },
+    "po-parallelnosti-i-ravenstvu-storon": {
+      "gms": {
+        "sha256": "b7a65f0a99996bb0e9a170fde8136c954663c0f5b256f5c7f2c72c15f6802777",
+        "evidence": "Chromium desktop and mobile: move D to A + C − B; AB and CD become parallel and equal"
+      }
+    },
+    "rectangle": {
+      "gms": {
+        "sha256": "66f838bc7f578bdb3cbd819e24a49e591c48911e71cc7f131bcd15d82877e46f",
+        "evidence": "Chromium desktop and mobile: choose diagonal view and verify equal halves for both diagonals"
+      }
+    },
+    "po-ravenstvu-diagonaley": {
+      "gms": {
+        "sha256": "5ec97112a18f5efd0e31812f5af44c1b1ace65daa8652843319c586389df119e",
+        "evidence": "Chromium desktop and mobile: drag D over A to form a right angle and obtain equal diagonals"
+      }
+    },
+    "rhombus": {
+      "gms": {
+        "sha256": "17b84143db557890526eb82e12af6df2f2cd314f0105d4af33305fd5f4abc197",
+        "evidence": "Chromium desktop and mobile: diagonal view shows perpendicular diagonals and both bisected"
+      }
+    },
+    "po-perpendikulyarnosti-diagonaley": {
+      "gms": {
+        "sha256": "50ffab8e7c9806af77a8319244c8c3bef8afaa16b2d362555e5c8968ed202683",
+        "evidence": "Chromium desktop and mobile: drag A to the perpendicular-diagonal configuration; model confirms rhombus"
+      }
+    },
+    "square": {
+      "gms": {
+        "sha256": "8d2af6e1bed7d927c1277a93ed76feaa6d460a8968d60d4ed4ac24b8fe5c23e6",
+        "evidence": "Chromium desktop and mobile: circle view gives circumradius 4.24 and inradius 3 for side 6"
+      }
+    },
+    "trapezoid": {
+      "gms": {
+        "sha256": "c55d0df52e78ee9a89c198d13a8a0d5603813f8807c84bced585af223b850d60",
+        "evidence": "Chromium desktop and mobile: diagonal view shows both displayed ratios equal the ratio of bases"
+      }
+    },
+    "vidy": {
+      "gms": {
+        "sha256": "d89f0498e181ca14f7477eaea671ef1f00cd4b19ecec05813f50dc8f2ecbc9ba",
+        "evidence": "Chromium desktop and mobile: switch from equal legs and angles to a right trapezoid whose leg is the height"
+      }
+    },
+    "systems-neravenstv": {
+      "gms": {
+        "sha256": "b5ed4cf41c5f80d2c7363440efd4ca62c2c94c8fb568f6081a390cab14c40439",
+        "evidence": "Chromium desktop and mobile: set a = 4 with b = 3; x > 4 and x < 3 have no common solutions"
+      }
     }
   }
 }

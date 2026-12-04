@@ -1,0 +1,156 @@
+{
+  "gms": {
+    "system-lineynyh-equations": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "совпадают: бесконечно много",
+      "evidence": "with b2 = 5, get intersection (2,3); k2 = 1 gives no solutions; then b2 = 1 gives coincident lines",
+      "checkpoints": [
+        "x = 2[.,]00, y = 3[.,]00",
+        "параллельны: решений нет",
+        null
+      ]
+    },
+    "metod-podstanovki": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "x = 0[.,]00, y = 1[.,]00",
+      "evidence": "set c = 1; substitution gives x = 0 and y = 1"
+    },
+    "metod-slozheniya-algebraicheskogo-slozheniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        }
+      ],
+      "expect": "x = 4[.,]00.*y = 1[.,]00",
+      "evidence": "set q = 3 with p = 5; elimination yields (4,1)"
+    },
+    "graficheskiy-metod-solutions-systems": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "параллельны.*Решений нет",
+      "evidence": "a = 1 gives (2,1); a = −1 gives distinct parallel lines and no solution",
+      "checkpoints": [
+        "\\(2[.,]00; 1[.,]00\\)",
+        null
+      ]
+    },
+    "number-resheniy-systems-lineynyh-equations": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "бесконечное число решений",
+      "evidence": "equal slopes and differing intercepts give no solutions; equal intercepts make the lines coincide",
+      "checkpoints": [
+        "нет решений",
+        null
+      ]
+    },
+    "properties-chislovyh-neravenstv": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "c = .*2[.,]0.*(меняется|обратн|<|левее)",
+      "evidence": "multiplying by −2 reverses the order of the two terms"
+    },
+    "linear-inequality-s-odnoy-peremennoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -6
+        }
+      ],
+      "expect": "x > 3[.,]00",
+      "evidence": "change b to −6 with a = 2; solution is x > 3"
+    },
+    "systems-neravenstv": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "несовместна: нет x",
+      "evidence": "set a = 4 with b = 3; x > 4 and x < 3 have no common solutions"
+    },
+    "graph-lineynoy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "горизонтален: y = 2[.,]0",
+      "evidence": "set k = 0 and verify horizontal y = 2"
+    },
+    "vzaimnoe-raspolozhenie-grafikov-lineynyh-funktsiy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "прямые параллельны",
+      "evidence": "k2 = 3 gives intersection (1,2), k2 = 1 gives parallel lines",
+      "checkpoints": [
+        "\\(1[.,]00; 2[.,]00\\)",
+        null
+      ]
+    }
+  }
+}
