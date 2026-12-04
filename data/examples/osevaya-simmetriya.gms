@@ -11,6 +11,7 @@ new Line { name = "axis"; pos = (S1, S2) }
 new Line { name = "aa2"; pos = (A, A2); color = #3b82f6 }
 Update {
   float dx = S2.pos.x - S1.pos.x; float dy = S2.pos.y - S1.pos.y; float d2 = dx * dx + dy * dy;
+  if (d2 < 0.000001) { info = "**Ось не определена:** задайте две разные точки прямой."; return; }
   float t = ((A.pos.x - S1.pos.x) * dx + (A.pos.y - S1.pos.y) * dy) / d2;
   float fx = S1.pos.x + t * dx; float fy = S1.pos.y + t * dy;
   A2.pos.x = 2 * fx - A.pos.x; A2.pos.y = 2 * fy - A.pos.y;

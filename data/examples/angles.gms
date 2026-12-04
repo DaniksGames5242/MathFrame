@@ -173,9 +173,9 @@ Update {
   } else if (tab == 2) {
     float ins = angR.measure; float cen = angO.measure;
     string cline = "**Центральный угол** ∠POQ = " + format(cen, 1) + "°.";
-    if (abs(cen - 2 * ins) > 0.5) { cline = "**Дуга PQ, не содержащая R, больше полуокружности:** центральный угол на неё — 360° − ∠POQ = " + format(360 - cen, 1) + "°."; }
+    if (2 * ins > 180.000001) { cline = "**Дуга PQ, не содержащая R, больше полуокружности:** центральный угол на неё — 360° − ∠POQ = " + format(360 - cen, 1) + "°."; }
     info = "**Вписанный угол измеряется половиной дуги, на которую опирается:** ∠PRQ = " + format(ins, 1) + "°, дуга PQ (не содержащая R) = " + format(2 * ins, 1) + "°.\n\n" + cline + " Он вдвое больше вписанного: 2·∠PRQ = " + format(2 * ins, 1) + "°.";
-    if (abs(cen - 180) < 1) { info = info + "\n\n**PQ — диаметр:** вписанный угол, опирающийся на диаметр, прямой."; }
+    if (abs(cen - 180) < 0.000001) { info = info + "\n\n**PQ — диаметр:** вписанный угол, опирающийся на диаметр, прямой."; }
   } else {
     info = "**Вертикальные углы равны:** ∠UXV = ∠U'XV' = " + format(a1.measure, 1) + "°, ∠VXU' = ∠V'XU = " + format(a2.measure, 1) + "°.\n\n**Смежные углы в сумме дают 180°:** ∠UXV + ∠VXU' = " + format(a1.measure, 1) + "° + " + format(a2.measure, 1) + "° = " + format(a1.measure + a2.measure, 0) + "°.";
   }

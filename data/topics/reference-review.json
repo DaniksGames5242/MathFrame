@@ -2807,6 +2807,306 @@
         "sha256": "e99e1e268e6d4ff5e881720d370510c6ec7d9b253cb8f5b9d296d198b02081aa",
         "evidence": "Chromium desktop and mobile, actual reference viewer: Adding parentheses changes 2+3×4=14 to 20, then 5+3 in parentheses is done first."
       }
+    },
+    "ponyatie-function": {
+      "gms": {
+        "sha256": "622aef9757bcea51f234f16d771410ada98f3ee34170026cc69a4e27b23ab227",
+        "evidence": "Chromium desktop, actual reference viewer: Одна точка (−2;4), значение y=4."
+      }
+    },
+    "oblast-opredeleniya-function": {
+      "gms": {
+        "sha256": "528d6d7367aae66b6ca36c1d49b828092df7fcc7699f68d19e96a7d38abe5825",
+        "evidence": "Chromium desktop, actual reference viewer: Граница области сначала 3, потом −2; формула корректно показывает √(x+2)."
+      }
+    },
+    "oblast-znacheniy-function": {
+      "gms": {
+        "sha256": "30850b86c5e7262520fc4a98076439aa4016eb21bae8f1f377f20f1cf3d4f8b7",
+        "evidence": "Chromium desktop, actual reference viewer: Нижняя граница области значений следует за вершиной: сначала −3, затем 2."
+      }
+    },
+    "graph-function": {
+      "gms": {
+        "sha256": "764aaabcab45680c8058d1e7fa229df5851c7312582f595aa0d0c7b02c123ec7",
+        "evidence": "Chromium desktop, actual reference viewer: Маркер находится в точке (−2;3) параболы y=x²−1."
+      }
+    },
+    "sposoby-zadaniya-function": {
+      "gms": {
+        "sha256": "32f9a24fa3c7ef92b5d3147ce50647ed24c77bc2cc8e5d5d6227fc1fc50ec54d",
+        "evidence": "Chromium desktop, actual reference viewer: Строка −3→9, маркер (−3;9)."
+      }
+    },
+    "vozrastanie-function": {
+      "gms": {
+        "sha256": "81c34a24da98d3029fef96fa2e0cf6a1f3c994ff5b3e7e78eae29e5c898836bf",
+        "evidence": "Chromium desktop, actual reference viewer: При нуле прямая постоянная; при −1 переход от x=0 к x=1 уменьшает y с 0 до −1."
+      }
+    },
+    "ubyvanie-function": {
+      "gms": {
+        "sha256": "42b20775053da29b357981c6332220b768128ef39a5d068088521c396101661b",
+        "evidence": "Chromium desktop, actual reference viewer: При шаге вправо на 1 ордината уменьшается на 2."
+      }
+    },
+    "chetnaya-function": {
+      "gms": {
+        "sha256": "de6a59d0bdafc9b690d63c8a76bd0c6378f9a6ee1249b391f9ca37984b407651",
+        "evidence": "Chromium desktop, actual reference viewer: Обе отметки (−2;4) и (2;4) имеют ординату 4."
+      }
+    },
+    "nechetnaya-function": {
+      "gms": {
+        "sha256": "e9b6b8bee0a42836f867bc038db2503767fb0d2d0757708d06e20f3ed2377aae",
+        "evidence": "Chromium desktop, actual reference viewer: У противоположных аргументов ±1,5 значения ±3,375 (отображение уточнено до трёх знаков)."
+      }
+    },
+    "nuli-function": {
+      "gms": {
+        "sha256": "4ec2b92099d6602eb89b76e1fa82495d0c1289fca3bed91c85d7149f6d462afc",
+        "evidence": "Chromium desktop, actual reference viewer: Два нуля 3 и −2, затем один нуль −2 и касание оси."
+      }
+    },
+    "promezhutki-znakopostoyanstva-function": {
+      "gms": {
+        "sha256": "7e9d964c257e2a6f7666a62bca9d0dffe249168f73465cfaa6e06e446475c62c",
+        "evidence": "Chromium desktop, actual reference viewer: Отрицательный промежуток отсортирован от −2 до −1; после совпадения корней его нет."
+      }
+    },
+    "naibolshee-znachenie-function": {
+      "gms": {
+        "sha256": "9aedffc206f509a606ae75803f8d2f6fb469648eb0401ec73f1871f580caf6c3",
+        "evidence": "Chromium desktop, actual reference viewer: Вершина (2;4) даёт наибольшее значение 4."
+      }
+    },
+    "naimenshee-znachenie-function": {
+      "gms": {
+        "sha256": "14bbb898b2a93e4232722bf585267d1e6e9228d578ecbe373f746b2ebe76c0da",
+        "evidence": "Chromium desktop, actual reference viewer: Вершина (−2;−3) даёт наименьшее значение −3."
+      }
+    },
+    "preobrazovaniya-grafikov-funktsiy": {
+      "gms": {
+        "sha256": "7a98baab79a8b40e9387702babe29ae470398354039dbfa33ba5bc2856a52862",
+        "evidence": "Chromium desktop, actual reference viewer: Исходная точка (1;1) перейдёт в (3;2), затем в (3;0,5); модель различает растяжение и сжатие."
+      }
+    },
+    "parallelnyy-perenos-grafika": {
+      "gms": {
+        "sha256": "e59acd0ee186caf4a1a93f7c1fc311473af97c95936a7800ce03d1fb0794473a",
+        "evidence": "Chromium desktop, actual reference viewer: Вершина (0;−2) переходит в (−3;−1) при переносе (−3;1)."
+      }
+    },
+    "rastyazhenie-grafika": {
+      "gms": {
+        "sha256": "7987112bb0d9439d4bc5e623887e776a055809db9108d558812c1a6faeeca861",
+        "evidence": "Chromium desktop, actual reference viewer: Ордината точки (2;4) удваивается до 8."
+      }
+    },
+    "szhatie-grafika": {
+      "gms": {
+        "sha256": "cad899be28dcf5aa578ba0f45b7653f34506ce4df353e557865c562db8e014c5",
+        "evidence": "Chromium desktop, actual reference viewer: Ордината точки (2;4) делится пополам."
+      }
+    },
+    "simmetriya-grafika-otrazhenie": {
+      "gms": {
+        "sha256": "29aae33ad999aa5c240a10c389212a8c0ac32de6a6a4006a2bd68ac1955731ab",
+        "evidence": "Chromium desktop, actual reference viewer: Исходная точка (2;2) переходит в (2;−2) для Ox и (−2;2) для Oy."
+      }
+    },
+    "nachalo-lucha": {
+      "gms": {
+        "sha256": "cfa9c19e42c352e3db265a0ddb04bb433b5dcf52102ace555e21e7859eccb24e",
+        "evidence": "Chromium desktop, actual reference viewer: Перемещение M поворачивает луч. Точка A остаётся началом, а расстояние от A до себя равно нулю."
+      }
+    },
+    "lomanaya": {
+      "gms": {
+        "sha256": "643b2ddfb7dda1ad56fa4839ed02c70f17196670dfe5b93bd4b22d0fe4dff156",
+        "evidence": "Chromium desktop, actual reference viewer: Если поднять D из (6; 2) до (6; 3), длина последнего звена меняется примерно с 5,66 до 6,40."
+      }
+    },
+    "zamknutaya-lomanaya": {
+      "gms": {
+        "sha256": "e2add27afabfc6c6bc42b412007d10465b7753f94c7b5ceb8741cafce55468b5",
+        "evidence": "Chromium desktop, actual reference viewer: При подъёме D на одну единицу замыкающее звено DA сохраняется, а суммарная длина становится приблизительно 24,35."
+      }
+    },
+    "vypuklaya-lomanaya": {
+      "gms": {
+        "sha256": "9034f2867daf25b8792a8e546de3b0ce0462fbaa41fd934538536a0d28bfe8cb",
+        "evidence": "Chromium desktop, actual reference viewer: При переносе центральной вершины C наверх, примерно в (0; 4), цепочка принимает форму выпуклой дуги."
+      }
+    },
+    "gradusnaya-mera-ugla": {
+      "gms": {
+        "sha256": "d4a0e5aa1a594b013e8a32a2618fb748329edb86b9982f2a556c06056f63daff",
+        "evidence": "Chromium desktop, actual reference viewer: Сдвиг B примерно в (4; 4) даёт угол около 45° и примерно 0,125 полного оборота."
+      }
+    },
+    "geometricheskoe-mesto-tochek": {
+      "gms": {
+        "sha256": "a92f203cd5852043a80bd5c60d29954610a5187ce62d97ee2097a48fcf8b519f",
+        "evidence": "Chromium desktop, actual reference viewer: Когда радиус увеличивается до 4, исходная P с расстоянием 3,61 находится внутри, но не принадлежит заданному множеству."
+      }
+    },
+    "bisector-ugla-kak-gmt-ravnoudalennyh-ot-storon-ugla": {
+      "gms": {
+        "sha256": "485a1ce6a2e0528b9ef959a7b150ea9df26afad36cc338e066a5e9d68bd4942f",
+        "evidence": "Chromium desktop, actual reference viewer: При установке прямого угла исходная P(3; 1) даёт два разных расстояния: 1 и 3."
+      }
+    },
+    "para-parallelnyh-pryamyh-kak-gmt-ravnoudalennyh-ot-dannoy-pr": {
+      "gms": {
+        "sha256": "e071356751edfe481a21321c8e69c192b12186b72c3f2ad5aa6ae375010924dc",
+        "evidence": "Chromium desktop, actual reference viewer: Исходная P находится на расстоянии 2 от средней прямой. При установке расстояния 3 точка уже не принадлежит ни одной из двух отмеченных прямых."
+      }
+    },
+    "angles": {
+      "gms": {
+        "sha256": "63fc4e561d300a433137e68029629c7670fc180864a920e98724db8d5f2efcef",
+        "evidence": "Chromium desktop, actual reference viewer: Вкладка вертикальных и смежных углов показывает две равные пары и сумму соседних в 180°."
+      }
+    },
+    "po-uglam": {
+      "gms": {
+        "sha256": "f93c1be9967c0544d2cae04690a3243132fc216b71093200574a476d4f387d2d",
+        "evidence": "Chromium desktop, actual reference viewer: Если опустить C к основанию, угол при C увеличивается и модель переключается на тупоугольный треугольник."
+      }
+    },
+    "ostrougolnyy": {
+      "gms": {
+        "sha256": "2afcaf0e736a607db61f7f52769615e8673139652d12214c69b53e511aeedf45",
+        "evidence": "Chromium desktop, actual reference viewer: При подъёме C над симметричным основанием до (0; 4) углы при основании становятся примерно 60°, а третий остаётся острым."
+      }
+    },
+    "pryamougolnyy": {
+      "gms": {
+        "sha256": "4c49927528bc274dc1ff6eb149a421bd265d242fadbed9f0297bf8bfa8c96635",
+        "evidence": "Chromium desktop, actual reference viewer: Ползунок перемещает C по полуокружности с диаметром AB. Катеты меняются, но угол C остаётся прямым, а два острых угла по-прежнему дают 90°."
+      }
+    },
+    "tupougolnyy": {
+      "gms": {
+        "sha256": "5148f7a86a5eced82c8d624c82bceaa4e5f659f5f55f97ab6bb431042cc87d07",
+        "evidence": "Chromium desktop, actual reference viewer: При опускании C от (0; 0,5) к (0; 0) вершина становится более раскрытой, и угол C получается около 113°."
+      }
+    },
+    "angles-v-okruzhnosti": {
+      "gms": {
+        "sha256": "4e7c14abd654341aafe7c0008ac363210259c5a1020256c6f07e8ee79763e719",
+        "evidence": "Chromium desktop, actual reference viewer: Переключение P на меньшую дугу оставляет концы A и B на месте, но меняет используемую дугу со 120° на 240° и угол с 60° на 120°."
+      }
+    },
+    "tsentralnyy-angle": {
+      "gms": {
+        "sha256": "1e06af8555ad8a06b29e479debeb2d900179047d542d96dd15b6f9b984fd5c1e",
+        "evidence": "Chromium desktop, actual reference viewer: При установке движения по дуге на 240° модель рисует большую дугу, а угол по меньшему повороту равен 120°."
+      }
+    },
+    "angle-mezhdu-hordami": {
+      "gms": {
+        "sha256": "bbbe9c5cc9e5b107b61165d8f116c0724ddf325b297ae300b948184e44a0d17f",
+        "evidence": "Chromium desktop, actual reference viewer: При дугах AC=80° и BD=70° модель показывает 75° для AXC."
+      }
+    },
+    "angle-mezhdu-sekuschimi": {
+      "gms": {
+        "sha256": "13f472cd017337dd2a3eb849f14618c5802f5b3462d9546b68623376290dee16",
+        "evidence": "Chromium desktop, actual reference viewer: При повороте каждой секущей на 20° от общей оси угол между ними становится 40°. Модель проверяет его полуразностью двух дуг."
+      }
+    },
+    "angle-mezhdu-kasatelnoy-i-hordoy": {
+      "gms": {
+        "sha256": "5edb75bebef09f982cc12c2a0afe9c40fa7e53a6227134cea06ef41b176cda1a",
+        "evidence": "Chromium desktop, actual reference viewer: При выборе дуги 240° по отмеченному лучу касательной получается тупой угол 120°."
+      }
+    },
+    "dvizheniya": {
+      "gms": {
+        "sha256": "965beb54dc1949b5c214abfc84d92c5720630df53690c915bb9b04a3c670ba1d",
+        "evidence": "Chromium desktop, actual reference viewer: Выбрать поворот и поставить ползунок в +6. Поворот 90°; обе пары сторон совпадают: 1,50 и 3,35."
+      }
+    },
+    "osevaya-simmetriya": {
+      "gms": {
+        "sha256": "58d3942708b55381e78d76792d5efdcb568f727a21c22e417e829530dbdec098",
+        "evidence": "Chromium desktop, actual reference viewer: Перетащить A на одну клетку влево, оставив ось. Оба расстояния до оси теперь около 5,85, а не 4,92."
+      }
+    },
+    "tsentralnaya-simmetriya": {
+      "gms": {
+        "sha256": "21f73f77c07a35e73c9569f4b721a33ff147634755bf493c44d4ab4badd6eccb",
+        "evidence": "Chromium desktop, actual reference viewer: Сместить A с (3;2) в (4;1). Образ около (−4;−1), обе длины около 4,12."
+      }
+    },
+    "povorot": {
+      "gms": {
+        "sha256": "fd281b9977ae7aa41ed433348070acfe554e7b53407d177bbc4596546f697ee4",
+        "evidence": "Chromium desktop, actual reference viewer: Повернуть A на +90°. Координаты образа (−1;3), длина OA≈3,16 сохранена."
+      }
+    },
+    "parallelnyy-perenos": {
+      "gms": {
+        "sha256": "9af310b5fb562fb7f35e8f4debcae41d54c7a11713b3ed1d86247bfb97a8c4c0",
+        "evidence": "Chromium desktop, actual reference viewer: Установить компоненты переноса x=−2, y=3. A′(−5;1), длина переноса √13 ≈ 3,61."
+      }
+    },
+    "similarity": {
+      "gms": {
+        "sha256": "70d2969444ce02f881b91f8d441d7c642264113f6c63cc3679db42260e523acc",
+        "evidence": "Chromium desktop, actual reference viewer: Установить k=2, угол 90°. Исходная длина 3,16; образ 6,32; отношение 2,00, угол 90°."
+      }
+    },
+    "gomotetiya": {
+      "gms": {
+        "sha256": "92013dcb9bd0c92dbce26df13af1b52f5dd6737cd1ca042ec7aef6818b9b5b46",
+        "evidence": "Chromium desktop, actual reference viewer: Установить k=−2. Образ на противоположном луче, OA′≈4,47."
+      }
+    },
+    "preobrazovanie-podobiya": {
+      "gms": {
+        "sha256": "992a77ecef1b80a0d84edc40c7186f6ce632b0fccce4eaef296dbeae31da60bc",
+        "evidence": "Chromium desktop, actual reference viewer: Установить k=2, поворот на 90°. Отрезок вырос с 2,69 до 5,39; поворот сохранил 5,39."
+      }
+    },
+    "dvizheniya-i-simmetriya-prostranstva": {
+      "gms": {
+        "sha256": "4bbb2acc6bf84f5ccdbedd5eb42a2205b2c31679abedc28eeb4f4a54c57562da",
+        "evidence": "Chromium desktop, actual reference viewer: Выбрать режим 5: зеркало Oxz. AB и A′B′ имеют длину 2,60; знак ориентированного объёма меняется."
+      }
+    },
+    "tsentralnaya-simmetriya-v-prostranstve": {
+      "gms": {
+        "sha256": "eeeb4182eceebda55a6d547d6537977672d1fe3c63cbe21507fcc8364a6c0d81",
+        "evidence": "Chromium desktop, actual reference viewer: Поставить абсциссу центра равной 1. A′(4,50;1;−1), середина AA′=(1;0;0)."
+      }
+    },
+    "osevaya-simmetriya-v-prostranstve": {
+      "gms": {
+        "sha256": "9d93c31a1caf6f2d1d459861edb6a4e2eae1b752ce3eaf7cc8294ff52aab844d",
+        "evidence": "Chromium desktop, actual reference viewer: Установить абсциссу A в 0. Перемещение A оставляет AH=A′H, скалярное произведение направлений AA′ и оси равно нулю."
+      }
+    },
+    "zerkalnaya-simmetriya-otnositelno-ploskosti": {
+      "gms": {
+        "sha256": "e7a9c26250ccb3d68f74a848439bb5e557d2c7494b616606a7250bc2ab50fa28",
+        "evidence": "Chromium desktop, actual reference viewer: Поставить α=β=d=0. Плоскость Oyz; первая координата ±1,50 меняет знак, знаковые расстояния противоположны."
+      }
+    },
+    "parallelnyy-perenos-v-prostranstve": {
+      "gms": {
+        "sha256": "6e6939a6edc2e01e09d3718d585b8eada29a89f3b18953bd6c96736c06ddeebc",
+        "evidence": "Chromium desktop, actual reference viewer: Установить x первого вектора переноса в −3. Суммарный перенос (−3;3;3), конечная A₂(−4,50;2;4)."
+      }
+    },
+    "povorot-vokrug-osi": {
+      "gms": {
+        "sha256": "9b35b833cc46dbea5bdfedc5593a8f1258dcdf2a4dfdee95b0215d3a3822c9ee",
+        "evidence": "Chromium desktop, actual reference viewer: Поставить φ₁=90°, φ₂=−90°. Суммарный угол 0°, второй поворот возвращает фигуру на место."
+      }
     }
   }
 }

@@ -1,29 +1,31 @@
 [
 description = "{info}"
-field width = 14; field height = 10;
+field width = 14; field height = 12;
 camera type = fixed;
+drag smoothing = 0;
 string info = "";
-new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; active = false }
-new Circle { name = "c"; center = O; radius = 3.5 }
-new Point { name = "A"; circle = "c"; t = 0.05; text = true("A"); pauseOnDrag = false; collideWithPoints = false }
-new Point { name = "B"; circle = "c"; t = 0.55; text = true("B"); pauseOnDrag = false; collideWithPoints = false }
-new Point { name = "Cc"; circle = "c"; t = 0.3; text = true("C"); pauseOnDrag = false; collideWithPoints = false }
-new Point { name = "D"; circle = "c"; t = 0.85; text = true("D"); pauseOnDrag = false; collideWithPoints = false }
+new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; text = true("O") }
+new Circle { name = "c"; center = O; radius = 3.5; interact = false }
+new Point { name = "A"; pos = (3.5, 0); dynamic = false; collision = false; text = true("A") }
+new Point { name = "B"; pos = (-3.5, 0); dynamic = false; collision = false; text = true("B") }
+new Point { name = "C"; pos = (1, 3); dynamic = false; collision = false; text = true("C") }
+new Point { name = "D"; pos = (-1.197, -3.289); dynamic = false; collision = false; text = true("D") }
 new Point { name = "X"; pos = (0, 0); dynamic = false; collision = false; text = true("X") }
-new Line { name = "xa"; pos = (X, A); color = #3b82f6 }
-new Line { name = "xb"; pos = (X, B); color = #3b82f6 }
-new Line { name = "xc"; pos = (X, Cc); color = #f59e0b }
-new Line { name = "xd"; pos = (X, D); color = #f59e0b }
+new Line { name = "ab"; pos = (A, B); color = #3b82f6; interact = false }
+new Line { name = "cd"; pos = (C, D); color = #f59e0b; interact = false }
+new Line { name = "xa"; pos = (X, A); color = #3b82f6; interact = false }
+new Line { name = "xc"; pos = (X, C); color = #f59e0b; interact = false }
 new Angle { name = "ang"; lines = (xa, xc) }
-draw Angle { name = "da"; angle = "ang" }
-draw Arc { name = "arcAD"; type = CenterRadius; center = O; radius = 3.5; from = A; to = D; color = #22c55e; thickness = 3 }
-draw Arc { name = "arcBC"; type = CenterRadius; center = O; radius = 3.5; from = B; to = Cc; color = #22c55e; thickness = 3 }
+draw Angle { name = "draw_ang"; angle = "ang" }
+draw Arc { name = "AC"; type = CenterRadius; center = O; radius = 3.5; from = C; to = A; color = #22c55e; thickness = 3 }
+draw Arc { name = "BD"; type = CenterRadius; center = O; radius = 3.5; from = D; to = B; color = #22c55e; thickness = 3 }
+float theta = 50;
+new UI { type = slider; variable = theta; label = "дуга AC, °"; min = 25; max = 145; step = 1; default = 50 }
+
 Update {
-  float den = (A.pos.x - B.pos.x) * (Cc.pos.y - D.pos.y) - (A.pos.y - B.pos.y) * (Cc.pos.x - D.pos.x);
-  if (abs(den) > 0.001) {
-    float t = ((A.pos.x - Cc.pos.x) * (Cc.pos.y - D.pos.y) - (A.pos.y - Cc.pos.y) * (Cc.pos.x - D.pos.x)) / den;
-    X.pos.x = A.pos.x + t * (B.pos.x - A.pos.x); X.pos.y = A.pos.y + t * (B.pos.y - A.pos.y);
-  }
-  info = "Хорды AB (синяя) и CD (оранжевая) пересекаются в точке X внутри окружности. Угол AXC между ними равен " + format(ang.measure, 1) + "° и равен полусумме мер дуг AD и BC (зелёные), заключённых между хордами.";
+  C.pos.x = 3.5 * cos(theta * pi / 180); C.pos.y = 3.5 * sin(theta * pi / 180);
+  D.pos.x = 3.5 * cos(250 * pi / 180); D.pos.y = 3.5 * sin(250 * pi / 180);
+  X.pos.x = (D.pos.x * C.pos.y - C.pos.x * D.pos.y) / (C.pos.y - D.pos.y);
+  info = "**Хорды AB и CD пересекаются в X.** Дуги для выбранного угла и вертикального к нему: AC = " + format(theta, 0) + "°, BD = 70°. ∠AXC = " + format(ang.measure, 1) + "°. Полусумма = " + format((theta + 70) / 2, 1) + "°.";
 }
 ]

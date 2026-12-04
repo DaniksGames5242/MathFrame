@@ -1,0 +1,302 @@
+{
+  "gms": {
+    "ponyatie-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "При x = −2[.,]00 значение y = 4[.,]00",
+      "evidence": "Одна точка (−2;4), значение y=4."
+    },
+    "oblast-opredeleniya-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "√\\(x \\+ 2[.,]0\\).*x ≥ −2[.,]0",
+      "evidence": "Граница области сначала 3, потом −2; формула корректно показывает √(x+2).",
+      "checkpoints": [
+        "x ≥ 3[.,]0",
+        null
+      ]
+    },
+    "oblast-znacheniy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "Область значений: \\[2[.,]0; \\+∞\\)",
+      "evidence": "Нижняя граница области значений следует за вершиной: сначала −3, затем 2.",
+      "checkpoints": [
+        "\\[−3[.,]0; \\+∞\\)",
+        null
+      ]
+    },
+    "graph-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -2
+        }
+      ],
+      "expect": "отметка \\(−2[.,]0; 3[.,]0\\)",
+      "evidence": "Маркер находится в точке (−2;3) параболы y=x²−1."
+    },
+    "sposoby-zadaniya-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -3
+        }
+      ],
+      "expect": "При x = −3.*табличная строка дают y = 9",
+      "evidence": "Строка −3→9, маркер (−3;9)."
+    },
+    "vozrastanie-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "Функция убывает.*при x = 1 получаем y = −1[.,]0",
+      "evidence": "При нуле прямая постоянная; при −1 переход от x=0 к x=1 уменьшает y с 0 до −1.",
+      "checkpoints": [
+        "Функция постоянна",
+        null
+      ]
+    },
+    "ubyvanie-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "При увеличении x на 1 значение y уменьшается на 2[.,]0",
+      "evidence": "При шаге вправо на 1 ордината уменьшается на 2."
+    },
+    "chetnaya-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "f\\(2[.,]0\\) = 4[.,]000, f\\(−2[.,]0\\) = 4[.,]000",
+      "evidence": "Обе отметки (−2;4) и (2;4) имеют ординату 4."
+    },
+    "nechetnaya-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1.5
+        }
+      ],
+      "expect": "f\\(1[.,]5\\) = 3[.,]375, f\\(−1[.,]5\\) = −3[.,]375",
+      "evidence": "У противоположных аргументов ±1,5 значения ±3,375 (отображение уточнено до трёх знаков)."
+    },
+    "nuli-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "Единственный нуль: x = −2[.,]0.*касается оси",
+      "evidence": "Два нуля 3 и −2, затем один нуль −2 и касание оси.",
+      "checkpoints": [
+        "Два нуля: x = 3[.,]0 и x = −2[.,]0",
+        null
+      ]
+    },
+    "promezhutki-znakopostoyanstva-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "Единственный нуль x = −1[.,]0.*знак в нуле не меняется",
+      "evidence": "Отрицательный промежуток отсортирован от −2 до −1; после совпадения корней его нет.",
+      "checkpoints": [
+        null,
+        "отрицательна на \\(−2[.,]0; −1[.,]0\\)",
+        null
+      ]
+    },
+    "naibolshee-znachenie-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "expect": "Наибольшее значение 4[.,]0 достигается при x = 2[.,]0",
+      "evidence": "Вершина (2;4) даёт наибольшее значение 4."
+    },
+    "naimenshee-znachenie-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -3
+        }
+      ],
+      "expect": "Наименьшее значение −3[.,]0 достигается при x = −2[.,]0",
+      "evidence": "Вершина (−2;−3) даёт наименьшее значение −3."
+    },
+    "preobrazovaniya-grafikov-funktsiy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.5
+        }
+      ],
+      "expect": "\\(3[.,]0; 0[.,]5\\).*сжатие по вертикали",
+      "evidence": "Исходная точка (1;1) перейдёт в (3;2), затем в (3;0,5); модель различает растяжение и сжатие.",
+      "checkpoints": [
+        null,
+        "\\(3[.,]0; 2[.,]0\\).*растяжение по вертикали",
+        null
+      ]
+    },
+    "parallelnyy-perenos-grafika": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "переходит в \\(−3[.,]0; −1[.,]0\\).*вектор \\(−3[.,]0; 1[.,]0\\)",
+      "evidence": "Вершина (0;−2) переходит в (−3;−1) при переносе (−3;1)."
+    },
+    "rastyazhenie-grafika": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "\\(2; 4\\) переходит в \\(2; 8[.,]0\\)",
+      "evidence": "Ордината точки (2;4) удваивается до 8."
+    },
+    "szhatie-grafika": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.5
+        }
+      ],
+      "expect": "\\(2; 4\\) переходит в \\(2; 2[.,]0\\)",
+      "evidence": "Ордината точки (2;4) делится пополам."
+    },
+    "simmetriya-grafika-otrazhenie": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "относительно Oy.*переходит в \\(−2; 2\\)",
+      "evidence": "Исходная точка (2;2) переходит в (2;−2) для Ox и (−2;2) для Oy.",
+      "checkpoints": [
+        "относительно Ox.*переходит в \\(2; −2\\)",
+        null
+      ]
+    }
+  }
+}

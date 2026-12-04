@@ -9,8 +9,11 @@ new UI { type = slider; label = "a"; variable = a; min = -2; max = 4; step = 0.1
 new UI { type = slider; label = "b"; variable = b; min = 0.5; max = 5; step = 0.1; default = 2 }
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
-  string sign1 = "положительна"; string sign2 = "отрицательна"; string sign3 = "положительна";
-  if (a < 0 && -b < a) { sign1 = "положительна"; sign2 = "отрицательна"; sign3 = "положительна"; }
-  info = "На интервале (−∞, " + num(-b, 1) + ") функция " + sign1 + ", на (" + num(-b, 1) + ", " + num(a, 1) + ") — " + sign2 + ", на (" + num(a, 1) + ", +∞) — " + sign3 + ".";
+  float lo = min(a, -b); float hi = max(a, -b);
+  if (abs(hi - lo) < 0.00001) {
+    info = "Единственный нуль x = " + num(lo, 1) + ". Функция положительна при всех остальных x; знак в нуле не меняется.";
+  } else {
+    info = "Функция положительна на (−∞; " + num(lo, 1) + ") и (" + num(hi, 1) + "; +∞), отрицательна на (" + num(lo, 1) + "; " + num(hi, 1) + "). В концах интервалов, где x = " + num(lo, 1) + " или x = " + num(hi, 1) + ", значение равно нулю.";
+  }
 }
 ]

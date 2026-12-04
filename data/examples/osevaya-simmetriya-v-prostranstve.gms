@@ -51,7 +51,11 @@ Function z0(x) { if (abs(x) < 0.005) { return 0; } return x; }
 Function ft(X, k) { float s = (X.pos.x - P.pos.x) * ux + (X.pos.y - P.pos.y) * uy + (X.pos.z - P.pos.z) * uz; if (k == 0) { return P.pos.x + s * ux; } if (k == 1) { return P.pos.y + s * uy; } return P.pos.z + s * uz; }
 Function co(X) { return "(" + num(X.pos.x, 2) + "; " + num(X.pos.y, 2) + "; " + num(X.pos.z, 2) + ")"; }
 
+float pointX = -2;
+new UI { type = slider; label = "абсцисса точки A"; variable = pointX; min = -3; max = 3; step = 0.25; default = -2 }
+float prev_pointX = -2;
 Update {
+  if (pointX != prev_pointX) { A.pos.x = pointX; prev_pointX = pointX; }
   clampP(A, 3);
   clampP(B, 3);
   clampP(C, 3);

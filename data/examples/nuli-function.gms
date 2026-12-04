@@ -13,6 +13,10 @@ Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(
 Update {
   z1.pos.x = a; z1.pos.y = 0;
   z2.pos.x = -b; z2.pos.y = 0;
-  info = "Функция y = (x − " + format(a, 1) + ")(x + " + format(b, 1) + ") обращается в нуль при x = " + num(a, 1) + " и x = " + num(-b, 1) + ".";
+  string first = "(x − " + num(a, 1) + ")";
+  if (a < 0) { first = "(x + " + num(-a, 1) + ")"; }
+  if (a == 0) { first = "x"; }
+  if (abs(a + b) < 0.00001) { info = "y = " + first + "². Единственный нуль: x = " + num(a, 1) + "; парабола касается оси Ox."; }
+  else { info = "y = " + first + "(x + " + num(b, 1) + "). Два нуля: x = " + num(a, 1) + " и x = " + num(-b, 1) + "."; }
 }
 ]

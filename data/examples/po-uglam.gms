@@ -94,13 +94,13 @@ Update {
 
   colA = ""; colB = ""; colC = "";
   string kind = "остроугольный";
-  if (angA.measure > 90.1 || angB.measure > 90.1 || angC.measure > 90.1) { kind = "тупоугольный"; }
-  else if (abs(angA.measure - 90) < 0.15 || abs(angB.measure - 90) < 0.15 || abs(angC.measure - 90) < 0.15) { kind = "прямоугольный"; }
-  if (angA.measure > 90.1) { colA = "#f59e0b"; } else if (abs(angA.measure - 90) < 0.15) { colA = "#22c55e"; }
-  if (angB.measure > 90.1) { colB = "#f59e0b"; } else if (abs(angB.measure - 90) < 0.15) { colB = "#22c55e"; }
-  if (angC.measure > 90.1) { colC = "#f59e0b"; } else if (abs(angC.measure - 90) < 0.15) { colC = "#22c55e"; }
+  if (angA.measure > 90.000001 || angB.measure > 90.000001 || angC.measure > 90.000001) { kind = "тупоугольный"; }
+  else if (abs(angA.measure - 90) < 0.000001 || abs(angB.measure - 90) < 0.000001 || abs(angC.measure - 90) < 0.000001) { kind = "прямоугольный"; }
+  if (angA.measure > 90.000001) { colA = "#f59e0b"; } else if (abs(angA.measure - 90) < 0.000001) { colA = "#22c55e"; }
+  if (angB.measure > 90.000001) { colB = "#f59e0b"; } else if (abs(angB.measure - 90) < 0.000001) { colB = "#22c55e"; }
+  if (angC.measure > 90.000001) { colC = "#f59e0b"; } else if (abs(angC.measure - 90) < 0.000001) { colC = "#22c55e"; }
 
-  info = "**Углы:** ∠A = " + format(angA.measure, 0) + "°, ∠B = " + format(angB.measure, 0) + "°, ∠C = " + format(angC.measure, 0) + "° (сумма всегда 180°).\n\n**Треугольник " + kind + "**";
+  info = "**Углы:** ∠A = " + format(angA.measure, 2) + "°, ∠B = " + format(angB.measure, 2) + "°, ∠C = " + format(angC.measure, 2) + "° (точные углы в сумме дают 180°).\n\n**Треугольник " + kind + "**";
   if (kind == "остроугольный") { info = info + ": все три угла меньше 90°."; }
   else if (kind == "прямоугольный") { info = info + ": один угол равен 90°, остальные — острые и дополняют его до 180°."; }
   else { info = info + ": один угол больше 90°, остальные два — острые."; }

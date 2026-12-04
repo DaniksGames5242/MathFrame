@@ -12,12 +12,15 @@ new Line { name = "ab"; pos = (A, B); color = #3b82f6; thickness = 3 }
 new Line { name = "bc"; pos = (B, C); color = #3b82f6; thickness = 3 }
 new Line { name = "cd"; pos = (C, D); color = #3b82f6; thickness = 3 }
 new Line { name = "de"; pos = (D, E); color = #3b82f6; thickness = 3 }
+Function turn(ax,ay,bx,by,cx,cy) { return (bx-ax)*(cy-ay)-(by-ay)*(cx-ax); }
+Function side(a,b,c) { return (a>0.000001 && b>0.000001 && c>0.000001) || (a < -0.000001 && b < -0.000001 && c < -0.000001); }
 Update {
-  float c1 = (B.pos.x - A.pos.x) * (C.pos.y - B.pos.y) - (B.pos.y - A.pos.y) * (C.pos.x - B.pos.x);
-  float c2 = (C.pos.x - B.pos.x) * (D.pos.y - C.pos.y) - (C.pos.y - B.pos.y) * (D.pos.x - C.pos.x);
-  float c3 = (D.pos.x - C.pos.x) * (E.pos.y - D.pos.y) - (D.pos.y - C.pos.y) * (E.pos.x - D.pos.x);
-  string res = "выпуклая — все звенья поворачивают в одну сторону";
-  if (!((c1 > 0 && c2 > 0 && c3 > 0) || (c1 < 0 && c2 < 0 && c3 < 0))) { res = "невыпуклая — в одной из вершин поворот идёт в другую сторону"; }
+  float a = side(turn(A.pos.x,A.pos.y,B.pos.x,B.pos.y,C.pos.x,C.pos.y),turn(A.pos.x,A.pos.y,B.pos.x,B.pos.y,D.pos.x,D.pos.y),turn(A.pos.x,A.pos.y,B.pos.x,B.pos.y,E.pos.x,E.pos.y));
+  float b = side(turn(B.pos.x,B.pos.y,C.pos.x,C.pos.y,A.pos.x,A.pos.y),turn(B.pos.x,B.pos.y,C.pos.x,C.pos.y,D.pos.x,D.pos.y),turn(B.pos.x,B.pos.y,C.pos.x,C.pos.y,E.pos.x,E.pos.y));
+  float c = side(turn(C.pos.x,C.pos.y,D.pos.x,D.pos.y,A.pos.x,A.pos.y),turn(C.pos.x,C.pos.y,D.pos.x,D.pos.y,B.pos.x,B.pos.y),turn(C.pos.x,C.pos.y,D.pos.x,D.pos.y,E.pos.x,E.pos.y));
+  float d = side(turn(D.pos.x,D.pos.y,E.pos.x,E.pos.y,A.pos.x,A.pos.y),turn(D.pos.x,D.pos.y,E.pos.x,E.pos.y,B.pos.x,B.pos.y),turn(D.pos.x,D.pos.y,E.pos.x,E.pos.y,C.pos.x,C.pos.y));
+  string res = "не образует строго выпуклую цепочку: есть лишние точки на прямой звена или по обе её стороны";
+  if (a && b && c && d) { res = "выпуклая: у каждого звена все остальные вершины с одной стороны"; }
   info = "Ломаная ABCDE сейчас **" + res + "**.";
 }
 ]

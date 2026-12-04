@@ -1,28 +1,36 @@
 [
 description = "{info}"
-field width = 14; field height = 14;
+field width = 14; field height = 12;
 camera type = fixed;
+drag smoothing = 0;
 string info = "";
-new Point { name = "O"; pos = (0, 1.5); dynamic = false; collision = false; active = false }
-new Circle { name = "c"; center = O; radius = 2.6 }
-new Point { name = "A"; circle = "c"; t = 0.05; text = true("A"); pauseOnDrag = false; collideWithPoints = false }
-new Point { name = "Cc"; circle = "c"; t = 0.42; text = true("C"); pauseOnDrag = false; collideWithPoints = false }
-new Point { name = "B"; pos = (2.6, 1.5); dynamic = false; collision = false; text = true("B") }
-new Point { name = "D"; pos = (-2.6, 1.5); dynamic = false; collision = false; text = true("D") }
+new Point { name = "O"; pos = (0, 1.5); dynamic = false; collision = false; text = true("O") }
+new Circle { name = "c"; center = O; radius = 2.6; interact = false }
 new Point { name = "X"; pos = (0, -5); dynamic = false; collision = false; text = true("X") }
-new Line { name = "xb"; pos = (X, B); color = #3b82f6 }
-new Line { name = "xd"; pos = (X, D); color = #f59e0b }
+new Point { name = "A"; pos = (0, 0); dynamic = false; collision = false; text = true("A") }
+new Point { name = "B"; pos = (0, 0); dynamic = false; collision = false; text = true("B") }
+new Point { name = "C"; pos = (0, 0); dynamic = false; collision = false; text = true("C") }
+new Point { name = "D"; pos = (0, 0); dynamic = false; collision = false; text = true("D") }
+new Line { name = "xb"; pos = (X, B); color = #3b82f6; interact = false }
+new Line { name = "xd"; pos = (X, D); color = #f59e0b; interact = false }
 new Angle { name = "ang"; lines = (xb, xd) }
-draw Angle { name = "da"; angle = "ang" }
-draw Arc { name = "arcAC"; type = CenterRadius; center = O; radius = 2.6; from = Cc; to = A; color = #22c55e; thickness = 3 }
-draw Arc { name = "arcBD"; type = CenterRadius; center = O; radius = 2.6; from = B; to = D; color = #22c55e; thickness = 3 }
+draw Angle { name = "draw_ang"; angle = "ang" }
+draw Arc { name = "near"; type = CenterRadius; center = O; radius = 2.6; from = A; to = C; color = #22c55e; thickness = 3 }
+draw Arc { name = "far"; type = CenterRadius; center = O; radius = 2.6; from = D; to = B; color = #22c55e; thickness = 3 }
+float theta = 12;
+new UI { type = slider; variable = theta; label = "отклонение от оси, °"; min = 5; max = 20; step = 1; default = 12 }
+
 Update {
-  float dx1 = A.pos.x - X.pos.x; float dy1 = A.pos.y - X.pos.y;
-  float t1 = ((X.pos.x - O.pos.x) * (X.pos.x - O.pos.x) + (X.pos.y - O.pos.y) * (X.pos.y - O.pos.y) - 2.6 * 2.6) / (dx1 * dx1 + dy1 * dy1);
-  B.pos.x = X.pos.x + t1 * dx1; B.pos.y = X.pos.y + t1 * dy1;
-  float dx2 = Cc.pos.x - X.pos.x; float dy2 = Cc.pos.y - X.pos.y;
-  float t2 = ((X.pos.x - O.pos.x) * (X.pos.x - O.pos.x) + (X.pos.y - O.pos.y) * (X.pos.y - O.pos.y) - 2.6 * 2.6) / (dx2 * dx2 + dy2 * dy2);
-  D.pos.x = X.pos.x + t2 * dx2; D.pos.y = X.pos.y + t2 * dy2;
-  info = "Секущие XAB (синяя) и XCD (оранжевая) выходят из точки X вне окружности, пересекая её в A, B и C, D. Угол между секущими равен " + format(ang.measure, 1) + "° и равен полуразности мер дальней дуги BD и ближней дуги AC (зелёные).";
+  float t = theta * pi / 180;
+  float cx = sin(t); float cy = cos(t);
+  float gap = sqrt(2.6 * 2.6 - 6.5 * 6.5 * cx * cx);
+  float lo = 6.5 * cy - gap; float hi = 6.5 * cy + gap;
+  A.pos.x = lo * cx; A.pos.y = -5 + lo * cy;
+  C.pos.x = -A.pos.x; C.pos.y = A.pos.y;
+  B.pos.x = hi * cx; B.pos.y = -5 + hi * cy;
+  D.pos.x = -B.pos.x; D.pos.y = B.pos.y;
+  float near = 2 * asin(A.pos.x / 2.6) * 180 / pi;
+  float far = 2 * asin(B.pos.x / 2.6) * 180 / pi;
+  info = "**Секущие из X.** Ближняя дуга AC = " + format(near, 1) + "°. Дальняя дуга BD = " + format(far, 1) + "°. Полуразность = " + format((far - near) / 2, 1) + "°, ∠AXC = " + format(ang.measure, 1) + "°.";
 }
 ]

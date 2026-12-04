@@ -10,7 +10,7 @@ new UI { type = slider; label = "сдвиг b"; variable = b; min = -6; max = 6;
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function term(x, d) { if (x < 0) { return "− " + format(-x, d); } return "+ " + format(x, d); }
 Update {
-  string trend = "возрастает"; if (a < 0) { trend = "убывает"; }
-  info = "y = " + format(a, 1) + "x " + term(b, 1) + ". Функция " + trend + " (a = " + format(a, 1) + " " + (a > 0 ? "> 0" : "< 0") + ").";
+  string trend = "возрастает"; if (a < 0) { trend = "убывает"; } if (a == 0) { trend = "постоянна"; }
+  info = "y = " + num(a, 1) + "x " + term(b, 1) + ". Функция " + trend + ". При x = 0 получаем y = " + num(b, 1) + ", при x = 1 получаем y = " + num(a + b, 1) + ".";
 }
 ]

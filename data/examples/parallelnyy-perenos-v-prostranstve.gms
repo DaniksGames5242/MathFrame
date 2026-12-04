@@ -64,7 +64,11 @@ Function dist(P, Q) { return sqrt((P.pos.x - Q.pos.x) * (P.pos.x - Q.pos.x) + (P
 Function sv(P, Q, R, S) { float ux = Q.pos.x - P.pos.x; float uy = Q.pos.y - P.pos.y; float uz = Q.pos.z - P.pos.z; float vx = R.pos.x - P.pos.x; float vy = R.pos.y - P.pos.y; float vz = R.pos.z - P.pos.z; float wx = S.pos.x - P.pos.x; float wy = S.pos.y - P.pos.y; float wz = S.pos.z - P.pos.z; return (ux * (vy * wz - vz * wy) - uy * (vx * wz - vz * wx) + uz * (vx * wy - vy * wx)) / 6; }
 Function co(P) { return "(" + num(P.pos.x, 2) + "; " + num(P.pos.y, 2) + "; " + num(P.pos.z, 2) + ")"; }
 
+float t1x = 3;
+new UI { type = slider; label = "абсцисса первого переноса"; variable = t1x; min = -3; max = 3; step = 0.25; default = 3 }
+float prev_t1x = 3;
 Update {
+  if (t1x != prev_t1x) { T1.pos.x = t1x; prev_t1x = t1x; }
   clampP(A, 2); clampP(B, 2); clampP(C, 2); clampP(D, 2); clampP(T1, 3); clampP(T2, 3);
   S.pos.x = T1.pos.x + T2.pos.x; S.pos.y = T1.pos.y + T2.pos.y; S.pos.z = T1.pos.z + T2.pos.z;
   A1.pos.x = A.pos.x + T1.pos.x; A1.pos.y = A.pos.y + T1.pos.y; A1.pos.z = A.pos.z + T1.pos.z;

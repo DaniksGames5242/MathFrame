@@ -1,18 +1,22 @@
 [
 description = "{info}"
-field width = 14; field height = 10;
+field width = 14; field height = 12;
 camera type = fixed;
+drag smoothing = 0;
 string info = "";
 new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; text = true("O") }
-new Circle { name = "c"; center = O; radius = 3.5 }
-new Point { name = "A"; circle = "c"; t = 0.08; text = true("A"); pauseOnDrag = false; collideWithPoints = false }
-new Point { name = "B"; circle = "c"; t = 0.36; text = true("B"); pauseOnDrag = false; collideWithPoints = false }
-new Line { name = "oa"; pos = (O, A) }
-new Line { name = "ob"; pos = (O, B) }
-new Angle { name = "ang"; lines = (oa, ob) }
-draw Angle { name = "da"; angle = "ang" }
-draw Arc { name = "arc1"; type = CenterRadius; center = O; radius = 3.5; from = B; to = A; color = #3b82f6; thickness = 3 }
+new Circle { name = "c"; center = O; radius = 3.5; interact = false }
+new Point { name = "A"; pos = (3.5, 0); dynamic = false; collision = false; text = true("A") }
+new Point { name = "B"; pos = (0, 3.5); dynamic = false; collision = false; text = true("B") }
+new Line { name = "oa"; pos = (O, A); color = #f59e0b; interact = false }
+new Line { name = "ob"; pos = (O, B); color = #f59e0b; interact = false }
+draw Arc { name = "selected"; type = CenterRadius; center = O; radius = 3.5; from = B; to = A; color = #3b82f6; thickness = 3 }
+float theta = 100;
+new UI { type = slider; variable = theta; label = "поворот от OA к OB, °"; min = 20; max = 340; step = 1; default = 100 }
+
 Update {
-  info = "**Центральный угол** ∠AOB с вершиной в центре O образован радиусами OA и OB. Он равен " + format(ang.measure, 1) + "° и определяет дугу AB (синяя) той же меры: " + format(ang.measure, 1) + "°.\n\nВеличина центрального угла всегда равна градусной мере дуги, на которую он опирается.";
+  B.pos.x = 3.5 * cos(theta * pi / 180); B.pos.y = 3.5 * sin(theta * pi / 180);
+  float small = min(theta, 360 - theta);
+  info = "**Центральный угол:** мера выбранной дуги AB равна повороту от OA к OB против часовой стрелки: " + format(theta, 0) + "°. Мера другой дуги = " + format(360-theta, 0) + "°, меньший угол между радиусами = " + format(small, 0) + "°.";
 }
 ]

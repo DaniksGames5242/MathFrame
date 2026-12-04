@@ -41,7 +41,11 @@ Function dist(P, Q) { return sqrt((P.pos.x - Q.pos.x) * (P.pos.x - Q.pos.x) + (P
 Function sv(P, Q, R, S) { float ux = Q.pos.x - P.pos.x; float uy = Q.pos.y - P.pos.y; float uz = Q.pos.z - P.pos.z; float vx = R.pos.x - P.pos.x; float vy = R.pos.y - P.pos.y; float vz = R.pos.z - P.pos.z; float wx = S.pos.x - P.pos.x; float wy = S.pos.y - P.pos.y; float wz = S.pos.z - P.pos.z; return (ux * (vy * wz - vz * wy) - uy * (vx * wz - vz * wx) + uz * (vx * wy - vy * wx)) / 6; }
 Function co(P) { return "(" + num(P.pos.x, 2) + "; " + num(P.pos.y, 2) + "; " + num(P.pos.z, 2) + ")"; }
 
+float centerX = 0.5;
+new UI { type = slider; label = "абсцисса центра O"; variable = centerX; min = -1.5; max = 1.5; step = 0.25; default = 0.5 }
+float prev_centerX = 0.5;
 Update {
+  if (centerX != prev_centerX) { O.pos.x = centerX; prev_centerX = centerX; }
   clampP(A, 3);
   clampP(B, 3);
   clampP(C, 3);
