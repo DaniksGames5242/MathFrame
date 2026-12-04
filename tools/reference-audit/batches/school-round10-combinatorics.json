@@ -1,0 +1,307 @@
+{
+  "gms": {
+    "combinatorics": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "select",
+          "index": 1,
+          "label": "с повторениями"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "не важен (сочетания)"
+        }
+      ],
+      "expect": "Сочетания с повторениями.*= \\**4\\**",
+      "evidence": "Без повторов 0; упорядоченно с повторами 8; без порядка с повторами 4.",
+      "checkpoints": [
+        null,
+        "выбрать больше n элементов невозможно: вариантов 0",
+        "Размещения с повторениями.*= \\**8\\**",
+        null
+      ]
+    },
+    "pravilo-summy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "m = 5.*n = 2.*m \\+ n = 7",
+      "evidence": "Пять синих и два оранжевых варианта дают в сумме 7."
+    },
+    "perestanovki-bez-povtoreniy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "из n = 3.*№ 2.*n! = .* = \\**6\\**",
+      "evidence": "Выведено слово выбранной перестановки и полный счёт 3!=6."
+    },
+    "perestanovki-s-povtoreniyami": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "5!/\\(2!·3!\\) = \\**10\\**",
+      "evidence": "Ровно 10 строк из пяти букв с заданными кратностями."
+    },
+    "razmescheniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        }
+      ],
+      "expect": "Без повторений: 0; с повторениями: nᵏ = 1024.*k > n",
+      "evidence": "Сначала 12 vs 16; при пяти местах, с повторением 1024, без повторений 0.",
+      "checkpoints": [
+        null,
+        "Без повторений: 12; с повторениями: nᵏ = 16",
+        null
+      ]
+    },
+    "razmescheniya-bez-povtoreniy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        }
+      ],
+      "expect": "5!/2! = \\**60\\**",
+      "evidence": "Пять участников, три разные медали: 5!/2!=60."
+    },
+    "razmescheniya-s-povtoreniyami": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "expect": "k = 4.*n = 3.*= \\**81\\**",
+      "evidence": "Три знака на каждую из четырёх позиций дают 81 строку."
+    },
+    "sochetaniya-s-povtoreniyami": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "expect": "k = 4.*n = 3.*= \\**15\\**",
+      "evidence": "Три вида, четыре предмета: 15 наборов."
+    },
+    "kombinatornye-problems-s-ogranicheniyami": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 3
+        }
+      ],
+      "expect": "n − m = 7.*C\\(7,3\\) = \\**35\\**",
+      "evidence": "Остаётся семь участников, число групп 35."
+    },
+    "formula-vklyucheniy-isklyucheniy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 6
+        }
+      ],
+      "expect": "12 \\+ 9 − 6 = \\**15\\**",
+      "evidence": "Объединение содержит 15 элементов."
+    },
+    "printsip-dirihle-printsip-golubinyh-yaschikov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 10
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "expect": "n = \\**10\\**.*m = \\**4\\**.*не меньше ⌈n/m⌉ = 3",
+      "evidence": "Даже в самом равномерном распределении один ящик содержит хотя бы 3 объекта."
+    },
+    "osnovnye-ponyatiya-i-opredeleniya-veroyatnosti": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "P(ω) пропорциональна числу очков"
+        }
+      ],
+      "expect": "P\\(A\\) = 12/21.*P\\(B\\) = 15/21.*P\\(A ∩ B\\) = 10/21",
+      "evidence": "Для чётных граней вес 12/21, вес события {4,5,6} равен 15/21, вес пересечения {4,6} равен 10/21."
+    },
+    "osnovnye-ponyatiya-teorii-veroyatnostey": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 40
+        }
+      ],
+      "expect": "P\\(A\\) = 3/6 ≈ 0[.,]500.*Наблюдаемая частота A: \\d+/40",
+      "evidence": "Теоретическая вероятность остаётся 3/6, а в частоте знаменатель становится 40."
+    },
+    "sovmestnye-sobytiya": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 1,
+          "label": "сумма не больше 4"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "есть шестёрка"
+        },
+        {
+          "kind": "select",
+          "index": 1,
+          "label": "шестёрок нет"
+        }
+      ],
+      "expect": "события несовместны.*P\\(A ∪ B\\) = 36/36",
+      "evidence": "Сначала |A∩B|=4; затем пересечение пусто, объединение даёт 36/36.",
+      "checkpoints": [
+        "\\|A ∩ B\\| = 4.*события совместны",
+        null,
+        null
+      ]
+    },
+    "polnaya-gruppa-sobytiy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "пустые события"
+        }
+      ],
+      "expect": "не полная группа.*36 исходов не попали ни в одно событие",
+      "evidence": "Разбиение по остаткам остаётся полным, а после очистки 36 исходов не покрыты.",
+      "checkpoints": [
+        "Событий k = 4.*Это полная группа",
+        null
+      ]
+    },
+    "opredeleniya-veroyatnosti": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Геометрическое"
+        }
+      ],
+      "expect": "Площадь Ω = 15 · 9 = 135.*π · 2[.,]5².*P ≈ 0[.,]145",
+      "evidence": "Отношение π·2,5²/135 ≈ 0,145."
+    },
+    "operatsii-nad-sobytiyami": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "A ∩ B — пересечение"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "закон де Моргана"
+        }
+      ],
+      "expect": "Закон де Моргана.*не произошло ни A, ни B",
+      "evidence": "Общих исходов нет, а дополнение объединения включает только точки за пределами обоих событий.",
+      "checkpoints": [
+        null,
+        null,
+        "0 исходов из 135.*Общих исходов нет",
+        null
+      ]
+    },
+    "raznost-sobytiy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "A ∩ B = ∅.*A ∖ B = A",
+      "evidence": "Круги и их отмеченные исходы не пересекаются, поэтому A∖B=A."
+    }
+  }
+}

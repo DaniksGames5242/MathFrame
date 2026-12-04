@@ -39,6 +39,7 @@ draw Angle { name = "arcBAC"; angle = "angBAC"; measure = false }
 draw Angle { name = "arcDCA"; angle = "angDCA"; measure = false }
 
 // ---- Логика (шаблон parallelogram.gms: удержание формы) ----
+new UI { name = "btnPreset"; type = button; label = "Углы 45° и 135°"; action = "A.pos.x = -7; A.pos.y = -3; pax = -7; pay = -3; B.pos.x = 0; B.pos.y = -3; pbx = 0; pby = -3; C.pos.x = 6; C.pos.y = 3; pcx = 6; pcy = 3; D.pos.x = -1; D.pos.y = 3; pdx = -1; pdy = 3" }
 string info = "";
 float pax = 0; float pay = 0; float pbx = 0; float pby = 0;
 float pcx = 0; float pcy = 0; float pdx = 0; float pdy = 0;

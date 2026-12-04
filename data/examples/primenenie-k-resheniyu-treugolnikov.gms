@@ -2,6 +2,7 @@
 description = "{info}"
 field width = 16; field height = 12;
 camera type = fixed;
+new UI { name = "btnPreset"; type = button; label = "Тупой угол B"; action = "A.pos.x = 1; A.pos.y = 3; B.pos.x = -1; B.pos.y = 0; C.pos.x = -4; C.pos.y = 0" }
 string info = "";
 new Point { name = "A"; pos = (-1, 4) }
 new Point { name = "B"; pos = (-6, -4) }
@@ -15,11 +16,15 @@ new Angle { name = "angB"; lines = (ab, bc) }
 draw Angle { angle = "angA"; count = 1 }
 draw Angle { angle = "angB"; count = 1 }
 Update {
-  float pi = 3.14159265; float rA = pi * angA.measure / 180;
+  float rA = pi * angA.measure / 180;
   float b = ca.length; float c = ab.length;
-  float a1 = sqrt(b * b + c * c - 2 * b * c * cos(rA));
-  float sinB = b * sin(rA) / a1; if (sinB > 1) { sinB = 1; }
-  float b1 = asin(sinB) * 180 / pi;
-  info = "**По двум сторонам и углу между ними** — стороне c = AB = " + format(c, 2) + ", стороне b = CA = " + format(b, 2) + " и углу A = " + format(angA.measure, 0) + "° — теорема косинусов сразу даёт третью сторону: a = BC = " + format(a1, 2) + " (по факту " + format(bc.length, 2) + "). Затем теорема синусов даёт угол B: " + format(b1, 0) + "° (по факту " + format(angB.measure, 0) + "°), а угол C — дополнением суммы до 180°.";
+  float area2 = abs((B.pos.x-A.pos.x)*(C.pos.y-A.pos.y)-(B.pos.y-A.pos.y)*(C.pos.x-A.pos.x));
+  if (area2 < 0.000001) { info = "**Треугольник не определён:** вершины совпадают или лежат на одной прямой."; }
+  else {
+    float a1 = sqrt(max(0,b*b+c*c-2*b*c*cos(rA)));
+    float cs = (a1*a1+c*c-b*b)/(2*a1*c);
+    float b1 = acos(max(-1,min(1,cs)))*180/pi;
+    info = "**Теорема косинусов:** по сторонам AB и AC и углу между ними находим BC = " + format(a1,2) + " (на чертеже " + format(bc.length,2) + "). Затем снова используем теорему косинусов для всех трёх сторон: угол B = " + format(b1,0) + "° (на чертеже " + format(angB.measure,0) + "°), угол C = 180° − A − B.";
+  }
 }
 ]

@@ -44,6 +44,7 @@ float iA = 0; float iB = 0; float iC = 0; float iD = 0;
 // допустимого (схема parallelogram.gms). Когда условие признака выполнено почти точно,
 // перетаскиваемая вершина «прилипает» к точному положению (B + D − C и т. п.) — иначе
 // поймать равенство мышью было бы почти невозможно. ----
+new UI { name = "btnPreset"; type = button; label = "Точный параллелограмм"; action = "A.pos.x = -5; A.pos.y = -3; pax = -5; pay = -3; B.pos.x = 4; B.pos.y = -3; pbx = 4; pby = -3; C.pos.x = 6; C.pos.y = 3; pcx = 6; pcy = 3; D.pos.x = -3; D.pos.y = 3; pdx = -3; pdy = 3" }
 string info = "";
 float pax = 0; float pay = 0; float pbx = 0; float pby = 0;
 float pcx = 0; float pcy = 0; float pdx = 0; float pdy = 0;
@@ -183,8 +184,8 @@ Update {
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 
   iA = gA(); iB = gB(); iC = gC(); iD = gD();
-  e1 = 0; if (abs(iA - iC) < 0.015) { e1 = 1; }
-  e2 = 0; if (abs(iB - iD) < 0.015) { e2 = 1; }
+  e1 = 0; if (abs(iA - iC) < 0.000001) { e1 = 1; }
+  e2 = 0; if (abs(iB - iD) < 0.000001) { e2 = 1; }
   clAn1.active = true && e1 > 0.5;
   clAn0.active = true && e1 < 0.5;
   clBn1.active = true && e2 > 0.5;

@@ -68,6 +68,18 @@
       "title": "Измерение отрезка линейкой (1 класс)",
       "status": "closed",
       "evidence": "ФРП 1–4, с. 21: https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21. izmerenie-otrezka-lineykoy-shkola, проверены смена начала при неизменной длине и новая длина на сантиметровой шкале."
+    },
+    {
+      "key": "grade1-find-table-cell",
+      "title": "Нахождение ячейки по строке и столбцу",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 21: https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21 tablitsa-stroka-i-stolbets-shkola, смена столбца и строки находит новые значения 2 и 7."
+    },
+    {
+      "key": "grade1-grouping-by-feature",
+      "title": "Группировка по одному признаку",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 21: https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=21 gruppirovka-po-priznaku-shkola, смена критерия с цвета на форму меняет состав групп, но не число предметов."
     }
   ],
   "descriptions": {},
@@ -3730,6 +3742,324 @@
       "gms": {
         "sha256": "0967c025b4a4722e61af2a91cea75549e91497582a4eaa215314d76a3ee832e2",
         "evidence": "Chromium desktop and mobile, actual reference viewer: Compute a duration crossing midnight."
+      }
+    },
+    "combinatorics": {
+      "gms": {
+        "sha256": "f4bff2d6057cd127bfcf1110e152432a0fada7161ee7c2a6739bfa094d9d8435",
+        "evidence": "Chromium desktop, actual reference viewer: Без повторов 0; упорядоченно с повторами 8; без порядка с повторами 4."
+      }
+    },
+    "pravilo-summy": {
+      "gms": {
+        "sha256": "cdbdf8d695c7b3f163cb0c440f5d13de2c25f9900fcf17510bca67d91d8f53da",
+        "evidence": "Chromium desktop, actual reference viewer: Пять синих и два оранжевых варианта дают в сумме 7."
+      }
+    },
+    "perestanovki-bez-povtoreniy": {
+      "gms": {
+        "sha256": "82c0a602a0051369c7880f463a16e5c2102b02a5152d9764f1498a0a63daba03",
+        "evidence": "Chromium desktop, actual reference viewer: Выведено слово выбранной перестановки и полный счёт 3!=6."
+      }
+    },
+    "perestanovki-s-povtoreniyami": {
+      "gms": {
+        "sha256": "57f42cf3c708945f98d4f50c24800d39b2318afbbddb55043b71a98d92f06f67",
+        "evidence": "Chromium desktop, actual reference viewer: Ровно 10 строк из пяти букв с заданными кратностями."
+      }
+    },
+    "razmescheniya": {
+      "gms": {
+        "sha256": "5f9e54e77c5950da2ee97a6ad0d6cd7b482c58592fc6cdc792f4e70f7ab50d1a",
+        "evidence": "Chromium desktop, actual reference viewer: Сначала 12 vs 16; при пяти местах, с повторением 1024, без повторений 0."
+      }
+    },
+    "razmescheniya-bez-povtoreniy": {
+      "gms": {
+        "sha256": "913d436862562b7e200fc157dba244fea533e7ae0310244a9e99187b987e592f",
+        "evidence": "Chromium desktop, actual reference viewer: Пять участников, три разные медали: 5!/2!=60."
+      }
+    },
+    "razmescheniya-s-povtoreniyami": {
+      "gms": {
+        "sha256": "72aa8933447c98f3c9285820ad5efb8dcc9bfb15147bd3f2090d311d660a36fb",
+        "evidence": "Chromium desktop, actual reference viewer: Три знака на каждую из четырёх позиций дают 81 строку."
+      }
+    },
+    "sochetaniya-s-povtoreniyami": {
+      "gms": {
+        "sha256": "101af0d6dc5382f280a44ca2c911b66db5a22ff9c32fba43c5b0267b4dcfe7e0",
+        "evidence": "Chromium desktop, actual reference viewer: Три вида, четыре предмета: 15 наборов."
+      }
+    },
+    "kombinatornye-problems-s-ogranicheniyami": {
+      "gms": {
+        "sha256": "0b6929e6fa4b00555d0709b1f4fd24a4f1a3477693e9e75975d48c7d2739ce94",
+        "evidence": "Chromium desktop, actual reference viewer: Остаётся семь участников, число групп 35."
+      }
+    },
+    "formula-vklyucheniy-isklyucheniy": {
+      "gms": {
+        "sha256": "9e46de10b78964d943738cb0593b38d09370ff00167c2500511a33e0f22437d3",
+        "evidence": "Chromium desktop, actual reference viewer: Объединение содержит 15 элементов."
+      }
+    },
+    "printsip-dirihle-printsip-golubinyh-yaschikov": {
+      "gms": {
+        "sha256": "ad4acfee0d797dde5089dae4a0c18499694aba657e30d31c8ed8098fd0617271",
+        "evidence": "Chromium desktop, actual reference viewer: Даже в самом равномерном распределении один ящик содержит хотя бы 3 объекта."
+      }
+    },
+    "osnovnye-ponyatiya-i-opredeleniya-veroyatnosti": {
+      "gms": {
+        "sha256": "e066ce8ed802cccb7e4edfa9de655212ac7eb79686bcb983cb219919dd307b4f",
+        "evidence": "Chromium desktop, actual reference viewer: Для чётных граней вес 12/21, вес события {4,5,6} равен 15/21, вес пересечения {4,6} равен 10/21."
+      }
+    },
+    "osnovnye-ponyatiya-teorii-veroyatnostey": {
+      "gms": {
+        "sha256": "e4d769e9072f91d910db7f99eed4185c4232eb64e53c6451335ab10970368957",
+        "evidence": "Chromium desktop, actual reference viewer: Теоретическая вероятность остаётся 3/6, а в частоте знаменатель становится 40."
+      }
+    },
+    "sovmestnye-sobytiya": {
+      "gms": {
+        "sha256": "652e164ff59c4930fb7038aee2b564682624cd3e3b00616be8dbb903e3ee4c00",
+        "evidence": "Chromium desktop, actual reference viewer: Сначала |A∩B|=4; затем пересечение пусто, объединение даёт 36/36."
+      }
+    },
+    "polnaya-gruppa-sobytiy": {
+      "gms": {
+        "sha256": "3eb7eb69c78302ea0d34ed054810893950435d0e1dd10523be4eef9819189adf",
+        "evidence": "Chromium desktop, actual reference viewer: Разбиение по остаткам остаётся полным, а после очистки 36 исходов не покрыты."
+      }
+    },
+    "opredeleniya-veroyatnosti": {
+      "gms": {
+        "sha256": "7bd71452f09eeed1467c9fc0e810bf4e222d8cf78c23a0adce11ed70120484fe",
+        "evidence": "Chromium desktop, actual reference viewer: Отношение π·2,5²/135 ≈ 0,145."
+      }
+    },
+    "operatsii-nad-sobytiyami": {
+      "gms": {
+        "sha256": "3e5a9d17aa1dd3d537eecb5a5525807351d8dba8cd5b2fbc2ef88ba89353cf7e",
+        "evidence": "Chromium desktop, actual reference viewer: Общих исходов нет, а дополнение объединения включает только точки за пределами обоих событий."
+      }
+    },
+    "raznost-sobytiy": {
+      "gms": {
+        "sha256": "6286551899806cf47839536d3a4c7293106eb4668d1c9c8dfff0dcd9a01dcee8",
+        "evidence": "Chromium desktop, actual reference viewer: Круги и их отмеченные исходы не пересекаются, поэтому A∖B=A."
+      }
+    },
+    "nakrest-lezhaschie": {
+      "gms": {
+        "sha256": "58e9805e15851b143f135c0f5f23003cb3781a509a8635df5dcd202985517a4a",
+        "evidence": "Chromium desktop, actual reference viewer: При горизонтальной нижней прямой отмеченные углы по разные стороны от наклонной секущей равны: оба примерно 123,7°."
+      }
+    },
+    "sootvetstvennye": {
+      "gms": {
+        "sha256": "663c40cf56d03e8857af4d1533431949d0a43bba2332c1b7ce4fc80100d2e5f8",
+        "evidence": "Chromium desktop, actual reference viewer: При положении ползунка 0 оба верхних правых угла равны примерно 56,3°. На рисунке нижний соответствующий угол расположен над нижней прямой."
+      }
+    },
+    "odnostoronnie": {
+      "gms": {
+        "sha256": "04b19072eb1ef75740ff965c7f42b92037f1133a8f748b348793d057b5223fe9",
+        "evidence": "Chromium desktop, actual reference viewer: При положении ползунка 0 модель даёт около 123,7° и 56,3°, в сумме 180°."
+      }
+    },
+    "delenie-otrezka-na-ravnye-chasti": {
+      "gms": {
+        "sha256": "f62dd02d4a7bd45b1a3b41f1194887642b348bb6834fe8612f5a12a0e976545f",
+        "evidence": "Chromium desktop, actual reference viewer: В модели отрезок длиной 13 делится на пять частей по 2,60; внутри отрезка четыре отметки."
+      }
+    },
+    "sine": {
+      "gms": {
+        "sha256": "c8f026c194232458a306aebe77d0f89b0e9525968a74e1e179ab7ad41998da41",
+        "evidence": "Chromium desktop, actual reference viewer: Настройка катетов на 6 и 8 показывает отношение 8 к 10 и синус 0,800 для выбранного угла B."
+      }
+    },
+    "cosine": {
+      "gms": {
+        "sha256": "a6353b51796b95ec8181ef61707a0f180fefae82b274738ceffe60bb74e567a4",
+        "evidence": "Chromium desktop, actual reference viewer: При катетах 6 и 8 модель показывает для угла B косинус 0,600."
+      }
+    },
+    "tangent": {
+      "gms": {
+        "sha256": "af3e28a74f0f93fde3d93f7ff80adfb461788c0374afca7ecad965cf18afeaac",
+        "evidence": "Chromium desktop, actual reference viewer: При катетах 6 и 8 модель даёт 8 : 6 и тангенс примерно 1,333."
+      }
+    },
+    "cotangent": {
+      "gms": {
+        "sha256": "ea5afc4f2566436870d78bc2c15795b5161c948a29ad39619b074975b5fd48ae",
+        "evidence": "Chromium desktop, actual reference viewer: При катетах 6 и 8 в модели котангенс угла B равен 0,750."
+      }
+    },
+    "primenenie-k-resheniyu-treugolnikov": {
+      "gms": {
+        "sha256": "dfd938c35407cb02702b8dce42a4f655d6dae8dab0934a1a78d93717411da69e",
+        "evidence": "Chromium desktop, actual reference viewer: В модели можно выбрать тупой угол B. Формула косинусов восстанавливает его тупым; определение угла только по синусу могло бы дать острый дополнительный угол."
+      }
+    },
+    "protivopolozhnye-angles": {
+      "gms": {
+        "sha256": "9825d79e3352ee091d21893bd33ff0d21eb067d72ee2b031b718fa5dbdb7c8e4",
+        "evidence": "Chromium desktop, actual reference viewer: При наклоне боковой стороны под 45° модель показывает пары 45° и 135°."
+      }
+    },
+    "po-uglam-2": {
+      "gms": {
+        "sha256": "39dd773878571df1abf0ebfc9fa3470f220fcd7ea38be97c85c1395eadde61a1",
+        "evidence": "Chromium desktop, actual reference viewer: В модели построение точного параллелограмма даёт две равные пары и сумму соседних углов 180°."
+      }
+    },
+    "angles-2": {
+      "gms": {
+        "sha256": "eaa6b718c5a1f60e4bd0462b1738e0e20893f698f38cd92d04b3142354e8c133",
+        "evidence": "Chromium desktop, actual reference viewer: Вкладка «Диагонали» показывает угол между диагональю и стороной и объясняет, почему со второй стороной получается дополнение до 90°."
+      }
+    },
+    "vse-properties-pryamougolnika-i-romba": {
+      "gms": {
+        "sha256": "398c93e72844a4a0062a03e98283f6af013f902ae30b8e5e01f49be64f9a3ea1",
+        "evidence": "Chromium desktop, actual reference viewer: При изменении размера квадрата длины меняются, но углы между диагональю и сторонами остаются 45°, а между диагоналями — 90°."
+      }
+    },
+    "rhombus-s-pryamym-uglom": {
+      "gms": {
+        "sha256": "4bf1f16b069612855d69e78f9f9f87a874b1bc8cb985d0cc00260800eb50b2aa",
+        "evidence": "Chromium desktop, actual reference viewer: При увеличении AB примерно с 5 до 6 модель сохраняет равенство всех сторон и обеих диагоналей."
+      }
+    },
+    "angles-pri-osnovanii-2": {
+      "gms": {
+        "sha256": "23cb2c1b10e5fb240906e136e0e43a8cd4bde9dc8d0ecbb029b8aca6a33729d4",
+        "evidence": "Chromium desktop, actual reference viewer: Кнопка задаёт равнобедренную трапецию с углами 45° у большего основания и 135° у меньшего."
+      }
+    },
+    "pryamoy-angle": {
+      "gms": {
+        "sha256": "3568652d51de39ed241715aee5e7b23200dcab195aed2f9c6d4c7e888c6a92b3",
+        "evidence": "Chromium desktop, actual reference viewer: Поворот рисунка на 30° не меняет ни одного угла: отмеченный вертикальный угол COD равен 90°, а все четыре дают 360°."
+      }
+    },
+    "ponyatie-mnogogrannika": {
+      "gms": {
+        "sha256": "8861dfeb89c6db9149e8d441a33e6d515065b339f80437c81474a3dce6fcfa74",
+        "evidence": "Chromium desktop, actual reference viewer: Выбрать тетраэдр. У тетраэдра 4 вершины, 6 рёбер и 4 грани; сумма чисел сторон граней равна 12."
+      }
+    },
+    "gran-mnogogrannika": {
+      "gms": {
+        "sha256": "ec607791c0af099eb4aa47303162b64c15a5451a038fe8c2b997271be171c24a",
+        "evidence": "Chromium desktop, actual reference viewer: Выбрать тетраэдр. Грань треугольная: три ребра, три соседние грани."
+      }
+    },
+    "rebro-mnogogrannika": {
+      "gms": {
+        "sha256": "affb9fafde953fed23705beb729b2449d7275f41e85c8aeccb4d7037bcb0af2a",
+        "evidence": "Chromium desktop, actual reference viewer: Выбрать тетраэдр. Выделенное ребро соединяет две треугольные грани; рёбер всего 6."
+      }
+    },
+    "vershina-mnogogrannika": {
+      "gms": {
+        "sha256": "db511caec3cf20c691ffef4787a357336662151bea2f8315f8258f9142d589bc",
+        "evidence": "Chromium desktop, actual reference viewer: Выбрать октаэдр. При вершине сходятся 4 ребра и 4 грани; сумма плоских углов 240°."
+      }
+    },
+    "vypuklyy-mnogogrannik": {
+      "gms": {
+        "sha256": "99a8941802ce657d1559dbe426fab81b274e88165cb89ddb480b8c99dbb60740",
+        "evidence": "Chromium desktop, actual reference viewer: Выбрать Г-образную призму. Не все плоскости граней опорные; тело невыпуклое."
+      }
+    },
+    "razvertka-mnogogrannika": {
+      "gms": {
+        "sha256": "c1884f6a7deb98a14830d2918e3fd2a5427d2da8630f6f9f6d6173c8975d2f27",
+        "evidence": "Chromium desktop, actual reference viewer: Выбрать тетраэдр. На развёртке четыре грани, три сгиба и три разрезанных ребра исходного тела."
+      }
+    },
+    "prism": {
+      "gms": {
+        "sha256": "91334f2a5ff00d13bfad730342ca89411e652d7e15cb0fbab12bbcf909b90a39",
+        "evidence": "Chromium desktop, actual reference viewer: Задать 6 сторон основания. Две шестиугольные грани и шесть боковых: F=8, E=18, V=12."
+      }
+    },
+    "osnovaniya-prizmy": {
+      "gms": {
+        "sha256": "d6adf6428a3db0aaf24916cadcb6a49445ca71ddd4ac17ee01c8a464f3c5aa74",
+        "evidence": "Chromium desktop, actual reference viewer: Задать n=4, R=2, наклон 0°. Два квадрата имеют одинаковый периметр 8√2≈11,31 и площадь 8; h=3,50."
+      }
+    },
+    "bokovye-grani-prizmy": {
+      "gms": {
+        "sha256": "0533209aabfecd9cde88cfb09e512ab67568700c009a02c645aa33e01dcea722",
+        "evidence": "Chromium desktop, actual reference viewer: Установить 4 стороны, выбрать грань №2, затем нулевой наклон. Все четыре боковые грани прямоугольные; выделенный угол 90°."
+      }
+    },
+    "pryamaya-prism": {
+      "gms": {
+        "sha256": "d2b38c90a1ece70b49dfda6c5d61b4bbaeca8db0d5d9b38f757b1b83d7a0acab",
+        "evidence": "Chromium desktop, actual reference viewer: Задать n=4, R=2 и h=4. Основание площадью 8, объём 32; боковая площадь около 45,25."
+      }
+    },
+    "naklonnaya-prism": {
+      "gms": {
+        "sha256": "728ee0195f3ed254e15d41f32a174f78327a3962500f787e06bbc6620c1a2d22",
+        "evidence": "Chromium desktop, actual reference viewer: Установить наклон ребра от перпендикуляра 45°. Высота сохранилась 3,50; ребро выросло до 3,50√2≈4,95."
+      }
+    },
+    "pravilnaya-prism": {
+      "gms": {
+        "sha256": "79e96f9de5b940d9fee1e8d4afd091aadedc3078e5284816b905ff5dfaae71b8",
+        "evidence": "Chromium desktop, actual reference viewer: Выбрать квадратное основание и поворот 90°. Четыре одинаковых боковых прямоугольника; 90° совмещает фигуру."
+      }
+    },
+    "parallelepiped": {
+      "gms": {
+        "sha256": "f50f80c38cf1d20b7c79d2de8693b1941316b756a2205f42d48b42e93aa3c354",
+        "evidence": "Chromium desktop, actual reference viewer: Установить угол основания 90° и убрать наклон ребра c. Все три угла между смежными рёбрами 90°: это прямоугольный параллелепипед."
+      }
+    },
+    "pryamougolnyy-parallelepiped": {
+      "gms": {
+        "sha256": "bf3c9e9c3ac85d05ba4e8a3793bf79df1cf5a578ac0ce96d5d16ea9448788afc",
+        "evidence": "Chromium desktop, actual reference viewer: Установить три равных ребра по 3. Объём 27, поверхность 54, диагональ √27≈5,20: это куб."
+      }
+    },
+    "diagonal-pryamougolnogo-parallelepipeda": {
+      "gms": {
+        "sha256": "6ec2a24f86abc3e1774822547cf3540eff9fbcab8d453fdd1520066d6e58f1ef",
+        "evidence": "Chromium desktop, actual reference viewer: Поставить рёбра 4, 3 и 5. Диагональ основания 5, пространственная √50≈7,071, её половина ≈3,536."
+      }
+    },
+    "properties-parallelepipeda": {
+      "gms": {
+        "sha256": "892118b041756fc404bff026c8f4f0cde010de8e367112e2fad1b84b4d740e0a",
+        "evidence": "Chromium desktop, actual reference viewer: Сделать угол основания 90° и убрать наклон боковых рёбер. Четыре диагонали совпадают по длине √37,25≈6,10; обе суммы квадратов равны 149."
+      }
+    },
+    "volume-prizmy": {
+      "gms": {
+        "sha256": "5da945cf688fe6f22b44272b1e63fe1eb01759beced158469698f56206ffea3c",
+        "evidence": "Chromium desktop, actual reference viewer: Задать n=4, R=2, h=4, наклон 45° и уровень сечения 0,75. Площадь основания и сечения 8, объём 32; более длинное ребро 5,66 не подменяет высоту."
+      }
+    },
+    "tablitsa-stroka-i-stolbets-shkola": {
+      "gms": {
+        "sha256": "4b242ce6819c01f17ffc20f0352796f27331636ba26f371d5f78e42e7d997884",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Select green column and then a different row; highlighted value changes from 2 to 7."
+      }
+    },
+    "gruppirovka-po-priznaku-shkola": {
+      "gms": {
+        "sha256": "0e8185d447e360e671babbe9241d0e7a70ada1120a0ab1b34c4ecbd671996aaa",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Changing grouping criterion moves the red and blue circles together while preserving four objects."
       }
     }
   }

@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Все выборки k элементов из n (буквы a, b, c, …) выписаны полностью (первые 60): порядок
 // и повторения меняют, какие слова считаются различными, и, значит, их число. ----
@@ -13,7 +13,7 @@ draw Text { name = "more"; pos = (0, -4.5); text = tail; size = 0.9 }
 new UI { name = "sO"; type = select; label = "порядок"; variable = ord; options = ("ord", "unord"); labels = ("важен (размещения)", "не важен (сочетания)"); default = "ord" }
 new UI { name = "sR"; type = select; label = "повторения"; variable = rep; options = ("no", "yes"); labels = ("без повторений", "с повторениями"); default = "no" }
 new UI { name = "sN"; type = slider; label = "n элементов"; variable = n; min = 2; max = 5; step = 1; default = 4 }
-new UI { name = "sK"; type = slider; label = "k в выборке"; variable = k; min = 1; max = n; step = 1; default = 2 }
+new UI { name = "sK"; type = slider; label = "k в выборке"; variable = k; min = 1; max = 5; step = 1; default = 2 }
 
 // ---- Логика ----
 string ord = "ord"; string rep = "no"; float n = 4; float k = 2;
@@ -53,10 +53,11 @@ Update {
     tail = ""; if (total > 60) { tail = "… и ещё " + format(total - 60, 0); }
     key = n * 1000 + k * 10 + fl();
   }
-  info = "**Комбинаторика** считает, сколько способов выбрать k элементов из n при заданных условиях. Здесь выписаны все выборки для n = " + format(n, 0) + ", k = " + format(k, 0) + ": **" + format(total, 0) + "**.\n\n";
-  if (ord == "ord" && rep == "no") { info = info + "**Размещения без повторений** (порядок важен): по правилу произведения " + fs(n, k) + " = **" + format(prod(n, k), 0) + "** (n!/(n − k)!). Первую позицию можно занять n способами, вторую — n − 1, и так далее."; }
+  info = "**Комбинаторика** считает, сколько способов выбрать k элементов из n при заданных условиях. Здесь перечислено до 60 вариантов. Всего для n = " + format(n, 0) + ", k = " + format(k, 0) + ": **" + format(total, 0) + "**.\n\n";
+  if (ord == "ord" && rep == "no" && k <= n) { info = info + "**Размещения без повторений** (порядок важен): по правилу произведения " + fs(n, k) + " = **" + format(prod(n, k), 0) + "** (n!/(n − k)!). Первую позицию можно занять n способами, вторую — n − 1, и так далее."; }
   if (ord == "ord" && rep == "yes") { info = info + "**Размещения с повторениями:** каждая из k позиций выбирается независимо, по правилу произведения " + rp(n, k) + " = **" + format(pow(n, k), 0) + "**."; }
-  if (ord == "unord" && rep == "no") { info = info + "**Сочетания без повторений** (порядок не важен): каждой выборке отвечают k! = " + format(fact(k), 0) + " слов с разным порядком, поэтому " + format(prod(n, k), 0) + " / " + format(fact(k), 0) + " = **" + format(prod(n, k) / fact(k), 0) + "** (Cₙᵏ = n!/(k!(n − k)!))."; }
+  if (ord == "unord" && rep == "no" && k <= n) { info = info + "**Сочетания без повторений** (порядок не важен): каждой выборке отвечают k! = " + format(fact(k), 0) + " слов с разным порядком, поэтому " + format(prod(n, k), 0) + " / " + format(fact(k), 0) + " = **" + format(prod(n, k) / fact(k), 0) + "** (Cₙᵏ = n!/(k!(n − k)!))."; }
   if (ord == "unord" && rep == "yes") { info = info + "**Сочетания с повторениями:** Cₙ₊ₖ₋₁ᵏ = C(" + format(n + k - 1, 0) + ", " + format(k, 0) + ") = " + format(prod(n + k - 1, k) / fact(k), 0) + " = **" + format(total, 0) + "**."; }
+  if (rep == "no" && k > n) { info = info + "Без повторений выбрать больше n элементов невозможно: вариантов 0."; }
 }
 ]

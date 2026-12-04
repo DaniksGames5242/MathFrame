@@ -2,29 +2,32 @@
 description = "{info}"
 field width = 20; field height = 12;
 camera type = fixed;
-float k = 0.2; string info = "";
-new Point { name = "Ft"; pos = (0, 5.5); dynamic = false; collision = false }
-new Point { name = "A"; pos = (-9, 3); dynamic = false; collision = false }
-new Point { name = "V1"; pos = (0, 3); dynamic = false; collision = false }
-new Point { name = "C"; pos = (9, 3); dynamic = false; collision = false }
-new Point { name = "V2"; pos = (0, -3); dynamic = false; collision = false }
-new Point { name = "D"; pos = (-6, -3); dynamic = false; collision = false }
-new Point { name = "E"; pos = (6, -3); dynamic = false; collision = false }
-new Line { name = "lFt"; pos = (Ft, V1) }
-new Line { name = "l1L"; pos = (A, V1) }
-new Line { name = "l1R"; pos = (V1, C) }
-new Line { name = "sec"; pos = (V1, V2) }
-new Line { name = "l2L"; pos = (D, V2) }
-new Line { name = "l2R"; pos = (V2, E) }
-new Angle { name = "ang2"; lines = (lFt, l1R) }
-new Angle { name = "ang6"; lines = (sec, l2R) }
-draw Angle { name = "da2"; angle = "ang2" }
-draw Angle { name = "da6"; angle = "ang6" }
-new UI { type = slider; label = "наклон нижней прямой k"; variable = k; min = -0.4; max = 0.4; step = 0.02; default = 0.2 }
+drag smoothing = 0;
+string info = "";
+new Point { name = "P"; pos = (2, 3); dynamic = false; collision = false; text = true("P") }
+new Point { name = "Q"; pos = (-2, -3); dynamic = false; collision = false; text = true("Q") }
+new Point { name = "T"; pos = (3.6, 5.4); dynamic = false; collision = false; text = true("T") }
+new Point { name = "U"; pos = (-3.6, -5.4); dynamic = false; collision = false; text = true("U") }
+new Point { name = "A"; pos = (-8, 3); dynamic = false; collision = false; text = true("A") }
+new Point { name = "B"; pos = (8, 3); dynamic = false; collision = false; text = true("B") }
+new Point { name = "C"; pos = (-8, -4.2); dynamic = false; collision = false; text = true("C") }
+new Point { name = "D"; pos = (7, -1.2); dynamic = false; collision = false; text = true("D") }
+new Line { name = "ap"; pos = (A, P); color = #3b82f6; interact = false }
+new Line { name = "pb"; pos = (P, B); color = #3b82f6; interact = false }
+new Line { name = "cq"; pos = (C, Q); color = #3b82f6; interact = false }
+new Line { name = "qd"; pos = (Q, D); color = #3b82f6; interact = false }
+new Line { name = "tp"; pos = (T, P); color = #f59e0b; interact = false }
+new Line { name = "pq"; pos = (P, Q); color = #f59e0b; interact = false }
+new Line { name = "qu"; pos = (Q, U); color = #f59e0b; interact = false }
+float k = 0.2;
+new UI { label = "наклон нижней прямой k"; type = slider; variable = k; min = -0.4; max = 0.4; step = 0.02; default = 0.2 }
+new Angle { name = "first"; lines = (tp, pb) }
+new Angle { name = "second"; lines = (pq, qd) }
+draw Angle { name = "mask1"; angle = "first"; color = #22c55e }
+draw Angle { name = "mask2"; angle = "second"; color = #22c55e }
 Update {
-  D.pos.y = -3 - 6 * k; E.pos.y = -3 + 6 * k;
-  string eq = "не равны"; string par = "не параллельны";
-  if (abs(k) < 0.01) { eq = "равны"; par = "параллельны"; }
-  info = "**Соответственные углы** — угол ang2 у верхней прямой (справа от секущей, над прямой) и угол ang6 у нижней прямой (справа от секущей, под прямой): занимают одинаковое положение относительно секущей и своей прямой.\n\nang2 = " + format(ang2.measure, 1) + "°, ang6 = " + format(ang6.measure, 1) + "° — они " + eq + ", так как прямые " + par + ".";
+  C.pos.y = -3 - 6*k; D.pos.y = -3 + 9*k;
+  info = "**Соответственные углы.** Каждый расположен над своей прямой и справа от наклонной секущей. ∠TPB = " + format(first.measure,1) + "°, ∠PQD = " + format(second.measure,1) + "°.";
+  if (abs(k) < 0.000001) { info = info + " Они равны, потому что прямые параллельны."; } else { info = info + " Прямые не параллельны, поэтому выделенные углы не равны."; }
 }
 ]

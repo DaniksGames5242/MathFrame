@@ -1,0 +1,16 @@
+{
+  "gms":{
+    "tablitsa-stroka-i-stolbets-shkola":{
+      "grade":"1",
+      "actions":[{"kind":"select","index":1,"label":"Зелёные"},{"kind":"select","index":0,"label":"Аня"}],
+      "checkpoints":["Строка: Оля. Столбец: Зелёные. На пересечении: 2",null],
+      "expect":"Строка: Аня. Столбец: Зелёные. На пересечении: 7",
+      "evidence":"Select green column and then a different row; highlighted value changes from 2 to 7."
+    },
+    "gruppirovka-po-priznaku-shkola":{
+      "grade":"1","actions":[{"kind":"select","label":"Форма: круг или нет"}],
+      "expect":"Признак: форма. Кругов 2, остальных фигур 2. Синий круг и красный круг вместе",
+      "evidence":"Changing grouping criterion moves the red and blue circles together while preserving four objects."
+    }
+  }
+}
