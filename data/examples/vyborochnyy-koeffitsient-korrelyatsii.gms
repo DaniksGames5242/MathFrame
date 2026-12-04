@@ -22,7 +22,7 @@ draw Graph { name = "gA"; graph = "ga"; edgeColor = #3b82f655; edgeWidth = 1; no
 draw Text { name = "s0"; pos = (0, -4.05); text = "0"; size = 0.8 }
 draw Text { name = "s1"; pos = (6, -4.05); text = "1"; size = 0.8 }
 draw Text { name = "s2"; pos = (-6, -4.05); text = "−1"; size = 0.8 }
-draw Text { name = "s3"; pos = (-7.6, -4.6); text = "r"; size = 0.9; align = left }
+draw Text { name = "s3"; pos = (-7.6, -4.6); text = "r после масштаба"; size = 0.9; align = left }
 new UI { name = "sA"; type = slider; label = "масштаб a: X → aX + b"; variable = ka; min = -3; max = 3; step = 0.5; default = 2 }
 
 // ---- Логика ----
@@ -47,20 +47,24 @@ Update {
       float dx = px(i) - mx; float dy = py(i) - my; sxy = sxy + dx * dy; sxx = sxx + dx * dx; syy = syy + dy * dy;
       if (abs(dx * dy) > 0.02) { if (dx * dy > 0) { float u = box(gp, i, mx, my, px(i), py(i)); } else { float w = box(gn, i, mx, my, px(i), py(i)); } }
     }
-    float r = 0; if (sxx * syy > 0.000001) { r = sxy / sqrt(sxx * syy); }
+    float r = 0; if (sxx > 0 && syy > 0) { r = sxy / sqrt(sxx * syy); }
     addNode(gm, "h1", [-fieldMaxX, my]); addNode(gm, "h2", [fieldMaxX, my]); addEdge(gm, "h1", "h2");
     addNode(gm, "v1", [mx, -fieldMaxY]); addNode(gm, "v2", [mx, fieldMaxY]); addEdge(gm, "v1", "v2");
     addNode(ga, "r1", [-6, -4.6]); addNode(ga, "r2", [6, -4.6]); addEdge(ga, "r1", "r2");
     addNode(ga, "t1", [-6, -4.4]); addNode(ga, "t2", [-6, -4.8]); addEdge(ga, "t1", "t2");
     addNode(ga, "t3", [0, -4.4]); addNode(ga, "t4", [0, -4.8]); addEdge(ga, "t3", "t4");
     addNode(ga, "t5", [6, -4.4]); addNode(ga, "t6", [6, -4.8]); addEdge(ga, "t5", "t6");
-    addNode(gk, "k1", [6 * r, -4.85]); addNode(gk, "k2", [6 * r, -4.35]); addEdge(gk, "k1", "k2");
+    if (sxx > 0 && syy > 0 && ka != 0) { addNode(gk, "k1", [6 * sign(ka) * r, -4.85]); addNode(gk, "k2", [6 * sign(ka) * r, -4.35]); addEdge(gk, "k1", "k2"); }
     info = "**Средние:** x̄ = " + num(mx, 2) + ", ȳ = " + num(my, 2) + ". Суммы: ∑(xᵢ − x̄)(yᵢ − ȳ) = " + num(sxy, 2) + ", ∑(xᵢ − x̄)² = " + format(sxx, 2) + ", ∑(yᵢ − ȳ)² = " + format(syy, 2) + ".\n\n";
+    if (sxx == 0 || syy == 0) { info = info + "Исходный r не определён: у одной из переменных нет разброса."; } else {
     info = info + "**r = " + num(sxy, 2) + " / √(" + format(sxx, 2) + " · " + format(syy, 2) + ") = " + num(r, 3) + "**. Знак совпадает со знаком ковариации: " ;
-    if (sxy > 0) { info = info + "синих прямоугольников больше по площади, связь прямая."; } else { info = info + "оранжевых прямоугольников больше по площади, связь обратная."; }
+    if (sxy > 0) { info = info + "синих прямоугольников больше по площади, связь прямая."; }
+    if (sxy == 0) { info = info + "суммарные площади равны, линейная корреляция нулевая."; }
+    if (sxy < 0) { info = info + "оранжевых прямоугольников больше по площади, линейная корреляция отрицательная."; }
     info = info + " Модуль не превосходит 1 (неравенство Коши — Буняковского для векторов отклонений); |r| = 1 — только при точной линейной зависимости.\n\n";
     if (ka == 0) { info = info + "При a = 0 все значения aX + b равны, s_X = 0 и r не определён."; }
     else { info = info + "**Инвариантность:** для X′ = " + num(ka, 1) + "·X + b выборочный коэффициент равен " + num(sign(ka) * r, 3) + " при любом b — по модулю прежний" ; if (ka < 0) { info = info + ", знак изменился, так как масштаб отрицателен"; } info = info + "."; }
+    }
   }
 }
 ]
