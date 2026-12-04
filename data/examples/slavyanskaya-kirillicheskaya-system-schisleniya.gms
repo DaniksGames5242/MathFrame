@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 20;
 field height = 9;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Вверху — таблица букв-цифр. В записи числа каждая буква несёт своё значение; тысячи помечены титлом (~) ----
 draw Text { name = "r1"; pos = (-9.5, 3.7); text = "единицы:  а=1  в=2  г=3  д=4  е=5  ѕ=6  з=7  и=8  ѳ=9"; size = 0.85; align = left }
@@ -15,12 +15,12 @@ draw Text { name = "L2"; pos = (xs(2), -0.2); text = lt(2); size = 2.4; active =
 draw Text { name = "L3"; pos = (xs(3), -0.2); text = lt(3); size = 2.4; active = 3 < nt }
 draw Text { name = "L4"; pos = (xs(4), -0.2); text = lt(4); size = 2.4; active = 4 < nt }
 draw Text { name = "L5"; pos = (xs(5), -0.2); text = lt(5); size = 2.4; active = 5 < nt }
-draw Text { name = "T0"; pos = (xs(0), 1.1); text = "~"; size = 1.6; active = 0 < nt && tk[0] > 0.5 }
-draw Text { name = "T1"; pos = (xs(1), 1.1); text = "~"; size = 1.6; active = 1 < nt && tk[1] > 0.5 }
-draw Text { name = "T2"; pos = (xs(2), 1.1); text = "~"; size = 1.6; active = 2 < nt && tk[2] > 0.5 }
-draw Text { name = "T3"; pos = (xs(3), 1.1); text = "~"; size = 1.6; active = 3 < nt && tk[3] > 0.5 }
-draw Text { name = "T4"; pos = (xs(4), 1.1); text = "~"; size = 1.6; active = 4 < nt && tk[4] > 0.5 }
-draw Text { name = "T5"; pos = (xs(5), 1.1); text = "~"; size = 1.6; active = 5 < nt && tk[5] > 0.5 }
+draw Text { name = "T0"; pos = (xs(0) - 0.78, -0.2); text = "҂"; size = 1.4; active = 0 < nt && tk[0] > 0.5 }
+draw Text { name = "T1"; pos = (xs(1) - 0.78, -0.2); text = "҂"; size = 1.4; active = 1 < nt && tk[1] > 0.5 }
+draw Text { name = "T2"; pos = (xs(2) - 0.78, -0.2); text = "҂"; size = 1.4; active = 2 < nt && tk[2] > 0.5 }
+draw Text { name = "T3"; pos = (xs(3) - 0.78, -0.2); text = "҂"; size = 1.4; active = 3 < nt && tk[3] > 0.5 }
+draw Text { name = "T4"; pos = (xs(4) - 0.78, -0.2); text = "҂"; size = 1.4; active = 4 < nt && tk[4] > 0.5 }
+draw Text { name = "T5"; pos = (xs(5) - 0.78, -0.2); text = "҂"; size = 1.4; active = 5 < nt && tk[5] > 0.5 }
 draw Text { name = "V0"; pos = (xs(0), -1.9); text = format(tv[0], 0); size = 0.9; active = 0 < nt }
 draw Text { name = "V1"; pos = (xs(1), -1.9); text = format(tv[1], 0); size = 0.9; active = 1 < nt }
 draw Text { name = "V2"; pos = (xs(2), -1.9); text = format(tv[2], 0); size = 0.9; active = 2 < nt }
@@ -29,7 +29,7 @@ draw Text { name = "V4"; pos = (xs(4), -1.9); text = format(tv[4], 0); size = 0.
 draw Text { name = "V5"; pos = (xs(5), -1.9); text = format(tv[5], 0); size = 0.9; active = 5 < nt }
 
 new UI { name = "sN"; type = slider; label = "число"; variable = N; min = 1; max = 999999; step = 1; default = 1994 }
-new UI { name = "sO"; type = select; label = "порядок букв"; variable = od; options = ("desc", "asc", "mix"); labels = ("от большего к меньшему", "от меньшего к большему", "как попало"); default = "desc" }
+new UI { name = "sO"; type = select; label = "порядок букв"; variable = od; options = ("desc", "asc", "mix"); labels = ("от большего к меньшему", "от меньшего к большему", "учебная перестановка"); default = "desc" }
 
 // ---- Логика ----
 float N = 1994; string od = "desc"; float key = -1; float nt = 0; string info = "";
@@ -65,8 +65,8 @@ Update {
     if (h > 0) { add(h * 100, 0); } if (t > 0) { add(t * 10, 0); } if (u > 0) { add(u, 0); }
     string s = ""; string w = "";
     repeat (6) { if (i < nt) { if (i > 0) { s = s + " + "; } s = s + format(tv[i], 0); } }
-    info = "**" + format(N, 0) + " = " + s + ".** Каждая буква означает своё число, значение записи — сумма этих чисел, поэтому порядок букв на результат не влияет: система **непозиционная**. Букв в записи: **" + format(nt, 0) + "**.";
-    info = info + "\n\nСлагаемое от 1000 — это буква единиц, десятков или сотен с **титлом** (~) над ней: ~а = 1000, ~т = 300 000. Ноля нет: пустой разряд не записывается.";
+    info = "**" + format(N, 0) + " = " + s + ".** Каждая буква означает своё число, значение записи — сумма этих чисел, в учебной перестановке сумма не меняется; исторически порядок букв регламентирован. Букв в записи: **" + format(nt, 0) + "**.";
+    info = info + "\n\nМетка ҂ здесь указывает тысячный множитель. В записи знак тысяч ставят перед буквой; титло — отдельный знак числового чтения. Пустое слагаемое не записывается.";
     key = N * 10 + oc;
   }
 }

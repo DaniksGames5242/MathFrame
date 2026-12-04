@@ -1,0 +1,118 @@
+{
+  "gms": {
+    "nachalo-konets-prodolzhitelnost-sobytiya": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 55
+        },
+        {
+          "kind": "button",
+          "label": "Найти продолжительность"
+        },
+        {
+          "kind": "button",
+          "label": "Найти начало"
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "9:40 \\+ 55 мин = 10:35",
+        "10:35 − 9:40 = 55 мин",
+        "10:35 − 55 мин = 9:40",
+        null
+      ],
+      "expect": "9:40 − 0 мин = 9:40",
+      "evidence": "shows three relations on one clock line and collapses the interval to zero length when start equals finish",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": false
+        }
+      ]
+    },
+    "kilometr-i-metr-celymi-chislami": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 150
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "checkpoints": [
+        "1 км 150 м = 1150 м.*Маршруты равны",
+        "1 км 0 м = 1000 м.*короче на 150 м",
+        null
+      ],
+      "expect": "2 км 0 м = 2000 м.*длиннее на 850 м",
+      "evidence": "converts both routes to metres, compares equal paths and switches the direction of their difference",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": false
+        }
+      ]
+    }
+  },
+  "sharedGrades": {
+    "nachalo-konets-prodolzhitelnost-sobytiya": {
+      "grades": [
+        "3",
+        "4"
+      ],
+      "excluded": "6"
+    },
+    "kilometr-i-metr-celymi-chislami": {
+      "grades": [
+        "3",
+        "4"
+      ],
+      "excluded": "6"
+    }
+  }
+}

@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Вверху — числовая прямая 0…16 с точками всех представимых положительных чисел ±1,f × 2ᵉ (порядки
 // e = −2…3 чередуют синий и оранжевый цвет). Внизу — столбики шага 2ᵉ⁻ᵖ до следующего числа. Точка x
@@ -29,6 +29,8 @@ draw Text { name = "ts"; pos = (-7.6, -1.3); text = "шаг до следующ�
 
 new UI { name = "sP"; type = slider; label = "бит мантиссы p"; variable = p; min = 1; max = 4; step = 1; default = 3 }
 
+new UI { type = select; label = "вход"; variable = sampleMode; options = ("drag", "zero", "tiny", "mid", "tie", "over"); labels = ("Перетащить точку", "0", "0,0625", "0,125", "1,125", "16"); default = "drag" }
+string sampleMode = "drag";
 // ---- Логика ----
 float p = 3; float key = -1; string info = "";
 
@@ -65,17 +67,24 @@ Update {
     }
   }
   float v = 16 * X.t;
+  if (sampleMode == "zero") { v = 0; }
+  if (sampleMode == "tiny") { v = 0.0625; }
+  if (sampleMode == "mid") { v = 0.125; }
+  if (sampleMode == "tie") { v = 1.125; }
+  if (sampleMode == "over") { v = 16; }
+  if (sampleMode != "drag") { X.t = v/16; X.pos.x = sx(v); }
   float e = floor(log2(max(v, 0.0001))); if (e > 3) { e = 3; }
   float st = pow(2, e - p); float f = 0; float ov = 0; float un = 0;
-  if (v < 0.25) { un = 1; f = 0; if (v > 0.125) { f = 0.25; } }
-  else { f = round(v / st) * st; if (f > 16 - pow(2, 3 - p)) { ov = 1; f = 16 - pow(2, 3 - p); } }
+  if (v < 0.25) { un = 1; f = 0; if (v >= 0.125) { f = 0.25; } }
+  else { f = round(v / st) * st; if (v > 16 - pow(2, 3 - p)) { ov = 1; f = 16 - pow(2, 3 - p); } }
   if (Y.pos.x != sx(f)) { Y.pos.x = sx(f); Y.pos.y = 3.2; }
   float fe = floor(log2(max(f, 0.0001)));
   float mm = round((f / pow(2, fe) - 1) * pow(2, p));
   info = "**Число с плавающей точкой** записывается в нормализованном виде 1,f × 2ᵉ: мантисса 1,f с p = " + format(p, 0) + " битами дроби и порядок e = −2…3 (у нуля отдельный код). Положительных чисел всего 6 · 2ᵖ = " + format(6 * pow(2, p), 0) + ".\n\n";
-  if (ov > 0.5) { info = info + "**x = " + format(v, 3) + "** больше наибольшего представимого числа " + format(16 - pow(2, 3 - p), 3) + " — переполнение (в реальном формате получилась бы ∞)."; }
-  else if (un > 0.5) { info = info + "**x = " + format(v, 3) + "** меньше наименьшего нормализованного числа 2⁻² = 0,25 — округляется до " + format(f, 2) + " (потеря значимости)."; }
-  else { info = info + "**x = " + format(v, 3) + "** лежит в [2" + sup(e) + "; 2" + sup(e + 1) + ") — шаг здесь 2" + sup(e - p) + " = " + format(st, 4) + ". Ближайшее представимое число fl(x) = 1," + bin(mm) + "₂ × 2" + sup(fe) + " = **" + format(f, 4) + "**. Абсолютная погрешность " + format(abs(f - v), 4) + " ≤ шаг/2 = " + format(st / 2, 4) + ", относительная " + format(100 * abs(f - v) / v, 2) + " % ≤ 2" + sup(-p - 1) + " = " + format(100 / pow(2, p + 1), 2) + " %."; }
+  if (v == 0) { info = info + "x = 0 представим точно: fl(x) = 0."; }
+  else if (ov > 0.5) { info = info + "**x = " + format(v, 4) + "** больше наибольшего представимого числа " + format(16 - pow(2, 3 - p), 3) + " — за верхней границей; эта учебная модель показывает максимум."; }
+  else if (un > 0.5) { info = info + "**x = " + format(v, 4) + "** меньше наименьшего нормализованного числа 2⁻² = 0,25 — округляется до " + format(f, 2) + " (в модели нет субнормальных чисел)."; }
+  else { info = info + "**x = " + format(v, 4) + "** лежит в [2" + sup(e) + "; 2" + sup(e + 1) + ") — шаг здесь 2" + sup(e - p) + " = " + format(st, 4) + ". Ближайшее представимое число fl(x) = 1," + bin(mm) + "₂ × 2" + sup(fe) + " = **" + format(f, 4) + "**. Абсолютная погрешность " + format(abs(f - v), 4) + " ≤ шаг/2 = " + format(st / 2, 4) + ", относительная " + format(100 * abs(f - v) / v, 2) + " % ≤ 2" + sup(-p - 1) + " = " + format(100 / pow(2, p + 1), 2) + " %."; }
   info = info + "\n\nШаг удваивается с каждым порядком: у нуля числа расположены густо, вдали от нуля — редко.";
 }
 ]

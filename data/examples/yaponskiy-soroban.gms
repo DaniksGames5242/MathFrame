@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 20;
 field height = 12;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Рамка соробана: 9 стержней, старший разряд слева. Верхняя костяшка — 5, каждая из четырёх нижних — 1;
 // считаются костяшки, придвинутые к перекладине (тёбану). Клик по костяшке двигает её (и все, что «перед» ней). ----
@@ -37,17 +37,19 @@ Function rebuildN() { float v = 0; repeat (9) { v = v * 10 + dg[i]; } return v; 
 Function hv(d) { if (d >= 5) { return 1; } return 0; }
 
 Update {
+  float beadCount=mouseClickCount; float beadX=mouseClickX; float beadY=mouseClickY;
+  if(deviceType == "mobile") { beadCount=touchCount; beadX=touchX; beadY=touchY; }
   if (N >= 1000000000) { N = N - 1000000000; }
   if (N != pN) {
     float r = N; float k = 8; repeat (9) { float q = floor(r / pow(10, k)); dg[i] = q; r = r - q * pow(10, k); k = k - 1; } pN = N; key = -1;
   }
-  if (mouseClickCount != cc) {
-    cc = mouseClickCount;
-    float hit = -1; repeat (9) { if (abs(mouseClickX - rx(i)) < 0.85) { hit = i; } }
+  if (beadCount != cc) {
+    cc = beadCount;
+    float hit = -1; repeat (9) { if (abs(beadX - rx(i)) < 0.85) { hit = i; } }
     if (hit >= 0) {
       float d = dg[hit]; float h = hv(d); float e = d - 5 * h;
-      if (mouseClickY > 1.05) { if (abs(mouseClickY - hy(h)) < 0.9) { dg[hit] = d + 5 - 10 * h; } }
-      else { float bj = -1; repeat (4) { if (abs(mouseClickY - ey(i, e)) < 0.45) { bj = i; } }
+      if (beadY > 1.05) { if (abs(beadY - hy(h)) < 0.9) { dg[hit] = d + 5 - 10 * h; } }
+      else { float bj = -1; repeat (4) { if (abs(beadY - ey(i, e)) < 0.45) { bj = i; } }
         if (bj >= 0) { float ne = bj + 1; if (bj == e - 1) { ne = bj; } dg[hit] = 5 * h + ne; } }
       N = rebuildN(); pN = N; key = -1;
     }
@@ -66,8 +68,8 @@ Update {
       repeat (4) { addNode(ge, "e" + format(r, 0) + "_" + format(i, 0), [rx(r), ey(i, e)]); }
       pr = pr + h + e; sm = sm + d;
     }
-    info = "**" + format(N, 0) + "** на соробане. Цифра стержня = 5 · (верхняя костяшка) + (число нижних костяшек, придвинутых к перекладине): например, 7 = 5 + 2 — одно движение верхней и два нижних.";
-    info = info + "\n\nПридвинуто костяшек: **" + format(pr, 0) + "**; при одних нижних (без пятёрок) понадобилось бы **" + format(sm, 0) + "**. Пустой стержень означает цифру 0.";
+    info = "**" + format(N, 0) + "** на соробане. Цифра стержня = 5 · (верхняя костяшка) + (число нижних костяшек, придвинутых к перекладине): например, 7 = 5 + 2 — одна верхняя и две нижние костяшки.";
+    info = info + "\n\nПридвинуто костяшек: **" + format(pr, 0) + "**; если выделять по одной костяшке на каждую единицу разряда, понадобилось бы **" + format(sm, 0) + "**. Пустой стержень означает цифру 0.";
     key = N;
   }
 }

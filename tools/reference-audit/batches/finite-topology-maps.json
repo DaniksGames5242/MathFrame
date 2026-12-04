@@ -1,0 +1,181 @@
+{
+  "gms": {
+    "nepreryvnoe-otobrazhenie": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Цепочка → дискретная"
+        },
+        {
+          "kind": "button",
+          "label": "Постоянное в C"
+        },
+        {
+          "kind": "button",
+          "label": "Показать {C}"
+        }
+      ],
+      "checkpoints": [
+        "Отображение не непрерывно.*Нарушение: открытый \\{B\\}",
+        "Отображение непрерывно.*Прообраз \\{A\\}: ∅"
+      ],
+      "expect": "Отображение непрерывно.*Прообраз \\{C\\}: X",
+      "evidence": "tests all target open preimages and draws a concrete witness before the empty/full preimage switch",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "otkrytoe-otobrazhenie": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Цепочка → дискретная"
+        },
+        {
+          "kind": "button",
+          "label": "Постоянное в A"
+        },
+        {
+          "kind": "button",
+          "label": "Постоянное в C"
+        }
+      ],
+      "checkpoints": [
+        "Отображение открыто.*Образ \\{A\\}: \\{A\\}",
+        "Отображение открыто.*Образ \\{A\\}: \\{A\\}.*X: Цепочка; Y: Цепочка"
+      ],
+      "expect": "Отображение не открыто.*Образ \\{A\\}: \\{C\\}.*Контрпример: \\{A\\} → \\{C\\}",
+      "evidence": "examines images instead of preimages and uses the change of a constant value to expose failed openness",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "zamknutoe-otobrazhenie": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Постоянное в A"
+        },
+        {
+          "kind": "button",
+          "label": "Постоянное в C"
+        },
+        {
+          "kind": "button",
+          "label": "Показать X"
+        }
+      ],
+      "checkpoints": [
+        "Отображение не замкнуто.*Контрпример: X → \\{A\\}",
+        "Отображение замкнуто.*Образ \\{A\\}: \\{C\\}"
+      ],
+      "expect": "Отображение замкнуто.*Образ X: \\{C\\}",
+      "evidence": "forms complements to find actual closed inputs and distinguishes two constant images",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        }
+      ]
+    },
+    "gomeomorfizm": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Постоянное в A"
+        },
+        {
+          "kind": "button",
+          "label": "Обмен A и C: две цепочки"
+        },
+        {
+          "kind": "button",
+          "label": "Обмен A и C: одна цепочка"
+        }
+      ],
+      "checkpoints": [
+        "Это не гомеоморфизм.*Биекция: нет.*обратной функции нет",
+        "Это гомеоморфизм.*Биекция: да.*Непрерывность f: да.*Непрерывность f⁻¹: да"
+      ],
+      "expect": "Это не гомеоморфизм.*Биекция: да.*Непрерывность f: нет",
+      "evidence": "differentiates non-invertibility and failed continuity before verifying a relabelling that preserves both open families",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "gms": {
+    "perimetr-pryamougolnika-po-storonam": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Две стороны"
+        },
+        {
+          "kind": "button",
+          "label": "Весь край"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "checkpoints": [
+        "Две стороны: 5 \\+ 3 = 8 см",
+        "Периметр: 5 \\+ 3 \\+ 5 \\+ 3 = 16 см",
+        null
+      ],
+      "expect": "Периметр: 3 \\+ 3 \\+ 3 \\+ 3 = 12 см",
+      "evidence": "includes first one, then two and four boundary edges, and compares with a square once dimensions become equal",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "pryamougolnik-zadannoy-ploshchadi-po-kletkam": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 6
+        },
+        {
+          "kind": "button",
+          "label": "24 клетки"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 8
+        }
+      ],
+      "checkpoints": [
+        "12 см².*5.*Полных рядов: 2.*2 клеток.*не прямоугольник",
+        "12 см².*прямоугольник 6 × 2.*16 см",
+        "24 см².*прямоугольник 6 × 4.*20 см",
+        null
+      ],
+      "expect": "24 см².*прямоугольник 8 × 3.*22 см",
+      "evidence": "checks the leftover cells are rendered orange for invalid width and disappear when exact rectangle factor pairs preserve area but change perimeter",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 3,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    }
+  },
+  "sharedGrades": {
+    "perimetr-pryamougolnika-po-storonam": {
+      "grades": [
+        "2",
+        "3"
+      ],
+      "excluded": "6"
+    },
+    "pryamougolnik-zadannoy-ploshchadi-po-kletkam": {
+      "grades": [
+        "3",
+        "4"
+      ],
+      "excluded": "6"
+    }
+  }
+}

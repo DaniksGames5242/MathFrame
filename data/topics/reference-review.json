@@ -488,6 +488,30 @@
       "title": "Лишние и недостающие данные в практической задаче",
       "status": "closed",
       "evidence": "ФРП 1–4, с. 25 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=25; lishnie-i-nedostayushchie-dannye-v-zadache. Desktop and mobile Chromium: contrast two different valid totals when price is absent and read enough information from the table"
+    },
+    {
+      "key": "federal-crosswalk-perimetr-pryamougolnika-po-storonam",
+      "title": "Периметр прямоугольника и квадрата: сумма длин внешних сторон",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 22 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=22; perimetr-pryamougolnika-po-storonam. Desktop and mobile Chromium: includes first one, then two and four boundary edges, and compares with a square once dimensions become equal (active visual geometry asserted)"
+    },
+    {
+      "key": "federal-crosswalk-pryamougolnik-zadannoy-ploshchadi-po-kletkam",
+      "title": "Построение прямоугольника по заданной площади",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 12 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=12; pryamougolnik-zadannoy-ploshchadi-po-kletkam. Desktop and mobile Chromium: checks the leftover cells are rendered orange for invalid width and disappear when exact rectangle factor pairs preserve area but change perimeter (active visual geometry asserted)"
+    },
+    {
+      "key": "federal-crosswalk-nachalo-konets-prodolzhitelnost-sobytiya",
+      "title": "Начало, конец и продолжительность по двум известным величинам",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 11 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=11; nachalo-konets-prodolzhitelnost-sobytiya. Desktop and mobile Chromium: shows three relations on one clock line and collapses the interval to zero length when start equals finish (active visual geometry asserted)"
+    },
+    {
+      "key": "federal-crosswalk-kilometr-i-metr-celymi-chislami",
+      "title": "Целочисленный переход между метрами и километрами",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 11 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=11; kilometr-i-metr-celymi-chislami. Desktop and mobile Chromium: converts both routes to metres, compares equal paths and switches the direction of their difference (active visual geometry asserted)"
     }
   ],
   "descriptions": {},
@@ -7732,6 +7756,342 @@
       "gms": {
         "sha256": "cfc4506c2690d82ca5d3cba991ebb02ec7ad315419473feea2c2191ff0b3ad6c",
         "evidence": "Desktop and mobile Chromium: colors vertex markers and detects the remaining AC conflict with two colors before obtaining the certified three-color optimum (including plotted geometry or graph check)"
+      }
+    },
+    "perimetr-pryamougolnika-po-storonam": {
+      "gms": {
+        "sha256": "bb836e543ee840bf6d3addb15b9b8d5afd90eaa976c974aee851f7460ca8ceb4",
+        "evidence": "Desktop and mobile Chromium: includes first one, then two and four boundary edges, and compares with a square once dimensions become equal (active visual geometry asserted)"
+      }
+    },
+    "pryamougolnik-zadannoy-ploshchadi-po-kletkam": {
+      "gms": {
+        "sha256": "08e854695af4a23f720730ab90787e6baa0efd8371a3dd4958b2cb34196b44ed",
+        "evidence": "Desktop and mobile Chromium: checks the leftover cells are rendered orange for invalid width and disappear when exact rectangle factor pairs preserve area but change perimeter (active visual geometry asserted)"
+      }
+    },
+    "nachalo-konets-prodolzhitelnost-sobytiya": {
+      "gms": {
+        "sha256": "4d515e1a1a6119d53297446a6bea934ce3f5f35daaf1644a6f83858542ce3992",
+        "evidence": "Desktop and mobile Chromium: shows three relations on one clock line and collapses the interval to zero length when start equals finish (active visual geometry asserted)"
+      }
+    },
+    "kilometr-i-metr-celymi-chislami": {
+      "gms": {
+        "sha256": "2dac914c7b4295ca079b70859fafe2c71b512713480c8fa7e1f6fd567b080c27",
+        "evidence": "Desktop and mobile Chromium: converts both routes to metres, compares equal paths and switches the direction of their difference (active visual geometry asserted)"
+      }
+    },
+    "triangle-kontaktov-intach-triangle": {
+      "gms": {
+        "sha256": "1df6696cc2f45474699e9d0f6b841a10cfe2c17f8f0d1dd4d2fa166cc9c7674e",
+        "evidence": "Desktop and mobile Chromium: 3–4–5: r=1, угол A₁=45°, площадь intouch=1.200. (selected actual canvas shape checked)"
+      }
+    },
+    "eks-tsentralnyy-triangle": {
+      "gms": {
+        "sha256": "b303f5b6192e418184daeddebb816707166d01f8a4f9067a2bf3e91af8375aea",
+        "evidence": "Desktop and mobile Chromium: При R=2.50 и s=6 площадь эксцентрального 30; исходные вершины — основания его высот. (selected actual canvas shape checked)"
+      }
+    },
+    "krugi-malfatti": {
+      "gms": {
+        "sha256": "f7c9e63969afbbc6ffcd42b455fde35b2fd42e8e546a8f126a6190051c615ff6",
+        "evidence": "Desktop and mobile Chromium: У равностороннего со стороной 6 все радиусы 1.098 и попарные остатки касаний нулевые. (selected actual canvas shape checked)"
+      }
+    },
+    "circle-tukera": {
+      "gms": {
+        "sha256": "d6c88ac9adc4d826aa8aca9e1052ae13d59edadb1e4ae0b9f902ec76d89c40f4",
+        "evidence": "Desktop and mobile Chromium: При k=0 часть шести точек на продолжениях; при k=1 окружность совпадает с описанной. Проверены расстояния до контрольных точек. (selected actual canvas shape checked)"
+      }
+    },
+    "ortotsentricheskaya-system-tochek": {
+      "gms": {
+        "sha256": "30e47dc40e13dfd56175a777cbafb7a2ad9ed090fed076913a4d4d0afed1b10d",
+        "evidence": "Desktop and mobile Chromium: В общей конфигурации другой центр при том же радиусе; при H=A HBC сохраняет окружность, AHC вырожден и скрыт. (selected actual canvas shape checked)"
+      }
+    },
+    "circle-apolloniya-gmt-s-postoyannym-otnosheniem-rasstoyaniy-": {
+      "gms": {
+        "sha256": "f68c06ab2882eaea3797480d718b7d584bf2e494b763e80d2d5d064ffc7412df",
+        "evidence": "Desktop and mobile Chromium: k и 1/k дают зеркальные окружности одинакового радиуса 4; перемещение P сохраняет 0.500; k=1 превращает окружность в прямую. (selected actual canvas shape checked)"
+      }
+    },
+    "formula-eylera-dlya-rasstoyaniya-mezhdu-tsentrami-oi-r-2rr": {
+      "gms": {
+        "sha256": "e51182c648d788f9ed372e68f27f013d65c7643ce83023a1df726414dbeca3b8",
+        "evidence": "Desktop and mobile Chromium: 3–4–5: OI² и формула обе дают 1.250 при радиусах 2.50/1.00. (selected actual canvas shape checked)"
+      }
+    },
+    "inequality-eylera-r-2r": {
+      "gms": {
+        "sha256": "e51182c648d788f9ed372e68f27f013d65c7643ce83023a1df726414dbeca3b8",
+        "evidence": "Desktop and mobile Chromium: Один GMS URL: строгое неравенство у 3–4–5, равенство и совпадение центров у равностороннего. (selected actual canvas shape checked)"
+      }
+    },
+    "naturalnye-numbers": {
+      "gms": {
+        "sha256": "aa5cf455f4c230a0c268beb3b06dbe921d813ee5d52b26ed397caefd8d1f2a00",
+        "evidence": "Desktop and mobile Chromium: Два соглашения дают разную принадлежность одного и того же нуля, частное 4/3 остаётся точной дробью, деление на нуль не вычисляется."
+      }
+    },
+    "istoricheskie-systems-schisleniya": {
+      "gms": {
+        "sha256": "8792f97ccb1e4a2c994fb8aa3c8080a3190b8aabb2a69c20d39edf97996e7892",
+        "evidence": "Desktop and mobile Chromium: Два способа представления одного числа и изменение расположения знаков."
+      }
+    },
+    "vavilonskaya-shestidesyaterichnaya-system-schisleniya": {
+      "gms": {
+        "sha256": "03b1ca7c8f2fc8931e1fd3a62984e72c96be880e14743588bb378c8d302c90cf",
+        "evidence": "Desktop and mobile Chromium: Одна и та же последовательность даёт 5091 и ≈1,41417 при смещении; последняя цифра 0 даёт 1,4."
+      }
+    },
+    "drevneegipetskaya-system-schisleniya": {
+      "gms": {
+        "sha256": "6e52115149d02cb47ec4ac2e2f85af63b649370140490a1339bbbfc489467e77",
+        "evidence": "Desktop and mobile Chromium: 2005 сохраняет семь знаков при перестановке, а для 10000 нужен один знак."
+      }
+    },
+    "numbers-mayya": {
+      "gms": {
+        "sha256": "df309532796643bf5670e3cf39ccfe3d4d192e18e9070dde8e65a56a2e55e2f4",
+        "evidence": "Desktop and mobile Chromium: Меняются веса третьей группы и запись 400; ноль поддержан."
+      }
+    },
+    "slavyanskaya-kirillicheskaya-system-schisleniya": {
+      "gms": {
+        "sha256": "cac6fba89bdc683b7320db4c04b277ce3679e8c4d8abe1b20d6dad89257802b6",
+        "evidence": "Desktop and mobile Chromium: Тысячное значение отделено от титла; перестановка в схеме не меняет суммы."
+      }
+    },
+    "abak-i-schetnye-ustroystva": {
+      "gms": {
+        "sha256": "e2d2c3fccb781a8c295220fb88b3397af57e1c0085ff578b1d871dd366a3b280",
+        "evidence": "Desktop and mobile Chromium: Перенос обычный и сквозной в 999 + 1, сумма вычисляется в модели. При смене на основание 2 недопустимое значение не рисуется; 15+1 даёт перенос в пятый разряд и 15+0 обходит перенос."
+      }
+    },
+    "russkie-schety": {
+      "gms": {
+        "sha256": "e106c55c4641fa5bf8180e171b70e4830dda59a36ebccc2bd01a7dfe62b72d02",
+        "evidence": "Desktop and mobile Chromium: Проверены перенос единиц в десятки, добавление десятка, сохранение максимума шести рядов и сброс в ноль."
+      }
+    },
+    "yaponskiy-soroban": {
+      "gms": {
+        "sha256": "55bfc4e935c6605c96bd97c4a014c919625bc89a90d8c7f9d82b83960ecf4195",
+        "evidence": "Desktop and mobile Chromium: Определённые числа активируют ожидаемое количество верхних и нижних костяшек; на 9→10 и 19→20 происходит перенос."
+      }
+    },
+    "kosti-palochki-nepera": {
+      "gms": {
+        "sha256": "802f867589f29176a607eb348591feb6adf69221b975251fbfdcf39ec633c712",
+        "evidence": "Desktop and mobile Chromium: Частичные произведения собраны из диагоналей; проверены ноль в середине множимого, две и три строки, все старшие разряды."
+      }
+    },
+    "logarifmicheskaya-lineyka": {
+      "gms": {
+        "sha256": "3971f4008edb9d627c7ae4f2a9d896f17f5ce8d9c1677583052f68c4cb816662",
+        "evidence": "Desktop and mobile Chromium: Сдвиг визира при умножении и делении, правый индекс за 10, обратное размещение запятой ниже 1."
+      }
+    },
+    "kompyuternaya-arifmetika": {
+      "gms": {
+        "sha256": "0e399c63022f66de0bdc65a1f19622102e3a2ac7a72661fb86cfc620c9a9cf86",
+        "evidence": "Desktop and mobile Chromium: Четыре бита; верхнее и нижнее переполнения, смешанные знаки и знаковое переполнение при отсутствии переноса из старшего бита."
+      }
+    },
+    "predstavlenie-chisel-s-plavayuschey-tochkoy": {
+      "gms": {
+        "sha256": "d662c0484448b7b32626b56416b923fd67ef50829f9484d3d699f655669dcdc0",
+        "evidence": "Desktop and mobile Chromium: Проверены точный ноль, середина первой щели, середина нормального шага и насыщение у верхней границы."
+      }
+    },
+    "arifmetika-s-fiksirovannoy-tochkoy": {
+      "gms": {
+        "sha256": "aed3ed691a6176f0ec4d60501e6eb7019f0da8c4b3647afcac58a0142c7e098a",
+        "evidence": "Desktop and mobile Chromium: При n=4,f=2 проверены положительная и отрицательная ничья, допустимое округление за краем сетки и реальное переполнение после округления."
+      }
+    },
+    "pogreshnosti-mashinnyh-vychisleniy": {
+      "gms": {
+        "sha256": "75f22a8e1e1f546a80207e7250a6829096cd9eedc41909912a41fd5654d7f639",
+        "evidence": "Desktop and mobile Chromium: Изменение точности восстанавливает прямой вычисленный результат, при малых x прямая формула обнуляется, устойчивая сохраняет экспоненциальную величину."
+      }
+    },
+    "delimost-naturalnyh-chisel-sm-takzhe-algebra-teoriya-chisel": {
+      "gms": {
+        "sha256": "3acf5f0a7ec3d3e0083ef3e1182d1e6f0846b17ab2f09bb9eec33bb74c14e93f",
+        "evidence": "Desktop and mobile Chromium: Та же каноническая интерактивная сцена на статье о делимости: 37 и 46 дают остаток 1, кратные 36 и 45 дают остаток 0; делитель был 9 на всех шагах. (directly in the topic, using the canonical asset)"
+      }
+    },
+    "osnovnye-ponyatiya-obschey-topologii": {
+      "gms": {
+        "sha256": "de27c3bde81017a141ee4d7abf73ec64fe5c19c3b39d4300438cb4f1feee3cd9",
+        "evidence": "Desktop and mobile Chromium: changes actual membership of interior, closure and boundary when the ambient topology changes (actual plotted region and independent finite semantics)"
+      }
+    },
+    "topologicheskoe-prostranstvo": {
+      "gms": {
+        "sha256": "a172fc7477df2f15268712fb0e6709c11a7c234b0b7ab30a81b8721d6cffd478",
+        "evidence": "Desktop and mobile Chromium: changes the open-family itself while preserving three ambient points (actual plotted region and independent finite semantics)"
+      }
+    },
+    "otkrytoe-mnozhestvo": {
+      "gms": {
+        "sha256": "d562e9c546b8ef9388aeb1e159612c979688b6a04a38d61f5621d6ae92625137",
+        "evidence": "Desktop and mobile Chromium: distinguishes neither, clopen singleton and always clopen empty set (actual plotted region and independent finite semantics)"
+      }
+    },
+    "zakrytoe-mnozhestvo": {
+      "gms": {
+        "sha256": "98a935bc86f6c198a2dd925086705684c22ffa96ab83e39879f82b2843fa6ae3",
+        "evidence": "Desktop and mobile Chromium: examines the actual complements under different set selections, including clopen X (actual plotted region and independent finite semantics)"
+      }
+    },
+    "baza-topologii": {
+      "gms": {
+        "sha256": "b5482c4dc4b8dfcf79b794f0bd0ff541f014df8e3bdf87541ddacff3763605b4",
+        "evidence": "Desktop and mobile Chromium: checks coverage and local refinement separately; visual rows include added basic set then remove a covering set (actual plotted region and independent finite semantics)"
+      }
+    },
+    "okrestnost-tochki": {
+      "gms": {
+        "sha256": "34de7d3789a106c6191955a92a1e6717427b7c190135f360152f4c2a02bbd304",
+        "evidence": "Desktop and mobile Chromium: changes the selected point and obtains a valid neighbourhood despite the candidate not being open (actual plotted region and independent finite semantics)"
+      }
+    },
+    "vnutrennost-mnozhestva": {
+      "gms": {
+        "sha256": "2eb286c52a2527565e03c9bd1a550f6a35a62ba0ea9a8d47af5ca35c4fcea708",
+        "evidence": "Desktop and mobile Chromium: forms a union of embedded open sets, finds an empty result then recovers the selected set in a discrete space (actual plotted region and independent finite semantics)"
+      }
+    },
+    "zamykanie-mnozhestva": {
+      "gms": {
+        "sha256": "faca3bffd66b240f9b59eb1d8af84b9f3baa2c35e3b9e6c99e7c1c357f038ab8",
+        "evidence": "Desktop and mobile Chromium: forms the smallest closed superset, exhibits a dense singleton, and removes that effect when switching ambient topology (actual plotted region and independent finite semantics)"
+      }
+    },
+    "granitsa-mnozhestva": {
+      "gms": {
+        "sha256": "69b952c9851bd584aad0355305dc559e249aae7705ccc271c9ed8a4a7813a240",
+        "evidence": "Desktop and mobile Chromium: plots closure-minus-interior with outside boundary points, then shows a clopen set has no boundary (actual plotted region and independent finite semantics)"
+      }
+    },
+    "topologiya-podprostranstva": {
+      "gms": {
+        "sha256": "9355eb6fa27d378530c21d9bae92303687fdc803d323e36cbb1bdc0c5879a795",
+        "evidence": "Desktop and mobile Chromium: intersects each actual ambient open set with Y, removes duplicates and displays the induced open family (actual plotted region and independent finite semantics)"
+      }
+    },
+    "predelnaya-tochka-tochka-nakopleniya": {
+      "gms": {
+        "sha256": "4e8db7f48e72c4230fd43451ef81af08edeead6cbfc77815b545aa665a898f54",
+        "evidence": "Desktop and mobile Chromium: excludes the tested point itself to distinguish accumulation from mere membership in closure (actual plotted region and independent finite semantics)"
+      }
+    },
+    "izolirovannaya-tochka": {
+      "gms": {
+        "sha256": "a82323c25dc2382e98a6c38a847f78a5a598681038c85cf0ba8ed5f89d392d1a",
+        "evidence": "Desktop and mobile Chromium: compares relative isolation with ambient isolation without changing the chosen singleton (actual plotted region and independent finite semantics)"
+      }
+    },
+    "nepreryvnoe-otobrazhenie": {
+      "gms": {
+        "sha256": "8171b4cf6c8fb00bb9b09ff564ca527166ff7d56984b6e9de47870be9c9e7c2c",
+        "evidence": "Desktop and mobile Chromium: tests all target open preimages and draws a concrete witness before the empty/full preimage switch (actual plotted region and independent finite semantics)"
+      }
+    },
+    "otkrytoe-otobrazhenie": {
+      "gms": {
+        "sha256": "41864326ca7967dc4e3af092a41d707daacfdda747d15873c306b449098a1a75",
+        "evidence": "Desktop and mobile Chromium: examines images instead of preimages and uses the change of a constant value to expose failed openness (actual plotted region and independent finite semantics)"
+      }
+    },
+    "zamknutoe-otobrazhenie": {
+      "gms": {
+        "sha256": "84324d4b7ee5457d3626a30e561c8b0b458a2d8675591a4b488bbd1159400b4f",
+        "evidence": "Desktop and mobile Chromium: forms complements to find actual closed inputs and distinguishes two constant images (actual plotted region and independent finite semantics)"
+      }
+    },
+    "gomeomorfizm": {
+      "gms": {
+        "sha256": "f6dfde8ef67a538b4e7dd1136d407086ed5bf8aa04e57c04bd83c927b206b978",
+        "evidence": "Desktop and mobile Chromium: differentiates non-invertibility and failed continuity before verifying a relabelling that preserves both open families (actual plotted region and independent finite semantics)"
+      }
+    },
+    "shodimost-chislovogo-ryada": {
+      "gms": {
+        "sha256": "d6879538493abc063c718cbea77282faf53c4d23582802516abeb6a9bdc966ae",
+        "evidence": "Desktop and mobile Chromium: Сравните N=4 и N=5 для ряда 1−1+1−1+…: в отличие от геометрического ряда, две группы частичных сумм не сближаются.; actual geometry: 5,1,1"
+      }
+    },
+    "neobhodimyy-priznak-shodimosti-ryada": {
+      "gms": {
+        "sha256": "0cea089a724f5f8265a7baf2b98a5970ef521be80f888b16110959d5181b9de6",
+        "evidence": "Desktop and mobile Chromium: При N=8 цветные двоичные блоки гармонического ряда показывают нижнюю оценку. Затем выберите n/(n+1): при N=10 член близок к 1, а не к нулю. Здесь необходимый признак уже решает вопрос.; actual geometry: ten bars and sums, a₁₀=10/11, S₁₀=11−H₁₁"
+      }
+    },
+    "priznak-sravneniya-ryadov": {
+      "gms": {
+        "sha256": "24fce66a88cdfdc17a29f258a306c5bd0d65c60861f53a43b634eb7b1b9d859e",
+        "evidence": "Desktop and mobile Chromium: Две кривые сравнивают суммы меньших и больших членов. При N=4 верхняя граница ряда квадратов равна 2−1/4; поменяйте пример и увидите другое направление вывода.; actual geometry: 5,2.283333333333333,3.231670645876131"
+      }
+    },
+    "priznak-dalambera": {
+      "gms": {
+        "sha256": "bb850610a1ad4a9f6afdb7ee8f53d9ac943cf73aa0dd18e18ffadf28b4b946e7",
+        "evidence": "Desktop and mobile Chromium: При N=8 отношение для n/2ⁿ равно 9/16. После переключения на 1/n и 1/n² видно, почему одинаковый предел 1 не различает противоположные случаи.; actual geometry: 8,1.527422052154195,0.7901234567901234"
+      }
+    },
+    "radikalnyy-priznak-koshi": {
+      "gms": {
+        "sha256": "def5a2990f130618eda4bfc0f1b80e082fece2944296b93697c437fd549b18c1",
+        "evidence": "Desktop and mobile Chromium: Установите нечётное N=5, затем чётное N=8. Корень меняется с 1/2 на 3/4, тогда как верхний предел остаётся 3/4.; actual geometry: 8,1.8210601806640625,0.75"
+      }
+    },
+    "integralnyy-priznak-koshi": {
+      "gms": {
+        "sha256": "ecfd10b311db5023d054a119595dd0d4ca207305d04cd629111e09f64ca011b7",
+        "evidence": "Desktop and mobile Chromium: Оранжевые прямоугольники перекрывают область под кривой, зелёные расположены под ней. При p=2, N=8 модель показывает неравенство между интегралами и суммой; при p=1 интеграл растёт без границы.; actual geometry: 8 upper / 7 lower exact rectangles; last height 1/64 on [8;9] and [7;8]"
+      }
+    },
+    "znakochereduyuschiysya-series": {
+      "gms": {
+        "sha256": "ee5ec5e6bece5933de28a58ee1be74f0391badad69a512540743ba388ec41ed9",
+        "evidence": "Desktop and mobile Chromium: Сравните соседние суммы двух рядов. У единичных модулей зазор остаётся равным 1, у модулей 1/n становится всё меньше.; actual geometry: 9,0.7456349206349207,0.1111111111111111"
+      }
+    },
+    "priznak-leybnitsa": {
+      "gms": {
+        "sha256": "df800b68fae5ee50b1029e6cadd426ddae81570fab0f40e5076dbf43b9b140bb",
+        "evidence": "Desktop and mobile Chromium: При N=4 и N=9 сравните на графиках соседние значения. Они обрамляют предел, а допустимая ошибка убывает с 1/5 до 1/10.; actual geometry: 9,0.7456349206349207,0.6456349206349207"
+      }
+    },
+    "absolyutnaya-shodimost-ryada": {
+      "gms": {
+        "sha256": "f0f14558e29b911976e19fef1a8f8d4095d4d5b857e085eab9afa913d0b8245d",
+        "evidence": "Desktop and mobile Chromium: Для обоих примеров сравните обычную сумму и сумму модулей. При N=8 во втором примере сумма модулей равна примерно 2,7179; её неограниченный рост доказывает группировка, а не форма графика.; actual geometry: 8,0.6345238095238095,2.7178571428571425"
+      }
+    },
+    "uslovnaya-shodimost-ryada": {
+      "gms": {
+        "sha256": "7e136f73f1ba4bef334ec0507d70cb34597c86c6baa30897dbee9eb96281f8e9",
+        "evidence": "Desktop and mobile Chromium: Оба ряда модулей расходятся, но только в первом примере обычная сумма существует. У единичных модулей проверьте смену 1 на 0 между N=7 и N=8.; actual geometry: 8,0,8"
+      }
+    },
+    "funktsionalnyy-series": {
+      "gms": {
+        "sha256": "b702e943032cad0eca8e349ba671da7f0c7b6f1cc52d02fd2d6f0b0835d444cd",
+        "evidence": "Desktop and mobile Chromium: Измените x от 0,5 до 1 и −1. Один и тот же ряд функций даёт три разных последовательности частичных сумм; при x=−1 проверьте две соседние суммы.; actual geometry: 5,-1,-1"
+      }
+    },
+    "oblast-shodimosti-funktsionalnogo-ryada": {
+      "gms": {
+        "sha256": "2ad07133a6fa4e9cc24da772b6af58251d770e37138340f1d3a17982a783da1c",
+        "evidence": "Desktop and mobile Chromium: При N=8 последовательно установите x=0,5; 1; 1,2; −1. Только левый конец входит в область, а сходимость при нём условная.; actual geometry: 8,-0.6345238095238095,0.125"
       }
     }
   }

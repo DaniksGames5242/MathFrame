@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Кольцо всех 2ⁿ кодов ячейки (подписаны числа в дополнительном коде). Слагаемое b отсчитывается от a
 // по кольцу (оранжевая дуга); результат — на кольце всегда, но при выходе за край диапазона не равен a + b. ----
@@ -16,8 +16,8 @@ draw Text { name = "ctr"; pos = (0, 0.3); text = "n = " + format(n, 0) + " ра�
 draw Text { name = "ctr2"; pos = (0, -0.4); text = "2ⁿ = " + format(pow(2, n), 0) + " кодов"; size = 0.9; color = #3b82f6 }
 
 new UI { name = "sN"; type = slider; label = "разрядов n"; variable = n; min = 2; max = 5; step = 1; default = 4 }
-new UI { name = "sA"; type = slider; label = "a"; variable = a; min = -half; max = half - 1; step = 1; default = 3 }
-new UI { name = "sB"; type = slider; label = "b"; variable = b; min = -half; max = half - 1; step = 1; default = 6 }
+new UI { name = "sA"; type = slider; label = "a"; variable = a; min = -16; max = 15; step = 1; default = 3 }
+new UI { name = "sB"; type = slider; label = "b"; variable = b; min = -16; max = 15; step = 1; default = 6 }
 
 // ---- Логика ----
 float n = 4; float a = 3; float b = 6; float half = 8;
@@ -54,7 +54,7 @@ Update {
   }
   info = "**Компьютерная арифметика:** число хранится в ячейке из n = " + format(n, 0) + " разрядов, поэтому представимы лишь 2ⁿ = " + format(2 * half, 0) + " чисел — в дополнительном коде от " + num(-half) + " до " + num(half - 1) + ". Числа образуют кольцо: за наибольшим сразу следует наименьшее.\n\n";
   info = info + "**a + b:** " + bits(a) + " + " + bits(b) + " = " + bits(s) + " (в ячейке; а " + num(a) + " + " + num(b) + " = " + num(s) + "). ";
-  if (ov > 0.5) { info = info + "**Переполнение:** знаки слагаемых совпадают (" + sg(a) + " и " + sg(b) + "), а знак суммы противоположен — вместо " + num(s) + " в ячейке оказывается " + num(r) + ". Старшие разряды отброшены."; }
+  if (ov > 0.5) { info = info + "**Переполнение:** знаки слагаемых совпадают (" + sg(a) + " и " + sg(b) + "), а знак суммы противоположен — вместо " + num(s) + " в ячейке оказывается " + num(r) + ". Сумматор сохраняет только младшие биты; переполнение означает выход истинной суммы за знаковый диапазон."; }
   else { info = info + "Переполнения нет: результат " + num(r) + " представим" + " (при разных знаках слагаемых выйти за диапазон нельзя)."; }
 }
 ]
