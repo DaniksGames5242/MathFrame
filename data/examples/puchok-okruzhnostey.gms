@@ -29,7 +29,7 @@ new Point { name = "L1"; pos = (0, 0); dynamic = false; collision = false; colli
 new Point { name = "L2"; pos = (0, 0); dynamic = false; collision = false; collideWithPoints = false; color = #22c55e; text = true("L₂"); active = kind > 0 }
 new Line { name = "cl"; pos = (K1, K6); interact = false; thickness = 1; layer = 1 }
 
-new UI { type = slider; label = "степень c оси"; variable = cc; min = -12; max = 12; step = 0.5; default = -6 }
+new UI { type = slider; label = "Степень c начала координат"; variable = cc; min = -12; max = 12; step = 0.5; default = -6 }
 
 float cc = -6; float kind = -1; float rc = 3; string info = "";
 float q1 = 1; float q2 = 1; float q3 = 1; float q4 = 1; float q5 = 1; float q6 = 1;
@@ -46,7 +46,7 @@ Update {
   if (cc > 0.01) { kind = 1; }
   float lim = 0;
   if (cc > 0) { lim = sqrt(cc) + 0.3; }
-  float s = C.pos.x;
+  float s = C.pos.x; if (cc == 0 && abs(s) < 0.05) { s = 0.05; }
   if (abs(s) < lim) { if (s < 0) { s = -lim; } else { s = lim; } }
   if (abs(C.pos.y) + abs(C.pos.x - s) > 0.000001) { C.pos.x = s; C.pos.y = 0; }
   rc = rad(s, cc);
