@@ -47,7 +47,7 @@ Update {
   Pu.pos.x = ux; Pu.pos.y = uy; Pu.pos.z = uz;
   Pv.pos.x = vx; Pv.pos.y = 0; Pv.pos.z = vz;
   K1.pos.x = -ss / 2 * vx; K1.pos.y = 0; K1.pos.z = -ss / 2 * vz;
-  K2.pos.x = ss / 2 * vx + 0.9 * ux; K2.pos.y = 0.9 * uy; K2.pos.z = ss / 2 * vz + 0.9 * uz;
+  K2.pos.x = ss / 2 * vx; K2.pos.y = 0; K2.pos.z = ss / 2 * vz;
   N1.pos.x = K1.pos.x + 2.5 * nx; N1.pos.y = K1.pos.y + 2.5 * ny; N1.pos.z = K1.pos.z + 2.5 * nz;
   F1.pos.x = K1.pos.x - 2.5 * nx; F1.pos.y = K1.pos.y - 2.5 * ny; F1.pos.z = K1.pos.z - 2.5 * nz;
   N2.pos.x = K2.pos.x + 2.5 * nx; N2.pos.y = K2.pos.y + 2.5 * ny; N2.pos.z = K2.pos.z + 2.5 * nz;
@@ -59,6 +59,6 @@ Update {
   float s = T.pos.x * nx + T.pos.y * ny + T.pos.z * nz;
   H.pos.x = T.pos.x - s * nx; H.pos.y = T.pos.y - s * ny; H.pos.z = T.pos.z - s * nz;
 
-  info = "**Свойства перпендикулярности прямой и плоскости.** Две прямые l₁ и l₂, перпендикулярные одной плоскости α, параллельны: оба направляющих вектора коллинеарны нормальному вектору плоскости n = (A; B; C) = (" + num(nx, 2) + "; " + num(ny, 2) + "; " + num(nz, 2) + "), а при параллельном переносе направление не меняется.\n\nРасстояние от точки T(" + num(T.pos.x, 1) + "; " + num(T.pos.y, 1) + "; " + num(T.pos.z, 1) + ") до плоскости — длина перпендикуляра TH: d = |Ax₀ + By₀ + Cz₀| / √(A² + B² + C²) = |" + num(s, 2) + "| / 1 = " + format(abs(s), 2) + ".";
+  info = "**Свойства перпендикулярности прямой и плоскости.** Две прямые l₁ и l₂, перпендикулярные одной плоскости α, параллельны: оба направляющих вектора коллинеарны нормальному вектору плоскости n = (A; B; C) = (" + num(nx, 2) + "; " + num(ny, 2) + "; " + num(nz, 2) + "), а при параллельном переносе направление не меняется. K₁K₂ = " + format(ss, 2) + ".\n\nРасстояние от точки T(" + num(T.pos.x, 1) + "; " + num(T.pos.y, 1) + "; " + num(T.pos.z, 1) + ") до плоскости — длина перпендикуляра TH: d = |Ax₀ + By₀ + Cz₀| / √(A² + B² + C²) = |" + num(s, 2) + "| / 1 = " + format(abs(s), 2) + ".";
 }
 ]

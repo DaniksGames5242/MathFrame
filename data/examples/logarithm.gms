@@ -1,14 +1,26 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-float a = 2; string info = "";
-func f(x) = log(x) / log(a);
-draw Function { name = "gr"; f = "f"; xmin = 0.001; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
-new UI { type = slider; label = "основание a"; variable = a; min = 0.2; max = 5; step = 0.1; default = 2 }
+field width = 17; field height = 14;
+camera type = fixed; drag smoothing = 0;
+float a = 2; float u = 4; float ok = 0;
+string info = "";
+func f(x) = x > 0 && a > 0 && a != 1 ? log(x)/log(a) : sqrt(-1);
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; segments = 1200; grid = true; color = #3b82f6; thickness = 3 }
+new Point { name = "P"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b ; active = ok > 0.5 }
+new UI { type = slider; label = "основание a"; variable = a; min = -1; max = 4; step = 0.5; default = 2 }
+new UI { type = slider; label = "аргумент u"; variable = u; min = -2; max = 8; step = 0.5; default = 4 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  if (abs(a - 1) < 0.05) { a = 1.1; }
-  string m = "возрастает"; if (a < 1) { m = "убывает"; }
-  info = "**Логарифмическая функция** y = logₐ x при a = " + format(a, 1) + " определена при x > 0 и " + m + ".\n\nГрафик проходит через (1; 0), так как logₐ 1 = 0, и через (a; 1): logₐ a = 1.";
+
+ok = 0;
+if (a <= 0 || a == 1) { info = "Основание недопустимо: требуется a > 0 и a ≠ 1."; }
+else {
+  if (u <= 0) { info = "Аргумент u ≤ 0: действительный логарифм не определён."; }
+  else {
+    float z = log(u)/log(a); P.pos.x = u; P.pos.y = z; ok = 1;
+    info = "logₐ(u) ≈ " + num(z,3) + " при a = " + num(a,1) + ", u = " + num(u,1) + ". Проверка: a в этой степени ≈ " + num(pow(a,z),3) + ".";
+  }
+}
 }
 ]

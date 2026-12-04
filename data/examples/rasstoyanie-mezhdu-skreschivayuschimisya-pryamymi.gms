@@ -30,7 +30,7 @@ draw Punctir { name = "punXq"; edge = "xq" }
 draw InfPlane { name = "alpha"; points = (A, B, E); size = 2.8; opacity = 0.14; color = #3b82f6 }
 draw InfPlane { name = "beta"; points = (C, D, F); size = 2.8; opacity = 0.14; color = #f59e0b }
 
-new UI { name = "sS"; type = slider; label = "положение X на прямой a: PX"; variable = s; min = -4; max = 4; step = 0.05; default = 2 }
+new UI { name = "sS"; type = slider; label = "смещение X от P вдоль прямой a"; variable = s; min = -4; max = 4; step = 0.05; default = 2 }
 
 string info = "";
 float s = 2;
@@ -125,6 +125,6 @@ Update {
 
   info = "**Расстояние между скрещивающимися прямыми a = AB и b = CD** — длина их единственного общего перпендикуляра PQ (P ∈ a, Q ∈ b). Через каждую прямую проходит плоскость, параллельная другой: α ⊃ a (синяя) и β ⊃ b (жёлтая); эти плоскости параллельны, и расстояние между ними равно PQ.\n\n";
   info = info + "AC = (" + num(rx, 1) + "; " + num(ry, 1) + "; " + num(rz, 1) + "), AB × CD = (" + num(nx, 1) + "; " + num(ny, 1) + "; " + num(nz, 1) + "): d = |(AC, AB, CD)| / |AB × CD| = " + num(abs(mixed), 2) + " / " + num(nl, 2) + " = **" + num(abs(mixed) / nl, 2) + "**. Длина построенного перпендикуляра PQ = " + num(pq, 2) + ".\n\n";
-  info = info + "**Наименьшее расстояние.** Точка X ∈ a при PX = " + num(abs(se), 2) + ": расстояние от X до плоскости β равно " + num(pq, 2) + " при любом X, а до прямой b — " + num(dxb, 2) + (abs(se) < 0.05 ? " (X = P, минимум достигнут)." : " > " + num(pq, 2) + ".");
+  info = info + "**Наименьшее расстояние.** Точка X ∈ a при PX = " + num(abs(se), 2) + ": расстояние от X до плоскости β равно " + num(pq, 2) + " при любом X, а до прямой b — " + num(dxb, 2) + (abs(se) < 0.00000001 ? " (X = P, минимум достигнут)." : ". При X, отличной от P, оно строго больше PQ.");
 }
 ]

@@ -1,20 +1,28 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-float a = 2; float k = 3; float x0 = 0; string info = "";
-func f(x) = pow(a, x + 1);
-func g(x) = pow(a, k - x);
-draw Function { name = "g1"; f = "f"; xmin = -10; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
-draw Function { name = "g2"; f = "g"; xmin = -10; xmax = 10; color = #f59e0b; thickness = 3 }
-new Point { name = "R1"; pos = (0, 0); dynamic = false; collision = false; color = #22c55e }
-new UI { type = slider; label = "основание a"; variable = a; min = 0.2; max = 4; step = 0.1; default = 2 }
-new UI { type = slider; label = "k"; variable = k; min = -4; max = 8; step = 0.1; default = 3 }
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
+field width = 17; field height = 14;
+camera type = fixed; drag smoothing = 0;
+float a = 2; float k = 3; float ok = 0;
+string info = "";
+func f(x) = a > 0 ? pow(a,x+1) : sqrt(-1);
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; segments = 1200; grid = true; color = #3b82f6; thickness = 3 }
+func g(x) = a > 0 ? pow(a,k-x) : sqrt(-1);
+ draw Function { name = "g1"; f = "g"; xmin = -12; xmax = 12; segments = 1200; grid = false; color = #f59e0b; thickness = 3 }
+new Point { name = "P"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b ; active = ok > 0.5 }
+new UI { type = slider; label = "основание a"; variable = a; min = -1; max = 4; step = 0.5; default = 2 }
+new UI { type = slider; label = "параметр k"; variable = k; min = -4; max = 6; step = 1; default = 3 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  if (abs(a - 1) < 0.05) { a = 1.1; }
-  x0 = (k - 1) / 2;
-  R1.pos.x = x0; R1.pos.y = pow(a, x0 + 1);
-  info = "**Метод уравнивания показателей**: уравнение с одинаковым основанием a = " + format(a, 1) + " (a > 0, a ≠ 1) — a в степени (x + 1) слева (синий график) равно a в степени (" + num(k, 1) + " − x) справа (оранжевый) — равносильно равенству показателей x + 1 = " + num(k, 1) + " − x, откуда x = " + num(x0, 2) + " — абсцисса точки пересечения графиков.";
+
+ok = 0;
+if (a <= 0) { info = "Основание ≤ 0. Уравнивание показателей для стандартной действительной степени неприменимо."; }
+else {
+  if (a == 1) { info = "При a = 1 обе стороны равны 1: подходит любой действительный x."; }
+  else {
+    float x0 = (k-1)/2; P.pos.x = x0; P.pos.y = pow(a,x0+1); ok = 1;
+    info = "При a = " + num(a,1) + " функция " + (a < 1 ? "убывает" : "возрастает") + ", но равные значения дают равные показатели: x + 1 = k − x, x = " + num(x0,1) + ".";
+  }
+}
 }
 ]

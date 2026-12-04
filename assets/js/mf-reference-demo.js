@@ -268,7 +268,11 @@
           row.append(bar,document.createTextNode(String(value)));
           chart.appendChild(row);
         });
-        output.textContent='Группа А: 6, группа Б: '+n+', группа В: 8. Разность Б − А: '+(n-6)+'.';
+        const delta=Math.abs(n-6);
+        const unit=delta===1||(delta>=2&&delta<=4)?'человека':'человек';
+        const comparison=n===6?'В группах А и Б поровну участников.':
+          'В группе Б на '+delta+' '+unit+(n<6?' меньше, чем в группе А.':' больше, чем в группе А.');
+        output.textContent='Группа А: 6, группа Б: '+n+', группа В: 8. '+comparison;
       }
     }
     control.append(label,input);box.append(control,output,chart);panel.appendChild(box);

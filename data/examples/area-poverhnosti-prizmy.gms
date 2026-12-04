@@ -116,7 +116,7 @@ Update {
   if (phi == 0) {
     info = info + "Призма прямая, боковые грани — прямоугольники, боковое ребро l = h = " + format(l, 2) + ": S_бок = P · l = " + format(pp, 2) + " · " + format(l, 2) + " = **" + format(pp * l, 2) + "**.\n\n";
   } else {
-    info = info + "Призма наклонная, боковое ребро l = " + format(l, 2) + ". Периметр перпендикулярного сечения P⊥ = " + format(pper(), 2) + ": S_бок = P⊥ · l = " + format(pper(), 2) + " · " + format(l, 2) + " = **" + format(pper() * l, 2) + "**.\n\n";
+    info = info + "Призма наклонная, боковое ребро l = " + format(l, 2) + ". Периметр ортогональной проекции основания на плоскость поперёк боковых рёбер P⊥ = " + format(pper(), 2) + ": S_бок = P⊥ · l = " + format(pper(), 2) + " · " + format(l, 2) + " = **" + format(pper() * l, 2) + "**.\n\n";
   }
   info = info + "S_полн = " + format(sb, 2) + " + " + format(2 * so, 2) + " = **" + format(sb + 2 * so, 2) + "**.";
 }

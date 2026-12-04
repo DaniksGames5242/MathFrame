@@ -1,19 +1,17 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-float a = 2; float dx = 1; string info = "";
-func f(x) = x*x - x + 1;
-draw Function { name = "gr"; f = "f"; xmin = -10; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
-new Point { name = "PA"; pos = (0,0); dynamic = false; collision = false; color = #f59e0b; active = true }
-new Point { name = "PX"; pos = (0,0); dynamic = false; collision = false; color = #22c55e; active = true }
-new UI { type = slider; label = "точка a"; variable = a; min = -4; max = 4; step = 0.1; default = 2 }
-new UI { type = slider; label = "смещение x − a"; variable = dx; min = -3; max = 3; step = 0.05; default = 1 }
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
-Update {
-  if (abs(dx) < 0.02) { dx = 0.02; }
-  float La = a*a - a + 1; PA.pos.x = a; PA.pos.y = La;
-  float x = a + dx; float fx = x*x - x + 1; PX.pos.x = x; PX.pos.y = fx;
-  info = "**Предел функции** y = x² − x + 1 при x → a = " + num(a,1) + " равен L = " + format(La,2) + ": точка (x; f(x)) (зелёная) приближается к точке (a; L) (оранжевая) при x → a.\n\nПри x = " + num(x,2) + ": f(x) = " + format(fx,3) + ", |f(x) − L| = " + format(abs(fx - La),3) + ".";
-}
+field width = 12; field height = 10; camera type = fixed;
+string info = ""; float xx = 0.5; float yy = 4;
+func f(x) = x + 1;
+draw Function { name = "left"; f = "f"; xmin = -6; xmax = 0.93; grid = true; color = #3b82f6; thickness = 3 }
+draw Function { name = "right"; f = "f"; xmin = 1.07; xmax = 6; color = #3b82f6; thickness = 3 }
+new Point { name = "M"; pos = (1,2); dynamic = false; collision = false; active = false }
+new Circle { name = "hole"; center = "M"; radius = 0.11; color = #3b82f6; interactive = false; active = yy != 2 }
+new Point { name = "V"; pos = (1,4); dynamic = false; collision = false; text = true("f(1)"); color = #f59e0b }
+new Point { name = "P"; pos = (0.5,1.5); dynamic = false; collision = false; text = true("f(x)"); color = #16a34a; active = xx != 1 }
+new UI { type = slider; label = "аргумент x"; variable = xx; min = -1; max = 3; step = 0.1; default = 0.5 }
+new UI { type = slider; label = "значение только в точке f(1)"; variable = yy; min = -2; max = 4; step = 1; default = 4 }
+Update { V.pos.y = yy; P.pos.x = xx; P.pos.y = f(xx);
+  info = "Около x = 1, но не в этой точке, f(x) = x + 1. Предел при x → 1 равен 2. Значение f(1) = " + format(yy,0) + " можно менять независимо от предела."; 
+  if (xx == 1) { info = info + " При x = 1 смотрим только на отдельно заданное значение."; } else { info = info + " При x = " + format(xx,1) + " получаем f(x) = " + format(f(xx),1) + "."; } }
 ]

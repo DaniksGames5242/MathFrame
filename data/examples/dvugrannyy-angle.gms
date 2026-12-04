@@ -28,7 +28,7 @@ new Line3D { name = "ray1"; pos = (M, R1); interact = false; thickness = 4; colo
 new Line3D { name = "ray2"; pos = (M, R2); interact = false; thickness = 4; color = #22c55e }
 new Angle3D { name = "φ"; type = dihedral; edge = (E1, E2); point1 = R1; point2 = R2; vertex = M; radius = 1.1 }
 
-new UI { name = "sPhi"; type = slider; label = "угол между плоскостями φ, °"; variable = phi; min = 10; max = 170; step = 1; default = 65 }
+new UI { name = "sPhi"; type = slider; label = "линейный угол №1 φ, °"; variable = phi; min = 10; max = 170; step = 1; default = 65 }
 new UI { name = "sRho"; type = slider; label = "поворот вокруг ребра, °"; variable = rho; min = 0; max = 360; step = 1; default = 20 }
 new UI { name = "sK"; type = slider; label = "выбранный двугранный угол №"; variable = kk; min = 1; max = 4; step = 1; default = 1 }
 new UI { name = "sM"; type = slider; label = "точка M на ребре"; variable = mx; min = -2.5; max = 2.5; step = 0.1; default = 0 }
@@ -62,6 +62,6 @@ Update {
   if (sg1 * sg2 < 0) { ang = 180 - phi; }
   string kind = "острый";
   if (abs(ang - 90) < 0.5) { kind = "прямой"; } else if (ang > 90) { kind = "тупой"; }
-  info = "**Двугранный угол** — фигура из двух полуплоскостей (граней) с общей границей — ребром. Плоскости α и β делят пространство на четыре двугранных угла: φ, 180° − φ, φ, 180° − φ.\n\nМера — **линейный угол**: угол между перпендикулярами к ребру, проведёнными в гранях из одной точки M ребра. Выбран угол №" + format(kk, 0) + ": его линейный угол равен **" + format(ang, 0) + "°** — " + kind + " двугранный угол.\n\nСмежный с ним угол равен " + format(180 - ang, 0) + "° (вместе 180°), вертикальный — " + format(ang, 0) + "°. Угол между нормалями плоскостей: cos = n₁·n₂ / (|n₁|·|n₂|) = " + num(cos(radians(phi)), 2) + ".";
+  info = "**Двугранный угол** — фигура из двух полуплоскостей (граней) с общей границей — ребром. Плоскости α и β делят пространство на четыре двугранных угла: φ, 180° − φ, φ, 180° − φ.\n\nМера — **линейный угол**: угол между перпендикулярами к ребру, проведёнными в гранях из одной точки M ребра. Выбран угол №" + format(kk, 0) + ": его линейный угол равен **" + format(ang, 0) + "°** — " + kind + " двугранный угол.\n\nСмежный с ним угол равен " + format(180 - ang, 0) + "° (вместе 180°), вертикальный — " + format(ang, 0) + "°.";
 }
 ]

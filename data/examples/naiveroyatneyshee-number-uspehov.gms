@@ -12,7 +12,10 @@ Update {
   g = newGraph(); float step = 13 / (n + 1); float i = 0; float best = 0; float bestP = -1;
   repeat (n + 1) { float pi = C(n, i) * pow(p, i) * pow(1 - p, n - i); if (pi > bestP) { bestP = pi; best = i; } i = i + 1; }
   i = 0;
-  repeat (n + 1) { float pi = C(n, i) * pow(p, i) * pow(1 - p, n - i); string col = "#3b82f6"; if (abs(i - best) < 0.5) { col = "#22c55e"; } bar("b" + i, -6.5 + step * (i + 0.5), pi * 2.5, col); i = i + 1; }
-  info = "**Наивероятнейшее число успехов** — то k, для которого P(k) максимальна (зелёный столбик). При n = " + format(n, 0) + ", p = " + format(p, 2) + " это k = " + format(best, 0) + " с вероятностью P(" + format(best, 0) + ") = " + format(bestP, 4) + ".";
+  repeat (n + 1) { float pi = C(n, i) * pow(p, i) * pow(1 - p, n - i); string col = "#3b82f6"; if (abs(pi - bestP) < 0.000000001) { col = "#22c55e"; } bar("b" + i, -6.5 + step * (i + 0.5), pi * 2.5, col); i = i + 1; }
+  float md = (n + 1) * p; float mm = round(md);
+  string label = "одно наиболее вероятное число: " + format(floor(md),0);
+  if (abs(md - mm) < 0.00000001) { label = "два наиболее вероятных числа: " + format(mm-1,0) + " и " + format(mm,0); }
+  info = "При n = " + format(n,0) + ", p = " + format(p,2) + " получаем " + label + ". Вероятность каждого: " + format(bestP,4) + ". Все максимумы показаны зелёным.";
 }
 ]
