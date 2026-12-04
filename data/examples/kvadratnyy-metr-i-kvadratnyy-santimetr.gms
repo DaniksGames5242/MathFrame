@@ -1,0 +1,154 @@
+[
+description="{info}";field width=18;field height=13;camera type=fixed;show grid=false;
+float zoom=0;float rect=0;float visibleRight=0;string info="";
+new Point{name="MA0";pos=(-5.00,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB0";pos=(-5.00,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC0";pos=(-5.00,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MD0";pos=(0.50,-3.00);dynamic=false;collision=false;active=false}
+new Line{name="Mv0";pos=(MA0,MB0);color=#3b82f6;thickness=3;active=true}
+new Line{name="Mh0";pos=(MC0,MD0);color=#3b82f6;thickness=3;active=true}
+new Point{name="MA1";pos=(-4.45,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB1";pos=(-4.45,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC1";pos=(-5.00,-2.45);dynamic=false;collision=false;active=false}
+new Point{name="MD1";pos=(0.50,-2.45);dynamic=false;collision=false;active=false}
+new Line{name="Mv1";pos=(MA1,MB1);color=#3b82f6;thickness=1;active=true}
+new Line{name="Mh1";pos=(MC1,MD1);color=#3b82f6;thickness=1;active=true}
+new Point{name="MA2";pos=(-3.90,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB2";pos=(-3.90,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC2";pos=(-5.00,-1.90);dynamic=false;collision=false;active=false}
+new Point{name="MD2";pos=(0.50,-1.90);dynamic=false;collision=false;active=false}
+new Line{name="Mv2";pos=(MA2,MB2);color=#3b82f6;thickness=1;active=true}
+new Line{name="Mh2";pos=(MC2,MD2);color=#3b82f6;thickness=1;active=true}
+new Point{name="MA3";pos=(-3.35,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB3";pos=(-3.35,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC3";pos=(-5.00,-1.35);dynamic=false;collision=false;active=false}
+new Point{name="MD3";pos=(0.50,-1.35);dynamic=false;collision=false;active=false}
+new Line{name="Mv3";pos=(MA3,MB3);color=#3b82f6;thickness=1;active=true}
+new Line{name="Mh3";pos=(MC3,MD3);color=#3b82f6;thickness=1;active=true}
+new Point{name="MA4";pos=(-2.80,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB4";pos=(-2.80,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC4";pos=(-5.00,-0.80);dynamic=false;collision=false;active=false}
+new Point{name="MD4";pos=(0.50,-0.80);dynamic=false;collision=false;active=false}
+new Line{name="Mv4";pos=(MA4,MB4);color=#3b82f6;thickness=1;active=true}
+new Line{name="Mh4";pos=(MC4,MD4);color=#3b82f6;thickness=1;active=true}
+new Point{name="MA5";pos=(-2.25,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB5";pos=(-2.25,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC5";pos=(-5.00,-0.25);dynamic=false;collision=false;active=false}
+new Point{name="MD5";pos=(0.50,-0.25);dynamic=false;collision=false;active=false}
+new Line{name="Mv5";pos=(MA5,MB5);color=#3b82f6;thickness=1;active=true}
+new Line{name="Mh5";pos=(MC5,MD5);color=#3b82f6;thickness=1;active=true}
+new Point{name="MA6";pos=(-1.70,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB6";pos=(-1.70,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC6";pos=(-5.00,0.30);dynamic=false;collision=false;active=false}
+new Point{name="MD6";pos=(0.50,0.30);dynamic=false;collision=false;active=false}
+new Line{name="Mv6";pos=(MA6,MB6);color=#3b82f6;thickness=1;active=true}
+new Line{name="Mh6";pos=(MC6,MD6);color=#3b82f6;thickness=1;active=true}
+new Point{name="MA7";pos=(-1.15,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB7";pos=(-1.15,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC7";pos=(-5.00,0.85);dynamic=false;collision=false;active=false}
+new Point{name="MD7";pos=(0.50,0.85);dynamic=false;collision=false;active=false}
+new Line{name="Mv7";pos=(MA7,MB7);color=#3b82f6;thickness=1;active=true}
+new Line{name="Mh7";pos=(MC7,MD7);color=#3b82f6;thickness=1;active=true}
+new Point{name="MA8";pos=(-0.60,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB8";pos=(-0.60,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC8";pos=(-5.00,1.40);dynamic=false;collision=false;active=false}
+new Point{name="MD8";pos=(0.50,1.40);dynamic=false;collision=false;active=false}
+new Line{name="Mv8";pos=(MA8,MB8);color=#3b82f6;thickness=1;active=true}
+new Line{name="Mh8";pos=(MC8,MD8);color=#3b82f6;thickness=1;active=true}
+new Point{name="MA9";pos=(-0.05,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB9";pos=(-0.05,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC9";pos=(-5.00,1.95);dynamic=false;collision=false;active=false}
+new Point{name="MD9";pos=(0.50,1.95);dynamic=false;collision=false;active=false}
+new Line{name="Mv9";pos=(MA9,MB9);color=#3b82f6;thickness=1;active=true}
+new Line{name="Mh9";pos=(MC9,MD9);color=#3b82f6;thickness=1;active=true}
+new Point{name="MA10";pos=(0.50,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="MB10";pos=(0.50,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MC10";pos=(-5.00,2.50);dynamic=false;collision=false;active=false}
+new Point{name="MD10";pos=(0.50,2.50);dynamic=false;collision=false;active=false}
+new Line{name="Mv10";pos=(MA10,MB10);color=#3b82f6;thickness=3;active=true}
+new Line{name="Mh10";pos=(MC10,MD10);color=#3b82f6;thickness=3;active=true}
+new Point{name="NA0";pos=(0.50,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB0";pos=(0.50,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC0";pos=(0.50,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="ND0";pos=(6.00,-3.00);dynamic=false;collision=false;active=false}
+new Line{name="Nv0";pos=(NA0,NB0);color=#14b8a6;thickness=3;active=visibleRight>0}
+new Line{name="Nh0";pos=(NC0,ND0);color=#14b8a6;thickness=3;active=visibleRight>0}
+new Point{name="NA1";pos=(1.05,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB1";pos=(1.05,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC1";pos=(0.50,-2.45);dynamic=false;collision=false;active=false}
+new Point{name="ND1";pos=(6.00,-2.45);dynamic=false;collision=false;active=false}
+new Line{name="Nv1";pos=(NA1,NB1);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Line{name="Nh1";pos=(NC1,ND1);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Point{name="NA2";pos=(1.60,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB2";pos=(1.60,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC2";pos=(0.50,-1.90);dynamic=false;collision=false;active=false}
+new Point{name="ND2";pos=(6.00,-1.90);dynamic=false;collision=false;active=false}
+new Line{name="Nv2";pos=(NA2,NB2);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Line{name="Nh2";pos=(NC2,ND2);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Point{name="NA3";pos=(2.15,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB3";pos=(2.15,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC3";pos=(0.50,-1.35);dynamic=false;collision=false;active=false}
+new Point{name="ND3";pos=(6.00,-1.35);dynamic=false;collision=false;active=false}
+new Line{name="Nv3";pos=(NA3,NB3);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Line{name="Nh3";pos=(NC3,ND3);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Point{name="NA4";pos=(2.70,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB4";pos=(2.70,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC4";pos=(0.50,-0.80);dynamic=false;collision=false;active=false}
+new Point{name="ND4";pos=(6.00,-0.80);dynamic=false;collision=false;active=false}
+new Line{name="Nv4";pos=(NA4,NB4);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Line{name="Nh4";pos=(NC4,ND4);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Point{name="NA5";pos=(3.25,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB5";pos=(3.25,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC5";pos=(0.50,-0.25);dynamic=false;collision=false;active=false}
+new Point{name="ND5";pos=(6.00,-0.25);dynamic=false;collision=false;active=false}
+new Line{name="Nv5";pos=(NA5,NB5);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Line{name="Nh5";pos=(NC5,ND5);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Point{name="NA6";pos=(3.80,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB6";pos=(3.80,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC6";pos=(0.50,0.30);dynamic=false;collision=false;active=false}
+new Point{name="ND6";pos=(6.00,0.30);dynamic=false;collision=false;active=false}
+new Line{name="Nv6";pos=(NA6,NB6);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Line{name="Nh6";pos=(NC6,ND6);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Point{name="NA7";pos=(4.35,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB7";pos=(4.35,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC7";pos=(0.50,0.85);dynamic=false;collision=false;active=false}
+new Point{name="ND7";pos=(6.00,0.85);dynamic=false;collision=false;active=false}
+new Line{name="Nv7";pos=(NA7,NB7);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Line{name="Nh7";pos=(NC7,ND7);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Point{name="NA8";pos=(4.90,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB8";pos=(4.90,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC8";pos=(0.50,1.40);dynamic=false;collision=false;active=false}
+new Point{name="ND8";pos=(6.00,1.40);dynamic=false;collision=false;active=false}
+new Line{name="Nv8";pos=(NA8,NB8);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Line{name="Nh8";pos=(NC8,ND8);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Point{name="NA9";pos=(5.45,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB9";pos=(5.45,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC9";pos=(0.50,1.95);dynamic=false;collision=false;active=false}
+new Point{name="ND9";pos=(6.00,1.95);dynamic=false;collision=false;active=false}
+new Line{name="Nv9";pos=(NA9,NB9);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Line{name="Nh9";pos=(NC9,ND9);color=#14b8a6;thickness=1;active=visibleRight>0}
+new Point{name="NA10";pos=(6.00,-3.00);dynamic=false;collision=false;active=false}
+new Point{name="NB10";pos=(6.00,2.50);dynamic=false;collision=false;active=false}
+new Point{name="NC10";pos=(0.50,2.50);dynamic=false;collision=false;active=false}
+new Point{name="ND10";pos=(6.00,2.50);dynamic=false;collision=false;active=false}
+new Line{name="Nv10";pos=(NA10,NB10);color=#14b8a6;thickness=3;active=visibleRight>0}
+new Line{name="Nh10";pos=(NC10,ND10);color=#14b8a6;thickness=3;active=visibleRight>0}
+new Point{name="P0";pos=(-5,2.5);dynamic=false;collision=false;active=false}
+new Point{name="P1";pos=(-4.45,2.5);dynamic=false;collision=false;active=false}
+new Point{name="P2";pos=(-4.45,1.95);dynamic=false;collision=false;active=false}
+new Point{name="P3";pos=(-5,1.95);dynamic=false;collision=false;active=false}
+new Line{name="focus0";pos=(P0,P1);color=#f97316;thickness=4;active=rect==0}
+new Line{name="focus1";pos=(P1,P2);color=#f97316;thickness=4;active=rect==0}
+new Line{name="focus2";pos=(P2,P3);color=#f97316;thickness=4;active=rect==0}
+new Line{name="focus3";pos=(P3,P0);color=#f97316;thickness=4;active=rect==0}
+new UI{type=button;label="Один квадратный метр";action="zoom=0;rect=0"}
+new UI{type=button;label="Увеличить одну плитку";action="zoom=1;rect=0"}
+new UI{type=button;label="Полоса 2 м на 1 м";action="zoom=0;rect=1"}
+Update{visibleRight=rect;
+P0.pos.x=-5;P0.pos.y=2.5;P1.pos.x=-4.45;P1.pos.y=2.5;P2.pos.x=-4.45;P2.pos.y=1.95;P3.pos.x=-5;P3.pos.y=1.95;
+if(zoom==1){P1.pos.x=0.5;P2.pos.x=0.5;P2.pos.y=-3;P3.pos.y=-3;}
+info="Сторона 1 м. По 10 плиток длиной 10 см в каждом из 10 рядов: 100 плиток по 100 см². Всего 10 000 см².";
+if(zoom==1){info="Теперь одна плитка: сторона 10 см. 10 рядов по 10 клеток размером 1 см² дают 100 см².";}
+if(rect==1){info="Полоса 2 м на 1 м: два квадрата площади 1 м². Всего 2 м² = 20 000 см².";}
+}
+]

@@ -1,0 +1,192 @@
+{
+  "gms": {
+    "dva-shaga-vyvoda-so-slovom-kazhdyy": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить правило про коробку"
+        },
+        {
+          "kind": "button",
+          "label": "Посмотреть на обратное утверждение"
+        },
+        {
+          "kind": "button",
+          "label": "Переложить квадрат B"
+        }
+      ],
+      "checkpoints": [
+        "все синие в коробке 1.*каждый квадрат в коробке 1",
+        "Обратный вывод неверен.*круг C"
+      ],
+      "expect": "квадрат B.*в коробке 2.*Второе правило нарушено",
+      "evidence": "shows a real subject group and second rule, exposes a circle as false converse, then moves a square to break the premise",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "povoroty-i-shagi-po-kletkam": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Сделать первый шаг"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить поворот направо"
+        },
+        {
+          "kind": "button",
+          "label": "Сделать второй шаг"
+        },
+        {
+          "kind": "button",
+          "label": "В начале смотреть вправо"
+        }
+      ],
+      "checkpoints": [
+        "команд 1.*столбец 2, ряд 3.*вверх",
+        "команд 2.*столбец 2, ряд 3.*вправо",
+        "команд 3.*столбец 3, ряд 3.*вправо"
+      ],
+      "expect": "направление вправо.*столбец 3, ряд 1.*вниз",
+      "evidence": "plots actual walking, checks a turn leaves the cell unchanged, and changes the start orientation to give a different endpoint",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "raspisanie-s-peresadkoy-shkola": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Прибыть на две минуты позже"
+        },
+        {
+          "kind": "button",
+          "label": "Переход занимает 12 минут"
+        },
+        {
+          "kind": "button",
+          "label": "Переход занимает 13 минут"
+        }
+      ],
+      "checkpoints": [
+        "Готовы к 10:17.*Подходит Б2, Б3.*Б3 в 10:42",
+        "Готовы к 10:24.*Подходит Б3.*Б3 в 10:42"
+      ],
+      "expect": "Готовы к 10:25.*Все рейсы уже ушли",
+      "evidence": "changes actual transfer readiness, checks exact boarding cutoff and selects the earliest actual arrival, then handles no service",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

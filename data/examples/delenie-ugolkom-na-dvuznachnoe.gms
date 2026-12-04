@@ -1,34 +1,65 @@
 [
 description = "{info}"
-field width = 18; field height = 11; camera type = fixed;
-float a=697; float b=21; float stage=2; string info=""; string dividend=""; string divisor=""; string quotient=""; string leftSub=""; string leftNext=""; string leftSub2=""; string leftRest="";
-new UI {type=slider; label="Трёхзначное делимое"; variable=a; min=600; max=799; step=1; default=697}
-new UI {type=slider; label="Двузначный делитель"; variable=b; min=15; max=29; step=1; default=21}
-new UI {type=button; label="1. Первая цифра частного"; action="stage=1"}
-new UI {type=button; label="2. Снести последнюю цифру"; action="stage=2"}
-draw Text {name="dividend"; pos=(-4,3.7); text=dividend; size=0.89}
-draw Text {name="divisor"; pos=(3.5,3.7); text=divisor; size=0.89}
-draw Text {name="q"; pos=(3.5,2.1); text=quotient; size=0.85}
-draw Text {name="sub1"; pos=(-4,2.15); text=leftSub; size=0.78}
-draw Text {name="next"; pos=(-4,0.2); text=leftNext; size=0.78; color=#ea580c}
-draw Text {name="sub2"; pos=(-4,-1.55); text=leftSub2; size=0.78}
-draw Text {name="remainder"; pos=(-4,-3.3); text=leftRest; size=0.78}
-new Point {name="A"; pos=(1,4.6); active=false; dynamic=false; collision=false}
-new Point {name="B"; pos=(1,2.75); active=false; dynamic=false; collision=false}
-new Point {name="C"; pos=(6.3,2.75); active=false; dynamic=false; collision=false}
-new Line {name="vertical"; pos=(A,B); color=#334155; thickness=3}
-new Line {name="bar"; pos=(B,C); color=#334155; thickness=3}
-Update{
- float first=floor(a/10); float last=a-10*first; float q1=floor(first/b); float r1=first-q1*b;
- float brought=10*r1+last; float q2=floor(brought/b); float r2=brought-q2*b; float finalQ=10*q1+q2;
- dividend=format(a,0);divisor=format(b,0);quotient=format(q1,0)+"…";
- leftSub="−"+format(q1*b,0)+" (из "+format(first,0)+")";
- leftNext="Остаток: "+format(r1,0)+" дес.";leftSub2="";leftRest="";
- info="Первая часть "+format(first,0)+". Берём "+format(q1,0)+" × "+format(b,0)+" = "+format(q1*b,0)+". Остаётся "+format(r1,0)+" дес.";
- if(stage == 2) {
-   quotient=format(finalQ,0);leftNext="Снесли: "+format(brought,0);
-   leftSub2="−"+format(q2*b,0);leftRest="Остаток: "+format(r2,0);
-   info="Сносим "+format(last,0)+": получаем "+format(brought,0)+". Цифра единиц частного: "+format(q2,0)+". Частное "+quotient+", остаток "+format(r2,0)+". Проверка: "+format(b,0)+" × "+quotient+" + "+format(r2,0)+" = "+dividend+".";
+field width = 17; field height = 13; camera type = fixed; drag smoothing = 0;
+string info = "";
+Function ns(v,d) { if(v < -0.0000001) {return "−"+format(-v,d);} return format(abs(v),d); }
+Function xy(x,y) {return "("+ns(x,2)+"; "+ns(y,2)+")";}
+
+float high=0;float lowPart=697;float bb=21;float stage=6;
+new UI { type = slider; label = "сколько тысяч в делимом"; variable = high; min = 0; max = 999; step = 1; default = 0 }
+new UI { type = slider; label = "остальная часть делимого"; variable = lowPart; min = 0; max = 999; step = 1; default = 697 }
+new UI { type = slider; label = "двузначный делитель"; variable = bb; min = 10; max = 99; step = 1; default = 21 }
+new UI { type = slider; label = "рассмотреть цифру по порядку"; variable = stage; min = 1; max = 6; step = 1; default = 6 }
+
+string viewA="";string viewB="";string viewQ="";string viewCurrent="";string viewSub="";string viewRem="";
+draw Text {name="Dividend";pos=(-3.5,0.2);text=viewA;size=1.08;color=#cbd5e1}
+draw Text {name="Divisor";pos=(3.2,0.2);text=viewB;size=1.08;color=#cbd5e1}
+draw Text {name="Quotient";pos=(3.2,-1.05);text=viewQ;size=1.08;color=#22c55e}
+draw Text {name="Current";pos=(-3.5,-1.05);text=viewCurrent;size=1.00;color=#cbd5e1}
+draw Text {name="Product";pos=(-3.5,-2.05);text=viewSub;size=1.00;color=#f97316}
+draw Text {name="Remainder";pos=(-3.5,-3.15);text=viewRem;size=1.00;color=#cbd5e1}
+new Point {name="P0";pos=(0,0.9);active=false;dynamic=false;collision=false}
+new Point {name="P1";pos=(0,-0.5);active=false;dynamic=false;collision=false}
+new Point {name="P2";pos=(5,-0.5);active=false;dynamic=false;collision=false}
+new Point {name="P3";pos=(-5.2,-2.55);active=false;dynamic=false;collision=false}
+new Point {name="P4";pos=(-1.8,-2.55);active=false;dynamic=false;collision=false}
+new Line {name="AngleVertical";pos=(P0,P1);color=#64748b;thickness=3}
+new Line {name="AngleBar";pos=(P1,P2);color=#64748b;thickness=3}
+new Line {name="SubtractBar";pos=(P3,P4);color=#64748b;thickness=3}
+
+string row0 = "";
+draw Text { name = "Row0"; pos = (0,5); text = row0; size = 1.15; color = #cbd5e1 }
+string row1 = "";
+draw Text { name = "Row1"; pos = (0,3.8899999999999997); text = row1; size = 1.15; color = #cbd5e1 }
+string row2 = "";
+draw Text { name = "Row2"; pos = (0,2.78); text = row2; size = 1.15; color = #cbd5e1 }
+string row3 = "";
+draw Text { name = "Row3"; pos = (0,1.67); text = row3; size = 1.15; color = #22c55e }
+Update {
+
+float aa=1000*high+lowPart;
+float unit=1;float len=1;
+repeat(5){if(aa>=unit*10){unit=unit*10;len=len+1;}}
+float rr=0;float pref=0;float kth=min(stage,len);string details="";string rule="";string partial="";
+repeat(len){
+ float j=i+1;float digit=floor(aa/unit)-10*floor(aa/(10*unit));unit=unit/10;
+ float current=10*rr+digit;float curq=floor(current/bb);float sub=curq*bb;rr=current-sub;
+ if(j==kth){
+  viewCurrent=ns(current,0);viewSub="−"+ns(sub,0);viewRem=ns(rr,0);
+  details="Снесли "+ns(digit,0)+": "+ns(current,0)+" − "+ns(sub,0)+" = "+ns(rr,0)+".";
+  rule="Цифра частного: "+ns(curq,0)+".";
+  if(pref==0 && curq==0 && j<len){rule="Ведущий ноль не записываем.";}
+  if(pref>0 && curq==0){rule="Пишем 0 в этом разряде частного.";}
+  partial=ns(10*pref+curq,0);
  }
+ pref=10*pref+curq;
+}
+viewA=ns(aa,0);viewB=ns(bb,0);viewQ=ns(pref,0);
+row0="Шаг "+ns(kth,0)+" из "+ns(len,0)+". "+details;
+row1=rule+" Сейчас частное: "+partial+".";
+row2=ns(aa,0)+" : "+ns(bb,0)+". Частное "+ns(pref,0)+", остаток "+ns(rr,0)+".";
+row3="Проверка: "+ns(bb,0)+" × "+ns(pref,0)+" + "+ns(rr,0)+" = "+ns(aa,0)+".";
+
+info=row0+" "+row1+" "+row2+" "+row3;
 }
 ]

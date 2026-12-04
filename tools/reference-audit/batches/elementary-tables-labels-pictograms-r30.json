@@ -1,0 +1,178 @@
+{
+  "gms": {
+    "neizvestnaya-yacheyka-po-itogam": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить итог вторника"
+        },
+        {
+          "kind": "button",
+          "label": "Добавить согласованный итог груш"
+        },
+        {
+          "kind": "button",
+          "label": "Изменить итог груш на 8"
+        }
+      ],
+      "checkpoints": [
+        "По строке: 10 − 4 = 6",
+        "По строке и столбцу выходит 6.*Итоги сходятся"
+      ],
+      "expect": "По строке 6, по столбцу 5.*Итоги расходятся",
+      "evidence": "shows actual row and column intersections, reconstructs the unknown count, and exposes conflicting totals before teaching false certainty",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": false
+        }
+      ]
+    },
+    "dannye-s-etiketki-massa-i-kolichestvo": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Три упаковки: количество"
+        },
+        {
+          "kind": "button",
+          "label": "Те же три: масса"
+        },
+        {
+          "kind": "button",
+          "label": "Четыре упаковки: масса"
+        }
+      ],
+      "checkpoints": [
+        "Упаковок 3.*Всего предметов: 3 × 4 = 12 шт",
+        "Упаковок 3.*Суммарная масса: 3 × 200 = 600 г"
+      ],
+      "expect": "Упаковок 4.*Суммарная масса: 4 × 200 = 800 г",
+      "evidence": "changes actual pack count and highlighted label unit, distinguishing total item count from mass on identical objects",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        }
+      ]
+    },
+    "diagramma-znachkami-i-podpis-shkaly": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Сменить подпись у второй группы"
+        },
+        {
+          "kind": "button",
+          "label": "Три кружка против четырёх"
+        },
+        {
+          "kind": "button",
+          "label": "Четыре кружка против трёх"
+        }
+      ],
+      "checkpoints": [
+        "Группа A: 4 × 2 = 8.*Группа B: 2 × 4 = 8.*Поровну",
+        "Группа A: 3 × 3 = 9.*Группа B: 4 × 2 = 8.*В группе A на 1 больше"
+      ],
+      "expect": "Группа A: 4 × 2 = 8.*Группа B: 3 × 3 = 9.*В группе B на 1 больше",
+      "evidence": "changes actually drawn icon counts and legends, showing reversal of the raw-icon ordering and a hidden tie",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            8,
+            145,
+            178
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

@@ -656,6 +656,60 @@
       "title": "Сечение конечного конуса через вершину и параллельно основанию",
       "status": "closed",
       "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=33 — secheniya-konusa. Desktop and mobile Chromium: Реальная геометрия конечного конуса: осевой треугольник, касательная образующая, только вершина; параллельные срезы дают круг радиуса 2, точку и полное основание радиуса 4."
+    },
+    {
+      "key": "primary-rectangle-from-side-lengths",
+      "title": "Построение прямоугольника и квадрата по сторонам",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=9 — pryamougolnik-i-kvadrat-po-storonam-v-kletkah. Desktop and mobile Chromium: Рисуются вторая, третья и замыкающая стороны прямоугольника 4×2, затем тот же алгоритм строит квадраты 4×4 и 3×3."
+    },
+    {
+      "key": "primary-polygon-perimeter-by-ruler",
+      "title": "Измерение периметра многоугольника линейкой",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=12 — izmerenie-perimetra-mnogougolnika-lineykoy. Desktop and mobile Chromium: Линейка реально поворачивается через шесть сторон и отсчитывает от отметки 2; обход даёт 18 см, а более длинный выступ даёт 20 см."
+    },
+    {
+      "key": "primary-square-centimetre-to-metre",
+      "title": "Связь квадратного сантиметра и квадратного метра",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=15 — kvadratnyy-metr-i-kvadratnyy-santimetr. Desktop and mobile Chromium: Показаны первая 100-плиточная сетка, одна плитка из 100 см², и две метровые сетки для полосы 20 000 см²."
+    },
+    {
+      "key": "federal-crosswalk-dva-shaga-vyvoda-so-slovom-kazhdyy",
+      "title": "Два шага вывода со словом «каждый»",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=69 — dva-shaga-vyvoda-so-slovom-kazhdyy. Desktop and mobile Chromium: shows a real subject group and second rule, exposes a circle as false converse, then moves a square to break the premise"
+    },
+    {
+      "key": "federal-crosswalk-povoroty-i-shagi-po-kletkam",
+      "title": "Повороты и шаги по клеткам",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=53 — povoroty-i-shagi-po-kletkam. Desktop and mobile Chromium: plots actual walking, checks a turn leaves the cell unchanged, and changes the start orientation to give a different endpoint"
+    },
+    {
+      "key": "federal-crosswalk-raspisanie-s-peresadkoy-shkola",
+      "title": "Расписание с пересадкой",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=25 — raspisanie-s-peresadkoy-shkola. Desktop and mobile Chromium: changes actual transfer readiness, checks exact boarding cutoff and selects the earliest actual arrival, then handles no service"
+    },
+    {
+      "key": "federal-crosswalk-neizvestnaya-yacheyka-po-itogam",
+      "title": "Неизвестная ячейка по итогам таблицы",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=24 — neizvestnaya-yacheyka-po-itogam. Desktop and mobile Chromium: shows actual row and column intersections, reconstructs the unknown count, and exposes conflicting totals before teaching false certainty"
+    },
+    {
+      "key": "federal-crosswalk-dannye-s-etiketki-massa-i-kolichestvo",
+      "title": "Данные с этикетки: масса и количество",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=24 — dannye-s-etiketki-massa-i-kolichestvo. Desktop and mobile Chromium: changes actual pack count and highlighted label unit, distinguishing total item count from mass on identical objects"
+    },
+    {
+      "key": "federal-crosswalk-diagramma-znachkami-i-podpis-shkaly",
+      "title": "Диаграмма значками и подпись шкалы",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=23 — diagramma-znachkami-i-podpis-shkaly. Desktop and mobile Chromium: changes actually drawn icon counts and legends, showing reversal of the raw-icon ordering and a hidden tie"
     }
   ],
   "descriptions": {},
@@ -3398,8 +3452,8 @@
     },
     "poryadok-deystviy-prioritet-arifmeticheskih-operatsiy": {
       "gms": {
-        "sha256": "e99e1e268e6d4ff5e881720d370510c6ec7d9b253cb8f5b9d296d198b02081aa",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Adding parentheses changes 2+3×4=14 to 20, then 5+3 in parentheses is done first."
+        "sha256": "2affa7dbd332c718be3b17da2e12034e9a14d4b4e2026ff0b601d46f6ed4985b",
+        "evidence": "Desktop and mobile Chromium: В начальной ветке проверены три действия в пределах ста, по порядку и со скобками; предыдущие старшие примеры умножения сохранены."
       }
     },
     "ponyatie-function": {
@@ -3764,26 +3818,26 @@
     },
     "klassy-numbers": {
       "gms": {
-        "sha256": "b15463a6c2ed59aae4424f897fab15a661293d65208e6d4de0d21dd5b4241f2b",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Padded internal thousands and units preserve all positions."
+        "sha256": "aab081f6cbc87e39611919dd5e88979da355ce7beeb5378632f146a7bc2b91b8",
+        "evidence": "Desktop and mobile Chromium: Группировка тысяч и единиц, переход к миллиону, проверенные чтения и нули-заполнители."
       }
     },
     "razvernutaya-zapis-numbers": {
       "gms": {
-        "sha256": "5e84d20b09a6545e7917173ce4acfbb5168196b574f7bda23da0fdbea2814613",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Zero tens do not change the position of 3."
+        "sha256": "d5b8af9ffc53bc94f71b3836fe8e174bc042d7991c1543924dacc4941cc5742e",
+        "evidence": "Desktop and mobile Chromium: Чтение записи по разрядам в пределах 1000: внутренний ноль, затем две нулевые позиции и переход к тысяче."
       }
     },
     "delenie-naturalnyh-chisel": {
       "gms": {
-        "sha256": "ae89749e602c88025c3d10147a48152160a5ff894dbed9ea84600a798a47cf59",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Check division by 1 unchanged, then concrete quotient/remainder."
+        "sha256": "997d298f207846769e705092fd184276e648fd6238a8716006a9680366fae33f",
+        "evidence": "Desktop and mobile Chromium: Вводный маршрут 2 класса проверяет взаимосвязь деления и умножения, границы 0 и 50 и делитель 1, фишки исчезают при нуле."
       }
     },
     "delenie-ugolkom-stolbikom": {
       "gms": {
-        "sha256": "5bf04d34ef17d55dfe51b09e5b793cb03b0565467fd709f9e06ffd1aa84d6ad9",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Show exact division, then internal steps preserve a zero units digit."
+        "sha256": "ed230d917767b72ca8aceed34ca522473eadd7191218862c560d0b58efe1a4ff",
+        "evidence": "Desktop and mobile Chromium: Проверены 3 класс с одно- и двузначным делимым, нулевое частное, внутренний ноль и шесть цифр с остатком для 4 класса."
       }
     },
     "properties-deleniya": {
@@ -3812,8 +3866,8 @@
     },
     "priemy-ustnogo-scheta": {
       "gms": {
-        "sha256": "cca7d927a3543aeb1f8a554c9e5a4abf544fde6c3d5c84301bed94063b488d52",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Replace multiplying by 11 with multiplying by 10 and adding once."
+        "sha256": "6b3e4640de653082b5097b9d42ce64cf8c9746564d0f82046189c1e2f7c66ab0",
+        "evidence": "Desktop and mobile Chromium: Граница десятка, вычисление без её пересечения, разбиение при вычитании и нулевой второй компонент в классе 2."
       }
     },
     "proverka-rezultatov-vychisleniy": {
@@ -7280,8 +7334,8 @@
     },
     "delenie-ugolkom-na-dvuznachnoe": {
       "gms": {
-        "sha256": "0a875aa9040ab76cd3b3456778d1a9945dc2b3d8beb6ff1e7b0af79c09d8ea29",
-        "evidence": "Desktop and mobile Chromium: practices bringing down a digit, placing a zero in the ones column, and checking quotient plus remainder"
+        "sha256": "7af5cfc1648884e9de2e4e518f345d640b95e63abe4c1e17863df408dae31eb4",
+        "evidence": "Desktop and mobile Chromium: Проверены ведущий ноль, оценка второй цифры, малое делимое, два ноля в частном и крайний двузначный делитель."
       }
     },
     "neizvestnoe-v-slozhenii-i-vychitanii": {
@@ -9490,6 +9544,60 @@
       "gms": {
         "sha256": "db26a9d7c41b627a97c4a9105723dea1edd95fb3964d160c50f259727ebef901",
         "evidence": "Desktop and mobile Chromium: recomputes four GF(2) coefficient vectors and verifies reconstructed columns, including the zero polynomial (actual plotted truth tables and independent expression checks)"
+      }
+    },
+    "pryamougolnik-i-kvadrat-po-storonam-v-kletkah": {
+      "gms": {
+        "sha256": "03e4f62bf4ee82d57fb05954b08a362052bd50202b15ed1501ff2fba8fc6fc3e",
+        "evidence": "Desktop and mobile Chromium: Рисуются вторая, третья и замыкающая стороны прямоугольника 4×2, затем тот же алгоритм строит квадраты 4×4 и 3×3."
+      }
+    },
+    "izmerenie-perimetra-mnogougolnika-lineykoy": {
+      "gms": {
+        "sha256": "71124f0e6e73dfd2c4e3c3fc5649bd03309429dd9e510488a5b43f8d3e029587",
+        "evidence": "Desktop and mobile Chromium: Линейка реально поворачивается через шесть сторон и отсчитывает от отметки 2; обход даёт 18 см, а более длинный выступ даёт 20 см."
+      }
+    },
+    "kvadratnyy-metr-i-kvadratnyy-santimetr": {
+      "gms": {
+        "sha256": "9b10c8c5fcd427292588254005e864c2080932704868d59ef1e8594938298b8b",
+        "evidence": "Desktop and mobile Chromium: Показаны первая 100-плиточная сетка, одна плитка из 100 см², и две метровые сетки для полосы 20 000 см²."
+      }
+    },
+    "dva-shaga-vyvoda-so-slovom-kazhdyy": {
+      "gms": {
+        "sha256": "50c8d850f4c22aebcd2afd538f2e9e12f62ab90a214b451ba38ded53155e9723",
+        "evidence": "Desktop and mobile Chromium: shows a real subject group and second rule, exposes a circle as false converse, then moves a square to break the premise"
+      }
+    },
+    "povoroty-i-shagi-po-kletkam": {
+      "gms": {
+        "sha256": "8369ac10684105e3a56d717402db8ce0bac3ee57e96a373cf8b02cae7fc1648b",
+        "evidence": "Desktop and mobile Chromium: plots actual walking, checks a turn leaves the cell unchanged, and changes the start orientation to give a different endpoint"
+      }
+    },
+    "raspisanie-s-peresadkoy-shkola": {
+      "gms": {
+        "sha256": "fe54b8f8be587087792133f081057980383b23aff344f19fde5b2b3b95725ac3",
+        "evidence": "Desktop and mobile Chromium: changes actual transfer readiness, checks exact boarding cutoff and selects the earliest actual arrival, then handles no service"
+      }
+    },
+    "neizvestnaya-yacheyka-po-itogam": {
+      "gms": {
+        "sha256": "5b63d73198a42d4666b020309d4bb6dfadb14896c659c62d13474cbad72d5215",
+        "evidence": "Desktop and mobile Chromium: shows actual row and column intersections, reconstructs the unknown count, and exposes conflicting totals before teaching false certainty"
+      }
+    },
+    "dannye-s-etiketki-massa-i-kolichestvo": {
+      "gms": {
+        "sha256": "a8bd28736166e5bf03830d496e9107109f911252244ebbb607d5c9ebb62b7398",
+        "evidence": "Desktop and mobile Chromium: changes actual pack count and highlighted label unit, distinguishing total item count from mass on identical objects"
+      }
+    },
+    "diagramma-znachkami-i-podpis-shkaly": {
+      "gms": {
+        "sha256": "48b8bc7e32ad6e2b9e21fec411a09ee78f8186d38cc17be0c8fa6ff955d29084",
+        "evidence": "Desktop and mobile Chromium: changes actually drawn icon counts and legends, showing reversal of the raw-icon ordering and a hidden tie"
       }
     }
   }
