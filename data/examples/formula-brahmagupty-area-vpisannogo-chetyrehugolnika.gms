@@ -1,36 +1,39 @@
 [
-description = "{info}"
+description="{info}";field width=16;field height=14;camera type=fixed;
+float mode=0;float valid=1;string info="";
+new Point{name="A";pos=(-3,-2);dynamic=false;collision=false;active=true;text=true("A")}
+new Point{name="B";pos=(3,-2);dynamic=false;collision=false;active=true;text=true("B")}
+new Point{name="C";pos=(3,2);dynamic=false;collision=false;active=true;text=true("C")}
+new Point{name="D";pos=(-3,2);dynamic=false;collision=false;active=true;text=true("D")}
+new Point{name="O";pos=(0,0);dynamic=false;collision=false;active=false;text=true("O")}
+new Line{name="edge1";pos=(A,B);color=#64748b;thickness=3;active=true}
+new Line{name="edge2";pos=(B,C);color=#64748b;thickness=3;active=true}
+new Line{name="edge3";pos=(C,D);color=#64748b;thickness=3;active=true}
+new Line{name="edge4";pos=(D,A);color=#64748b;thickness=3;active=true}
+new Line{name="diag1";pos=(A,C);color=#f97316;thickness=3;active=valid>0}
+new Circle{name="circ";center=O;radius=3.605551275463989;color=#3b82f6;active=mode<3;thickness=2}
+new UI{type=button;label="Вписанный прямоугольник";action="mode=0"}
+new UI{type=button;label="Невписанная трапеция";action="mode=1"}
+new UI{type=button;label="Тот же круг, иной порядок";action="mode=2"}
+new UI{type=button;label="Совпавшие вершины";action="mode=3"}
+Update{
 
-field width = 16;
-field height = 12;
-camera type = fixed;
+ C.pos.x=3;C.pos.y=2;D.pos.x=-3;D.pos.y=2; valid=1;
+ if(mode==1){D.pos.y=0;}
+ if(mode==2){C.pos.x=-3;D.pos.x=3;valid=0;}
+ if(mode==3){D.pos.y=-2;valid=0;}
+ if(mode==4){C.pos.x=4;D.pos.x=-2;}
+ float a=edge1.length;float b=edge2.length;float c=edge3.length;float d=edge4.length;
+ float dx=C.pos.x-A.pos.x;float dy=C.pos.y-A.pos.y;float ex=D.pos.x-B.pos.x;float ey=D.pos.y-B.pos.y;
+ float ac2=dx*dx+dy*dy;float bd2=ex*ex+ey*ey;
+ float p=(a+b+c+d)/2;
+ float four=(p-a)*(p-b)*(p-c)*(p-d);
 
-// ---- Четырёхугольник ABCD, вписанный в окружность: вершины ходят по ней,
-// порядок обхода сохраняется, соседние вершины друг через друга не проходят ----
-new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; active = false }
-new Circle { name = "w"; center = O; radius = 4.6 }
-new Point { name = "A"; circle = "w"; t = 0.40; text = true("A"); pauseOnDrag = false }
-new Point { name = "B"; circle = "w"; t = 0.66; text = true("B"); pauseOnDrag = false }
-new Point { name = "C"; circle = "w"; t = 0.93; text = true("C"); pauseOnDrag = false }
-new Point { name = "D"; circle = "w"; t = 0.14; text = true("D"); pauseOnDrag = false }
-new Line { name = "ab"; pos = (A, B) }
-new Line { name = "bc"; pos = (B, C) }
-new Line { name = "cd"; pos = (C, D) }
-new Line { name = "da"; pos = (D, A) }
-new Figure { name = "abcd"; elements = (ab, bc, cd, da) }
-new Line { name = "ac"; pos = (A, C); active = false; interact = false }
-draw Punctir { name = "pac"; edge = "ac" }
+ info="Вписанный прямоугольник: формула даёт площадь "+format(sqrt(four),2)+". По диагонали два треугольника: 12 + 12 = 24.";
+ if(mode==1){info="Невписанная трапеция: подстановка только сторон дала бы "+format(sqrt(four),2)+", но площадь 18.00. Формула Брахмагупты здесь неприменима.";}
 
-string info = "";
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
+ if(mode==2){info="Вершины на одном круге, но порядок A–B–C–D пересекает контур. Это не выпуклый четырёхугольник; здесь формула для него не применяется.";}
+ if(mode==3){info="A и D совпали: невырожденного четырёхугольника нет. Формула для него не применяется.";}
 
-Update {
-  float a = ab.length; float b = bc.length; float c = cd.length; float d = da.length;
-  float p = (a + b + c + d) / 2;
-  float pa = p - a; float pb = p - b; float pc = p - c; float pd = p - d;
-  float sb = sqrt(max(0, pa * pb * pc * pd));
-  // Площадь по координатам (формула шнурков) — независимая проверка
-  float sh = abs((A.pos.x * B.pos.y - B.pos.x * A.pos.y) + (B.pos.x * C.pos.y - C.pos.x * B.pos.y) + (C.pos.x * D.pos.y - D.pos.x * C.pos.y) + (D.pos.x * A.pos.y - A.pos.x * D.pos.y)) / 2;
-  info = "**Формула Брахмагупты.** Для четырёхугольника, вписанного в окружность, со сторонами a = AB = " + format(a, 2) + ", b = BC = " + format(b, 2) + ", c = CD = " + format(c, 2) + ", d = DA = " + format(d, 2) + " и полупериметром p = (a + b + c + d) / 2 = " + format(p, 2) + ":\n\nS = √((p − a)(p − b)(p − c)(p − d)) = √(" + format(pa, 2) + " · " + format(pb, 2) + " · " + format(pc, 2) + " · " + format(pd, 2) + ") = **" + format(sb, 3) + "**.\n\n**Проверка по координатам вершин:** S = " + format(sh, 3) + ". Площадь определяется одними сторонами: при любом положении вершин на окружности значения совпадают.\n\nКогда одна сторона стягивается к нулю (вершины сближаются), один из множителей стремится к нулю, а формула переходит в формулу Герона для треугольника.";
 }
 ]

@@ -9737,6 +9737,150 @@
         "sha256": "205356ae20539c8e672ac31434521f1bffa9a681d3cb9eef83ebe1bfebdbaeaa",
         "evidence": "Desktop and mobile Chromium: changes real mixture weights and peak separation, then raises one discrete bar above an exact tie while preserving free-drag controls"
       }
+    },
+    "vektornoe-prostranstvo": {
+      "gms": {
+        "sha256": "bbbed7a9e3d9b40761be78c08cf005845792de1bd9c0fd0391efe51837aab53a",
+        "evidence": "Desktop and mobile Chromium: Реальное сложение многочленов даёт падение степени и нулевой многочлен, оба не выходят из пространства."
+      }
+    },
+    "aksiomy-vektornogo-prostranstva": {
+      "gms": {
+        "sha256": "6767dac1733cd4c06da217232ee409df09a23f4d301ca88be9973ec034fd8ebd",
+        "evidence": "Desktop and mobile Chromium: Смена операций на том же множестве меняет нейтральный элемент и даёт точное нарушение дистрибутивности, даже при a+b=0."
+      }
+    },
+    "podprostranstvo": {
+      "gms": {
+        "sha256": "fdee801e73bfe0324ea860b945e329bc71fc39c3eaecf2534480ab1b322a6e30",
+        "evidence": "Desktop and mobile Chromium: Геометрически одинаковый вид смещённой прямой не гарантирует 0 или замкнутость; проверены оба знака и горизонталь."
+      }
+    },
+    "linear-operatory-i-otobrazheniya": {
+      "gms": {
+        "sha256": "8f25253e1195f5448802a0fab0739db5b71c22677cf47c7e83963aa231e3a202",
+        "evidence": "Desktop and mobile Chromium: Проверено содержание суперпозиции с отдельным изображением двух результатов и образа нулевого вектора."
+      }
+    },
+    "matritsa-lineynogo-operatora": {
+      "gms": {
+        "sha256": "47ffd9c5bb2efb3a42bef6eaec8a7d6c1839422e37dcc96cbcbe742aa7f93e00",
+        "evidence": "Desktop and mobile Chromium: Изменяются координаты в выбранном базисе и второй столбец; геометрическая формула оператора остаётся (2x,y)."
+      }
+    },
+    "evklidovo-i-unitarnoe-prostranstvo": {
+      "gms": {
+        "sha256": "3b1416a0a293ded940ba8573ea45359306870d44eea8e7a95ea9a4571285852e",
+        "evidence": "Desktop and mobile Chromium: Обе части комплексного произведения, сопряжённая перестановка, ненулевой ортогональный вектор и нулевой отдельный случай."
+      }
+    },
+    "summa-podprostranstv": {
+      "gms": {
+        "sha256": "889afe0bb641f622fb4fe899b8cb4e14753e56e65cefea3c4ebfcbd0829ad4e8",
+        "evidence": "Desktop and mobile Chromium: Оси дают единственную сумму; сдвиг меняет слагаемые, но не итог, в том числе две разные пары с нулевой суммой."
+      }
+    },
+    "peresechenie-podprostranstv": {
+      "gms": {
+        "sha256": "00a78bb0d88f01ca76c2c13777ba17585b965e69ba06d218621806684579d37a",
+        "evidence": "Desktop and mobile Chromium: Проверяется членство в одном, ни в одном и обоих множествах, а также ноль против общей прямой."
+      }
+    },
+    "odnorodnye-systems-lineynyh-equations": {
+      "gms": {
+        "sha256": "3016078c4d3d6451f94dd63680fee943a4a38e5fc414100e79c36a56460deb0f",
+        "evidence": "Desktop and mobile Chromium: Фиксируются вырождение второго уравнения, свободное решение, сдвинутый слой и уникальное ненулевое решение."
+      }
+    },
+    "oblast-istinnosti-predikata": {
+      "gms": {
+        "sha256": "54739fc9cab76b6b6b484dd2e3fac36f8687bed7bbfdf36c722528c3de1a83d1",
+        "evidence": "Desktop and mobile Chromium: changes both the allowed domain and the predicate conjunction, highlighting the actual truth set including the empty result"
+      }
+    },
+    "kvantor-suschestvovaniya": {
+      "gms": {
+        "sha256": "a582cd3f732735f2f690e0aa8b6d12955b4cadf231b9e3d39372e5e0ac763f76",
+        "evidence": "Desktop and mobile Chromium: removes the only concrete witness and the whole bounded set, then verifies that one shown witness suffices even when another exists"
+      }
+    },
+    "formula-logiki-predikatov": {
+      "gms": {
+        "sha256": "b7624bc791ace5bece13b29a0b3b9235ad27c7d0e912f99216d97120c2932e0c",
+        "evidence": "Desktop and mobile Chromium: uses actual tables to distinguish one shared witness from two disjoint witnesses and an absent second predicate"
+      }
+    },
+    "svyazannaya-peremennaya": {
+      "gms": {
+        "sha256": "4b88d43086dfbf5153fc99752931921c51437867ac8edd38e134057010948bad",
+        "evidence": "Desktop and mobile Chromium: changes the free assignment, shows capture-avoiding rename preserves it, and changes truth by extending scope to both subformulas"
+      }
+    },
+    "logika-predikatov": {
+      "gms": {
+        "sha256": "0d87921c5f8497afebb2b0fe7f6b4ee9f92b34516ed7ac3dc77111ab8895017c",
+        "evidence": "Desktop and mobile Chromium: plots real complements of finite predicates and shows the quantifier-negation law across mixed, uniform and bounded empty subsets"
+      }
+    },
+    "kvantor-obschnosti": {
+      "gms": {
+        "sha256": "153289e53d983d1a3d668db1c4b9fc535bf334ffb290f205afeeba8ccdb9b95e",
+        "evidence": "Desktop and mobile Chromium: adds an actual counterexample, contrasts both bounded quantifiers on an empty subset, and distinguishes that subset from a classical domain"
+      }
+    },
+    "logika-pervogo-poryadka": {
+      "gms": {
+        "sha256": "22939db833e29bfe3ee6a70b62639539875d6fbbd8b502a0c180b1c6545f54b4",
+        "evidence": "Desktop and mobile Chromium: compares independent row witnesses with a single common column and changes the underlying relation to provide and remove boundary witnesses"
+      }
+    },
+    "predikat": {
+      "gms": {
+        "sha256": "d8a65925345dd47e378d5859755ffa7b022c7fc5f72af36ce58ba491ea004a55",
+        "evidence": "Desktop and mobile Chromium: changes actual assignments in a binary predicate table and distinguishes replacing a relation from changing its argument"
+      }
+    },
+    "svobodnaya-peremennaya": {
+      "gms": {
+        "sha256": "66d9189b7d03e1c2db4c77071e42f5eb402c018fddc19cb5ea81fc9384fd5a25",
+        "evidence": "Desktop and mobile Chromium: moves real selected column among values of a free variable, then removes the selection upon closing the formula by ∀"
+      }
+    },
+    "summa-kvadratov-diagonaley": {
+      "gms": {
+        "sha256": "893411c11f8153d328d61d99d0bf591a4d4a92035117fa8ef1cd3b2189117139",
+        "evidence": "Desktop and mobile Chromium: Косой параллелограмм 106=106; трапеция отделяет середины, разность 96–92=4; совпавшая вершина исключена."
+      }
+    },
+    "theorem-ptolemeya": {
+      "gms": {
+        "sha256": "31dec64b702c58e18d806f313e9c521a9f1d6693f8501a1e437157ec21918f42",
+        "evidence": "Desktop and mobile Chromium: Правильный циклический порядок, строгое неравенство в трапеции и самопересечение при том же наборе точек на окружности."
+      }
+    },
+    "formula-brahmagupty-area-vpisannogo-chetyrehugolnika": {
+      "gms": {
+        "sha256": "0ecf725aeb23cc50d181c933505eea58fc95550cc2d21f8d6826cf83198933ee",
+        "evidence": "Desktop and mobile Chromium: Стороны невписанной трапеции дают ложное 18,22 вместо 18; перекрёстный порядок и совпавшая вершина исключены."
+      }
+    },
+    "formula-bretshnaydera-area-proizvolnogo-chetyrehugolnika": {
+      "gms": {
+        "sha256": "1f66c579e04872cb3df30c656caa85c55b700be2e47dd19af27cd371d2bc9f7f",
+        "evidence": "Desktop and mobile Chromium: Невписанная трапеция: угол 161,57°, поправка 7,79, площадь точно 18; диагональ и вычисление исчезают при совпадении вершин."
+      }
+    },
+    "bimediany-chetyrehugolnika": {
+      "gms": {
+        "sha256": "05d632d0dcaec8f1004b6b40f89dc3756e487bde5ab7c62db7097d165fc89354",
+        "evidence": "Desktop and mobile Chromium: В трапеции реальное пересечение бимедиан отделяется от обоих середин исходных диагоналей, при crossed порядке демонстрация скрывается."
+      }
+    },
+    "theorem-kezi-obobschenie-theorems-ptolemeya": {
+      "gms": {
+        "sha256": "aada76f6367a6e4fa4f3717d1456dfdafcf57d7b397350302f2b3f45438d1494",
+        "evidence": "Desktop and mobile Chromium: Действительные малые окружности и общая внешняя касательная; радиусы нулевые дают Птолемея 100=100, нарушенное касание даёт неравные 47,33 и 48,46."
+      }
     }
   }
 }
