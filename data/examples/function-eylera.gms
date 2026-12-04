@@ -3,13 +3,13 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Числа 1…n по кругу: взаимно простые с n — синие, остальные — серые ----
 draw Graph { name = "gCop"; graph = "gc"; nodeColor = #3b82f6; nodeRadius = 13; interactive = false; showWeights = false }
 draw Graph { name = "gNot"; graph = "gn"; nodeColor = #6b7280; nodeRadius = 13; interactive = false; showWeights = false }
 
-new UI { name = "sN"; type = slider; label = "n"; variable = n; min = 2; max = 36; step = 1; default = 12 }
+new UI { name = "sN"; type = slider; label = "n"; variable = n; min = 1; max = 36; step = 1; default = 12 }
 
 // ---- Логика ----
 float n = 12;
@@ -28,6 +28,7 @@ Function gcd(a, b) {
 }
 // Разложение n на простые множители и формула φ(n) = n·∏(1 − 1/p)
 Function factorText() {
+  if(n==1){return "Для n = 1 пустое произведение равно 1: φ(1)";}
   string s = ""; string f = ""; float m = n; float p = 2;
   repeat (40) {
     if (m > 1 && p * p <= m) {
@@ -59,6 +60,6 @@ Update {
     lastN = n;
   }
   info = "**Функция Эйлера φ(n)** — количество чисел от 1 до n, взаимно простых с n (синие).\n\nφ(" + format(n, 0) + ") = " + format(phi, 0) + ".   " + factorText() + " = " + format(phi, 0) + ".";
-  if (phi == n - 1) { info = info + " Все числа, кроме n, синие — n простое: φ(p) = p − 1."; }
+  if (n > 1 && phi == n - 1) { info = info + " Все числа, кроме n, синие — n простое: φ(p) = p − 1."; }
 }
 ]

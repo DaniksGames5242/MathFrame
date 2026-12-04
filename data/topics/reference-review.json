@@ -620,6 +620,18 @@
       "title": "Взаимное расположение окружностей и общие касательные",
       "status": "closed",
       "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=72 — obschie-kasatelnye-dvuh-okruzhnostey. Desktop and mobile Chromium: Два радиуса 3 и 2, расстояния 5/3/1/0 строят 3/2/1/0 касательных. Затем равные окружности совпадают, касаются при d=6 и расходятся с четырьмя касательными при d=7."
+    },
+    {
+      "key": "two-secants-product-grade-9",
+      "title": "Теорема о произведении отрезков двух секущих",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=72 — theorem-o-dvuh-sekuschih. Desktop and mobile Chromium: Реальная вторая секущая сохраняет PC·PD=16, при касании PT=4 и одна точка, вне окружности произведение не определено."
+    },
+    {
+      "key": "coordinate-circle-intersections-grade-9",
+      "title": "Координатное нахождение общих точек прямой и окружностей",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=72 — peresechenie-pryamoy-i-okruzhnostey-v-koordinatah. Desktop and mobile Chromium: Прямая: две точки, касание, пусто. Две окружности: совпадение, реальные точки (0;±4), касание (0;0), пусто."
     }
   ],
   "descriptions": {},
@@ -1365,7 +1377,7 @@
     "theorem-o-peresekayuschihsya-hordah": {
       "gms": {
         "sha256": "31dc4c2bd8aaf7beb53e9c3881b1eb2595de576043ac8fd4000827c4bbf68c15",
-        "evidence": "Chromium desktop and mobile: drag A along the circle while chords still cross; segment products remain equal"
+        "evidence": "Desktop and mobile Chromium: Поворот хорды за конец A меняет обе длины, а произведения отрезков остаются равны."
       }
     },
     "desyatichnye-fractions": {
@@ -2427,7 +2439,7 @@
     "area-kruga": {
       "gms": {
         "sha256": "1104c20b4f7f7a789659cd14d649b139b5ed6da0148523a122cc159db2744fde",
-        "evidence": "Chromium desktop, interactive GMS model: При радиусе 2 получается $4\\pi\\approx12{,}57$. Увеличение радиуса вдвое до 4 даёт $16\\pi\\approx50{,}27$: площадь увеличивается в четыре раза."
+        "evidence": "Desktop and mobile Chromium: При радиусе 4 площадь круга ≈50,27."
       }
     },
     "dlina-i-area": {
@@ -2439,13 +2451,13 @@
     "area-sektora": {
       "gms": {
         "sha256": "f17d200c40a73442429a4dbf8d770c4c65bdaf199ef5f57043cd2beb6f2d962b",
-        "evidence": "Chromium desktop, interactive GMS model: При неизменном радиусе 3 переход от 90° к 180° удваивает площадь примерно с 7,07 до 14,14."
+        "evidence": "Desktop and mobile Chromium: При центральном угле 180° и радиусе 3 площадь полукруга ≈14,14."
       }
     },
     "area-segmenta": {
       "gms": {
         "sha256": "0369da4cb49cf1bb6ac2c506c0d30b57083ed9b731527deb2db5f09ab50a4148",
-        "evidence": "Chromium desktop, interactive GMS model: При 90° получается 2,57. Для противоположной дуги 270° берётся большая часть круга: $9\\pi-2{,}57\\approx25{,}71$."
+        "evidence": "Desktop and mobile Chromium: При угле 270° большой сегмент R=3: большой сектор плюс треугольник, ≈25,71."
       }
     },
     "velichiny-i-ih-izmerenie": {
@@ -2649,7 +2661,7 @@
     "theorem-o-kasatelnoy-i-sekuschey": {
       "gms": {
         "sha256": "80a8695698ad3c6726a0e330023491dca8d3f795881662c6d56f089539c8f710",
-        "evidence": "Chromium desktop, actual reference viewer: После изменения длин квадрат касательной равен произведению отрезков секущей."
+        "evidence": "Desktop and mobile Chromium: Перемещение внешней точки меняет длины, но квадрат касательной равен произведению отрезков секущей."
       }
     },
     "priblizhennye-vychisleniya": {
@@ -2733,13 +2745,13 @@
     "dlina-okruzhnosti": {
       "gms": {
         "sha256": "6ff046d21edce0561192134bc8f60414b5d14cdce1ae1212dd4d6c3950c6c2c9",
-        "evidence": "Chromium desktop, actual reference viewer: Радиус 4 даёт длину примерно 25,13."
+        "evidence": "Desktop and mobile Chromium: Радиус 3→5 меняет геометрию, отображаемая длина окружности ≈31,42."
       }
     },
     "dlina-dugi": {
       "gms": {
         "sha256": "00fe1711d417326363deabead06b9a0792a8afa65b8a0fdeeb3174c0a9f728ad",
-        "evidence": "Chromium desktop, actual reference viewer: При радиусе 3 и угле 180° модель даёт 9,42."
+        "evidence": "Desktop and mobile Chromium: Угол 90→180°; длина полуокружности радиуса 3 ≈9,42."
       }
     },
     "priznaki-delimosti": {
@@ -9034,6 +9046,138 @@
       "gms": {
         "sha256": "f7d88daf3c5ff10049a97c062d7dbb07848284024e8bb269bc33af60d7b570e0",
         "evidence": "Desktop and mobile Chromium: computes Euler characteristic on actual changing complexes and finds equal χ for two spaces with different Betti vectors (actual plotted shape and exact geometry/complex semantics)"
+      }
+    },
+    "diofantovy-equations": {
+      "gms": {
+        "sha256": "edfd25e33c4e0c85830d696dd5b4b857073ddb4d4c9fcb142d06ef6758af6358",
+        "evidence": "Desktop and mobile Chromium: Проходящий и непроходящий фильтр при отсутствии решений, ноль и две разные орбиты знаков/перестановок."
+      }
+    },
+    "linear-diofantovo-equation": {
+      "gms": {
+        "sha256": "dbe158e471f8eb51101ac3e63abe6675f372d0979d07750374c27000141a9355",
+        "evidence": "Desktop and mobile Chromium: Семейство решений, препятствие НОД и вырожденный случай 0x+0y сравниваются внутри одной модели."
+      }
+    },
+    "pifagorovy-troyki": {
+      "gms": {
+        "sha256": "ca95e184cde644b5ba8ade9937c219ef1553477b72876697010cbd5342c1d1af",
+        "evidence": "Desktop and mobile Chromium: Изменение параметров выявляет чётность, общий делитель и нулевой катет при равенстве."
+      }
+    },
+    "nepreryvnye-tsepnye-fractions": {
+      "gms": {
+        "sha256": "8c9c1f9dee19aebf99e286871eb4e80c9223321adcbc6ad1e73c16d22d3216a8",
+        "evidence": "Desktop and mobile Chromium: Проверены коэффициент a₀=0, целые случаи, несокращённый вход и точное последнее приближение."
+      }
+    },
+    "equation-pellya": {
+      "gms": {
+        "sha256": "aa704b6575c6be0d54c34114292d5fce2e16213641f093d09bea7087b1ed39dd",
+        "evidence": "Desktop and mobile Chromium: Вычисленная граница y=179/180 для D=13 отличена от квадратного D; проверено порождение следующего решения."
+      }
+    },
+    "multiplikativnye-function": {
+      "gms": {
+        "sha256": "12028901cf698a4141ca52cd45341f07b59aff26e52994933356c1e24285250f",
+        "evidence": "Desktop and mobile Chromium: Проверены n=1, обязательность взаимной простоты и прямые контрпримеры к полной мультипликативности."
+      }
+    },
+    "function-eylera": {
+      "gms": {
+        "sha256": "3fa70aec544a8df4a36639b866603b6507e3d49f1bb752fbfac408220f8d4d6b",
+        "evidence": "Desktop and mobile Chromium: Проверены единица, степень простого, простое и составное с двумя простыми делителями."
+      }
+    },
+    "function-numbers-deliteley": {
+      "gms": {
+        "sha256": "d2f086101223cb611d8d1dfd708b7db56528a41f3a10ac4bff10bb12cbd80d9e",
+        "evidence": "Desktop and mobile Chromium: Проверены решётка показателей у 36, отсутствие мультипликативности при НОД 2 и пустое произведение для единицы."
+      }
+    },
+    "function-summy-deliteley": {
+      "gms": {
+        "sha256": "8c87eb0b7bbf123d6bf892c360a8aa1ced4a253697276e3ac280afecfb5455c2",
+        "evidence": "Desktop and mobile Chromium: Мозаика различает повторённые пары и различимые делители; проверены s(1), совместный множитель и взаимно простая пара."
+      }
+    },
+    "function-mebiusa": {
+      "gms": {
+        "sha256": "fe2b3b471e00910e260f39a1b957fdae7c7db30dd7a0ee33846949922ab41920",
+        "evidence": "Desktop and mobile Chromium: У 1 сумма единична, у делителя простого квадрата μ=0, проверены квадратсвободная тройка и обе ветки произведения."
+      }
+    },
+    "peresechenie-pryamoy-i-okruzhnostey-v-koordinatah": {
+      "gms": {
+        "sha256": "e42a5f3efea65d64ec62522654626feba8f55c7222b4ffe6e728b274ae889278",
+        "evidence": "Desktop and mobile Chromium: Прямая: две точки, касание, пусто. Две окружности: совпадение, реальные точки (0;±4), касание (0;0), пусто."
+      }
+    },
+    "theorem-o-dvuh-sekuschih": {
+      "gms": {
+        "sha256": "5dcb4a62b159f1dcad583e95bb921a7993d6db53c86cb61105dedf09f660b7d6",
+        "evidence": "Desktop and mobile Chromium: Реальная вторая секущая сохраняет PC·PD=16, при касании PT=4 и одна точка, вне окружности произведение не определено."
+      }
+    },
+    "bayesovskaya-statistics": {
+      "gms": {
+        "sha256": "efcf6ef379e2d517521419b1e14bf58914db39877758c05c52d352f367afacff",
+        "evidence": "Desktop and mobile Chromium: changes source base rates with likelihoods fixed, plots actual prior and posterior masses, and reaches an exact 160:160 tie visibly (actual plotted statistical state and independent checks)"
+      }
+    },
+    "apriornoe-raspredelenie": {
+      "gms": {
+        "sha256": "631d8e2f427d78e8e0bb11c04086cbca2dfa38a213c0380255009f3476658f29",
+        "evidence": "Desktop and mobile Chromium: replots exact beta densities at equal means and different concentration, then changes the mean without applying any data (actual plotted statistical state and independent checks)"
+      }
+    },
+    "aposteriornoe-raspredelenie": {
+      "gms": {
+        "sha256": "15c91b3a3b64c885661ff710d66a4ebe3d3d0e17ebcecc832468bb5445125f18",
+        "evidence": "Desktop and mobile Chromium: recomputes and plots conjugate posterior beta curves under opposite data and a balanced concentration increase (actual plotted statistical state and independent checks)"
+      }
+    },
+    "bayesovskoe-otsenivanie": {
+      "gms": {
+        "sha256": "1fff79bbc8f6c2e843b9a08acb47ddeab57b9e8c5ea6461bc20c3f51fd8c39a9",
+        "evidence": "Desktop and mobile Chromium: plots the same posterior under three loss functions and moves the actual action marker instead of conflating mean, median and mode (actual plotted statistical state and independent checks)"
+      }
+    },
+    "intervalnaya-otsenka": {
+      "gms": {
+        "sha256": "b8ad6c36085afcafd903a3c339df68c508e76f4a820b88f2d8cf38d3e41bba24",
+        "evidence": "Desktop and mobile Chromium: intersects real plotted deterministic uncertainty intervals and distinguishes an overlapping range, endpoint contact and incompatible measurements (actual plotted statistical state and independent checks)"
+      }
+    },
+    "doveritelnyy-interval": {
+      "gms": {
+        "sha256": "594e7691fe68da290c130911a97e111b1da99edcc5995e80f5de3891104a4d9e",
+        "evidence": "Desktop and mobile Chromium: moves actual observed confidence interval around a fixed true parameter, including a miss, endpoint containment and a wider coverage rule (actual plotted statistical state and independent checks)"
+      }
+    },
+    "doveritelnaya-probability": {
+      "gms": {
+        "sha256": "9a2c25ab6f1259d853732e6be93cbc8bb73de7d024fa759f8c460f2204561cc0",
+        "evidence": "Desktop and mobile Chromium: plots actual normal coverage areas, increases the confidence multiplier, and changes sample size without changing coverage (actual plotted statistical state and independent checks)"
+      }
+    },
+    "dostatochnaya-statistics": {
+      "gms": {
+        "sha256": "ad1fc8f1f0392a26d6db6ceceedcea17afe43e960fc73231fbe57ef56dd1090c",
+        "evidence": "Desktop and mobile Chromium: measures exact likelihoods for real sample sequences, showing that reordering preserves and changing sufficient count alters the likelihood curve (actual plotted statistical state and independent checks)"
+      }
+    },
+    "generalnaya-sovokupnost": {
+      "gms": {
+        "sha256": "c7cff03a25975308f98fa358ccce3dbb6204dcb200003da4d6d4d99945c9bfff",
+        "evidence": "Desktop and mobile Chromium: changes the actual population definition and denominator, showing why overall proportions are group-size weighted (actual plotted statistical state and independent checks)"
+      }
+    },
+    "reprezentativnost-vyborki": {
+      "gms": {
+        "sha256": "2fa3f953f1bd49d1c5a5e8db34a803c807bdc652a2e3103274c458ec8b2a409d",
+        "evidence": "Desktop and mobile Chromium: changes sample composition and size, showing persistent selection bias and a group-weighted correction under explicit assumptions (actual plotted statistical state and independent checks)"
       }
     }
   }
