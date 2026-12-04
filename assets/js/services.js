@@ -3630,9 +3630,13 @@
       if (!Number.isInteger(n0) || n0 < 1 || n0 > 20) { el('div','err',out,'число строк — от 1 до 20'); return; }
       var n = n0;
       var wrap = el('div', 'pascal-wrap', out);
+      var center = el('div', 'pascal-inner', wrap);
+      wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region');
+      wrap.setAttribute('aria-label', 'Треугольник Паскаля: прокрутка по горизонтали');
       var row = [1];
       for (var i = 0; i < n; i++) {
-        var r = el('div', 'pascal-row', wrap);
+        var r = el('div', 'pascal-row', center);
         row.forEach(function (v) { el('span', 'pascal-cell', r, String(v)); });
         var next = [1];
         for (var j = 0; j < row.length - 1; j++) next.push(row[j] + row[j+1]);
@@ -4260,9 +4264,10 @@
   function boot() {
     var grid = $('#svcGrid'), work = $('#work');
     if (!grid || !work) return;
-    var current = null;
+    var current = null, picker = $('#svcMobilePicker'), select = $('#svcMobileSelect');
 
     SERVICES.forEach(function (s) {
+      if (select) el('option', null, select, s.title).value = s.id;
       var b = el('button', 'svc', grid);
       b.type = 'button';
       b.dataset.id = s.id;
@@ -4274,6 +4279,11 @@
       el('span', 'svc-bar', b).setAttribute('aria-hidden', 'true');   // полоска активной карточки
       b.addEventListener('click', function () { open(s.id, true, b); });
     });
+
+    if (picker && select) {
+      picker.hidden = false;
+      select.addEventListener('change', function () { open(select.value, true); });
+    }
 
     // Морф «карточка → рабочая панель»: полупрозрачный «призрак» карточки
     // перелетает (translate+scale, только transform/opacity) на место новой
@@ -4304,8 +4314,10 @@
       var nextIdx = SERVICES.indexOf(s);
       work.style.setProperty('--mf-dir', prevIdx < 0 ? 0 : (nextIdx > prevIdx ? 1 : -1));
       current = s.id;
+      if (select) select.value = s.id;
       grid.querySelectorAll('.svc').forEach(function (b) {
         b.classList.toggle('on', b.dataset.id === s.id);
+        b.setAttribute('aria-pressed', String(b.dataset.id === s.id));
       });
       if (typeof work.__mfCleanup === 'function') { try { work.__mfCleanup(); } catch (e) {} }
       work.innerHTML = '';

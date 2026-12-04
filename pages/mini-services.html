@@ -524,6 +524,22 @@ label.f input:focus,label.f select:focus{border-color:var(--accent);box-shadow:0
   .mf-pop,.mf-badge-pop,.mf-chip-pop,.mf-panel-enter,.mf-panel-enter .panel,.mf-hist-in,.calc-result-pop{animation:none!important}
   .ode-probe{transition:none}
 }
+
+/* The active tool, not six full size cards, is the first thing on a phone. */
+.svc-mobile-picker{display:none}
+.pascal-wrap{display:block}
+.pascal-inner{display:flex;flex-direction:column;align-items:center;gap:.3rem;width:max-content;min-width:100%}
+.pascal-row{flex:none}
+@media(max-width:640px), (max-height:520px) and (hover:none){
+  .svc-mobile-picker:not([hidden]){display:grid;grid-template-columns:1fr;gap:.25rem;font-size:.86rem;color:var(--text-secondary)}
+  .svc-mobile-picker select{width:100%;min-height:44px;font:inherit;font-size:16px;background:var(--bg-raised);color:var(--text-primary);
+    border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:.5rem .75rem}
+  .svc-mobile-picker:not([hidden]) ~ .svc-grid{display:none}
+  .svc-hint{margin:.5rem 0 0}
+  .work{margin-top:.75rem}
+  .mini{min-height:44px}
+  .alg-steps .katex-display,.out .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:.18rem}
+}
 </style>
 <!-- Характерные анимации страницы (морф карточки, ввод формулы, лесенка шагов,
      отрисовка графика, ошибки, копирование) — после встроенного <style>. -->
@@ -539,7 +555,11 @@ label.f input:focus,label.f select:focus{border-color:var(--accent);box-shadow:0
 <main>
   <h1 class="sr-only">Мини-сервисы</h1>
 
-  <div class="svc-grid" id="svcGrid"></div>
+  <label class="svc-mobile-picker" id="svcMobilePicker" hidden>
+    <span>Инструмент</span>
+    <select id="svcMobileSelect"></select>
+  </label>
+  <div class="svc-grid" id="svcGrid" aria-label="Инструменты"></div>
   <p class="svc-hint">Калькуляторы и визуализации. Формулы вводятся двумерным полем — с дробями, корнями и степенями, как на бумаге.</p>
   <div class="work" id="work"></div>
 </main>

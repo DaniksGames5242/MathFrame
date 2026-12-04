@@ -820,10 +820,12 @@ function updateAccountCircle(user) {
             circle.textContent = initials;
         }
         circle.title = name;
+        circle.setAttribute('aria-label', 'Настройки аккаунта: ' + name);
         circle.onclick = () => openSettings();
     } else {
         circle.innerHTML = `<img src="${ICON_GUEST}" alt="Гость" style="width:100%;height:100%;object-fit:cover;" />`;
         circle.title = 'Войти';
+        circle.setAttribute('aria-label', 'Войти');
         circle.onclick = () => window.openAuthModal();
     }
 }
@@ -877,7 +879,7 @@ function injectAuthModal() {
     const eye = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
     const html = `
     <div class="overlay" id="auth-overlay"></div>
-    <div class="modal auth-modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal auth-modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" tabindex="-1">
       <div class="modal-header">
         <h2 id="auth-title">Вход</h2>
         <button type="button" class="modal-close" id="auth-close" aria-label="Закрыть">✕</button>
@@ -1078,7 +1080,9 @@ function injectAuthModal() {
         loginId.dispatchEvent(new Event('input'));
     }
 
+    let authTrigger = null;
     function openAuth(tab) {
+        if (!isOpen) authTrigger = document.activeElement;
         const keepMessage = messageEl.style.display === 'block' && !isOpen;
         isOpen = true;
         document.body.classList.add('no-scroll');
@@ -1089,6 +1093,7 @@ function injectAuthModal() {
         requestAnimationFrame(() => {
             overlay.classList.add('active');
             modal.classList.add('active');
+            modal.focus({ preventScroll: true });
         });
         resetFields();
         confirmationResult = null;
@@ -1108,6 +1113,7 @@ function injectAuthModal() {
         overlay.classList.remove('active');
         modal.classList.remove('active');
         modal.style.transform = '';
+        if (authTrigger?.isConnected) authTrigger.focus({ preventScroll: true });
         setTimeout(() => {
             if (isOpen) return;
             overlay.style.visibility = 'hidden';
@@ -1124,6 +1130,7 @@ function injectAuthModal() {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen) closeAuth(); });
     tabLogin.addEventListener('click', () => showLoginTab());
     tabRegister.addEventListener('click', showRegisterTab);
+    keepDialogFocus(modal);
     enableSheetDrag(modal, closeAuth);
 
     const isEmail = (str) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str);
@@ -1306,13 +1313,51 @@ function injectAuthModal() {
     else document.addEventListener('authReady', consumeRedirect, { once: true });
 }
 
+// The on-screen keyboard resizes the visual viewport, not necessarily
+// the layout viewport used by fixed panels and dvh (notably on iOS).
+(function trackVisualViewport() {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    let pending = 0;
+    function update() {
+        pending = 0;
+        const style = document.documentElement.style;
+        if (Math.abs(viewport.scale - 1) > .02) {
+            for (const key of ['height', 'bottom', 'top']) style.removeProperty('--mf-vv-' + key);
+            return;
+        }
+        style.setProperty('--mf-vv-height', Math.round(viewport.height) + 'px');
+        style.setProperty('--mf-vv-top', Math.round(viewport.offsetTop) + 'px');
+        style.setProperty('--mf-vv-bottom', Math.max(0, Math.round(document.documentElement.clientHeight - viewport.height - viewport.offsetTop)) + 'px');
+    }
+    function schedule() { if (!pending) pending = requestAnimationFrame(update); }
+    viewport.addEventListener('resize', schedule);
+    viewport.addEventListener('scroll', schedule);
+    window.addEventListener('resize', schedule);
+    schedule();
+})();
+
+function keepDialogFocus(modal) {
+    modal.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab' || !modal.classList.contains('active')) return;
+        const items = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+            .filter(el => el.tabIndex >= 0 && el.getClientRects().length && getComputedStyle(el).visibility === 'visible' && !el.closest('[inert]'));
+        if (!items.length) { event.preventDefault(); return; }
+        const active = document.activeElement, first = items[0], last = items[items.length - 1];
+        if (!items.includes(active) || (event.shiftKey ? active === first : active === last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+        }
+    });
+}
+
 // ===== ШТОРКА НА ТЕЛЕФОНЕ =====
 // Ручка сверху — настоящая: тянем вниз — закрыть (из полноэкранного режима —
 // сначала свернуть), тянем вверх — развернуть на весь экран, тап — переключить.
 // Тянуть можно за ручку/заголовок, а за остальную часть — только когда
 // содержимое прокручено к самому верху и жест идёт вниз.
 function enableSheetDrag(modal, onClose) {
-    const mq = window.matchMedia('(max-width: 560px)');
+    const mq = window.matchMedia('(max-width: 560px), (max-height: 520px) and (hover: none)');
     const handle = document.createElement('button');
     handle.type = 'button';
     handle.className = 'sheet-handle';
@@ -1666,6 +1711,7 @@ function injectSettingsModal() {
     }
 
     overlay.addEventListener('click', closeSettings);
+    keepDialogFocus(modal);
     enableSheetDrag(modal, closeSettings);
     closeBtn.addEventListener('click', closeSettings);
     modal.addEventListener('keydown', (e) => {
@@ -1784,7 +1830,7 @@ function renderHeader() {
     </a>
     <nav id="app-nav" aria-label="Основная навигация">${navHTML}<a href="/admin/" id="admin-nav-link" class="nav-link${currentPage === 'admin' ? ' active' : ''}" data-nav-page="admin" style="display:none;">Админ панель</a></nav>
     <div class="header-right">
-      <div class="account-circle" id="account-circle" title="Аккаунт"></div>
+      <button type="button" class="account-circle" id="account-circle" title="Аккаунт" aria-label="Аккаунт" aria-haspopup="dialog"></button>
       <button class="nav-toggle" id="nav-toggle" aria-label="Меню" aria-controls="app-nav" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -1794,7 +1840,7 @@ function renderHeader() {
     const nav = document.getElementById('app-nav');
     const navToggle = document.getElementById('nav-toggle');
     const headerRight = navToggle.parentElement;
-    const mobileNav = window.matchMedia('(max-width: 768px)');
+    const mobileNav = window.matchMedia('(max-width: 768px), (max-height: 480px) and (hover: none)');
     let navOpen = false;
 
     function setNavOpen(open, restoreFocus = false) {
@@ -1820,6 +1866,9 @@ function renderHeader() {
     syncNavLayout();
     mobileNav.addEventListener('change', syncNavLayout);
     navToggle.addEventListener('click', () => setNavOpen(!navOpen));
+    document.addEventListener('pointerdown', (event) => {
+        if (navOpen && (!header.contains(event.target) || event.target.closest('#account-circle'))) setNavOpen(false);
+    });
     nav.addEventListener('click', (e) => {
         if (e.target.closest('a')) setNavOpen(false);
     });
