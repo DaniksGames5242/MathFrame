@@ -18,7 +18,12 @@ Update {
     float t1 = (-p - sqrt(Dt)) / 2; float t2 = (-p + sqrt(Dt)) / 2;
     if (t1 >= 0) { ok1 = 1; R1.pos.x = -sqrt(t1); R2.pos.x = sqrt(t1); }
     if (t2 >= 0) { ok2 = 1; R3.pos.x = -sqrt(t2); R4.pos.x = sqrt(t2); }
-    info = "Замена t = x² сводит уравнение x⁴ " + num2(p) + "x² " + num2(q) + " = 0 к квадратному t² " + num2(p) + "t " + num2(q) + " = 0 с корнями t₁ = " + format(t1, 2) + ", t₂ = " + format(t2, 2) + ". Обратная подстановка x = ±√t даёт действительные x только при t ≥ 0.";
+    string result = "";
+    if (t1 == 0) { result = "x = 0"; }
+    if (t1 > 0) { result = "x ≈ ±" + num(sqrt(t1), 2); }
+    if (t2 != t1 && t2 >= 0) { if (result != "") { result = result + "; "; } if (t2 == 0) { result = result + "x = 0"; } else { result = result + "x ≈ ±" + num(sqrt(t2), 2); } }
+    if (result == "") { result = "действительных корней нет"; }
+    info = "Замена t = x² сводит уравнение x⁴ " + num2(p) + "x² " + num2(q) + " = 0 к квадратному t² " + num2(p) + "t " + num2(q) + " = 0 с корнями t₁ = " + format(t1, 2) + ", t₂ = " + format(t2, 2) + ". Обратная подстановка x = ±√t даёт действительные x только при t ≥ 0. Для исходного уравнения: " + result + ".";
   }
   if (Dt < 0) { info = "Дискриминант вспомогательного уравнения t² " + num2(p) + "t " + num2(q) + " = 0 отрицателен — действительных корней нет."; }
 }

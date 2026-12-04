@@ -15,11 +15,25 @@ new UI { type = slider; label = "b"; variable = b; min = -10; max = 10; step = 0
 new UI { type = slider; label = "c"; variable = c; min = -10; max = 10; step = 0.5; default = 4 }
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
-  if (abs(a) < 0.05) { a = 0.1; }
   D = b * b - 4 * a * c;
   act1 = 0; act2 = 0; act3 = 0; act4 = 0;
-  string roots = "нет";
-  if (D >= 0) { t1 = (-b - sqrt(D)) / (2 * a); t2 = (-b + sqrt(D)) / (2 * a); if (t1 > 0) { float x1 = sqrt(t1); R1.pos.x = x1; R1.pos.y = 0; act1 = 1; R2.pos.x = -x1; R2.pos.y = 0; act2 = 1; roots = "±" + num(x1, 2); } if (t2 > 0) { float x3 = sqrt(t2); R3.pos.x = x3; R3.pos.y = 0; act3 = 1; R4.pos.x = -x3; R4.pos.y = 0; act4 = 1; if (act1 > 0.5) { roots = roots + ", ±" + num(x3, 2); } else { roots = "±" + num(x3, 2); } } info = "Решение биквадратного уравнения через подстановку y = x². Корни: x = " + roots + "."; }
-  if (D < 0) { info = "D < 0 — действительных корней нет."; }
+  if (a == 0) { info = "При a = 0 уравнение перестаёт быть биквадратным. На графике остаётся y = bx² + c."; }
+  else {
+    if (D < 0) { info = "D < 0 — действительных корней нет."; }
+    else {
+      t1 = (-b - sqrt(D)) / (2 * a);
+      t2 = (-b + sqrt(D)) / (2 * a);
+      string roots = "";
+      if (t1 == 0) { R1.pos.x = 0; act1 = 1; roots = "0"; }
+      if (t1 > 0) { R1.pos.x = sqrt(t1); R2.pos.x = -sqrt(t1); act1 = 1; act2 = 1; roots = "±" + num(sqrt(t1), 2); }
+      if (D > 0 && t2 >= 0) {
+        if (roots != "") { roots = roots + " и "; }
+        if (t2 == 0) { R3.pos.x = 0; act3 = 1; roots = roots + "0"; }
+        else { R3.pos.x = sqrt(t2); R4.pos.x = -sqrt(t2); act3 = 1; act4 = 1; roots = roots + "±" + num(sqrt(t2), 2); }
+      }
+      if (roots == "") { info = "После подстановки t = x² нет неотрицательных t. Действительных корней нет."; }
+      else { string aux = "корни вспомогательного уравнения t₁ ≈ " + num(t1, 2) + ", t₂ ≈ " + num(t2, 2); if (D == 0) { aux = "двойной корень вспомогательного уравнения t ≈ " + num(t1, 2); } info = "Подстановка t = x²: " + aux + ". После обратной подстановки корни x (с округлением, если нужно): " + roots + "."; }
+    }
+  }
 }
 ]

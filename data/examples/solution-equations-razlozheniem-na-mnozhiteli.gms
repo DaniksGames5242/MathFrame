@@ -11,6 +11,9 @@ new UI { type = slider; label = "a"; variable = a; min = -8; max = 8; step = 0.1
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
   R1.pos.x = 0; R2.pos.x = a;
-  info = "Левая часть уравнения x² − " + num(a, 1) + "x = 0 разложена на множители: x(x − " + num(a, 1) + ") = 0. Произведение равно нулю, когда x = 0 или x − " + num(a, 1) + " = 0, то есть корни x₁ = 0 и x₂ = " + num(a, 2) + ".";
+  if (a == 0) { info = "x² = x · x = 0, единственный корень x = 0. Оба множителя дают одно и то же значение."; } else {
+  string middle = " − " + num(a, 1);
+  if (a < 0) { middle = " + " + num(-a, 1); }
+  info = "Левая часть уравнения x²"+ middle + "x = 0 разложена на множители: x(x"+ middle + ") = 0. Произведение равно нулю, когда x = 0 или x"+ middle + " = 0, то есть корни x₁ = 0 и x₂ = " + num(a, 2) + "."; }
 }
 ]

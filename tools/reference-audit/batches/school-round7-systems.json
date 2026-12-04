@@ -1,0 +1,183 @@
+{
+  "gms": {
+    "system-nelineynyh-equations": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        }
+      ],
+      "expect": "не пересекаются.*решений нет",
+      "evidence": "Две общие точки (−1; 1), (2; 4); касание в (1; 1); затем общих точек нет.",
+      "checkpoints": [
+        "два решения.*\\(−1[.,]00; 1[.,]00\\).*\\(2[.,]00; 4[.,]00\\)",
+        null,
+        "единственной точке \\(1[.,]00; 1[.,]00\\)",
+        null
+      ]
+    },
+    "metod-podstanovki-v-nelineynoy-sisteme": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -0.25
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "система решений не имеет",
+      "evidence": "Две пары (−1; 1), (0; 0); одна пара (−0,5; 0,25); затем нет решений.",
+      "checkpoints": [
+        "пары.*\\(−1[.,]00; 1[.,]00\\).*\\(0[.,]00; 0[.,]00\\)",
+        "одно решение \\(−0[.,]50; 0[.,]25\\)",
+        null
+      ]
+    },
+    "metod-vvedeniya-novyh-peremennyh": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 6
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        }
+      ],
+      "expect": "не имеет действительных решений",
+      "evidence": "Пары (2; 3) и (3; 2); при s = 4, p = 4 только (2; 2); при p = 5 — нет действительных пар.",
+      "checkpoints": [
+        "решения x = 2[.,]00, y = 3[.,]00 и наоборот",
+        null,
+        "единственное решение x = y = 2[.,]00",
+        null
+      ]
+    },
+    "oblast-dopustimyh-znacheniy-equations": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "при x = 1[.,]0.*не входит в ОДЗ",
+      "evidence": "Граница 2 входит в ОДЗ, 1 не входит в ОДЗ.",
+      "checkpoints": [
+        "при x = 2[.,]0.*входит в ОДЗ",
+        null
+      ]
+    },
+    "solution-equations-razlozheniem-na-mnozhiteli": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "единственный корень x = 0",
+      "evidence": "При a=−4 выражение x(x+4)=0 даёт 0 и −4; при a=0 только 0.",
+      "checkpoints": [
+        "x\\(x \\+ 4[.,]0\\) = 0.*x₂ = −4[.,]00",
+        null
+      ]
+    },
+    "metod-zameny-peremennoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -6
+        }
+      ],
+      "expect": "t₁ = -1[.,]00, t₂ = 6[.,]00.*действительные x только при t ≥ 0.*x ≈ ±2[.,]45",
+      "evidence": "Вспомогательные корни −1 и 6; по условию t ≥ 0 обратно подставляется только 6, откуда x=±√6."
+    },
+    "bikvadratnoe-equation": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -6
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -4
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "При a = 0 уравнение перестаёт быть биквадратным",
+      "evidence": "c=0: x=0 и x=±√5; c=−6: x=±√6. При a=1,b=−4,c=4 двойной t=2 даёт только x=±√2; при a=0 уравнение не биквадратное.",
+      "checkpoints": [
+        "0 и ±2[.,]24",
+        "±2[.,]45",
+        null,
+        "подстановки корни x .*: ±1[.,]41[.]",
+        null
+      ]
+    }
+  }
+}

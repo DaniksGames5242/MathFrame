@@ -2669,6 +2669,48 @@
         "sha256": "162dc65831c83cd01fec97f19543e9bc5009fc2f47f4654d7d86e6b68453579c",
         "evidence": "Chromium desktop, actual reference viewer: Перемещение P приблизительно к середине приводит к двум примерно равным расстояниям (около 4,12), а модель помечает точку близкой к серединному перпендикуляру."
       }
+    },
+    "system-nelineynyh-equations": {
+      "gms": {
+        "sha256": "61e8db33ab41fb31c4c3cc6e8c3a593701bbb34dc92d4bc2ee78c5e07167ad11",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Две общие точки (−1; 1), (2; 4); касание в (1; 1); затем общих точек нет."
+      }
+    },
+    "metod-podstanovki-v-nelineynoy-sisteme": {
+      "gms": {
+        "sha256": "4104a47c42990dc26da3a55b6b3524b2259f3028237f0b5407b5edd1e393155a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Две пары (−1; 1), (0; 0); одна пара (−0,5; 0,25); затем нет решений."
+      }
+    },
+    "metod-vvedeniya-novyh-peremennyh": {
+      "gms": {
+        "sha256": "420e69a55e6636231acaf9de341bf1060f9c656ef108fe5607d2d0e5fce50778",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Пары (2; 3) и (3; 2); при s = 4, p = 4 только (2; 2); при p = 5 — нет действительных пар."
+      }
+    },
+    "oblast-dopustimyh-znacheniy-equations": {
+      "gms": {
+        "sha256": "e8d579a4ba54b1e0655ad312a2b22e12d9b8b20fba104a3bd247b3bbb4a5de0d",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Граница 2 входит в ОДЗ, 1 не входит в ОДЗ."
+      }
+    },
+    "solution-equations-razlozheniem-na-mnozhiteli": {
+      "gms": {
+        "sha256": "5d3ca26d1880cf85da22abcc9fa9cfea71fc28f2bba917e04071f215797d674a",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: При a=−4 выражение x(x+4)=0 даёт 0 и −4; при a=0 только 0."
+      }
+    },
+    "bikvadratnoe-equation": {
+      "gms": {
+        "sha256": "5bc353b8208803dd510bb1783495dbb8253449f952fa955119461c3de3010912",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: c=0: x=0 и x=±√5; c=−6: x=±√6. При a=1,b=−4,c=4 двойной t=2 даёт только x=±√2; при a=0 уравнение не биквадратное."
+      }
+    },
+    "metod-zameny-peremennoy": {
+      "gms": {
+        "sha256": "daae3b87fbe7391c1654412483988bcb7295503980c17fa68e130842634f8204",
+        "evidence": "Chromium desktop and mobile, actual reference viewer: Вспомогательные корни −1 и 6; по условию t ≥ 0 обратно подставляется только 6, откуда x=±√6."
+      }
     }
   }
 }
