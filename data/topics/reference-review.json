@@ -9812,8 +9812,8 @@
     },
     "svyazannaya-peremennaya": {
       "gms": {
-        "sha256": "4b88d43086dfbf5153fc99752931921c51437867ac8edd38e134057010948bad",
-        "evidence": "Desktop and mobile Chromium: changes the free assignment, shows capture-avoiding rename preserves it, and changes truth by extending scope to both subformulas"
+        "sha256": "462bbabd0a14660fb981d0e9663360f43200102de01950968a781842fb1de466",
+        "evidence": "Desktop and mobile Chromium: Переименование первым действием сохраняет x=1 и ложность; после явного выбора x=2 переименование сохраняет x=2 и истинность; расширение области убирает свободное вхождение и даёт ложь."
       }
     },
     "logika-predikatov": {
@@ -9958,6 +9958,42 @@
       "gms": {
         "sha256": "81701d9e40cb0b615b957f7aaaaa7ec127ee00b45c05e3a6f107817ead4650a8",
         "evidence": "Desktop and mobile Chromium: O на окружности: у O нет образа.*прямая x = 1; O внутри: центр слева от O.*радиус 3[.,]43; O снаружи: центр справа от O.*радиус 0[.,]75"
+      }
+    },
+    "ravnomernaya-shodimost-funktsionalnogo-ryada": {
+      "gms": {
+        "sha256": "f95ebf93ba1d5ead95fabc2a2e330dd4d00ed2c6c9e0fd6202ee8639592b5eef",
+        "evidence": "Desktop and mobile Chromium: Конечная максимальная ошибка 0,1001 на отрезке; на полуинтервале супремум 1 сохраняется, оранжевый свидетель ошибки 1/2 движется к открытому концу."
+      }
+    },
+    "razlozhenie-elementarnyh-funktsiy-v-series-maklorena": {
+      "gms": {
+        "sha256": "40046ae222ed675258dc75e9ee15359e4fa60dc174af6b59225f977005f4ea40",
+        "evidence": "Desktop and mobile Chromium: Логарифм: ошибка 0,109813847 → 0,058623371 при x=1; при x=−1 логарифмическая точка исчезает, S₈=−2,717857 и S₁₆=−3,380729; в x=1/2 при N=16 ошибка ненулевая 0,000000305."
+      }
+    },
+    "nepreryvnye-raspredeleniya": {
+      "gms": {
+        "sha256": "09285b7b08089ef7ffe764d05a8f46f672a76039129d9ea28defc20a5fd05d78",
+        "evidence": "Desktop and mobile Chromium: равномерная площадь на исходном интервале 0,697, для одной точки 0; E=0,50 и D=6,75 точные."
+      }
+    },
+    "ravnomernoe-raspredelenie": {
+      "gms": {
+        "sha256": "1c573c03b1e27f35a6938db0ecfa2bd36eae3a62d937a962a87265ebb2c14411",
+        "evidence": "Desktop and mobile Chromium: сдвиг носителя к [−7;−1] оставляет синему окну пересечение 0,5 из 6, жёлтому 0."
+      }
+    },
+    "pokazatelnoe-eksponentsialnoe-raspredelenie": {
+      "gms": {
+        "sha256": "7472bbe2b3e2d8f28af0728ba8160fb271d40d226eca328aa2e0892ca475ec30",
+        "evidence": "Desktop and mobile Chromium: при λ=2 изменения t=1→3 дают совпадающие условную и безусловную вероятности e⁻²≈0,1353 и e⁻⁶≈0,0025."
+      }
+    },
+    "standartnoe-normalnoe-raspredelenie": {
+      "gms": {
+        "sha256": "e65ab6c9d851bee87eb67b22faef446f096f6a2987fbcc402d3b76e083ba08b9",
+        "evidence": "Desktop and mobile Chromium: при z=2 центр 0,9545; при z=0 начисто исчезает центральная заливка и остаётся вероятность 0, в правом хвосте при z=0 и z=2 остаётся 0,5 и 0,0228."
       }
     }
   }
