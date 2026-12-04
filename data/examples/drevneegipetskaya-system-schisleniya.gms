@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 24;
 field height = 9;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Каждому знаку — свой иероглиф (упрощённые контуры): черта, дуга, спираль, лотос, палец, головастик, человек.
 // Число складывается из знаков — их место и порядок значения не имеют. ----
@@ -17,7 +17,7 @@ draw Text { name = "t5"; pos = (px[5], -2.6); text = lb(5); size = 0.8; active =
 draw Text { name = "t6"; pos = (px[6], -2.6); text = lb(6); size = 0.8; active = px[6] > -50 }
 
 new UI { name = "sN"; type = slider; label = "число"; variable = N; min = 1; max = 9999999; step = 1; default = 2345 }
-new UI { name = "sO"; type = select; label = "порядок знаков"; variable = od; options = ("desc", "asc", "mix"); labels = ("от большего к меньшему", "от меньшего к большему", "как попало"); default = "desc" }
+new UI { name = "sO"; type = select; label = "порядок знаков"; variable = od; options = ("desc", "asc", "mix"); labels = ("от большего к меньшему", "от меньшего к большему", "учебная перестановка"); default = "desc" }
 
 // ---- Логика ----
 float N = 2345; string od = "desc"; float key = -1; float cn = 0; string info = "";
@@ -57,7 +57,7 @@ Update {
     string s = ""; float tot = 0; float sg = 0; float zr = 0;
     repeat (7) { float k = 6 - i; if (dg(k) > 0) { if (tot > 0) { s = s + " + "; } s = s + format(dg(k), 0) + " · " + format(pow(10, k), 0); tot = tot + 1; sg = sg + dg(k); } }
     repeat (7) { if (dg(i) == 0 && pow(10, i) < N) { zr = zr + 1; } }
-    info = "**" + format(N, 0) + " = " + s + ".** Знаков в записи: **" + format(sg, 0) + "**. Значение — сумма значений знаков, поэтому порядок групп можно менять (**непозиционность**).";
+    info = "**" + format(N, 0) + " = " + s + ".** Знаков в записи: **" + format(sg, 0) + "**. Значение — сумма значений знаков, поэтому учебная перестановка не меняет сумму (**непозиционность**).";
     if (zr > 0) { info = info + "\n\nВ числе есть пустые разряды (" + format(zr, 0) + "): знака нуля нет, такой разряд просто не пишется."; }
     info = info + "\n\nЗнаки: черта — 1, дуга — 10, спираль — 100, лотос — 1000, палец — 10 000, головастик — 100 000, человек — 1 000 000.";
     key = N * 10 + oc;

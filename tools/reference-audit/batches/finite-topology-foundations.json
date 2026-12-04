@@ -1,0 +1,510 @@
+{
+  "gms": {
+    "osnovnye-ponyatiya-obschey-topologii": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Множество {B}"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        }
+      ],
+      "checkpoints": [
+        "Цепочка.*Внутренность: ∅.*Замыкание: \\{B,C\\}.*Граница: \\{B,C\\}"
+      ],
+      "expect": "Дискретная.*Внутренность: \\{B\\}.*Замыкание: \\{B\\}.*Граница: ∅",
+      "evidence": "changes actual membership of interior, closure and boundary when the ambient topology changes",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "topologicheskoe-prostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Разбиение"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        },
+        {
+          "kind": "button",
+          "label": "Антидискретная"
+        }
+      ],
+      "checkpoints": [
+        "Разбиение.*Открытых множеств: 4.*∅, \\{A,B\\}, \\{C\\}, X",
+        "Дискретная.*Открытых множеств: 8"
+      ],
+      "expect": "Антидискретная.*Открытых множеств: 2.*∅, X",
+      "evidence": "changes the open-family itself while preserving three ambient points",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        }
+      ]
+    },
+    "otkrytoe-mnozhestvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Множество {B}"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        },
+        {
+          "kind": "button",
+          "label": "Пустое множество"
+        }
+      ],
+      "checkpoints": [
+        "Цепочка.*Множество \\{B\\}.*Не открыто; не закрыто",
+        "Дискретная.*Множество \\{B\\}.*Открыто; закрыто"
+      ],
+      "expect": "Множество ∅.*Открыто; закрыто",
+      "evidence": "distinguishes neither, clopen singleton and always clopen empty set",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "zakrytoe-mnozhestvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Множество {B,C}"
+        },
+        {
+          "kind": "button",
+          "label": "Всё пространство"
+        },
+        {
+          "kind": "button",
+          "label": "Множество {A,C}"
+        }
+      ],
+      "checkpoints": [
+        "Цепочка.*Множество \\{B,C\\}.*Не открыто; закрыто.*Дополнение: \\{A\\}",
+        "Множество X.*Открыто; закрыто.*Дополнение: ∅"
+      ],
+      "expect": "Множество \\{A,C\\}.*Не открыто; не закрыто.*Дополнение: \\{B\\}",
+      "evidence": "examines the actual complements under different set selections, including clopen X",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        }
+      ]
+    },
+    "baza-topologii": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Добавить {B}"
+        },
+        {
+          "kind": "button",
+          "label": "Убрать {B,C}"
+        }
+      ],
+      "checkpoints": [
+        "Это база.*6 открытых множеств"
+      ],
+      "expect": "Покрытия нет.*\\{C\\}.*Не база",
+      "evidence": "checks coverage and local refinement separately; visual rows include added basic set then remove a covering set",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        }
+      ]
+    },
+    "okrestnost-tochki": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Разбиение"
+        },
+        {
+          "kind": "button",
+          "label": "Точка C"
+        }
+      ],
+      "checkpoints": [
+        "Разбиение.*кандидат \\{A,C\\}.*\\{A,B\\}.*Это не окрестность"
+      ],
+      "expect": "Точка \\{C\\}.*кандидат \\{A,C\\}.*\\{C\\}.*Это окрестность",
+      "evidence": "changes the selected point and obtains a valid neighbourhood despite the candidate not being open",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        }
+      ]
+    },
+    "vnutrennost-mnozhestva": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Множество {B}"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        }
+      ],
+      "checkpoints": [
+        "Цепочка.*Множество \\{B\\}.*Внутренность: ∅"
+      ],
+      "expect": "Дискретная.*Множество \\{B\\}.*Внутренность: \\{B\\}",
+      "evidence": "forms a union of embedded open sets, finds an empty result then recovers the selected set in a discrete space",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "zamykanie-mnozhestva": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Множество {B}"
+        },
+        {
+          "kind": "button",
+          "label": "Множество {A}"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        }
+      ],
+      "checkpoints": [
+        "Цепочка.*Множество \\{B\\}.*Замыкание: \\{B,C\\}",
+        "Цепочка.*Множество \\{A\\}.*Замыкание: X"
+      ],
+      "expect": "Дискретная.*Множество \\{A\\}.*Замыкание: \\{A\\}",
+      "evidence": "forms the smallest closed superset, exhibits a dense singleton, and removes that effect when switching ambient topology",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "granitsa-mnozhestva": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Множество {B}"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        },
+        {
+          "kind": "button",
+          "label": "Всё пространство"
+        }
+      ],
+      "checkpoints": [
+        "Цепочка.*Множество \\{B\\}.*Граница: \\{B,C\\}",
+        "Дискретная.*Множество \\{B\\}.*Граница: ∅"
+      ],
+      "expect": "Дискретная.*Множество X.*Граница: ∅",
+      "evidence": "plots closure-minus-interior with outside boundary points, then shows a clopen set has no boundary",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        }
+      ]
+    },
+    "topologiya-podprostranstva": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Подпространство {A,C}"
+        },
+        {
+          "kind": "button",
+          "label": "Разбиение"
+        },
+        {
+          "kind": "button",
+          "label": "Подпространство {B,C}"
+        }
+      ],
+      "checkpoints": [
+        "Цепочка.*Подпространство \\{A,C\\}.*∅, \\{A\\}, \\{A,C\\}",
+        "Разбиение.*Подпространство \\{A,C\\}.*∅, \\{A\\}, \\{C\\}, \\{A,C\\}"
+      ],
+      "expect": "Разбиение.*Подпространство \\{B,C\\}.*∅, \\{B\\}, \\{C\\}, \\{B,C\\}",
+      "evidence": "intersects each actual ambient open set with Y, removes duplicates and displays the induced open family",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "predelnaya-tochka-tochka-nakopleniya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Множество {B}"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        }
+      ],
+      "checkpoints": [
+        "Цепочка.*Точки накопления: \\{C\\}.*Замыкание: \\{B,C\\}"
+      ],
+      "expect": "Дискретная.*Точки накопления: ∅.*Замыкание: \\{B\\}",
+      "evidence": "excludes the tested point itself to distinguish accumulation from mere membership in closure",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        }
+      ]
+    },
+    "izolirovannaya-tochka": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Множество {B}"
+        },
+        {
+          "kind": "button",
+          "label": "Разбиение"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        }
+      ],
+      "checkpoints": [
+        "Цепочка.*Изолированы в нём: \\{B\\}.*Изолированы в X: \\{A\\}",
+        "Разбиение.*Изолированы в нём: \\{B\\}.*Изолированы в X: \\{C\\}"
+      ],
+      "expect": "Дискретная.*Изолированы в нём: \\{B\\}.*Изолированы в X: X",
+      "evidence": "compares relative isolation with ambient isolation without changing the chosen singleton",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    }
+  }
+}

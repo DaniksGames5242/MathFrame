@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 24;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Три абака: слагаемые N и k и сумма. Каждый стержень — разряд, число костяшек на нём — цифра.
 // Оранжевая костяшка — перенос: полный набор костяшек младшего разряда заменён одной старшего. ----
@@ -30,6 +30,10 @@ Function cin(r) { float c = 0; repeat (5) { if (i < r) { c = floor((dg(N, i) + d
 Update {
   bs = 10;
   if (bsel == "2") { bs = 2; } if (bsel == "5") { bs = 5; } if (bsel == "8") { bs = 8; } if (bsel == "12") { bs = 12; } if (bsel == "16") { bs = 16; }
+  if (N >= pow(bs,4) || K >= pow(bs,4)) {
+    if (key != -2) { gr=newGraph(); gb=newGraph(); gc=newGraph(); key=-2; }
+    info="Числа не помещаются в четыре разряда основания "+format(bs,0)+". Выберите N и k не больше "+format(pow(bs,4)-1,0)+".";
+  } else {
   if (key != bs + 20 * (N + 20000 * K)) {
     gr = newGraph(); gb = newGraph(); gc = newGraph();
     repeat (3) { float a = i; repeat (5) { float r = i;
@@ -44,9 +48,10 @@ Update {
     string s = ""; float cnt = 0;
     repeat (4) { float k = i; float t = dg(N, k) + dg(K, k) + cin(k);
       if (t >= bs) { cnt = cnt + 1; s = s + "в разряде " + format(k, 0) + ": " + format(dg(N, k), 0) + " + " + format(dg(K, k), 0); if (cin(k) > 0) { s = s + " + 1"; } s = s + " = " + format(t, 0) + " ≥ " + format(bs, 0) + ", записывается " + format(t - bs, 0) + ", а одна костяшка уходит в разряд " + format(k + 1, 0) + "; "; } }
-    info = "**Разряды по основанию " + format(bs, 0) + ":** на стержне не бывает больше " + format(bs - 1, 0) + " костяшек, номер стержня справа налево — 0, 1, 2, … (вес " + format(bs, 0) + " в степени номера). Число N = " + format(N, 0) + ", k = " + format(K, 0) + ".";
+    info = "**Разряды по основанию " + format(bs, 0) + ":** на стержне не бывает больше " + format(bs - 1, 0) + " костяшек, номер стержня справа налево — 0, 1, 2, … (вес " + format(bs, 0) + " в степени номера). Число N = " + format(N, 0) + ", k = " + format(K, 0) + ". Сумма = " + format(N+K,0) + ".";
     if (cnt > 0) { info = info + "\n\n**Переносы (оранжевые костяшки):** " + s; } else { info = info + "\n\nПереносов нет: на каждом стержне суммы меньше " + format(bs, 0) + "."; }
     key = bs + 20 * (N + 20000 * K);
+  }
   }
 }
 ]

@@ -22,7 +22,7 @@ new Line { name = "hc"; pos = (H, C); interact = false; color = #f59e0b }
 // Описанная окружность одного из четырёх треугольников (выбор ползунком): радиусы равны
 new Point { name = "Z"; pos = (0, 0); dynamic = false; collision = false; active = false }
 float rz = 1;
-new Circle { name = "cir"; center = Z; radius = rz; color = #3b82f6; thickness = 2 }
+new Circle { name = "cir"; center = Z; radius = rz; active = showCircle; color = #3b82f6; thickness = 2 }
 float w = 4;
 new UI { type = slider; label = "окружность: 1 — HBC, 2 — AHC, 3 — ABH, 4 — ABC"; variable = w; min = 1; max = 4; step = 1; default = 4 }
 
@@ -80,7 +80,11 @@ Function slide(px, py, nx, ny, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+new UI {name="preset21"; type=button; label="Прямоугольный 3–4–5"; action="presetN = 1"}
+float presetN=0; float showCircle=1;
 Update {
+  if (presetN > 0) { A.pos.x=-3; A.pos.y=-2; B.pos.x=1; B.pos.y=-2; C.pos.x=-3; C.pos.y=1; pAx=A.pos.x; pAy=A.pos.y; pBx=B.pos.x; pBy=B.pos.y; pCx=C.pos.x; pCy=C.pos.y; presetN=0; }
+
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);
@@ -98,6 +102,21 @@ Update {
   float ox = qx; float oy = qy;
   float hx = ax + bx + cx - 2 * ox; float hy = ay + by + cy - 2 * oy;
   H.pos.x = hx; H.pos.y = hy;
+  float dA=dist(hx,hy,ax,ay); float dB=dist(hx,hy,bx,by); float dC=dist(hx,hy,cx,cy);
+  showCircle=1; cir.active=true;
+  if (min(dA,dB,dC) < 0.000001) {
+    float bad=0;
+    string apex="A"; if(dB<0.000001){apex="B";} if(dC<0.000001){apex="C";}
+    if (w < 3.5 && ((w < 1.5 && apex != "A") || (w >= 1.5 && w < 2.5 && apex != "B") || (w >= 2.5 && apex != "C"))) { bad=1; }
+    if (bad > 0.5) {
+      showCircle=0; rz=0; cir.active=false;
+      info="**Прямой угол при " + apex + ":** H совпадает с этой вершиной. Выбранный треугольник содержит повторяющуюся вершину; описанной окружности нет.";
+    } else {
+      Z.pos.x=ox; Z.pos.y=oy; rz=dist(ox,oy,ax,ay);
+      info="**Прямой угол при " + apex + ":** H совпадает с этой вершиной. Выбранный треугольник совпадает с ABC; радиус описанной окружности = " + format(rz,2) + ".";
+    }
+    return;
+  }
   // Центры описанных окружностей четырёх треугольников: O, B + C − O, A + C − O, A + B − O
   float zx = ox; float zy = oy;
   if (w < 1.5) { zx = bx + cx - ox; zy = by + cy - oy; }
@@ -117,7 +136,7 @@ Update {
   cc(ax, ay, bx, by, hx, hy); float r3 = dist(qx, qy, hx, hy);
   float mind = min(dist(hx, hy, ax, ay), dist(hx, hy, bx, by), dist(hx, hy, cx, cy));
   string kind = "";
-  if (mind < 0.12) { kind = " Сейчас треугольник прямоугольный: H совпал с вершиной, и различных точек системы три."; }
-  info = "**Ортоцентрическая система:** четвёрка точек A, B, C, H, в которой каждая точка — ортоцентр треугольника из трёх остальных. Здесь H — ортоцентр ABC; тогда A — ортоцентр HBC, B — ортоцентр AHC, C — ортоцентр ABH. Всего четыре треугольника: ABC, HBC, AHC, ABH." + kind + "\n\n**Перпендикулярность:** AH ⊥ BC, BH ⊥ CA, CH ⊥ AB — скалярные произведения " + format(p1, 3) + ", " + format(p2, 3) + ", " + format(p3, 3) + " (нули с точностью вычислений).\n\n**Радиусы описанных окружностей** одинаковы: R(ABC) = " + format(R, 2) + ", R(HBC) = " + format(r1, 2) + ", R(AHC) = " + format(r2, 2) + ", R(ABH) = " + format(r3, 2) + "; сами окружности различны (ползунок выбирает, какую показать).";
+  string selected="ABC"; if(w<1.5){selected="HBC";} else if(w<2.5){selected="AHC";} else if(w<3.5){selected="ABH";}
+  info = "Показана окружность " + selected + ", центр Z = (" + format(zx,2) + "; " + format(zy,2) + ").\n\n**Ортоцентрическая система:** четвёрка точек A, B, C, H, в которой каждая точка — ортоцентр треугольника из трёх остальных. Здесь H — ортоцентр ABC; тогда A — ортоцентр HBC, B — ортоцентр AHC, C — ортоцентр ABH. Всего четыре треугольника: ABC, HBC, AHC, ABH." + kind + "\n\n**Перпендикулярность:** AH ⊥ BC, BH ⊥ CA, CH ⊥ AB — скалярные произведения " + format(p1, 3) + ", " + format(p2, 3) + ", " + format(p3, 3) + " (нули с точностью вычислений).\n\n**Радиусы описанных окружностей** одинаковы: R(ABC) = " + format(R, 2) + ", R(HBC) = " + format(r1, 2) + ", R(AHC) = " + format(r2, 2) + ", R(ABH) = " + format(r3, 2) + "; сами окружности различны (ползунок выбирает, какую показать).";
 }
 ]

@@ -85,7 +85,11 @@ Function slide(px, py, nx, ny, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+new UI {name="preset21"; type=button; label="Равносторонний со стороной 6"; action="presetN = 1"}
+float presetN=0;
 Update {
+  if (presetN > 0) { A.pos.x=-3; A.pos.y=-2; B.pos.x=3; B.pos.y=-2; C.pos.x=0; C.pos.y=-2+3*sqrt(3); pAx=A.pos.x; pAy=A.pos.y; pBx=B.pos.x; pBy=B.pos.y; pCx=C.pos.x; pCy=C.pos.y; presetN=0; }
+
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);
@@ -119,8 +123,14 @@ Update {
   float t12 = dist(o1x, o1y, o2x, o2y) - r1 - r2;
   float t23 = dist(o2x, o2y, o3x, o3y) - r2 - r3;
   float t31 = dist(o3x, o3y, o1x, o1y) - r3 - r1;
+  if(abs(t12)<0.00000001){t12=0;}
+  if(abs(t23)<0.00000001){t23=0;}
+  if(abs(t31)<0.00000001){t31=0;}
   float tm = max(abs(t12), abs(t23), abs(t31));
   float sc = pi * (r1 * r1 + r2 * r2 + r3 * r3);
+  if(r1<=0 || r2<=0 || r3<=0 || tm>0.00001) {
+    info="Для этого положения построение не прошло проверку касаний. Измените форму треугольника."; return;
+  }
   info = "**Круги Мальфатти** — три круга, каждый касается двух сторон треугольника (O₁ у вершины A, O₂ у B, O₃ у C) и двух других кругов. Радиусы: r₁ = " + format(r1, 3) + ", r₂ = " + format(r2, 3) + ", r₃ = " + format(r3, 3) + ".\n\n**Центры лежат на биссектрисах** углов A, B, C (пунктир). Радиус круга у вершины A: r₁ = r (s − r + IA − IB − IC) / (2 (s − a)), где r = " + format(r, 3) + " — радиус вписанной окружности, s = " + format(s, 2) + ", IA = " + format(d, 2) + ", IB = " + format(e, 2) + ", IC = " + format(f, 2) + ".\n\n**Попарное касание:** O₁O₂ − (r₁ + r₂) = " + num(t12, 4) + ", O₂O₃ − (r₂ + r₃) = " + num(t23, 4) + ", O₃O₁ − (r₃ + r₁) = " + num(t31, 4) + ". Суммарная площадь кругов " + format(sc, 2) + " составляет " + format(100 * sc / area, 1) + "% площади треугольника.";
 }
 ]

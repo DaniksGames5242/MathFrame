@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 18;
 field height = 12;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Столбик разрядов: младший внизу. Черта — 5 (толстые линии), точка — 1, ракушка — ноль. ----
 draw Graph { name = "gB"; graph = "gb"; edgeWidth = 9; edgeCap = butt; nodeRadius = 0; labels = false; interactive = false; showWeights = false; layer = 10 }
@@ -22,7 +22,7 @@ draw Text { name = "v3"; pos = (6.5, ry(3)); text = "= " + format(dg(3) * wt(3),
 draw Text { name = "v4"; pos = (6.5, ry(4)); text = "= " + format(dg(4) * wt(4), 0); size = 1; align = left; active = 4 < np }
 
 new UI { name = "sN"; type = slider; label = "число"; variable = N; min = 0; max = 143999; step = 1; default = 1876 }
-new UI { name = "sB"; type = select; label = "второй разряд"; variable = b2; options = ("18", "20"); labels = ("18 (майя)", "20 (чисто вигесимально)"); default = "18" }
+new UI { name = "sB"; type = select; label = "вес третьего уровня"; variable = b2; options = ("18", "20"); labels = ("360 (Длинный счёт)", "400 (обычный счёт)"); default = "18" }
 
 // ---- Логика ----
 float N = 1876; string b2 = "18"; float key = -1; float np = 1; string info = "";
@@ -60,7 +60,7 @@ Update {
   repeat (5) { float k = 4 - i; if (ds[k] > 0) { if (tot > 0) { s = s + " + "; } s = s + format(ds[k], 0) + " · " + format(wt(k), 0); tot = tot + 1; } }
   if (tot == 0) { s = "0"; }
   info = "**" + format(N, 0) + " = " + s + ".** Веса разрядов снизу вверх: 1, 20, " + format(20 * w2(), 0) + ", " + format(20 * w2() * 20, 0) + ", " + format(20 * w2() * 400, 0) + ". Цифра каждого разряда — от 0 до 19: черта — 5, точка — 1 (не более трёх черт и четырёх точек), пустой разряд — знак ноля.";
-  if (b2 == "18") { info = info + "\n\nСо второго разряда вместо 20 берётся **18**: 20 · 18 = 360 — календарный год, поэтому система лишь **полупозиционная**."; }
-  else { info = info + "\n\nПри основании 20 во всех разрядах (чисто вигесимальная запись) веса были бы степенями 20. У майя второй разряд весит 18 · 20."; }
+  if (b2 == "18") { info = info + "\n\nВ календарном Длинном счёте третий уровень весит 20 · 18 = 360 дней. Это не солнечный год длиной около 365 дней."; }
+  else { info = info + "\n\nПри основании 20 во всех разрядах (чисто вигесимальная запись) веса были бы степенями 20. В таком режиме третий уровень весит 400."; }
 }
 ]

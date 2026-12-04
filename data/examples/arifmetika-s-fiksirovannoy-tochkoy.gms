@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 16;
 field height = 10;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Числовая прямая ячейки формата «n разрядов, из них f дробных» (дополнительный код): точки — все
 // представимые числа k · 2⁻ᶠ, их шаг постоянен. Оранжевые отрезки — за границами диапазона (переполнение).
@@ -26,6 +26,8 @@ draw Text { name = "bl"; pos = (0, -2.3); text = "код ячейки (двои�
 new UI { name = "sN"; type = slider; label = "разрядов n"; variable = n; min = 3; max = 6; step = 1; default = 6 }
 new UI { name = "sF"; type = slider; label = "дробных f"; variable = f; min = 0; max = n - 1; step = 1; default = 2 }
 
+new UI { type = select; label = "вход"; variable = sampleMode; options = ("drag", "positive", "negative", "over", "inside"); labels = ("Перетащить точку", "1,375", "−1,375", "1,875", "1,8"); default = "drag" }
+string sampleMode = "drag";
 // ---- Логика ----
 float n = 6; float f = 2; float key = -1; float ov = 0; float Rr = 8; float st = 0.25;
 string bitsTxt = ""; string info = "";
@@ -60,14 +62,19 @@ Update {
     addNode(gov, "c", [sx(Rr - st / 2), 2.5]); addNode(gov, "d", [7.5, 2.5]); addEdge(gov, "c", "d", 1, "#f59e0b");
   }
   float v = (X.t - 0.5) * 2.5 * Rr;
-  float k = round(v / st); float kk = md(k + pow(2, n - 1), pow(2, n)) - pow(2, n - 1);
+  if (sampleMode == "positive") { v = 1.375; }
+  if (sampleMode == "negative") { v = -1.375; }
+  if (sampleMode == "over") { v = 1.875; }
+  if (sampleMode == "inside") { v = 1.8; }
+  if (sampleMode != "drag") { X.t = min(1,max(0,0.5+v/(2.5*Rr))); X.pos.x = sx(v); }
+  float k = floor(v / st + 0.5); float kk = md(k + pow(2, n - 1), pow(2, n)) - pow(2, n - 1);
   ov = 0; if (kk != k) { ov = 1; }
   float sv = kk * st;
   if (Y.pos.x != sx(sv)) { Y.pos.x = sx(sv); Y.pos.y = 2.5; Yo.pos.x = sx(sv); Yo.pos.y = 2.5; }
   bitsTxt = bitsOf(md(kk, pow(2, n)));
   info = "**Арифметика с фиксированной точкой:** из n = " + format(n, 0) + " разрядов f = " + format(f, 0) + " дробные, двоичная точка стоит на одном и том же месте у всех чисел. Поэтому **шаг постоянен на всём диапазоне** и равен 2" + sup(-f) + " = " + format(st, 4) + ", а диапазон — от " + num(-Rr) + " до 2" + sup(n - f - 1) + " − 2" + sup(-f) + " = " + num(Rr - st) + ".\n\n";
-  if (ov > 0.5) { info = info + "**x = " + nd(v, 3) + "** вне диапазона — **переполнение**: старшие разряды отброшены, в ячейке " + num(sv) + ". Переход резкий: шаг у границы тот же, но значение сразу становится противоположным по знаку."; }
-  else { info = info + "**x = " + nd(v, 3) + "** → ближайшее представимое fl(x) = " + bitsTxt + "₂ = **" + num(sv) + "**. Абсолютная погрешность " + nd(abs(v - sv), 3) + " ≤ шаг/2 = " + num(st / 2) + " — одна и та же граница в любой точке диапазона."; }
+  if (ov > 0.5) { info = info + "**x = " + nd(v, 3) + "** после округления код " + nd(k, 0) + " не помещается — **переполнение**: старшие разряды отброшены, в ячейке " + num(sv) + ". Правило этой модели — сохранить младшие биты."; }
+  else { info = info + "**x = " + nd(v, 3) + "** → ближайшее представимое fl(x) = " + bitsTxt + "₂ = **" + num(sv) + "**. Абсолютная погрешность " + nd(abs(v - sv), 3) + " ≤ шаг/2 = " + num(st / 2) + " (когда код помещается)."; }
   info = info + "\n\nПроизведение двух чисел с f дробными разрядами имеет 2f дробных, поэтому после умножения результат округляют обратно до f разрядов.";
 }
 ]

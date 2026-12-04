@@ -3,7 +3,7 @@ description = "{info}"
 
 field width = 22;
 field height = 9.5;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 
 // ---- Сверху — палочки, по одной на цифру множимого A; слева — цифры множителя B: в каждой строке берётся нужная
 // грань палочек (кратное цифры). В клетке десятки — над диагональю, единицы — под ней. ----
@@ -58,8 +58,9 @@ Function ad(j) { return floor(A / pow(10, nA - 1 - j)) - 10 * floor(A / pow(10, 
 Function rd(m) { return floor(B / pow(10, nB - 1 - m)) - 10 * floor(B / pow(10, nB - m)); }
 Function tn(d, j) { return format(floor(d * ad(j) / 10), 0); }
 Function un(d, j) { return format(d * ad(j) - 10 * floor(d * ad(j) / 10), 0); }
-Function pl(m) { return format(rd(m), 0) + " × " + format(A, 0) + " = " + format(rd(m) * A, 0); }
+Function pl(m) { return format(rd(m), 0) + " × " + format(A, 0) + " = " + format(partial(m), 0); }
 Function ds(m, k) { float d = rd(m); float s = 0; if (nA - 1 - k >= 0) { s = s + d * ad(nA - 1 - k) - 10 * floor(d * ad(nA - 1 - k) / 10); } if (nA - k < nA && nA - k >= 0) { s = s + floor(d * ad(nA - k) / 10); } return s; }
+Function partial(m) { float v=0; float carry=0; repeat(nA+1){ float t=ds(m,i)+carry; carry=floor(t/10); v=v+(t-10*carry)*pow(10,i); } return v; }
 Function dl(m) { string s = "диагонали справа налево: "; repeat (nA + 1) { if (i > 0) { s = s + ", "; } s = s + format(ds(m, i), 0); } return s; }
 
 Update {
@@ -72,8 +73,8 @@ Update {
       addNode(gp, "a" + n, [x - 1, y + 1]); addNode(gp, "b" + n, [x + 1, y + 1]); addNode(gp, "c" + n, [x + 1, y - 1]); addNode(gp, "d" + n, [x - 1, y - 1]);
       addEdge(gp, "a" + n, "b" + n); addEdge(gp, "b" + n, "c" + n); addEdge(gp, "c" + n, "d" + n); addEdge(gp, "d" + n, "a" + n); addEdge(gp, "b" + n, "d" + n); } }
     info = "**" + format(A, 0) + " × " + format(B, 0) + " = " + format(A * B, 0) + ".** Палочки цифр множимого выложены рядом (цифры " + format(A, 0) + "); для каждой цифры множителя берётся строка с её кратными, суммы вдоль диагоналей (с переносом) дают частичное произведение.";
-    string t = ""; repeat (nB) { if (i > 0) { t = t + " + "; } t = t + format(rd(i) * A, 0); if (nB - 1 - i > 0) { t = t + " · " + format(pow(10, nB - 1 - i), 0); } }
-    info = info + "\n\nСложение частичных произведений со сдвигом по разрядам: " + t + " = " + format(A * B, 0) + ".";
+    string t = ""; float total = 0; repeat (nB) { total=total+partial(i)*pow(10,nB-1-i); if (i > 0) { t = t + " + "; } t = t + format(partial(i), 0); if (nB - 1 - i > 0) { t = t + " · " + format(pow(10, nB - 1 - i), 0); } }
+    info = info + "\n\nСложение частичных произведений со сдвигом по разрядам: " + t + " = " + format(total, 0) + ".";
     key = A * 1000 + B;
   }
 }
