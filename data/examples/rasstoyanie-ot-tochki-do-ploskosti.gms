@@ -34,7 +34,16 @@ float hasPlane = 1; float hx = 4.3; float ppx = 1.5; float ppy = 2.5; float ppz 
 Function num(x, d) { if (abs(x) < 0.005) { return "0"; } if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function sgn(x) { if (x < 0) { return "− "; } return "+ "; }
 
+new UI {name="preset31"; type=button; label="Основание H = (0; 1; 1)"; action="snap=1"}
+new UI {name="preset32"; type=button; label="Точка уже в плоскости"; action="snap=2"}
+float snap=0;
 Update {
+  if(snap>0) {
+    ca=1; cb=2; cc=2; cd=-4;
+    if(snap==1){P.pos.x=1; P.pos.y=3; P.pos.z=3;} else {P.pos.x=0; P.pos.y=1; P.pos.z=1;}
+    ppx=P.pos.x; ppy=P.pos.y; ppz=P.pos.z; snap=0;
+  }
+
   if (abs(P.pos.x) <= hx && abs(P.pos.y) <= hx && abs(P.pos.z) <= hx) {
     ppx = P.pos.x; ppy = P.pos.y; ppz = P.pos.z;
   } else {
@@ -75,6 +84,8 @@ Update {
   info = info + "α: " + num(a, 0) + "x " + sgn(b) + format(abs(b), 0) + "y " + sgn(c) + format(abs(c), 0) + "z " + sgn(cd) + format(abs(cd), 0) + " = 0";
   info = info + ", P(" + num(P.pos.x, 2) + "; " + num(P.pos.y, 2) + "; " + num(P.pos.z, 2) + ").\n\n";
   info = info + "**d = |Ax₀ + By₀ + Cz₀ + D| / √(A² + B² + C²) = |" + num(num0, 2) + "| / " + format(nl, 2) + " = " + format(d, 2) + "**.\n\n";
+  float err=abs(a*H.pos.x+b*H.pos.y+c*H.pos.z+cd);
+  info=info+"Основание H = ("+num(H.pos.x,2)+"; "+num(H.pos.y,2)+"; "+num(H.pos.z,2)+"). Остаток уравнения плоскости в H = "+format(err,6)+".  ";
   if (d < 0.00000001) {
     info = info + "Точка лежит на плоскости: расстояние равно нулю.";
   } else {

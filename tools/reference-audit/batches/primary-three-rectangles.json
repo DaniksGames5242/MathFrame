@@ -1,0 +1,70 @@
+{
+  "gms": {
+    "ploshchad-i-perimetr-sostavnoy-figury": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Три части"
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 5
+        },
+        {
+          "kind": "button",
+          "label": "Две части"
+        }
+      ],
+      "checkpoints": [
+        "Площадь: 12 \\+ 2 \\+ 2 = 16.*Внешний периметр.*= 20 см",
+        "= 18 см².*= 22 см",
+        "= 22 см².*= 22 см",
+        "= 31 см².*= 28 см",
+        null
+      ],
+      "expect": "Площадь: 12 \\+ 15 = 27 см².*Внешний периметр.*= 24 см",
+      "evidence": "Adds third nonoverlapping rectangle, changes each shared boundary, conserves outer perimeter under height of touching extension, and removes highlighted inside edge when back to two",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            192,
+            38,
+            211
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            192,
+            38,
+            211
+          ],
+          "present": true
+        },
+        {
+          "stage": 4,
+          "color": [
+            192,
+            38,
+            211
+          ],
+          "present": false
+        }
+      ]
+    }
+  }
+}

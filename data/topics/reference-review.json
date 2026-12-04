@@ -512,6 +512,66 @@
       "title": "Целочисленный переход между метрами и километрами",
       "status": "closed",
       "evidence": "ФРП 1–4, с. 11 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=11; kilometr-i-metr-celymi-chislami. Desktop and mobile Chromium: converts both routes to metres, compares equal paths and switches the direction of their difference (active visual geometry asserted)"
+    },
+    {
+      "key": "federal-crosswalk-minuty-i-sekundy-na-shkale",
+      "title": "Секунды и минуты на общей шкале",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=11 — minuty-i-sekundy-na-shkale. Desktop and mobile Chromium: Compares two seconds bars on one axis, switches between 59 and 120, shows exact multiples of 60 and removes zero lengths (active visual geometry asserted)"
+    },
+    {
+      "key": "federal-crosswalk-rubli-i-kopeyki-bez-drobey",
+      "title": "Копейки и рубли без десятичных дробей",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=8 — rubli-i-kopeyki-bez-drobey. Desktop and mobile Chromium: Compares coincident values and 99 versus 100, regroups 105 into 1 ruble and 5 kopecks, and renders zero as no length (active visual geometry asserted)"
+    },
+    {
+      "key": "federal-crosswalk-uznaem-obemnye-figury-shkola",
+      "title": "Различение изображений пяти простых тел",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=25 — uznaem-obemnye-figury-shkola. Desktop and mobile Chromium: Selects five recognized solids and compares their actual front and top view outlines; cube square, cylinder rectangle/circle, cone triangle/circle, pyramid square/triangle (active visual geometry asserted)"
+    },
+    {
+      "key": "federal-crosswalk-ploshchad-i-perimetr-sostavnoy-figury-tri-pryamougolnika",
+      "title": "Внешний периметр и площадь трёх прямоугольников",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=25 — ploshchad-i-perimetr-sostavnoy-figury. Desktop and mobile Chromium: Adds third nonoverlapping rectangle, changes each shared boundary, conserves outer perimeter under height of touching extension, and removes highlighted inside edge when back to two (active visual geometry asserted)"
+    },
+    {
+      "key": "federal-crosswalk-razryady-numbers-marshrut-2-4",
+      "title": "Запись по разрядам до ста, тысячи и миллиона",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=23 — razryady-numbers. Desktop and mobile Chromium: Uses one canonical article in grades 2–4, keeps interior zero placeholders, breaks at 100 and 1000, reaches one million, and distinguishes digit of tens from number of tens (active visual geometry asserted)"
+    },
+    {
+      "key": "federal-crosswalk-sistema-i-sovokupnost-v-odnoy-peremennoy",
+      "title": "Система и совокупность условий в одной переменной",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=28 — sistema-i-sovokupnost-v-odnoy-peremennoy. Desktop and mobile Chromium: Проверены разрыв, касание при разных строгих концах, пустое пересечение, полуинтервал и вся прямая; цвет Canvas следует за содержанием решения. Вся прямая действительно рисуется зелёным и без отметки отдельного конца."
+    },
+    {
+      "key": "federal-crosswalk-nelineynye-granitsy-neravenstv-na-ploskosti",
+      "title": "Криволинейная граница области решений",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/06/25_frp_matematika_10_11-klassy_ugl_18062025_itog-na-sajt.pdf#page=31 — nelineynye-granitsy-neravenstv-na-ploskosti. Desktop and mobile Chromium: Строгий знак исключает точную границу, полушаг включает внутреннюю дробную точку и исключает внешнюю; тот же критерий проверен у второй нелинейной границы. При подключении y≥1 область реально пересекается с полуплоскостью; точка (0; 0,5) исключается, (0;1) входит."
+    },
+    {
+      "key": "federal-crosswalk-system-ratsionalnogo-i-logarifmicheskogo-uravneniy-shkola",
+      "title": "ОДЗ при решении системы с логарифмом",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/06/25_frp_matematika_10_11-klassy_ugl_18062025_itog-na-sajt.pdf#page=18 — system-ratsionalnogo-i-logarifmicheskogo-uravneniy-shkola. Desktop and mobile Chromium: Кандидат в нуле и отрицательный кандидат исключены, при основании ниже единицы положительный случай решается тем же равенством; основание 1 не определяет логарифм."
+    },
+    {
+      "key": "federal-crosswalk-uravnenie-ploskosti-cherez-tri-tochki",
+      "title": "Уравнение плоскости из условия о трёх точках",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/06/25_frp_matematika_10_11-klassy_ugl_18062025_itog-na-sajt.pdf#page=43 — uravnenie-ploskosti-cherez-tri-tochki. Desktop and mobile Chromium: Коллинеарные данные не определяют плоскость; при восстановлении независимости нормаль и уравнение меняются, оба скалярных произведения остаются нулевыми."
+    },
+    {
+      "key": "federal-crosswalk-vychislenie-ugla-mezhdu-pryamoy-i-ploskostyu-po-vektoram",
+      "title": "Вычисление угла прямой с плоскостью с помощью нормали",
+      "status": "closed",
+      "evidence": "https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf#page=34 — vychislenie-ugla-mezhdu-pryamoy-i-ploskostyu-po-vektoram. Desktop and mobile Chromium: Геометрический угол дополняет угол с нормалью, крайние случаи проверены; проекция сжимается в точку."
     }
   ],
   "descriptions": {},
@@ -3614,8 +3674,8 @@
     },
     "razryady-numbers": {
       "gms": {
-        "sha256": "f5feafc7eaa32ea15f92b93723ee0c472748158dd171ea62bd1f66b3d43b9f49",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Zero hundreds stays visible, with four tens."
+        "sha256": "7f159862c58669e10fbfc021f5d8610c90b471cb3889174ccc7fe46ef296aa34",
+        "evidence": "Desktop and mobile Chromium: Uses one canonical article in grades 2–4, keeps interior zero placeholders, breaks at 100 and 1000, reaches one million, and distinguishes digit of tens from number of tens (active visual geometry asserted)"
       }
     },
     "klassy-numbers": {
@@ -5924,8 +5984,8 @@
     },
     "rasstoyanie-ot-tochki-do-ploskosti": {
       "gms": {
-        "sha256": "7bc80f096a6cfca43f1de6f994b9940625d108f1de0b1777bd012baebe51a480",
-        "evidence": "Desktop and mobile Chromium: Задайте A, B и C равными нулю: при D ≠ 0 решений нет, а при D = 0 уравнение задаёт всё пространство. Ни в одном случае это не уравнение плоскости."
+        "sha256": "12b32fbbdb7b227db28b2e93f56e6d71151a3ea2e12251fa1f05da02567f6c4f",
+        "evidence": "Desktop and mobile Chromium: Перпендикуляр длиной 3, точное основание H и нулевая подстановка; после перемещения в H отрезок исчезает."
       }
     },
     "rasstoyanie-ot-tochki-do-pryamoy-v-prostranstve": {
@@ -6926,8 +6986,8 @@
     },
     "ploshchad-i-perimetr-sostavnoy-figury": {
       "gms": {
-        "sha256": "3dc981700e2cf02e324dc962eac73520def4774ef574a7338531a2ec8ff52125",
-        "evidence": "Desktop and mobile Chromium: moves the shared seam; verifies a full-height extension is a rectangle and the shared edge is not counted twice (canvas color presence verified as well)"
+        "sha256": "df86fc7bf63fac6593b0be0a28388b38ff562b0b84f6818f832ce2925aa146b5",
+        "evidence": "Desktop and mobile Chromium: Adds third nonoverlapping rectangle, changes each shared boundary, conserves outer perimeter under height of touching extension, and removes highlighted inside edge when back to two (active visual geometry asserted)"
       }
     },
     "vid-korobki-sverhu-i-speredi": {
@@ -8302,6 +8362,168 @@
       "gms": {
         "sha256": "36dcf716d673ae987a46e0ae232207ebb4044f49d8026d3cf79ebc90ce4f8741",
         "evidence": "Desktop and mobile Chromium: sorts crossing endpoints, checks exact discrete right limits and then zero width with a continuous law (active visual geometry asserted)"
+      }
+    },
+    "minuty-i-sekundy-na-shkale": {
+      "gms": {
+        "sha256": "d55168d911c2e41bdffa6d63de1f45c8b795d9448638468980d257936684d8c6",
+        "evidence": "Desktop and mobile Chromium: Compares two seconds bars on one axis, switches between 59 and 120, shows exact multiples of 60 and removes zero lengths (active visual geometry asserted)"
+      }
+    },
+    "rubli-i-kopeyki-bez-drobey": {
+      "gms": {
+        "sha256": "bea7e1f526ca3716195a1d4d82c490b0e9e0446ac50b4c659ed13ed0a2e60e32",
+        "evidence": "Desktop and mobile Chromium: Compares coincident values and 99 versus 100, regroups 105 into 1 ruble and 5 kopecks, and renders zero as no length (active visual geometry asserted)"
+      }
+    },
+    "uznaem-obemnye-figury-shkola": {
+      "gms": {
+        "sha256": "0ba99ef3c7669f86079c9413697677e719a28b00d4d1faf42b38d4a204f89a41",
+        "evidence": "Desktop and mobile Chromium: Selects five recognized solids and compares their actual front and top view outlines; cube square, cylinder rectangle/circle, cone triangle/circle, pyramid square/triangle (active visual geometry asserted)"
+      }
+    },
+    "sistema-i-sovokupnost-v-odnoy-peremennoy": {
+      "gms": {
+        "sha256": "01e752f8ad0d8dbd69c27071a33b58cf5b4768f1c4ad6118ba2c1e00629c2944",
+        "evidence": "Desktop and mobile Chromium: Проверены разрыв, касание при разных строгих концах, пустое пересечение, полуинтервал и вся прямая; цвет Canvas следует за содержанием решения. Вся прямая действительно рисуется зелёным и без отметки отдельного конца."
+      }
+    },
+    "nelineynye-granitsy-neravenstv-na-ploskosti": {
+      "gms": {
+        "sha256": "44f109a6067871a36bbf719addaee8c3fa5d6cb02af82d279d7227e5a00a0bdf",
+        "evidence": "Desktop and mobile Chromium: Строгий знак исключает точную границу, полушаг включает внутреннюю дробную точку и исключает внешнюю; тот же критерий проверен у второй нелинейной границы. При подключении y≥1 область реально пересекается с полуплоскостью; точка (0; 0,5) исключается, (0;1) входит."
+      }
+    },
+    "system-ratsionalnogo-i-logarifmicheskogo-uravneniy-shkola": {
+      "gms": {
+        "sha256": "35d887305ff2bc3a2acf2ddb0953584478a2d4d5d536b99de96ca702677954c6",
+        "evidence": "Desktop and mobile Chromium: Кандидат в нуле и отрицательный кандидат исключены, при основании ниже единицы положительный случай решается тем же равенством; основание 1 не определяет логарифм."
+      }
+    },
+    "proof-neravenstv": {
+      "gms": {
+        "sha256": "82cb9407cfffe1caca9bf0f1da1ab7103a529ed4fca0d71872d99fa8be404954",
+        "evidence": "Desktop and mobile Chromium: Равенство в квадрате и при a = −1 для степени 4; при минимуме квадратичного строгий остаток ¾; равенство средних после изменения b."
+      }
+    },
+    "metod-ot-protivnogo": {
+      "gms": {
+        "sha256": "5c545a88c1ed1fcd90957f2730fb4dbb1b49fc1c9c795bd32c005298df585175",
+        "evidence": "Desktop and mobile Chromium: При c ≤ 2 доказательство исключает контрпример на x>0; при c=2,5 точка x=1 опровергает границу, а оба конца открытого интервала дают равенство."
+      }
+    },
+    "metod-otsenki": {
+      "gms": {
+        "sha256": "23601220fa7f2b8da277a7a8179870d93764db8526e8442f725c360bac304751",
+        "evidence": "Desktop and mobile Chromium: При n=1 равна промежуточная оценка, но не 2; при n=2,3,20 строгая сопоставленная цепочка."
+      }
+    },
+    "equation-s-parametrom": {
+      "gms": {
+        "sha256": "512657625b6e4cffb01d5ddf72c093e0f104f23a4bde9d7e6fa70eadc84409fd",
+        "evidence": "Desktop and mobile Chromium: Линейное вырождение и двукратный корень не спутаны; при отсутствии корней маркеры исчезают, два разных знака при отрицательном коэффициенте."
+      }
+    },
+    "equations-privodimye-k-algebraicheskim": {
+      "gms": {
+        "sha256": "12451d7ec27a12705a30ee504bb3f0be6e6263a22c9c755a61c2cc1c915af58a",
+        "evidence": "Desktop and mobile Chromium: Нулевой t даёт одно решение для квадрата и не даёт решения для экспоненты; t=±2 даёт один корень возвратного уравнения, t=0 отвергается."
+      }
+    },
+    "kubicheskoe-equation": {
+      "gms": {
+        "sha256": "540a4635d24c5dd503b74381ec4c5fb8681ff907a1240029928e3b1d288676e7",
+        "evidence": "Desktop and mobile Chromium: Оба экстремальных касания учтены как двукратные корни; отличены линейное, постоянное противоречие и тождество, подтверждён трёхкратный ноль."
+      }
+    },
+    "uravnenie-ploskosti-cherez-tri-tochki": {
+      "gms": {
+        "sha256": "c356f9bed6d9dd409bd41552cc1988b08c49a48953538d0e6ad404d5bbc288ee",
+        "evidence": "Desktop and mobile Chromium: Коллинеарные данные не определяют плоскость; при восстановлении независимости нормаль и уравнение меняются, оба скалярных произведения остаются нулевыми."
+      }
+    },
+    "vychislenie-ugla-mezhdu-pryamoy-i-ploskostyu-po-vektoram": {
+      "gms": {
+        "sha256": "672ef7d630be577488afa92a5e8d3bfbc523ddb2e8ba500c51b8bd2233c249ad",
+        "evidence": "Desktop and mobile Chromium: Геометрический угол дополняет угол с нормалью, крайние случаи проверены; проекция сжимается в точку."
+      }
+    },
+    "peresechenie-pryamoy-i-ploskosti-v-koordinatah": {
+      "gms": {
+        "sha256": "4d3b96a1a7c2c24a86b67ceeea26329aa5e17d6ba27f30da5fa3933cfdc30e1b",
+        "evidence": "Desktop and mobile Chromium: Изменение направления перемещает единственную точку на той же плоскости; ноль при коэффициенте t отличает отсутствие от всей прямой."
+      }
+    },
+    "ugol-i-vzaimnoe-raspolozhenie-ploskostey-po-normalyam": {
+      "gms": {
+        "sha256": "858ef96f72c320d1092775696085942916f40a0cf33c840d4b75b9939d7a3ea4",
+        "evidence": "Desktop and mobile Chromium: Реальная пара плоскостей становится параллельной, совпадающей, затем пересекающейся по прямой при 90°."
+      }
+    },
+    "ortogonalnaya-proektsiya-tochki": {
+      "gms": {
+        "sha256": "1fbc70eb3a88f7b881723a36da9bd63119786a781512b59c61413dae2ff51646",
+        "evidence": "Desktop and mobile Chromium: Исправленный знак t соответствует реальному смещению точки; нулевая нормаль больше не подменяется."
+      }
+    },
+    "ortogonalnaya-proektsiya-pryamoy": {
+      "gms": {
+        "sha256": "16ee410503c29c0034b1c25b8dfe7d61ba4d4c801659040a43188c546ef2a656",
+        "evidence": "Desktop and mobile Chromium: Три меняется на нулевую длину горизонтальной проекции, фронтальная остаётся 4."
+      }
+    },
+    "ortogonalnaya-proektsiya-ploskosti": {
+      "gms": {
+        "sha256": "1c0abe1b0b5cddf22a1e63b42f531905057b099449fe48ca11896730d28d800e",
+        "evidence": "Desktop and mobile Chromium: Первая проекция теряет положительную площадь при наклоне в 90°, обе становятся отрезками."
+      }
+    },
+    "faktorprostranstvo": {
+      "gms": {
+        "sha256": "85a6849a8db5b95c9126f60b77d155dca1a7be4b9d4e8bf97ef396937789aa2b",
+        "evidence": "Desktop and mobile Chromium: changes actual gluing classes and validates saturated preimages, open sets and a non-open projection (actual plotted region and independent finite semantics)"
+      }
+    },
+    "diskretnaya-topologiya": {
+      "gms": {
+        "sha256": "d524441dd155557fca0c796a5d46ac1a5ee46c23a098a9beec7813afa252a35f",
+        "evidence": "Desktop and mobile Chromium: generates a selected set from genuinely open singleton atoms rather than repeating an interior demonstration (actual plotted region and independent finite semantics)"
+      }
+    },
+    "trivialnaya-antidiskretnaya-topologiya": {
+      "gms": {
+        "sha256": "df033ff082f5d6b6b9cef76befb8fad75fef4f1cf3b3d07bdb8b3d3f535316ce",
+        "evidence": "Desktop and mobile Chromium: examines a genuinely nonconstant sequence and contrasts nonunique and absent limits (actual plotted region and independent finite semantics)"
+      }
+    },
+    "regulyarnoe-prostranstvo": {
+      "gms": {
+        "sha256": "f520e75fa9bba450f09cb2c3ee1677fe45480826bc4b48745c60ae96da435686",
+        "evidence": "Desktop and mobile Chromium: separates local point-closed-set witnesses, invalid nonclosed tests, global regularity, and the optional convention of T₁ (actual plotted region and independent finite semantics)"
+      }
+    },
+    "normalnoe-prostranstvo": {
+      "gms": {
+        "sha256": "997fd233b4fcb4e674506a0e442f08a6d96d03f4f44b66d15711ee9df1ee61fe",
+        "evidence": "Desktop and mobile Chromium: checks the raw normal axiom globally and distinguishes a vacuous finite chain from a genuine fork obstruction (actual plotted region and independent finite semantics)"
+      }
+    },
+    "lemma-urysona": {
+      "gms": {
+        "sha256": "b80136557fd80b88d6bb3d86b3158c8b77df88a2961b4de940ffa988e37f32df",
+        "evidence": "Desktop and mobile Chromium: evaluates an exact piecewise Urysohn separator and disallows conflicting boundary values when the closed inputs overlap (actual plotted region and independent finite semantics)"
+      }
+    },
+    "pervaya-axiom-schetnosti": {
+      "gms": {
+        "sha256": "908b8efa484bafdf28a8227aaa2351def5c68e4f6c3507a2f58a309be7058a9e",
+        "evidence": "Desktop and mobile Chromium: checks a shrinking local basis versus cofinite counter-witness, then contrasts local one-element basis with uncountable global basis (actual plotted region and independent finite semantics)"
+      }
+    },
+    "separabelnoe-prostranstvo": {
+      "gms": {
+        "sha256": "546cd24fd1ef148c84782dedcc23733bb926ae209c3b3c8334782a72e4a7ec97",
+        "evidence": "Desktop and mobile Chromium: changes actual rational and natural witnesses, shows a singleton open obstruction, and contrasts first and second countability implications (actual plotted region and independent finite semantics)"
       }
     }
   }

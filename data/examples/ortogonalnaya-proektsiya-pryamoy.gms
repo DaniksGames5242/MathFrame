@@ -35,7 +35,18 @@ Start {
   pax = Af.pos.x; paz = Af.pos.y; pay = -Ah.pos.y; pbx = Bf.pos.x; pbz = Bf.pos.y; pby = -Bh.pos.y;
 }
 
+new UI {name="mm1"; type=button; label="Проекция 3–4–5"; action="sn=1"}
+new UI {name="mm2"; type=button; label="Перпендикуляр к H"; action="sn=2"}
+float sn=0;
 Update {
+  if(sn>0) {
+    pax=-2; pay=1; paz=1; pby=1; pbz=5;
+    pbx=1; if(sn==2){pbx=-2;}
+    Af.pos.x=pax; Af.pos.y=paz; Ah.pos.x=pax; Ah.pos.y=-pay;
+    Bf.pos.x=pbx; Bf.pos.y=pbz; Bh.pos.x=pbx; Bh.pos.y=-pby;
+    sn=0;
+  }
+
   if (built < 1) {
     gx = newGraph(); addNode(gx, "p", [-9.6, 0]); addNode(gx, "q", [9.6, 0]); addEdge(gx, "p", "q");
     built = 1;
@@ -69,7 +80,7 @@ Update {
   float l = sqrt(dx * dx + dy * dy + dz * dz);
   float lh = sqrt(dx * dx + dy * dy); float lf = sqrt(dx * dx + dz * dz);
   float al = degrees(asin(min(1, abs(dz) / l))); float be = degrees(asin(min(1, abs(dy) / l)));
-  info = "**Проекция прямой** — множество оснований перпендикуляров, опущенных из её точек на плоскость: прямая AB проецируется на H в прямую A′B′, на V — в A″B″.\n\n**Длина проекции:** l′ = l · cos α. Истинная длина AB = l = " + format(l, 2) + ". На H угол наклона α = " + format(al, 0) + "°, A′B′ = " + format(l, 2) + " · " + format(cos(radians(al)), 3) + " = " + format(lh, 2) + ". На V угол β = " + format(be, 0) + "°, A″B″ = " + format(l, 2) + " · " + format(cos(radians(be)), 3) + " = " + format(lf, 2) + ".\n\n";
+  info = "**Проекция прямой** — множество оснований перпендикуляров, опущенных из её точек на плоскость: На H отметим A′, B′, на V — A″, B″. Если соответствующие точки совпадут, образ прямой — одна точка.\n\n**Длина проекции:** l′ = l · cos α. Истинная длина AB = l = " + format(l, 2) + ". На H угол наклона α = " + format(al, 0) + "°, A′B′ = " + format(l, 2) + " · " + format(cos(radians(al)), 3) + " = " + format(lh, 2) + ". На V угол β = " + format(be, 0) + "°, A″B″ = " + format(l, 2) + " · " + format(cos(radians(be)), 3) + " = " + format(lf, 2) + ".\n\n";
   if (lh < 0.001) { info = info + "**AB ⟂ H:** проекция на H сводится к точке A′ = B′, а A″B″ = AB (отрезок перпендикулярен оси x)."; }
   else if (lf < 0.001) { info = info + "**AB ⟂ V:** проекция на V сводится к точке A″ = B″, а A′B′ = AB."; }
   else if (abs(dz) < 0.001) { info = info + "**AB ∥ H:** A′B′ = AB по длине и направлению, а A″B″ лежит параллельно оси x, перпендикулярно линиям связи."; }

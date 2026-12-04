@@ -1,0 +1,451 @@
+{
+  "gms": {
+    "faktorprostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Склеить A и C"
+        },
+        {
+          "kind": "button",
+          "label": "Класс со значком 2"
+        },
+        {
+          "kind": "button",
+          "label": "Оба класса"
+        }
+      ],
+      "checkpoints": [
+        "Полный прообраз: \\{A,C\\}.*набор не открыт.*наборов: 2",
+        "Полный прообраз: \\{B\\}.*набор не открыт"
+      ],
+      "expect": "Полный прообраз: X.*набор открыт",
+      "evidence": "changes actual gluing classes and validates saturated preimages, open sets and a non-open projection",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "diskretnaya-topologiya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        },
+        {
+          "kind": "button",
+          "label": "Выбрать {A,B}"
+        },
+        {
+          "kind": "button",
+          "label": "Цепочка"
+        }
+      ],
+      "checkpoints": [
+        "одноточечных открытых наборов 3.*набирается .*Набор собран",
+        "набирается \\{A,B\\}.*Набор собран"
+      ],
+      "expect": "одноточечных открытых наборов 1.*набирается \\{A\\}.*не собран целиком",
+      "evidence": "generates a selected set from genuinely open singleton atoms rather than repeating an interior demonstration",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        }
+      ]
+    },
+    "trivialnaya-antidiskretnaya-topologiya": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Точка C"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        },
+        {
+          "kind": "button",
+          "label": "Точка B"
+        }
+      ],
+      "checkpoints": [
+        "окрестность X.*сходится к \\{C\\}",
+        "окрестность \\{C\\}.*не сходится к \\{C\\}"
+      ],
+      "expect": "окрестность \\{B\\}.*не сходится к \\{B\\}",
+      "evidence": "examines a genuinely nonconstant sequence and contrasts nonunique and absent limits",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 2,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        }
+      ]
+    },
+    "regulyarnoe-prostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Разбиение"
+        },
+        {
+          "kind": "button",
+          "label": "A и набор {B}"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная"
+        },
+        {
+          "kind": "button",
+          "label": "Развилка"
+        }
+      ],
+      "checkpoints": [
+        "окрестности не пересекаются.*отделения: да; T₁: нет",
+        "F не замкнут.*отделения: да; T₁: нет",
+        "окрестности не пересекаются.*отделения: да; T₁: да"
+      ],
+      "expect": "отделить нельзя; пересечение .*отделения: нет; T₁: нет",
+      "evidence": "separates local point-closed-set witnesses, invalid nonclosed tests, global regularity, and the optional convention of T₁",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        },
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "normalnoe-prostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Цепочка"
+        },
+        {
+          "kind": "button",
+          "label": "Наборы ∅ и X"
+        },
+        {
+          "kind": "button",
+          "label": "Развилка"
+        },
+        {
+          "kind": "button",
+          "label": "Наборы {B} и {C}"
+        }
+      ],
+      "checkpoints": [
+        "замкнуты не оба.*отделения: да; T₁: нет",
+        "наборы отделены.*отделения: да; T₁: нет",
+        "наборы отделены.*отделения: нет; T₁: нет"
+      ],
+      "expect": "отделить нельзя; пересечение .*отделения: нет; T₁: нет",
+      "evidence": "checks the raw normal axiom globally and distinguishes a vacuous finite chain from a genuine fork obstruction",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        }
+      ]
+    },
+    "lemma-urysona": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "x=2"
+        },
+        {
+          "kind": "button",
+          "label": "Узкий зазор"
+        },
+        {
+          "kind": "button",
+          "label": "x=2½"
+        },
+        {
+          "kind": "button",
+          "label": "Общая точка"
+        }
+      ],
+      "checkpoints": [
+        "x=2.*f\\(x\\)=0,5",
+        "x=2.*f\\(x\\)=0\\.",
+        "x=2,5.*f\\(x\\)=0,5"
+      ],
+      "expect": "Точка 2 лежит в F ∩ G; функция невозможна",
+      "evidence": "evaluates an exact piecewise Urysohn separator and disallows conflicting boundary values when the closed inputs overlap",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 3,
+          "color": [
+            190,
+            18,
+            60
+          ],
+          "present": false
+        }
+      ]
+    },
+    "pervaya-axiom-schetnosti": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Шаг n=4"
+        },
+        {
+          "kind": "button",
+          "label": "Коконечная ℝ"
+        },
+        {
+          "kind": "button",
+          "label": "Шаг n=8"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная ℝ"
+        }
+      ],
+      "checkpoints": [
+        "U4=.*В .* входит",
+        "U4=.*содержит √2.*не входит",
+        "U8=.*содержит √2.*не входит"
+      ],
+      "expect": "Одного множества достаточно",
+      "evidence": "checks a shrinking local basis versus cofinite counter-witness, then contrasts local one-element basis with uncountable global basis",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        }
+      ]
+    },
+    "separabelnoe-prostranstvo": {
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Шаг n=4"
+        },
+        {
+          "kind": "button",
+          "label": "Дискретная ℝ, D=ℚ"
+        },
+        {
+          "kind": "button",
+          "label": "Коконечная ℝ, D=ℕ"
+        },
+        {
+          "kind": "button",
+          "label": "Шаг n=8"
+        },
+        {
+          "kind": "button",
+          "label": "Антидискретная ℝ, D={0}"
+        }
+      ],
+      "checkpoints": [
+        "есть рациональное ⅛.*ℚ плотно",
+        "не пересекается.*не сепарабельно",
+        "удалены 1,…,4; число 5 осталось",
+        "удалены 1,…,8; число 9 осталось"
+      ],
+      "expect": "непустой открытый набор ℝ содержит 0",
+      "evidence": "changes actual rational and natural witnesses, shows a singleton open obstruction, and contrasts first and second countability implications",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 1,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 4,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": false
+        }
+      ]
+    }
+  }
+}
