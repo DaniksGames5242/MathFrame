@@ -14,7 +14,8 @@ new UI { type = slider; label = "b"; variable = b; min = -4; max = 4; step = 0.1
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function mi(x, d) { if (x < 0) { return "+ " + format(-x, d); } return "− " + format(x, d); }
 Update {
-  if (abs(a - b) < 0.3) { b = a + 0.3; }
   info = "**Вычитание дробей:** 1/(x " + mi(a, 1) + ") − 1/(x " + mi(b, 1) + ") = [(x " + mi(b, 1) + ") − (x " + mi(a, 1) + ")] / [(x " + mi(a, 1) + ")(x " + mi(b, 1) + ")].\n\nСиний график — разность, оранжевый и зелёный — уменьшаемое и вычитаемое, приведённые к общему знаменателю.";
+  if (abs(a - b) < 0.001) { info = "При одинаковых знаменателях числители сокращаются: результат 0 при x ≠ " + num(a, 1) + ". Исключённую точку возвращать нельзя."; }
+  else { info = info + "\n\nОДЗ: x ≠ " + num(a, 1) + " и x ≠ " + num(b, 1) + "."; }
 }
 ]

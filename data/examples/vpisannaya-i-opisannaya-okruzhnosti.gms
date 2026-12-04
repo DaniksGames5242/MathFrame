@@ -119,7 +119,8 @@ Update {
   float mx = max(a * a, max(b * b, c * c));
   float sum2 = a * a + b * b + c * c - mx;
   string kind = "остроугольный — оба центра внутри треугольника";
-  if (abs(mx - sum2) < 0.02 * mx) { kind = "прямоугольный — O лежит на середине гипотенузы"; }
+  if (abs(mx - sum2) < 0.00000001 * mx) { kind = "прямоугольный с точностью вычислений — O на середине гипотенузы"; }
+  else if (abs(mx - sum2) < 0.02 * mx) { kind = "почти прямоугольный — O близок к середине самой длинной стороны"; }
   else if (mx > sum2) { kind = "тупоугольный — O выходит за пределы треугольника"; }
 
   float dio = dist(I.pos.x, I.pos.y, O.pos.x, O.pos.y);

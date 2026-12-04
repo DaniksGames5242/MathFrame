@@ -1,0 +1,245 @@
+{
+  "gms": {
+    "chislovye-vyrazheniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 5
+        }
+      ],
+      "expect": "14²\\s*=\\s*196",
+      "evidence": "Внутри 5−1=4, затем 3·4=12, 2+12=14, квадрат 196."
+    },
+    "bukvennye-vyrazheniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -4
+        }
+      ],
+      "expect": "x\\s*=\\s*[−-]4.*равно [−-]5",
+      "evidence": "Подпись показывает x=−4 и значение ax+b=−5."
+    },
+    "tozhdestvo": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "x\\s*=\\s*[−-]2[,.]0.*обе части равны 1[,.]00",
+      "evidence": "Оба столбика и подпись показывают значение 1,00; доказательство даёт раскрытие скобок, а не один ползунок."
+    },
+    "tozhdestvennye-preobrazovaniya-vyrazheniy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -3
+        }
+      ],
+      "expect": "x\\s*=\\s*[−-]3[,.]0.*обе записи равны [−-]15[,.]0",
+      "evidence": "Подпись сравнивает 2x+3x и 5x и даёт для обеих записей −15,0."
+    },
+    "algebraicheskaya-fraction": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "expect": "асимптота.*3",
+      "evidence": "Запрещённое значение x=3; подпись и вертикальная асимптота смещаются в x=3."
+    },
+    "oblast-dopustimyh-znacheniy-algebraicheskoy-fractions": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        }
+      ],
+      "expect": "кроме [−-]2[,.]0 и 3[,.]0",
+      "evidence": "Подпись исключает ровно −2,0 и 3,0 как нули двух множителей."
+    },
+    "osnovnoe-property-algebraicheskoy-fractions": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "expect": "x\\s*≠\\s*2 и x\\s*≠\\s*3[,.]0.*не определена",
+      "evidence": "Подпись одновременно указывает x≠2 и x≠3 и объясняет, что новая дробь не определена при x=3."
+    },
+    "slozhenie-algebraicheskih-drobey": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        }
+      ],
+      "expect": "одинаковых знаменателях.*2/\\(x\\s*\\+\\s*2[,.]0\\).*x\\s*≠\\s*[−-]2[,.]0",
+      "evidence": "Два одинаковых знаменателя x+2 дают 2/(x+2); ОДЗ исключает −2."
+    },
+    "vychitanie-algebraicheskih-drobey": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        }
+      ],
+      "expect": "одинаковых знаменателях.*результат 0 при x\\s*≠\\s*[−-]2[,.]0",
+      "evidence": "При одинаковых дробях результат 0, но x=−2 остаётся исключённым."
+    },
+    "umnozhenie-algebraicheskih-drobey": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "x\\s*=\\s*4[,.]00.*0[,.]500.*0[,.]500.*ОДЗ исходной записи: x\\s*≠\\s*[−-]2 и x\\s*≠\\s*0",
+      "evidence": "Значения исходного произведения и сокращённой дроби совпадают: 0,500 и 0,500."
+    },
+    "delenie-algebraicheskih-drobey": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        }
+      ],
+      "expect": "x\\s*=\\s*4[,.]00.*0[,.]889.*0[,.]889.*ОДЗ исходной записи: x\\s*≠\\s*[−-]2 и x\\s*≠\\s*0",
+      "evidence": "Обе модели дают округление 0,889 для точного значения 8/9."
+    },
+    "tozhdestvennye-preobrazovaniya-ratsionalnyh-vyrazheniy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        }
+      ],
+      "expect": "x\\s*=\\s*3[,.]00.*5[,.]00.*5[,.]00",
+      "evidence": "При x=2 подпись показывает 0/0 и не добавляет точку к ОДЗ; при x=3 обе записи дают 5,00.",
+      "checkpoints": [
+        "исходная дробь не определена.*0/0.*ОДЗ"
+      ]
+    },
+    "chislovye-inequalities": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "2\\s*=\\s*2.*одну и ту же координату",
+      "evidence": "Сначала 4>2 как разные координаты, затем 2=2 и совпадающие координаты.",
+      "checkpoints": [
+        "4\\s*>\\s*2.*правее"
+      ]
+    },
+    "inequality-s-odnoy-peremennoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "a\\s*=\\s*0.*при данном b подходят все x",
+      "evidence": "Сначала решение x<2,00, граница не входит; при a=0 и положительном b подходят все x.",
+      "checkpoints": [
+        null,
+        "Решение.*x\\s*<\\s*2[,.]00"
+      ]
+    },
+    "chislovye-promezhutki-interval-otrezok-luch": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "интервал (−3; 4)"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "луч (−3; +∞)"
+        }
+      ],
+      "expect": "\\([−-]3; \\+∞\\).*левая граница [−-]3 не включена.*ограничен только слева",
+      "evidence": "Интервал имеет две исключённые границы. Луч — одну исключённую левую границу; дальше цветная линия и стрелка направо.",
+      "checkpoints": [
+        "левая граница [−-]3 не включена.*правая граница 4 не включена"
+      ]
+    },
+    "dvoynoe-inequality": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "порядок меняется на противоположный.*kc\\s*<\\s*kb\\s*<\\s*ka",
+      "evidence": "Порядок обращается: kc<kb<ka; численно −8<−2<6."
+    },
+    "drobno-ratsionalnoe-inequality": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -3
+        }
+      ],
+      "expect": "x\\s*\\+\\s*3[,.]0.*x\\s*≠\\s*[−-]3[,.]0.*\\([−-]∞;\\s*[−-]3[,.]0\\)\\s*∪\\s*\\(1;\\s*\\+∞\\)",
+      "evidence": "Сцена показывает (x−1)/(x+3)>0, ОДЗ x≠−3 и решение (−∞;−3)∪(1;+∞)."
+    },
+    "inequality-s-modulem": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2
+        }
+      ],
+      "expect": "\\|x\\s*\\+\\s*1[,.]0\\|\\s*<\\s*2[,.]0.*решение.*[−-]3[,.]0\\s*<\\s*x\\s*<\\s*1[,.]0",
+      "evidence": "Подпись показывает |x+1|<2 и решение −3<x<1."
+    }
+  }
+}

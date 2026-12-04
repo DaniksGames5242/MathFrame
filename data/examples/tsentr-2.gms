@@ -10,16 +10,22 @@ new Line { name = "bc"; pos = (B, C) }
 new Line { name = "ca"; pos = (C, A) }
 new Figure { name = "tri"; elements = (ab, bc, ca) }
 new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; text = true("O") }
-new Circle { name = "circ"; points = (A, B, C); color = #3b82f6 }
+float R = 1;
+new Circle { name = "circ"; center = "O"; radius = R; color = #3b82f6; interact = false }
 string info = "";
 Update {
   float ax = A.pos.x; float ay = A.pos.y; float bx = B.pos.x; float by = B.pos.y; float cx = C.pos.x; float cy = C.pos.y;
   float d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
-  if (abs(d) < 0.001) { d = 0.001; }
+  if (abs(d) < 0.000001) {
+    R = 0; O.active = false;
+    info = "**Описанная окружность не определена:** вершины совпадают или лежат на одной прямой.";
+  } else {
+  O.active = true;
   float a2 = ax * ax + ay * ay; float b2 = bx * bx + by * by; float c2 = cx * cx + cy * cy;
   O.pos.x = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d;
   O.pos.y = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
-  float R = sqrt((O.pos.x - ax) * (O.pos.x - ax) + (O.pos.y - ay) * (O.pos.y - ay));
+  R = sqrt((O.pos.x - ax) * (O.pos.x - ax) + (O.pos.y - ay) * (O.pos.y - ay));
   info = "**Центр описанной окружности O** — точка пересечения серединных перпендикуляров к сторонам, равноудалённая от всех трёх вершин: OA = OB = OC = R = " + format(R, 2) + ".";
+  }
 }
 ]

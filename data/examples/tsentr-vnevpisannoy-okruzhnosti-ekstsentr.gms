@@ -123,7 +123,7 @@ Update {
   float c = dist(ax, ay, bx, by);
   float p = (a + b + c) / 2;
   float S = sqrt(max(0.0001, p * (p - a) * (p - b) * (p - c)));
-  ra = S / max(0.05, p - a);
+  ra = S / (p - a);
 
   // Эксцентр Ia — барицентрические веса (-a : b : c).
   Ia.pos.x = (-a * ax + b * bx + c * cx) / (-a + b + c);

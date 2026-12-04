@@ -13,6 +13,7 @@ Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(
 Update {
   float lo = h - b; float hi = h + b;
   R1.pos.x = lo; R1.pos.y = 0; R2.pos.x = hi; R2.pos.y = 0;
-  info = "Неравенство |x − " + num(h, 1) + "| < " + format(b, 1) + " верно там, где график |x − h| ниже горизонтали y = " + format(b, 1) + ": это интервал между отмеченными точками.\n\nРешение: " + num(lo, 1) + " < x < " + num(hi, 1) + ".";
+  string shift = "− " + num(h, 1); if (h < 0) { shift = "+ " + num(-h, 1); }
+  info = "Неравенство |x " + shift + "| < " + format(b, 1) + " верно там, где график |x − h| ниже горизонтали y = " + format(b, 1) + ": это интервал между отмеченными точками.\n\nРешение: " + num(lo, 1) + " < x < " + num(hi, 1) + ".";
 }
 ]

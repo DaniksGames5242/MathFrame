@@ -161,6 +161,6 @@ Update {
 
   inR = om.length;
   float p = nSides * e0.length / 2;
-  info = "**Радиус вписанной окружности** r = OM (расстояние от центра до стороны) = " + format(inR, 2) + ", радиус описанной R = " + format(R, 2) + " (меньше не бывает: r < R).\n\nr = R·cos(180°/n) = " + format(R, 2) + "·cos(" + format(180 / nSides, 1) + "°) = " + format(inR, 2) + " = a/(2·tg(180°/n)) = S/p, где полупериметр p = " + format(p, 2) + ", площадь S = p·r = " + format(p * inR, 2) + ".";
+  info = "**Радиус вписанной окружности** r = OM (расстояние от центра до стороны) = " + format(inR, 2) + ", радиус описанной R = " + format(R, 2) + " (вписанный радиус меньше: r < R).\n\nr = R·cos(180°/n) = " + format(R, 2) + "·cos(" + format(180 / nSides, 1) + "°) = " + format(inR, 2) + " = a/(2·tg(180°/n)) = S/p, где полупериметр p = " + format(p, 2) + ", площадь S = p·r = " + format(p * inR, 2) + ".";
 }
 ]

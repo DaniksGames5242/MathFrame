@@ -1,0 +1,229 @@
+{
+  "gms": {
+    "polygon": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8,
+          "index": 0
+        }
+      ],
+      "expect": "n = 8 сторонах у него 8 вершин.*1080°",
+      "evidence": "Восьмиугольник имеет 8 вершин; сумма углов 1080°."
+    },
+    "elementy": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 0
+        }
+      ],
+      "expect": "n = 7 вершин.*n − 3 = 4.*n\\(n − 3\\)/2 = 14.*900°",
+      "evidence": "7 вершин и сторон, 4 диагонали из A, всего 14 диагоналей, сумма углов 900°."
+    },
+    "vershiny": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            16,
+            12
+          ],
+          "from": [
+            -5,
+            3
+          ],
+          "to": [
+            -3,
+            3
+          ]
+        }
+      ],
+      "expect": "сходятся две соседние стороны, AB и DA.*угла A = \\d+°",
+      "evidence": "Угол при A изменился, эта вершина осталась общим концом AB и DA."
+    },
+    "storony-2": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            12,
+            10
+          ],
+          "from": [
+            3,
+            3
+          ],
+          "to": [
+            4,
+            2
+          ]
+        }
+      ],
+      "expect": "AB = 8[.,]0.*Периметр.*P = [\\d.,]+",
+      "evidence": "AB стала 8,0 и входит в сумму сторон."
+    },
+    "diagonali-5": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 9,
+          "index": 0
+        }
+      ],
+      "expect": "n − 3 = 6",
+      "evidence": "Из выделенной вершины выходит 6 диагоналей."
+    },
+    "vypuklyy-polygon": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            14,
+            12
+          ],
+          "from": [
+            -3,
+            -5
+          ],
+          "to": [
+            0,
+            -1
+          ]
+        }
+      ],
+      "expect": "сейчас невыпуклый.*больше 180°",
+      "evidence": "Возникает выемка, тип меняется на невыпуклый."
+    },
+    "nevypuklyy-polygon": {
+      "actions": [
+        {
+          "kind": "drag",
+          "field": [
+            14,
+            12
+          ],
+          "from": [
+            0,
+            -1
+          ],
+          "to": [
+            -3,
+            -5
+          ]
+        }
+      ],
+      "expect": "сейчас выпуклый — вогнутых вершин нет",
+      "evidence": "Выемка исчезает, и подпись сообщает, что вогнутых вершин нет."
+    },
+    "summa-vnutrennih-uglov-3": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 0
+        }
+      ],
+      "expect": "n − 2 = 5 треугольника.*900°",
+      "evidence": "Веер состоит из пяти треугольников, сумма углов 900°."
+    },
+    "summa-vneshnih-uglov": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8,
+          "index": 0
+        }
+      ],
+      "expect": "сумма внешних углов = 360° при любом n = 8.*45[.,]0°.*135[.,]0°",
+      "evidence": "Сумма 360°, внешний угол 45°, внутренний 135°."
+    },
+    "number-diagonaley": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8,
+          "index": 0
+        }
+      ],
+      "expect": "8×5/2 = 20",
+      "evidence": "Число диагоналей 8×5/2=20."
+    },
+    "pravilnye-mnogougolniki": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8,
+          "index": 0
+        }
+      ],
+      "expect": "n = 8.*α = 360°/n = 45[.,]0°.*135[.,]0°",
+      "evidence": "У правильного восьмиугольника центральный угол 45°, внутренний 135°."
+    },
+    "tsentralnyy-angle-pravilnogo-mnogougolnika": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 10,
+          "index": 0
+        }
+      ],
+      "expect": "360°/10 = 36[.,]0°.*10 · 36[.,]0° = 360°",
+      "evidence": "Десять центральных углов по 36° дают один оборот."
+    },
+    "apofema-pravilnogo-mnogougolnika": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 0
+        }
+      ],
+      "expect": "α = 90[.,]0°.*cos\\(45[.,]0°\\) = 2[.,]83",
+      "evidence": "Центральный угол 90°, его половина в формуле апофемы 45°."
+    },
+    "radius-vpisannoy-okruzhnosti-pravilnogo-mnogougolnika": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 0
+        }
+      ],
+      "expect": "r = OM.*= 2[.,]83, радиус описанной R = 4[.,]00.*cos\\(45[.,]0°\\) = 2[.,]83",
+      "evidence": "При R=4,00 вписанный радиус квадрата равен 2,83."
+    },
+    "radius-opisannoy-okruzhnosti-pravilnogo-mnogougolnika": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 4,
+          "index": 0
+        }
+      ],
+      "expect": "R = OA = 4[.,]74.*правильного 4-угольника.*a = 2R·sin\\(π/n\\) = 6[.,]71",
+      "evidence": "Модель показывает R около 4,74 и сторону квадрата около 6,71."
+    },
+    "postroenie-pravilnyh-mnogougolnikov": {
+      "actions": [
+        {
+          "kind": "range",
+          "value": 7,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 12,
+          "index": 0
+        }
+      ],
+      "expect": "n = 12.*центральный угол = 30[.,]0°.*Строится циркулем и линейкой",
+      "evidence": "Модель различает невозможность точного построения семиугольника и возможность построения двенадцатиугольника.",
+      "checkpoints": [
+        "n = 7.*Не строится циркулем и линейкой",
+        ""
+      ]
+    }
+  }
+}

@@ -15,11 +15,16 @@ new Circle { name = "inc"; center = "I"; radius = r; color = #3b82f6 }
 string info = "";
 Update {
   float a = bc.length; float b = ca.length; float c = ab.length; float per = a + b + c;
+  float S = abs((B.pos.x - A.pos.x) * (C.pos.y - A.pos.y) - (C.pos.x - A.pos.x) * (B.pos.y - A.pos.y)) / 2;
+  if (S < 0.000001 || per < 0.000001) {
+    r = 0; I.active = false;
+    info = "**Вписанная окружность не определена:** вершины совпадают или лежат на одной прямой.";
+  } else {
+  I.active = true;
   I.pos.x = (a * A.pos.x + b * B.pos.x + c * C.pos.x) / per;
   I.pos.y = (a * A.pos.y + b * B.pos.y + c * C.pos.y) / per;
-  float p = per / 2;
-  float S = max(0.02, abs((B.pos.x - A.pos.x) * (C.pos.y - A.pos.y) - (C.pos.x - A.pos.x) * (B.pos.y - A.pos.y)) / 2);
-  r = S / p;
+  float p = per / 2; r = S / p;
   info = "**Центр вписанной окружности I** — точка пересечения биссектрис углов треугольника, равноудалённая от всех трёх сторон.\n\nЕё расстояние до каждой стороны равно радиусу вписанной окружности r = S/p = " + format(S, 2) + " / " + format(p, 2) + " = " + format(r, 2) + ".";
+  }
 }
 ]

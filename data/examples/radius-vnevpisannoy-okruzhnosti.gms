@@ -102,7 +102,7 @@ Update {
   float c = dist(ax, ay, bx, by);
   float p = (a + b + c) / 2;
   float S = sqrt(max(0.0001, p * (p - a) * (p - b) * (p - c)));
-  float pa = max(0.05, p - a); float pb = max(0.05, p - b); float pc = max(0.05, p - c);
+  float pa = (p - a); float pb = (p - b); float pc = (p - c);
   float ra = S / pa; float rb = S / pb; float rc = S / pc;
 
   // Диаграмма: слева три столбика p−a, p−b, p−c, справа — обратные им ra, rb, rc

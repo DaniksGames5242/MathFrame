@@ -14,7 +14,8 @@ new UI { type = slider; label = "b"; variable = b; min = -4; max = 4; step = 0.1
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Function mi(x, d) { if (x < 0) { return "+ " + format(-x, d); } return "− " + format(x, d); }
 Update {
-  if (abs(a - b) < 0.3) { b = a + 0.3; }
   info = "**Сложение дробей:** 1/(x " + mi(a, 1) + ") + 1/(x " + mi(b, 1) + ") = [(x " + mi(b, 1) + ") + (x " + mi(a, 1) + ")] / [(x " + mi(a, 1) + ")(x " + mi(b, 1) + ")].\n\nСиний график — сумма, оранжевый и зелёный — слагаемые: общий знаменатель получен как произведение исходных, поскольку они взаимно просты.";
+  if (abs(a - b) < 0.001) { info = "При одинаковых знаменателях складываем числители: результат 2/(x " + mi(a, 1) + "), x ≠ " + num(a, 1) + "."; }
+  else { info = info + "\n\nОДЗ: x ≠ " + num(a, 1) + " и x ≠ " + num(b, 1) + "."; }
 }
 ]

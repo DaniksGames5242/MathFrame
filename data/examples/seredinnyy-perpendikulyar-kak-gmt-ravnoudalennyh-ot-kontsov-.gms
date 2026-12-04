@@ -16,7 +16,7 @@ Update {
   M0.pos.x = mx - 5 * dy / len; M0.pos.y = my + 5 * dx / len; N0.pos.x = mx + 5 * dy / len; N0.pos.y = my - 5 * dx / len;
   float pa = sqrt((P.pos.x - A.pos.x) * (P.pos.x - A.pos.x) + (P.pos.y - A.pos.y) * (P.pos.y - A.pos.y));
   float pb = sqrt((P.pos.x - B.pos.x) * (P.pos.x - B.pos.x) + (P.pos.y - B.pos.y) * (P.pos.y - B.pos.y));
-  string rel = "P не равноудалена от A и B — не лежит на серединном перпендикуляре"; if (abs(pa - pb) < 0.1) { rel = "PA = PB — P лежит на серединном перпендикуляре"; }
+  string rel = "P не равноудалена от A и B — не лежит на серединном перпендикуляре"; if (abs(pa - pb) < 0.0000001) { rel = "PA = PB с точностью вычислений — P лежит на серединном перпендикуляре"; } else if (abs(pa - pb) < 0.1) { rel = "P близка к серединному перпендикуляру, но расстояния не равны"; }
   info = "**Серединный перпендикуляр** (оранжевый) к отрезку AB — множество точек, равноудалённых от A и B.\n\nPA = " + format(pa, 2) + ", PB = " + format(pb, 2) + ": " + rel + ".";
 }
 ]

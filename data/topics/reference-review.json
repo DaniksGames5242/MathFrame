@@ -2369,6 +2369,306 @@
         "sha256": "52d18cc0c4f642bcfcf6de17c9060df23274b92086d6ff2ad8fc51f4b50f41b1",
         "evidence": "Chromium desktop and mobile, actual reference viewer: Move B to about (3,2); midpoint is approximately (-1,0)."
       }
+    },
+    "chislovye-vyrazheniya": {
+      "gms": {
+        "sha256": "6177721454917c922018f5bf2e1c3aa63b2c57e2d3820a1c69b744ad523b1bca",
+        "evidence": "Chromium desktop, actual reference viewer: Внутри 5−1=4, затем 3·4=12, 2+12=14, квадрат 196."
+      }
+    },
+    "bukvennye-vyrazheniya": {
+      "gms": {
+        "sha256": "b91c4fd23b7593286d9b67b5f0738d4262ffc2ffc74ed16d0a111a81834752a2",
+        "evidence": "Chromium desktop, actual reference viewer: Подпись показывает x=−4 и значение ax+b=−5."
+      }
+    },
+    "tozhdestvo": {
+      "gms": {
+        "sha256": "748535301fbc1639069232431c81a8be4396235ff09f2ac1a29aa63a7b7a40c5",
+        "evidence": "Chromium desktop, actual reference viewer: Оба столбика и подпись показывают значение 1,00; доказательство даёт раскрытие скобок, а не один ползунок."
+      }
+    },
+    "tozhdestvennye-preobrazovaniya-vyrazheniy": {
+      "gms": {
+        "sha256": "8ba1afb02eb72fecd7bd58e56d7331db45b7f303d20ec2466ff20477f16194d5",
+        "evidence": "Chromium desktop, actual reference viewer: Подпись сравнивает 2x+3x и 5x и даёт для обеих записей −15,0."
+      }
+    },
+    "algebraicheskaya-fraction": {
+      "gms": {
+        "sha256": "eae63c80fee4d4f1d3c58f5de6e5bd863afe92c17105e909033f59c2277601a0",
+        "evidence": "Chromium desktop, actual reference viewer: Запрещённое значение x=3; подпись и вертикальная асимптота смещаются в x=3."
+      }
+    },
+    "oblast-dopustimyh-znacheniy-algebraicheskoy-fractions": {
+      "gms": {
+        "sha256": "185ca7438c65b537cedf6e12252e0f66f7956dca2149a419de58c9a2bd5e890a",
+        "evidence": "Chromium desktop, actual reference viewer: Подпись исключает ровно −2,0 и 3,0 как нули двух множителей."
+      }
+    },
+    "osnovnoe-property-algebraicheskoy-fractions": {
+      "gms": {
+        "sha256": "6da65c7921ac6ad305df56fc2c8fdf4a4fe350bb3763ca6c0ca78021b374869e",
+        "evidence": "Chromium desktop, actual reference viewer: Подпись одновременно указывает x≠2 и x≠3 и объясняет, что новая дробь не определена при x=3."
+      }
+    },
+    "slozhenie-algebraicheskih-drobey": {
+      "gms": {
+        "sha256": "33a485896a9e25589eba3f39f9b5c24f077e206b14ba58a6c0fd518441fc32d7",
+        "evidence": "Chromium desktop, actual reference viewer: Два одинаковых знаменателя x+2 дают 2/(x+2); ОДЗ исключает −2."
+      }
+    },
+    "vychitanie-algebraicheskih-drobey": {
+      "gms": {
+        "sha256": "4ccaad89f3ff90da3499844850ed5d273636543d418b165a576addc31798aa10",
+        "evidence": "Chromium desktop, actual reference viewer: При одинаковых дробях результат 0, но x=−2 остаётся исключённым."
+      }
+    },
+    "umnozhenie-algebraicheskih-drobey": {
+      "gms": {
+        "sha256": "8880d00a94c15a35e1db53e8f42ec41db1daf5834d956f47074406add3a714a5",
+        "evidence": "Chromium desktop, actual reference viewer: Значения исходного произведения и сокращённой дроби совпадают: 0,500 и 0,500."
+      }
+    },
+    "delenie-algebraicheskih-drobey": {
+      "gms": {
+        "sha256": "9ece925dc7eb829bdb46753f91409f08b8860e189bf66a45c326bac94b5d3344",
+        "evidence": "Chromium desktop, actual reference viewer: Обе модели дают округление 0,889 для точного значения 8/9."
+      }
+    },
+    "tozhdestvennye-preobrazovaniya-ratsionalnyh-vyrazheniy": {
+      "gms": {
+        "sha256": "069965f8f61601e9b0d9e13e64b837b8d8994f4c32bbec0a0bed94321793f524",
+        "evidence": "Chromium desktop, actual reference viewer: При x=2 подпись показывает 0/0 и не добавляет точку к ОДЗ; при x=3 обе записи дают 5,00."
+      }
+    },
+    "chislovye-inequalities": {
+      "gms": {
+        "sha256": "7bfb2e9939e86373f6f7108534276b0dfad77aafc139147cd1f826d8093a3237",
+        "evidence": "Chromium desktop, actual reference viewer: Сначала 4>2 как разные координаты, затем 2=2 и совпадающие координаты."
+      }
+    },
+    "inequality-s-odnoy-peremennoy": {
+      "gms": {
+        "sha256": "b1efea9406030c87da943f7a5e0fdd45228744f0b11d0fb4b1ab651509776dc5",
+        "evidence": "Chromium desktop, actual reference viewer: Сначала решение x<2,00, граница не входит; при a=0 и положительном b подходят все x."
+      }
+    },
+    "chislovye-promezhutki-interval-otrezok-luch": {
+      "gms": {
+        "sha256": "503744aa055b31568f9bfdd4d936403ec4d757b9d7dbb066171b28f9f1dfca69",
+        "evidence": "Chromium desktop, actual reference viewer: Интервал имеет две исключённые границы. Луч — одну исключённую левую границу; дальше цветная линия и стрелка направо."
+      }
+    },
+    "dvoynoe-inequality": {
+      "gms": {
+        "sha256": "e685fb6e9ca40bc697b27fe1845180caaf72db187fb7f731d132d6ecb52a7074",
+        "evidence": "Chromium desktop, actual reference viewer: Порядок обращается: kc<kb<ka; численно −8<−2<6."
+      }
+    },
+    "drobno-ratsionalnoe-inequality": {
+      "gms": {
+        "sha256": "c67db5c6daf96ba3cd9d4e1436d3bf75c80bbcd7877d8bb99850438c78e2b4b1",
+        "evidence": "Chromium desktop, actual reference viewer: Сцена показывает (x−1)/(x+3)>0, ОДЗ x≠−3 и решение (−∞;−3)∪(1;+∞)."
+      }
+    },
+    "inequality-s-modulem": {
+      "gms": {
+        "sha256": "cff2c6835a866605152b240e17e10a87a17fdb9788e27fd39f23241c712bacd2",
+        "evidence": "Chromium desktop, actual reference viewer: Подпись показывает |x+1|<2 и решение −3<x<1."
+      }
+    },
+    "polygon": {
+      "gms": {
+        "sha256": "a5db3e8d1aaec5c18759813bcc929d56befdb45fd4c9745e7ab0fb290c525b13",
+        "evidence": "Chromium desktop, actual reference viewer: Восьмиугольник имеет 8 вершин; сумма углов 1080°."
+      }
+    },
+    "elementy": {
+      "gms": {
+        "sha256": "0585492ecb626d3590dbe688e88728cb5b6ff51476f6180f3fd84c02032482a1",
+        "evidence": "Chromium desktop, actual reference viewer: 7 вершин и сторон, 4 диагонали из A, всего 14 диагоналей, сумма углов 900°."
+      }
+    },
+    "vershiny": {
+      "gms": {
+        "sha256": "a2176632ec7a30453f25c52f1777040d004d6f8bac6dd2398874db2af06e74ff",
+        "evidence": "Chromium desktop, actual reference viewer: Угол при A изменился, эта вершина осталась общим концом AB и DA."
+      }
+    },
+    "storony-2": {
+      "gms": {
+        "sha256": "ebc9abd9c70bfed400d4e652ef6982451331e358463756e6c4b8a4f84759b4db",
+        "evidence": "Chromium desktop, actual reference viewer: AB стала 8,0 и входит в сумму сторон."
+      }
+    },
+    "diagonali-5": {
+      "gms": {
+        "sha256": "fa38d59b556d3f5d5e4e38df9d867fd55ce1a532d459cd8dd7985eb40778d500",
+        "evidence": "Chromium desktop, actual reference viewer: Из выделенной вершины выходит 6 диагоналей."
+      }
+    },
+    "vypuklyy-polygon": {
+      "gms": {
+        "sha256": "b5308fc32f665e7b2689ee3940746b0ce42132e41ab99982b7e5e9f285bda58c",
+        "evidence": "Chromium desktop, actual reference viewer: Возникает выемка, тип меняется на невыпуклый."
+      }
+    },
+    "nevypuklyy-polygon": {
+      "gms": {
+        "sha256": "b15d5478aaafcf31c7a2fa88181c150a836ec826a8a0e855b0c258bfd17dfae1",
+        "evidence": "Chromium desktop, actual reference viewer: Выемка исчезает, и подпись сообщает, что вогнутых вершин нет."
+      }
+    },
+    "summa-vnutrennih-uglov-3": {
+      "gms": {
+        "sha256": "81893c7196b86a5d7d23550efa93114d9b78199d9ca92f127b06b08661b39370",
+        "evidence": "Chromium desktop, actual reference viewer: Веер состоит из пяти треугольников, сумма углов 900°."
+      }
+    },
+    "summa-vneshnih-uglov": {
+      "gms": {
+        "sha256": "1972dbb3f515ed1cf8ac3272f400a542ba9d12709268a8f65a9e1dcbfada8427",
+        "evidence": "Chromium desktop, actual reference viewer: Сумма 360°, внешний угол 45°, внутренний 135°."
+      }
+    },
+    "number-diagonaley": {
+      "gms": {
+        "sha256": "30d47e3e4029171d3efce821e81279ac6dced7f5b2acde7b9402c5ae713077ad",
+        "evidence": "Chromium desktop, actual reference viewer: Число диагоналей 8×5/2=20."
+      }
+    },
+    "pravilnye-mnogougolniki": {
+      "gms": {
+        "sha256": "5e86ef27994037f7453f55908a0b7d93f5530c6680473188beacd016ecd7958e",
+        "evidence": "Chromium desktop, actual reference viewer: У правильного восьмиугольника центральный угол 45°, внутренний 135°."
+      }
+    },
+    "tsentralnyy-angle-pravilnogo-mnogougolnika": {
+      "gms": {
+        "sha256": "f93b785f965f483e4febb50bd5091187bf7c9170cf4352b06e42282274301b7a",
+        "evidence": "Chromium desktop, actual reference viewer: Десять центральных углов по 36° дают один оборот."
+      }
+    },
+    "apofema-pravilnogo-mnogougolnika": {
+      "gms": {
+        "sha256": "c7bcd689fbbf190c456531a8186f553a61fc2002e1897bacee4ea818c57a33f2",
+        "evidence": "Chromium desktop, actual reference viewer: Центральный угол 90°, его половина в формуле апофемы 45°."
+      }
+    },
+    "radius-vpisannoy-okruzhnosti-pravilnogo-mnogougolnika": {
+      "gms": {
+        "sha256": "d3b46dc7b0393f8e94e870657a705f846ad06e66b210412bcc5bbc333bb2db72",
+        "evidence": "Chromium desktop, actual reference viewer: При R=4,00 вписанный радиус квадрата равен 2,83."
+      }
+    },
+    "radius-opisannoy-okruzhnosti-pravilnogo-mnogougolnika": {
+      "gms": {
+        "sha256": "8bf4f7f4653561176213682de3bbcf96506273b35ae654fcf50fcb49bc971a8a",
+        "evidence": "Chromium desktop, actual reference viewer: Модель показывает R около 4,74 и сторону квадрата около 6,71."
+      }
+    },
+    "postroenie-pravilnyh-mnogougolnikov": {
+      "gms": {
+        "sha256": "0d49175cc30de57884dbda4d733327268ce48d85f25ca859ad7e0a05cbb6528d",
+        "evidence": "Chromium desktop, actual reference viewer: Модель различает невозможность точного построения семиугольника и возможность построения двенадцатиугольника."
+      }
+    },
+    "mediany-bissektrisy-vysoty": {
+      "gms": {
+        "sha256": "45f14efc7a7ea1ad232801d949f7525164e7689be49938eaf0eb393de9fa4a74",
+        "evidence": "Chromium desktop, actual reference viewer: После переключения на все вершины видно, что линии встречаются в одной точке и делятся в отношении 2:1 от вершины."
+      }
+    },
+    "tsentry-okruzhnostey": {
+      "gms": {
+        "sha256": "01a076e45a136102701754c7d8b22c8f9a2d5d0b7c3bf3d9e70679fb2a2c458f",
+        "evidence": "Chromium desktop, actual reference viewer: Модель позволяет отойти от равностороннего случая. При высоте около 6,2 и основании 11 центр описанной окружности удаляется от центра вписанной примерно на 1,82."
+      }
+    },
+    "mediany-bissektrisy-vysoty-i-seredinnye-perpendikulyary": {
+      "gms": {
+        "sha256": "250aec8219f57b8a68889bd51eb9c8744c834816d68d55a951c4e0d11694180e",
+        "evidence": "Chromium desktop, actual reference viewer: Вкладка серединного перпендикуляра показывает равные AN, NB и угол 90° с AB."
+      }
+    },
+    "vpisannaya-i-opisannaya-okruzhnosti": {
+      "gms": {
+        "sha256": "4d264d86b5af168d3978f4d1f2e4a51051a14d7848c305188b50125774eb7a2e",
+        "evidence": "Chromium desktop, actual reference viewer: При опускании C модель получает тупоугольный треугольник. Описанный радиус около 7,04, вписанный около 2,68; центры не совпадают."
+      }
+    },
+    "vpisannaya-circle": {
+      "gms": {
+        "sha256": "82e1d39752b37c06618043350bc9265eb1d88fcbe2b5057a741759cc9573b3fe",
+        "evidence": "Chromium desktop, actual reference viewer: При перетаскивании C площадь становится около 51, а радиус вписанной окружности около 2,98."
+      }
+    },
+    "tsentr": {
+      "gms": {
+        "sha256": "890583f2e0c2f1cd08a337273ea9e7332113933ab6183c63f3f8b159392b8795",
+        "evidence": "Chromium desktop, actual reference viewer: При перемещении вершины C до высоты 7 модель даёт расстояние от центра до каждой стороны около 2,75."
+      }
+    },
+    "radius": {
+      "gms": {
+        "sha256": "1b5807f9682ebeb3ac46f9f6a937c1ae67cbd29c2e2ff444993c865540220926",
+        "evidence": "Chromium desktop, actual reference viewer: При опускании C до высоты 7 сцена пересчитывает площадь, полупериметр и результат около 2,75."
+      }
+    },
+    "opisannaya-circle": {
+      "gms": {
+        "sha256": "9c51219fdc79c944cebf5c14ff62098e73f666c252474219335f85a6a10f577d",
+        "evidence": "Chromium desktop, actual reference viewer: При опускании C исходный треугольник становится тупоугольным, но три расстояния до вершин равны примерно 7,04."
+      }
+    },
+    "tsentr-2": {
+      "gms": {
+        "sha256": "e709cd21713970b1fc76c2c3adc822a9fae6536481c779b7c074672aebffe42e",
+        "evidence": "Chromium desktop, actual reference viewer: При уменьшении высоты C центр модели выходит за границу треугольника, но остаётся примерно на расстоянии 6,45 от каждой вершины."
+      }
+    },
+    "radius-2": {
+      "gms": {
+        "sha256": "f776323cf100e6d8a8a5bcea1c7201d1c9ce8f91f7a78abc0272820629322cf4",
+        "evidence": "Chromium desktop, actual reference viewer: При опускании C до высоты 4 два способа дают один радиус около 6,45."
+      }
+    },
+    "vnevpisannye-okruzhnosti": {
+      "gms": {
+        "sha256": "8d08f0619f2b6b0bab5d10ebc9c19e25a5563fd0760a4c905059195c6e4ce20c",
+        "evidence": "Chromium desktop, actual reference viewer: При опускании C получаются три различных радиуса около 4,93, 5,42 и 9,88."
+      }
+    },
+    "tsentr-vnevpisannoy-okruzhnosti-ekstsentr": {
+      "gms": {
+        "sha256": "ed6b2cb9b49dabef61436122cae53567e229d225b8bfb937be206fbdb664f711",
+        "evidence": "Chromium desktop, actual reference viewer: При опускании C три перпендикулярных расстояния остаются равными примерно 4,93."
+      }
+    },
+    "radius-vnevpisannoy-okruzhnosti": {
+      "gms": {
+        "sha256": "f10950743b284102275b96b7e89dc5887344f51a1cd026e030ab93b43d9b9b5a",
+        "evidence": "Chromium desktop, actual reference viewer: При перемещении C до (0; 5) модель показывает примерно 4,09, 4,46 и 16,06."
+      }
+    },
+    "tsentr-okruzhnosti-devyati-tochek": {
+      "gms": {
+        "sha256": "cd11ffe715938d5ff301e0c27b13439f2f13fd6d72e9065a4021eac0f2abdc87",
+        "evidence": "Chromium desktop, actual reference viewer: При опускании C модель даёт радиус около 3,51 и по-прежнему показывает равенство ON и NH."
+      }
+    },
+    "circle-kak-gmt-ravnoudalennyh-ot-tsentra": {
+      "gms": {
+        "sha256": "42ac7b0c42226ac8130e2806153097e117ee43bcc04c618e112560752f36d6f0",
+        "evidence": "Chromium desktop, actual reference viewer: Точка P в начальном положении находится примерно в 3,61 единицах от O. При радиусе 4 она находится внутри, а не на окружности."
+      }
+    },
+    "seredinnyy-perpendikulyar-kak-gmt-ravnoudalennyh-ot-kontsov-": {
+      "gms": {
+        "sha256": "162dc65831c83cd01fec97f19543e9bc5009fc2f47f4654d7d86e6b68453579c",
+        "evidence": "Chromium desktop, actual reference viewer: Перемещение P приблизительно к середине приводит к двум примерно равным расстояниям (около 4,12), а модель помечает точку близкой к серединному перпендикуляру."
+      }
     }
   }
 }
