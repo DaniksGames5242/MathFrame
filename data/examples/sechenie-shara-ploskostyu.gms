@@ -13,19 +13,20 @@ new Point3D { name = "O"; pos = (0, 0, 0); dynamic = false; text = true("O") }
 
 // ---- Секущая плоскость: расстояние d от центра и наклон α (ползунки) ----
 // Плоскость проходит через три точки, которые пересчитываются в Update.
-new Point3D { name = "C"; pos = (0, 1.5, 0); dynamic = false; text = true("O₁"); color = #f59e0b }
+new Point3D { name = "C"; pos = (0, 1.5, 0); dynamic = false; text = true("O₁"); active = d <= 3; color = #f59e0b }
 new Point3D { name = "U"; pos = (1, 1.5, 0); dynamic = false; active = false }
 new Point3D { name = "W"; pos = (0, 1.5, 1); dynamic = false; active = false }
 draw InfPlane { name = "plane"; points = (C, U, W); size = 4.2; opacity = 0.25; color = #f59e0b }
 
 // ---- Сечение — окружность радиуса r с центром O₁, и прямоугольный треугольник O O₁ M ----
-new Curve3D { name = "sect"; type = parametric; x = "scx + sr * cos(2 * pi * t) * ux"; y = "scy + sr * cos(2 * pi * t) * uy"; z = "sr * sin(2 * pi * t)"; segments = 120; color = #f59e0b; thickness = 4 }
-new Point3D { name = "M"; pos = (2.6, 1.5, 0); dynamic = false; text = true("M"); color = #f59e0b }
-new Line3D { name = "oc"; pos = (O, C); color = #22c55e; thickness = 3 }
-new Line3D { name = "cm"; pos = (C, M); color = #f59e0b; thickness = 3 }
-new Line3D { name = "om"; pos = (O, M); thickness = 2 }
+draw Surface { name = "disk"; type = parametric; x = "scx + sr * u * cos(2 * pi * v) * ux"; y = "scy + sr * u * cos(2 * pi * v) * uy"; z = "sr * u * sin(2 * pi * v)"; umin = 0; umax = 1; vmin = 0; vmax = 1; grid = 18; opacity = 0.32; color = #f59e0b; active = d < 3 }
+new Curve3D { name = "sect"; type = parametric; x = "scx + sr * cos(2 * pi * t) * ux"; y = "scy + sr * cos(2 * pi * t) * uy"; z = "sr * sin(2 * pi * t)"; segments = 120; active = d < 3; color = #f59e0b; thickness = 4 }
+new Point3D { name = "M"; pos = (2.6, 1.5, 0); dynamic = false; text = true("M"); active = d < 3; color = #f59e0b }
+new Line3D { name = "oc"; pos = (O, C); active = d <= 3; color = #22c55e; thickness = 3 }
+new Line3D { name = "cm"; pos = (C, M); active = d < 3; color = #f59e0b; thickness = 3 }
+new Line3D { name = "om"; pos = (O, M); active = d < 3; thickness = 2 }
 
-new UI { name = "sD"; type = slider; label = "d"; variable = d; min = 0; max = 3; step = 0.05; default = 1.5 }
+new UI { name = "sD"; type = slider; label = "расстояние до плоскости d"; variable = d; min = 0; max = 4.2; step = 0.05; default = 1.5 }
 new UI { name = "sA"; type = slider; label = "наклон α°"; variable = alpha; min = 0; max = 80; step = 1; default = 20 }
 
 // ---- Логика ----
@@ -49,9 +50,12 @@ Update {
   W.pos.x = C.pos.x; W.pos.y = C.pos.y; W.pos.z = 1;
   M.pos.x = C.pos.x + sr * ux; M.pos.y = C.pos.y + sr * uy; M.pos.z = 0;
 
-  info = "**Сечение шара плоскостью — круг.** Его центр O₁ — основание перпендикуляра из центра шара на плоскость, а радиус находится из прямоугольного треугольника O O₁ M: r = √(R² − d²).\n\nR = 3, d = " + format(d, 2) + ":   r = √(9 − " + format(d * d, 2) + ") = " + format(sr, 2) + ".";
+  if (d > R) { info = "R = 3, d = " + format(d, 2) + ": плоскость вне шара, общих точек нет."; }
+  else if (d == R) { info = "R = 3, d = " + format(d, 2) + ": плоскость касается шара, сечение вырождается в точку."; }
+  else {
+  info = "**При d < R сечение шара плоскостью — круг.** Его центр O₁ — основание перпендикуляра из центра шара на плоскость, а радиус находится из прямоугольного треугольника O O₁ M: r = √(R² − d²).\n\nR = 3, d = " + format(d, 2) + ":   r = √(9 − " + format(d * d, 2) + ") = " + format(sr, 2) + ".";
   if (d < 0.001) { info = info + " Плоскость проходит через центр — сечение наибольшее, r = R (большой круг)."; }
-  if (d > 2.999) { info = info + " При d = R плоскость касается шара — сечение вырождается в точку."; }
-  info = info + "\n\nВращайте сцену мышью, чтобы посмотреть на сечение с разных сторон.";
+  }
+  info = info + "\n\nПоверните сцену, чтобы посмотреть на сечение с разных сторон.";
 }
 ]

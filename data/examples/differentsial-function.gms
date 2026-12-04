@@ -1,7 +1,7 @@
 [
 description = "{info}"
 field width = 20; field height = 12;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 float a = 2; float dx = 1.5; string info = "";
 func f(x) = 0.2 * x * x;
 func t(x) = 0.2 * a * a + 0.4 * a * (x - a);
@@ -13,6 +13,6 @@ Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(
 Update {
   float dy = 0.4 * a * dx;
   float delta = 0.2 * (a + dx) * (a + dx) - 0.2 * a * a;
-  info = "**Дифференциал функции** y = 0,2x² в точке a = " + num(a, 1) + ": f′(x) = 0,4x, dy = f′(a)·dx = " + num(0.4 * a, 2) + " × " + num(dx, 1) + " = " + num(dy, 2) + ".\n\nТочное приращение Δy = f(a+dx) − f(a) = " + num(delta, 2) + " — при малом |dx| dy и Δy близки (оранжевая касательная приближает синий график).";
+  info = "При dx = " + num(dx,1) + ": линейное dy ≈ " + num(dy,3) + ", точное приращение Δy ≈ " + num(delta,3) + ", разница Δy − dy = 0,2(dx)² ≈ " + num(0.2*dx*dx,3) + ".";
 }
 ]

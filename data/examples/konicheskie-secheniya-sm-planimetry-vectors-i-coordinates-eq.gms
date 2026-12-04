@@ -6,7 +6,7 @@ show grid = false; show axes = false;
 camera start rot = (30, 66);
 camera start zoom = 1.3;
 
-float alpha = 30; float phi = 90; float cc = 2; float mk = 0; float k = 0.577; string info = ""; float HH = 4.5;
+float alpha = 30; float phi = 60; float cc = 2; float mk = 0; float k = 0.577; string info = ""; float HH = 4.5;
 
 new Point3D { name = "S"; pos = (0, 0, 0); dynamic = false; collision = false; text = true("S") }
 new Point3D { name = "K"; pos = (0, 2, 0); dynamic = false; collision = false; text = true("K"); color = #f59e0b }
@@ -22,7 +22,7 @@ new Curve3D { name = "sec2"; type = parametric; x = "sx(t, 2, 0)"; y = "sx(t, 2,
 
 new UI { name = "s_a"; type = slider; label = "угол образующей с осью α, °"; variable = alpha; min = 20; max = 55; step = 1; default = 30 }
 new UI { name = "s_p"; type = slider; label = "угол плоскости с осью φ, °"; variable = phi; min = 10; max = 90; step = 1; default = 60 }
-new UI { name = "s_c"; type = slider; label = "расстояние плоскости от вершины"; variable = cc; min = 0.5; max = 3; step = 0.1; default = 2 }
+new UI { name = "s_c"; type = slider; label = "высота точки K на оси"; variable = cc; min = 0.5; max = 3; step = 0.1; default = 2 }
 
 Function fp(t, c, sg) {
   float u = t * 32; float j = floor(u + 0.000001); float f = u - j;
@@ -62,14 +62,14 @@ Update {
   K.pos.x = 0; K.pos.y = cc; K.pos.z = 0;
   U.pos.x = 1 / ln; U.pos.y = cc + m / ln; U.pos.z = 0;
   W.pos.x = 0; W.pos.y = cc; W.pos.z = 1;
-  float e = cos(radians(phi)) / cos(radians(alpha));
+  float eccentricity = cos(radians(phi)) / cos(radians(alpha));
   string name = "";
   if (phi > 89.5) { name = "окружность"; }
   else if (abs(phi - alpha) < 0.01) { name = "парабола"; }
   else if (phi > alpha) { name = "эллипс"; }
   else { name = "гипербола"; }
-  info = "**Сечение конуса плоскостью, не проходящей через вершину** S. Угол образующих с осью α = " + format(alpha, 0) + "°, угол секущей плоскости с осью φ = " + format(phi, 0) + "°. Конус продолжен в обе стороны от вершины (две полости).\n\n";
+  info = "**Кривая пересечения боковой поверхности с плоскостью вне вершины** S. Угол образующих с осью α = " + format(alpha, 0) + "°, угол секущей плоскости с осью φ = " + format(phi, 0) + "°. Конус продолжен в обе стороны от вершины (две полости).\n\n";
   info = info + "Вид сечения зависит от сравнения φ и α: φ > α — эллипс (плоскость пересекает все образующие одной полости, при φ = 90° — окружность), φ = α — парабола (плоскость параллельна одной образующей), φ < α — гипербола (плоскость пересекает обе полости).\n\n";
-  info = info + "Сейчас φ " + (phi > alpha + 0.01 ? "> " : (phi < alpha - 0.01 ? "< " : "= ")) + "α, получается **" + name + "**, эксцентриситет e = cos φ / cos α = " + format(e, 2) + ".";
+  info = info + "Показан ограниченный фрагмент конуса. Кривая может выходить за границу рисунка. Отрезок SK идёт вдоль оси, это не всегда расстояние до плоскости.\n\nСейчас φ " + (phi > alpha + 0.01 ? "> " : (phi < alpha - 0.01 ? "< " : "= ")) + "α, получается **" + name + "**, эксцентриситет e = cos φ / cos α = " + format(eccentricity, 2) + ".";
 }
 ]

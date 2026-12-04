@@ -9,7 +9,7 @@ camera start zoom = 1.2;
 // ---- Сфера радиуса R = 3 с центром O; плоскость на расстоянии d от центра с нормалью n ----
 draw Surface { name = "sph"; type = parametric; x = "3 * sin(pi * u) * cos(6.283185 * v)"; y = "3 * cos(pi * u)"; z = "3 * sin(pi * u) * sin(6.283185 * v)"; umin = 0; umax = 1; vmin = 0; vmax = 1; grid = 32; color = #3b82f6; opacity = 0.35 }
 new Point3D { name = "O"; pos = (0, 0, 0); dynamic = false; collision = false; text = true("O") }
-new Point3D { name = "T"; pos = (0, 3, 0); dynamic = false; collision = false; text = true("T"); color = #f59e0b }
+new Point3D { name = "T"; pos = (0, 3, 0); dynamic = false; collision = false; text = true("T"); active = abs(d - 3) < 0.000001; color = #f59e0b }
 new Point3D { name = "H"; pos = (0, 3, 0); dynamic = false; collision = false; active = false }
 new Point3D { name = "U"; pos = (1, 3, 0); dynamic = false; collision = false; active = false }
 new Point3D { name = "W"; pos = (0, 3, 1); dynamic = false; collision = false; active = false }
@@ -44,12 +44,12 @@ Update {
   ss = 0;
   if (d < 2.999) { ss = sqrt(9 - d * d); }
   string eq = num(3 * nx, 2) + "x" + term(3 * ny, "y") + term(3 * nz, "z") + " = " + format(3 * d, 2);
-  info = "**Касательная плоскость** имеет со сферой ровно одну общую точку — точку касания T. Радиус OT, проведённый в точку касания, перпендикулярен плоскости, а расстояние от центра до плоскости равно радиусу.\n\n";
-  info = info + "Сфера радиуса R = 3, плоскость перпендикулярна прямой OT на расстоянии d = " + format(d, 1) + " от центра O:  ";
+  info = "**Касательная плоскость** имеет со сферой ровно одну общую точку — точку касания T. В положении касания радиус OT, проведённый в точку T, перпендикулярен плоскости, а расстояние от центра до плоскости равно радиусу.\n\n";
+  info = info + "Сфера радиуса R = 3, расстояние от центра до плоскости d = " + format(d, 1) + " от центра O:  ";
   if (d > 3.001) { info = info + "**d > R** — общих точек нет, плоскость проходит мимо сферы."; }
   if (d < 2.999) { info = info + "**d < R** — плоскость пересекает сферу по окружности радиуса √(R² − d²) = " + format(ss, 2) + " (жёлтая); плоскость не касательная."; }
   if (d >= 2.999) { if (d <= 3.001) { info = info + "**d = R** — общая точка одна (T), плоскость касательная."; } }
-  info = info + "\n\nУравнение плоскости в координатах с началом в O: x₀x + y₀y + z₀z = R·d, где T(x₀; y₀; z₀) = (" + num(3 * nx, 2) + "; " + num(3 * ny, 2) + "; " + num(3 * nz, 2) + "):  " + eq + ".";
+  info = info + "\n\nУравнение плоскости в координатах с началом в O: x₀x + y₀y + z₀z = R·d, где (x₀; y₀; z₀) — вектор нормали длины R: (" + num(3 * nx, 2) + "; " + num(3 * ny, 2) + "; " + num(3 * nz, 2) + "):  " + eq + ".";
   if (d >= 2.999) { if (d <= 3.001) { info = info + " Правая часть равна R² = 9 — это касательная плоскость."; } }
 }
 ]

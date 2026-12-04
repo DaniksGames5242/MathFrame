@@ -21,7 +21,7 @@ new UI { name = "sR"; type = slider; label = "радиус R"; variable = R; min
 new UI { name = "sP"; type = slider; label = "поворот полуокружности, °"; variable = deg; min = 0; max = 360; step = 5; default = 120 }
 new UI { name = "sD"; type = slider; label = "расстояние OM"; variable = rho; min = 0; max = 4.2; step = 0.05; default = 1.5 }
 new UI { name = "sA"; type = slider; label = "азимут M, °"; variable = az; min = 0; max = 360; step = 5; default = 40 }
-new UI { name = "sB"; type = slider; label = "высота M, °"; variable = el; min = -90; max = 90; step = 5; default = 25 }
+new UI { name = "sB"; type = slider; label = "угол подъёма M, °"; variable = el; min = -90; max = 90; step = 5; default = 25 }
 
 // ---- Логика ----
 float R = 2.5; float deg = 120; float psi = 2.09; float rho = 1.5; float az = 40; float el = 25;
@@ -39,7 +39,7 @@ Update {
   if (abs(rho - R) < 0.001) { info = info + "**на сфере** (OM = R)."; }
   if (rho < R - 0.001) { info = info + "внутри шара (OM < R), на сфере не лежит."; }
   if (rho > R + 0.001) { info = info + "вне шара (OM > R)."; }
-  info = info + "\n\nСфера — тело вращения: полуокружность AB (синяя) радиуса R вращается вокруг своего диаметра AB, концы A и B остаются неподвижными. Повёрнута на " + format(deg, 0) + "°";
+  info = info + "\n\nСфера — поверхность вращения: полуокружность AB (синяя) радиуса R вращается вокруг своего диаметра AB, концы A и B остаются неподвижными. Повёрнута на " + format(deg, 0) + "°";
   if (deg > 359.5) { info = info + " — поверхность замкнулась, получилась вся сфера, без рёбер и вершин."; } else { info = info + " из 360°."; }
 }
 ]

@@ -1,0 +1,234 @@
+{
+  "gms": {
+    "theorem-boltsano-veyershtrassa": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 5,
+          "index": 1
+        }
+      ],
+      "expect": "После 5 шагов.*длины 0[.,]125.*конечная иллюстрация",
+      "evidence": "five halvings of width four leave width 0.125; finite plotting is labeled an illustration, not proof"
+    },
+    "kriteriy-koshi-shodimosti-posledovatelnosti": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "(−1)ⁿ/n"
+        }
+      ],
+      "expect": "просмотренного участка.*Сходится",
+      "evidence": "selected the alternation scaled by 1/n and verified that the finite sampled spread is distinguished from the analytic convergence claim"
+    },
+    "theorem-shtoltsa-chezaro": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "(n + (−1)ⁿ) / n"
+        }
+      ],
+      "expect": "3 и [−-]1 поочерёдно.*обратное утверждение неверно",
+      "evidence": "selected counterexample: original ratio tends to 1 while difference ratio oscillates −1 and 3"
+    },
+    "pervyy-zamechatelnyy-limit": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0.1,
+          "index": 0
+        }
+      ],
+      "expect": "x = 0[.,]10.*sin x / x = 0[.,]9983",
+      "evidence": "x=0 is undefined; at x=0.1 radians sinc≈0.9983",
+      "checkpoints": [
+        "x = 0.*не определена",
+        null
+      ]
+    },
+    "vtoroy-zamechatelnyy-limit": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 20,
+          "index": 0
+        }
+      ],
+      "expect": "x = 20[.,]0.*2[.,]6533",
+      "evidence": "increased x to 20 and verified the repeated small growth gives 2.6533, below e"
+    },
+    "predely-na-beskonechnosti": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 10,
+          "index": 1
+        }
+      ],
+      "expect": "x = 10[.,]0, a = 3[.,]0.*f\\(x\\) = 3[.,]100",
+      "evidence": "a=3 and x=10 give 3.1, with horizontal asymptote y=3"
+    },
+    "beskonechno-malaya-velichina": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.2,
+          "index": 1
+        },
+        {
+          "kind": "range",
+          "value": 0.1,
+          "index": 0
+        }
+      ],
+      "expect": "x = 0[.,]10, ε = 0[.,]2.*внутри",
+      "evidence": "tightened ε to 0.2 and verified that |x|=0.1 lies inside the strict band"
+    },
+    "beskonechno-bolshaya-velichina": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": -0.02,
+          "index": 0
+        }
+      ],
+      "expect": "x = [−-]0[.,]02.*f\\(x\\) = [−-]50[.,]00",
+      "evidence": "x=0 undefined, at −0.02 the expression gives −50 rather than being silently clamped to the other side",
+      "checkpoints": [
+        "x = 0.*не определена",
+        null
+      ]
+    },
+    "sravnenie-beskonechno-malyh": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0.1,
+          "index": 0
+        }
+      ],
+      "expect": "x = 0[.,]10.*β/α = 0[.,]10",
+      "evidence": "at x=0 the quotient is undefined, at x=0.10 the ratio x²/x is 0.10",
+      "checkpoints": [
+        "x = 0.*не определено",
+        null
+      ]
+    },
+    "ekvivalentnye-beskonechno-malye": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0.1,
+          "index": 0
+        }
+      ],
+      "expect": "x = 0[.,]10.*sin x / x = 0[.,]9983",
+      "evidence": "ratio is undefined at zero and is about 0.9983 at x=0.1",
+      "checkpoints": [
+        "x = 0.*не определено",
+        null
+      ]
+    },
+    "o-bolshoe-simvol-o": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 8,
+          "index": 0
+        }
+      ],
+      "expect": "x = 8[.,]0.*1[.,]375",
+      "evidence": "at x=8, the ratio (x+3)/x is 1.375, within the constant bound"
+    },
+    "o-maloe-simvol-o": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0.13,
+          "index": 0
+        }
+      ],
+      "expect": "x = 0[.,]13.*0[.,]130",
+      "evidence": "approached zero with x=0.13; the ratio x²/x is 0.13"
+    },
+    "raskrytie-neopredelennostey": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 1,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0.9,
+          "index": 0
+        }
+      ],
+      "expect": "x = 0[.,]90.*f\\(x\\) = 1[.,]90",
+      "evidence": "tested that x=1 stays a hole, and the original quotient equals x+1=1.9 at x=0.9",
+      "checkpoints": [
+        "x = 1.*не определена.*предел равен 2",
+        null
+      ]
+    },
+    "pravilo-lopitalya": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 0.1,
+          "index": 0
+        }
+      ],
+      "expect": "x = 0[.,]10.*f\\(x\\) = 1[.,]052.*g\\(x\\) = 1[.,]105",
+      "evidence": "at zero original undefined; at x=0.1 quotient and derivative ratio differ but approach the same limit",
+      "checkpoints": [
+        "x = 0.*не определена.*предел",
+        null
+      ]
+    }
+  }
+}

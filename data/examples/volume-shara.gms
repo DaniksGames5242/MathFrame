@@ -17,7 +17,7 @@ draw Surface { name = "sdisk"; type = parametric; x = "-3.3 + sqrt(R * R - t * t
 draw Surface { name = "ring"; type = parametric; x = "3.3 + (t + (R - t) * u) * cos(6.283185 * v)"; y = "-1.5 + t"; z = "(t + (R - t) * u) * sin(6.283185 * v)"; umin = 0; umax = 1; vmin = 0; vmax = 1; grid = 16; color = #f59e0b; opacity = 0.7 }
 
 new UI { name = "sR"; type = slider; label = "радиус R"; variable = R; min = 1.5; max = 2.6; step = 0.1; default = 2.2 }
-new UI { name = "sQ"; type = slider; label = "высота сечения t / R"; variable = q; min = 0; max = 0.99; step = 0.01; default = 0.5 }
+new UI { name = "sQ"; type = slider; label = "высота сечения t / R"; variable = q; min = 0; max = 1; step = 0.01; default = 0.5 }
 
 // ---- Логика ----
 float R = 2.2; float q = 0.5; float t = 1.1;
@@ -27,8 +27,13 @@ Update {
   t = q * R;
   float a1 = pi * (R * R - t * t);
   float a2 = pi * R * R - pi * t * t;
-  info = "**Объём шара** радиуса R: V = ⅔πR³ · 2 = ⁴⁄₃πR³ = " + format(4 * pi * R * R * R / 3, 2) + " при R = " + format(R, 1) + ". Он же равен ⅓ S · R, где S = 4πR² — площадь сферы (шар — сумма «пирамид» с вершиной в центре).\n\n";
+  info = "**Объём шара** радиуса R: V = ⅔πR³ · 2 = ⁴⁄₃πR³ = " + format(4 * pi * R * R * R / 3, 2) + " при R = " + format(R, 1) + ".\n\n";
+  if (q < 1) {
   info = info + "Метод сечений: на высоте t = " + format(t, 2) + " от плоскости большого круга сечение полушара — круг радиуса √(R² − t²) и площади π(R² − t²) = " + format(a1, 2) + " (жёлтый круг слева).\n\n";
-  info = info + "Цилиндр с радиусом R и высотой R, из которого удалён конус (зелёный), на той же высоте даёт кольцо между радиусами t и R площади πR² − πt² = " + format(a2, 2) + " (справа) — такое же. По принципу Кавальери объёмы равны: ⅔πR³ = πR³ − ⅓πR³ = " + format(2 * pi * R * R * R / 3, 2) + ".";
+  info = info + "Цилиндр с радиусом R и высотой R, из которого удалён конус (зелёный), на той же высоте даёт сечение между радиусами t и R площади πR² − πt² = " + format(a2, 2) + " (справа) — такое же.";
+  } else {
+    info = info + "На высоте t = R сечение полушара — точка, а граница сечения цилиндра совпала с границей конуса. Площади обоих сечений равны нулю.";
+  }
+  info = info + " По принципу Кавальери объёмы равны: ⅔πR³ = πR³ − ⅓πR³ = " + format(2 * pi * R * R * R / 3, 2) + ".";
 }
 ]

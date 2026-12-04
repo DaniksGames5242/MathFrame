@@ -10,8 +10,9 @@ draw Function { name = "gg"; f = "g"; xmin = -6; xmax = 6; color = #3b82f6; thic
 new UI { type = slider; label = "x"; variable = t; min = -3; max = 3; step = 0.02; default = 1 }
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
-  if (abs(t) < 0.02) { t = 0.02; }
+  if (abs(t) < 0.00000001) { info = "x = 0: отношение не определено, но при x → 0 оно стремится к 1."; } else {
   float r = sin(t) / t;
   info = "**Эквивалентные бесконечно малые:** при x → 0 sin x ~ x, так как lim(x→0) sin x / x = 1. Оранжевый график x, синий sin x — они почти совпадают около 0.\n\nПри x = " + num(t, 2) + ": sin x / x = " + format(r, 4) + ".";
+  }
 }
 ]

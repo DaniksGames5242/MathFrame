@@ -1,0 +1,334 @@
+{
+  "gms": {
+    "derivative": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "f′\\(2[.,]0\\) = 1[.,]20",
+      "evidence": "У симметричных точек параболы наклоны −1,2 и 1,2.",
+      "checkpoints": [
+        "f′\\(−2[.,]0\\) = −1[.,]20",
+        null
+      ]
+    },
+    "opredelenie-proizvodnoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -0.1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0.1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "h = 0: разностное отношение не определено.*касательная.*f′\\(1\\) = 0,6",
+      "evidence": "Секущие 0,570 и 0,630; при h=0 дробь не определена, показана касательная 0,6.",
+      "checkpoints": [
+        "≈ 0[.,]570",
+        "≈ 0[.,]630",
+        null
+      ]
+    },
+    "geometricheskiy-smysl-proizvodnoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "наклон касательной.*f′\\(0[.,]0\\) = 0[.,]00",
+      "evidence": "В вершине параболы наклон касательной 0."
+    },
+    "fizicheskiy-smysl-proizvodnoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.1
+        }
+      ],
+      "expect": "Средняя скорость.*4[.,]10 м/с; мгновенная.*4[.,]00 м/с",
+      "evidence": "Средняя становится 4,10 м/с, мгновенная остаётся 4,00 м/с."
+    },
+    "differentsiruemost-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1
+        }
+      ],
+      "expect": "непрерывна, но не дифференцируема: левый наклон −1, правый \\+1",
+      "evidence": "Сначала левый наклон −1, потом непрерывный излом с разными наклонами.",
+      "checkpoints": [
+        "производная равна −1",
+        null
+      ]
+    },
+    "pravila-differentsirovaniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        }
+      ],
+      "expect": "h'\\(x₀\\).* = [-−]2[.,]00 при x₀ = 0[.,]0",
+      "evidence": "В нуле производная x² равна 0, остаётся b cos0=−2."
+    },
+    "derivative-summy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "f'\\(x₀\\) = 0[.,]00, g'\\(x₀\\) = −1[.,]00, h'\\(x₀\\) = −1[.,]00",
+      "evidence": "f′=0, g′=−1, производная суммы −1."
+    },
+    "derivative-proizvedeniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "при x₀ = 0[.,]0.*h'\\(x₀\\).* = 1[.,]00",
+      "evidence": "У x cos x по правилу произведения производная 1 в нуле."
+    },
+    "derivative-chastnogo": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -3
+        }
+      ],
+      "expect": "знаменатель нулевой.*функция и её производная не определены",
+      "evidence": "В нуле ≈1/3; при нулевом знаменателе нет ни функции, ни производной.",
+      "checkpoints": [
+        "x₀ = 0 производная ≈ 0[.,]333",
+        null
+      ]
+    },
+    "derivative-slozhnoy-function-tsepnoe-pravilo": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "cos\\(1[.,]00\\)·−2[.,]0 = −1[.,]08",
+      "evidence": "При x₀=0 внутренний наклон обнуляет производную, при −1 остаётся −2 cos1≈−1,08.",
+      "checkpoints": [
+        "cos\\(0[.,]00\\)·0[.,]0 = 0[.,]00",
+        null
+      ]
+    },
+    "derivative-obratnoy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "f′\\(0\\)=0.*конечной производной нет.*применять нельзя",
+      "evidence": "При c=1 наклон обратной 1; для кубического корня в нуле конечного наклона нет.",
+      "checkpoints": [
+        "f′\\(x₀\\) = 1[.,]00.*обратной в y₀ ≈ 1[.,]000",
+        null
+      ]
+    },
+    "tablitsa-proizvodnyh-elementarnyh-funktsiy": {
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "ln x"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "√x"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "√x.*x₀ = 1[.,]0 производная ≈ 0[.,]500",
+      "evidence": "У ln исходная функция не определена; у √x функция есть, производной нет; в 1 производная 0,5.",
+      "checkpoints": [
+        null,
+        "исходная функция не определена",
+        "функция определена, но конечной производной нет",
+        null
+      ]
+    },
+    "logarifmicheskoe-differentsirovanie": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "При x₀ ≤ 0 логарифмическое дифференцирование не применяется",
+      "evidence": "В 2 производная 4(ln2+1)≈6,773; при 0 этот способ неприменим.",
+      "checkpoints": [
+        "f′\\(x₀\\) ≈ 6[.,]773",
+        null
+      ]
+    },
+    "proizvodnye-vysshih-poryadkov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        }
+      ],
+      "expect": "x₀ = 2[.,]0 f'\\(x₀\\) = 12[.,]00, f''\\(x₀\\) = 12[.,]00",
+      "evidence": "f′(2)=12 и f″(2)=12."
+    },
+    "differentsirovanie-neyavnoy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 90
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "при угле 0° касательная вертикальна, конечной dy/dx нет",
+      "evidence": "В верхней точке наклон 0; в правой точке касательная вертикальна и конечного dy/dx нет.",
+      "checkpoints": [
+        "при угле 90° dy/dx = −x/y ≈ [-−]?0[.,]000",
+        null
+      ]
+    },
+    "differentsirovanie-parametricheski-zadannoy-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        }
+      ],
+      "expect": "Отношение 0/0 не определено.*касательная горизонтальна",
+      "evidence": "При −1 наклон −1,5; в нуле отношение 0/0 не определено, а отдельный предел даёт горизонтальную касательную.",
+      "checkpoints": [
+        "dy/dx = 3t/2 ≈ −1[.,]50",
+        null
+      ]
+    },
+    "differentsial-function": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0.1
+        }
+      ],
+      "expect": "dy ≈ 0[.,]080, точное приращение Δy ≈ 0[.,]082.*≈ 0[.,]002",
+      "evidence": "dy=0,080, Δy=0,082, отклонение 0,002."
+    },
+    "geometricheskiy-smysl-differentsiala": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "dx = 0[.,]0.*dy ≈ 0[.,]000.*Δy ≈ 0[.,]000.*≈ 0[.,]000",
+      "evidence": "При отрицательном шаге dy=−0,8, Δy=−0,6, длина BC=0,2; при нулевом все величины 0.",
+      "checkpoints": [
+        "dy ≈ −0[.,]800.*Δy ≈ −0[.,]600.*≈ 0[.,]200",
+        null
+      ]
+    }
+  }
+}
