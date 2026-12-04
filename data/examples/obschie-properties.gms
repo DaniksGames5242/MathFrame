@@ -42,7 +42,16 @@ string info = "";
 
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 
+Function orient(P,Q,R) { return (Q.pos.x-P.pos.x)*(R.pos.y-P.pos.y)-(Q.pos.y-P.pos.y)*(R.pos.x-P.pos.x); }
+Function crosses(P,Q,R,S) { return orient(P,Q,R)*orient(P,Q,S)<0 && orient(R,S,P)*orient(R,S,Q)<0; }
+Function validQ() {
+  if (abs(orient(A,B,C))<0.00001 || abs(orient(B,C,D))<0.00001 || abs(orient(C,D,A))<0.00001 || abs(orient(D,A,B))<0.00001) { return false; }
+  return !crosses(A,B,C,D) && !crosses(B,C,D,A);
+}
+Function signedAreaQ() { return orient(A,B,C) + orient(A,C,D); }
+Function reflexQ(P,Q,R) { return orient(P,Q,R)*signedAreaQ()<0; }
 Update {
+  if (!validQ()) { info = "**Простой четырёхугольник не получился:** контур пересекается или вырожден."; return; }
   float ax = A.pos.x; float ay = A.pos.y;
   float bx = B.pos.x; float by = B.pos.y;
   float cx = C.pos.x; float cy = C.pos.y;
@@ -67,7 +76,7 @@ Update {
   float ptR = d1 * d2;
 
   if (tab == 1) {
-    info = "**Сумма внутренних углов четырёхугольника равна 360°** при любом расположении вершин — диагональ AC разбивает его на два треугольника, каждый даёт 180°.\n\n**Неравенство Птолемея.** Произведение диагоналей не превосходит суммы произведений противоположных сторон: AC · BD = " + format(ptR, 2) + " ≤ AB·CD + BC·DA = " + format(ptL, 2) + ". Равенство достигается только для вписанного четырёхугольника — сейчас разница " + format(ptL - ptR, 2) + ".";
+    info = "**Сумма внутренних углов четырёхугольника равна 360°** для простого контура — внутренняя диагональ разбивает его на два треугольника, каждый даёт 180°.\n\n**Неравенство Птолемея.** Произведение диагоналей не превосходит суммы произведений противоположных сторон: AC · BD = " + format(ptR, 2) + " ≤ AB·CD + BC·DA = " + format(ptL, 2) + ". Равенство достигается только для вписанного четырёхугольника — сейчас разница " + format(ptL - ptR, 2) + ".";
   } else {
     info = "**Теорема Вариньона.** Середины сторон Ma, Mb, Mc, Md всегда образуют параллелограмм, независимо от формы исходного четырёхугольника и его выпуклости. Его площадь равна половине площади исходной фигуры: S_var = " + format(areaVar, 2) + " = ½ · " + format(area, 2) + ".";
   }

@@ -13,6 +13,6 @@ Update {
   float mx = 4; if (7 > mx) { mx = 7; } if (2 > mx) { mx = 2; } if (6 > mx) { mx = 6; } if (x5 > mx) { mx = x5; }
   float mean = (4 + 7 + 2 + 6 + x5) / 5;
   float disp = ((4-mean)*(4-mean) + (7-mean)*(7-mean) + (2-mean)*(2-mean) + (6-mean)*(6-mean) + (x5-mean)*(x5-mean)) / 5;
-  info = "Выборка: 4, 7, 2, 6, " + format(x5,1) + ".\n\nРазмах R = xmax − xmin = " + format(mx,1) + " − " + format(mn,1) + " = **" + format(mx-mn,1) + "**.\n\nВыборочная дисперсия D = **" + format(disp,2) + "**.";
+  info = "Выборка: 4, 7, 2, 6, " + format(x5,1) + ".\n\nРазмах R = xmax − xmin = " + format(mx,1) + " − " + format(mn,1) + " = **" + format(mx-mn,1) + "**.\n\nДисперсия с делением на n = **" + format(disp,2) + "**. Исправленная дисперсия с делением на n − 1 = **" + format(disp * 5 / 4,2) + "**.";
 }
 ]

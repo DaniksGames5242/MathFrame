@@ -1,20 +1,21 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-float a = 1; float b = -1; float c = -2; float D = 0; string info = "";
-func f(x) = a * x * x + b * x + c;
-draw Function { name = "gr"; f = "f"; xmin = -10; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
-new Point { name = "R1"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b; active = D >= 0 }
-new Point { name = "R2"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b; active = D > 0 }
-new UI { type = slider; label = "a"; variable = a; min = -3; max = 3; step = 0.1; default = 1 }
-new UI { type = slider; label = "b"; variable = b; min = -6; max = 6; step = 0.1; default = -1 }
-new UI { type = slider; label = "c"; variable = c; min = -6; max = 6; step = 0.1; default = -2 }
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
+field width = 17; field height = 14;
+camera type = fixed; drag smoothing = 0;
+float r = 2; float t = 0;
+string info = "";
+func f(x) = (x-r)*(x+1);
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; grid = true; color = #3b82f6; thickness = 3 }
+new Point { name = "P"; pos = (0, -2); dynamic = false; collision = false; color = #f59e0b }
+new UI { type = slider; label = "число r в множителе x − r"; variable = r; min = -3; max = 3; step = 1; default = 2 }
+new UI { type = slider; label = "проверяемое значение x"; variable = t; min = -3; max = 3; step = 1; default = 0 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  if (abs(a) < 0.05) { a = 0.1; }
-  D = b * b - 4 * a * c;
-  if (D >= 0) { float x1 = (-b - sqrt(D)) / (2 * a); float x2 = (-b + sqrt(D)) / (2 * a); if (abs(R1.pos.x - x1) > 0.0001) { R1.pos.x = x1; R1.pos.y = 0; R2.pos.x = x2; R2.pos.y = 0; } info = "**Корень многочлена** — значение x, при котором P(x) = 0, то есть точка пересечения графика с осью Ox. Здесь корни x₁ = " + num(x1, 2) + ", x₂ = " + num(x2, 2) + "."; }
-  if (D < 0) { info = "Дискриминант D = " + num(D, 2) + " < 0 — действительных корней нет, график не пересекает ось Ox."; }
+
+float v = f(t); P.pos.x = t; P.pos.y = v;
+string note = "не является корнем"; if (v == 0) { note = "является корнем"; }
+info = "P(x) = (x" + term(-r,0) + ")(x + 1). P(" + num(t,0) + ") = " + num(v,0) + ", значит x = " + num(t,0) + " " + note + ".";
+
 }
 ]

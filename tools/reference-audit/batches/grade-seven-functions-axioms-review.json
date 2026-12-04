@@ -1,0 +1,147 @@
+{
+  "gms": {
+    "uglovoy-koeffitsient": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": -2,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 1
+        }
+      ],
+      "expect": "k = [−-]2[.,]0.*b = 3[.,]0.*x меняется на 1.*y на [−-]2[.,]0",
+      "evidence": "set k=−2 and b=3; one step right still moves y down by two"
+    },
+    "pryamaya-proportsionalnost": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": -2,
+          "index": 0
+        }
+      ],
+      "expect": "k = [−-]2[.,]0.*y\\(1\\) = [−-]2[.,]0.*y\\(3\\) = [−-]6[.,]0",
+      "evidence": "checked that k=0 is the zero function, then k=−2 maps 1→−2 and 3→−6",
+      "checkpoints": [
+        "k = 0.*нулевая функция",
+        null
+      ]
+    },
+    "obratnaya-function": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 0,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 0
+        },
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 1
+        }
+      ],
+      "expect": "f\\(1\\) = 5[.,]0.*f⁻¹\\(5[.,]0\\) = 1",
+      "evidence": "verified zero slope does not draw an inverse and y=2x+3 sends 1 to 5 and back",
+      "checkpoints": [
+        "k = 0.*обратной функции нет",
+        null,
+        null
+      ]
+    },
+    "kompozitsiya-funktsiy-slozhnaya-function": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 3,
+          "index": 0
+        }
+      ],
+      "expect": "f\\(g\\(2\\)\\).*36[.,]0.*g\\(f\\(2\\)\\).*12[.,]0",
+      "evidence": "with g(x)=3x checked f(g(2))=36 whereas g(f(2))=12"
+    },
+    "ogranichennost-function": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "Вся числовая прямая"
+        },
+        {
+          "kind": "range",
+          "value": 2,
+          "index": 0
+        },
+        {
+          "kind": "select",
+          "label": "Отрезок от −1 до 1"
+        }
+      ],
+      "expect": "отрезке.*[−-]2[.,]0.*2[.,]0",
+      "evidence": "same linear formula is unbounded on R and lies from −2 to 2 on [−1,1]",
+      "checkpoints": [
+        "не ограничена ни сверху, ни снизу",
+        null,
+        null
+      ]
+    },
+    "naturalnye-numbers-formalnoe-opredelenie-aksiomy-peano": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "цикл 1 → … → 5 → 1"
+        },
+        {
+          "kind": "select",
+          "label": "ℕ и ещё одна цепочка"
+        }
+      ],
+      "expect": "цепочке 1′.*не дойти.*Нарушена аксиома индукции",
+      "evidence": "a cycle violates the initial-element axiom, a disjoint second chain violates induction",
+      "checkpoints": [
+        "S\\(5\\) = 1.*нарушена аксиома 3",
+        null
+      ]
+    },
+    "aksiomy-polya-deystvitelnyh-chisel": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "button",
+          "label": "Умножение"
+        }
+      ],
+      "expect": "Единица.*Обратный элемент.*a · \\(1/a\\).*1[.,]00",
+      "evidence": "switched to multiplication and verified zero/identity modeling discussion and a·(1/a)=1 for nonzero initial a"
+    },
+    "axiom-nepreryvnosti-polnota": {
+      "grade": "7",
+      "actions": [
+        {
+          "kind": "select",
+          "label": "действительные ℝ"
+        }
+      ],
+      "expect": "В ℝ.*sup A = √2 существует",
+      "evidence": "switched from rationals to reals and verified the previously absent least upper bound is √2"
+    }
+  }
+}

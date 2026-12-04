@@ -12,6 +12,6 @@ Function term(x, d) { if (x < 0) { return "− " + format(-x, d); } return "+ " 
 Update {
   string trend = "возрастает";
   if (k < -0.05) { trend = "убывает"; } else if (k > -0.05 && k < 0.05) { trend = "горизонтальна"; }
-  info = "Прямая y = " + format(k, 1) + "x " + term(b, 1) + " имеет угловой коэффициент " + format(k, 1) + ", поэтому функция " + trend + ".";
+  info = "k = " + num(k, 1) + ", b = " + num(b, 1) + ". При шаге вправо x меняется на 1, y на " + num(k, 1) + ". График " + trend + ".";
 }
 ]

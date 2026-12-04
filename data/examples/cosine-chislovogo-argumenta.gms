@@ -1,15 +1,21 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
+field width = 8; field height = 6;
 camera type = fixed;
-float t = 1; string info = "";
-func c(x) = cos(x);
-draw Function { name = "gr"; f = "c"; xmin = -10; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
-new Point { name = "P"; pos = (0, 1); dynamic = false; collision = false; color = #f59e0b }
-new UI { type = slider; label = "x"; variable = t; min = -6.5; max = 6.5; step = 0.1; default = 1 }
-Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
-Update {
-  P.pos.x = t; P.pos.y = cos(t);
-  info = "**Косинус числового аргумента x** — координата точки на единичной окружности при повороте на угол x радиан. При x = " + num(t, 2) + ": cos x = " + format(cos(t), 3) + ".\n\nЧётность: cos(−x) = cos x, поэтому cos(" + num(-t, 2) + ") = " + format(cos(-t), 3) + " — то же самое значение.";
+string info = "";
+
+float degrot=30;
+new UI { type = slider; label = "поворот в градусах"; variable = degrot; min = -360; max = 360; step = 1; default = 30 }
+new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; text = true("O") }
+new Point { name = "P"; pos = (2, 0); dynamic = false; collision = false; text = true("P"); color = #f59e0b }
+new Point { name = "X"; pos = (1, 0); dynamic = false; collision = false; active = false }
+new Point { name = "Y"; pos = (0, 1); dynamic = false; collision = false; active = false }
+new Curve { name = "unitloop"; type = parametric; x = "2 * cos(2 * pi * t)"; y = "2 * sin(2 * pi * t)"; color = #64748b }
+new Line { name = "op"; pos = (O, P); interact = false; color = #3b82f6 }
+new Line { name = "projx"; pos = (O, X); interact = false; color = #16a34a }
+new Line { name = "projy"; pos = (O, Y); interact = false; color = #94a3b8 }
+Function sgnnum(q, d) { if (q < -0.00001) { return "−" + format(abs(q), d); } return format(abs(q), d); }
+Update { float t = degrot * pi / 180; float cx = cos(t); float sy = sin(t); P.pos.x = 2*cx; P.pos.y = 2*sy; X.pos.x = P.pos.x; Y.pos.y = P.pos.y;
+info = "Поворот " + sgnnum(degrot,0) + "°. x-координата = cos x = " + sgnnum(cx,3) + ", y-координата = " + sgnnum(sy,3) + ".";
 }
 ]

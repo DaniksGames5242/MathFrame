@@ -6,8 +6,9 @@ field height = 9;
 camera type = fixed;
 
 // Выборка из 9 значений: целые 0…10, точки стоят стопками над осью. Три меры центра — на строках ниже:
-// среднее (жёлтая), медиана (зелёная), мода (синяя). Точка c проверяет свойства мер:
+// среднее (жёлтая), медиана (зелёная), мода (синие точки). Точка c проверяет свойства мер:
 // среднее минимизирует Σ(xᵢ − c)², медиана — Σ|xᵢ − c|.
+draw Graph { name = "allModes"; graph = "gm"; nodeRadius = 7; nodeColor = #3b82f6; labels = false; interactive = false }
 float y0 = 0.2; float pc = 0; string info = "";
 draw Graph { name = "gAx"; graph = "gx"; nodeRadius = 0; edgeWidth = 1; labels = false; interactive = false; showWeights = false; edgeColor = #3b82f688 }
 new Point { name = "P1"; pos = (-7.2, 0.2); pauseOnDrag = false; collideWithPoints = false }
@@ -73,18 +74,28 @@ Update {
   gx = newGraph(); addNode(gx, "a", [-9.6, -0.6]); addNode(gx, "b", [9.6, -0.6]); addEdge(gx, "a", "b");
   float mn = mean(vs); float md = median(vs); float mo = modeOf(vs);
   M1.pos.x = 1.8 * mn - 9; M2.pos.x = 1.8 * md - 9; M3.pos.x = 1.8 * mo - 9;
-  M3.active = cntv(vs, mo) > 1;
+  M3.active = false;
+  float freqMax = cntv(vs, mo); gm = newGraph(); string modes = "";
+  if (freqMax > 1) {
+    repeat (11) {
+      if (cntv(vs, i) == freqMax) {
+        if (modes != "") { modes = modes + ", "; }
+        modes = modes + format(i,0);
+        addNode(gm, "m"+format(i,0), [1.8*i-9,-0.6]);
+      }
+    }
+  }
   if (abs(C.pos.y + 0.6) > 0.0001) { C.pos.y = -0.6; }
-  string m3s = "моды нет (все значения различны)";
-  if (cntv(vs, mo) > 1) { m3s = "мода = **" + format(mo, 0) + "** (встречается " + format(cntv(vs, mo), 0) + " р.)"; }
+  string m3s = "все частоты равны 1: выделяющейся моды нет";
+  if (freqMax > 1) { m3s = "моды: **" + modes + "** (каждая встречается " + format(freqMax,0) + " р.)"; }
   string sk = "Среднее совпадает с медианой.";
-  if (mn > md + 0.005) { sk = "Среднее правее медианы: крупные значения тянут его вверх, а медиана и мода к ним устойчивы."; }
-  if (mn < md - 0.005) { sk = "Среднее левее медианы: малые значения тянут его вниз, а медиана и мода к ним устойчивы."; }
-  info = "**Меры центральной тенденции** выборки из 9 значений: среднее арифметическое = **" + format(mn, 2) + "** (жёлтая), медиана = **" + format(md, 1) + "** (зелёная), " + m3s + " (синяя). Меры не обязаны совпадать. " + sk;
+  if (mn > md + 0.005) { sk = "Среднее правее медианы: крупные значения тянут его вверх, а медиана обычно меняется слабее; мода зависит от частот."; }
+  if (mn < md - 0.005) { sk = "Среднее левее медианы: малые значения тянут его вниз, а медиана обычно меняется слабее; мода зависит от частот."; }
+  info = "**Меры центральной тенденции** выборки из 9 значений: среднее арифметическое = **" + format(mn, 2) + "** (жёлтая), медиана = **" + format(md, 1) + "** (зелёная), " + m3s + " (синие точки). Меры не обязаны совпадать. " + sk;
   if (showC > 0.5) {
     float c = (C.pos.x + 9) / 1.8; float q2 = 0; float q1 = 0;
     repeat (9) { q2 = q2 + (vs[i] - c) * (vs[i] - c); q1 = q1 + abs(vs[i] - c); }
-    info = info + "\n\nТочка c = **" + format(c, 2) + "**: Σ(xᵢ − c)² = **" + format(q2, 2) + "** (наименьшее " + format(9 * variance(vs), 2) + " — при c = среднему), Σ|xᵢ − c| = **" + format(q1, 2) + "**.";
+    info = info + "\n\nТочка c = **" + format(c, 2) + "**: Σ(xᵢ − c)² = **" + format(q2, 2) + "** (наименьшее " + format(9 * variance(vs), 2) + " — при c, равном среднему), Σ|xᵢ − c| = **" + format(q1, 2) + "** (наименьшее достигается при c, равном медиане).";
   }
 }
 ]

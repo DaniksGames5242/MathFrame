@@ -1,7 +1,7 @@
 [
 description = "{info}"
 field width = 20; field height = 12;
-camera type = fixed;
+camera type = fixed; drag smoothing = 0;
 float B0 = 1; float C0 = -6; float p = 0; float q = 0; string info = "";
 func target(x) = x * x + B0 * x + C0;
 func guess(x) = (x + p) * (x + q);
@@ -12,7 +12,7 @@ new UI { type = slider; label = "q (в множителе x + q)"; variable = q;
 Function term(x, d) { if (x < 0) { return "− " + format(-x, d); } return "+ " + format(x, d); }
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 Update {
-  info = "**Дан многочлен x² " + term(B0, 0) + "x " + term(C0, 0) + "**, предполагаем разложение (x + p)(x + q) = x² + (p + q)x + pq.\n\nСейчас p + q = " + format(p + q, 1) + ", pq = " + format(p * q, 1) + " — нужно " + num(B0, 0) + " и " + num(C0, 0) + " соответственно.";
-  if (abs(p + q - B0) < 0.05 && abs(p * q - C0) < 0.05) { info = info + "\n\n**Совпало!** Коэффициенты подобраны верно, зелёная и синяя кривые слились."; }
+  info = "**Дан многочлен x² " + term(B0, 0) + "x " + term(C0, 0) + "**, предполагаем разложение (x + p)(x + q) = x² + (p + q)x + pq.\n\nСейчас p + q = " + format(p + q, 1) + ", pq = " + format(p * q, 1) + " — у исходного трёхчлена эти коэффициенты " + num(B0, 0) + " и " + num(C0, 0) + " соответственно.";
+  if (abs(p + q - B0) < 0.05 && abs(p * q - C0) < 0.05) { info = info + "\n\nОдинаковые коэффициенты означают один и тот же многочлен; зелёная и синяя кривые совпадают."; }
 }
 ]

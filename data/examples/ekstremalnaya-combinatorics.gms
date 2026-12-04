@@ -7,12 +7,13 @@ camera type = fixed;
 
 // Задача Турана: наибольшее число рёбер в графе на n вершинах без полного подграфа K_{r+1}.
 // Полный r-дольный граф (доли — столбцы) такого подграфа не содержит; рёбер больше всего, когда доли почти равны.
-float n = 7; float r = 2; float key = -1; float key2 = -1; float last = 0; float init = 0; float E = 0; string info = "";
+float move = 0; float n = 7; float r = 2; float key = -1; float key2 = -1; float last = 0; float init = 0; float E = 0; string info = "";
 list part = [0]; list xs = [0]; list ys = [0];
 draw Graph { name = "gE"; graph = "ge"; nodeRadius = 0; edgeWidth = 1; edgeColor = #3b82f699; labels = false; interactive = false; showWeights = false; layer = 1 }
 draw Graph { name = "gV"; graph = "gv"; nodeColor = #3b82f6; nodeRadius = 9; labels = false; interactive = false; showWeights = false; layer = 5 }
 new UI { type = slider; label = "n (вершин)"; variable = n; min = 3; max = 14; step = 1; default = 7 }
-new UI { type = slider; label = "r (число долей)"; variable = r; min = 2; max = 5; step = 1; default = 2 }
+new UI { type = slider; label = "r (число долей)"; variable = r; min = 2; max = min(n, 5); step = 1; default = 2 }
+new UI { type = button; label = "Сдвинуть одну вершину"; action = "move = 1" }
 
 Function tmax(nn, rr) {
   float q = floor(nn / rr); float rem = nn - q * rr;
@@ -32,11 +33,12 @@ Function cntp(p) {
 }
 Update {
   if (init == 0) { repeat (13) { push(part, 0); push(xs, 0); push(ys, 0); } init = 1; }
-  n = round(n); r = round(r);
+  n = round(n); r = min(round(r), n);
   if (key2 != n * 10 + r) {
     repeat (14) { part[i] = i - r * floor(i / r); }
     key2 = n * 10 + r; key = -1;
   }
+  if (move == 1) { part[0] = part[0] + 1 - r * floor((part[0] + 1) / r); key = -1; move = 0; }
   if (mouseClickCount != last) {
     last = mouseClickCount;
     float bd = 0.9; float bv = -1;
@@ -55,11 +57,12 @@ Update {
       float p = part[i];
       xs[i] = -9 + 18 * (p + 0.5) / r; ys[i] = yt - dy * rk[p]; rk[p] = rk[p] + 1;
       addNode(gv, "v" + format(i, 0), [xs[i], ys[i]]);
+      addNode(ge, "v" + format(i, 0), [xs[i], ys[i]]);
     }
     E = 0;
     repeat (n) {
       float u = i;
-      repeat (n) { if (i > u && part[i] != part[u]) { addEdge(ge, "v" + format(u, 0), "v" + format(i, 0)); addNode(ge, "v" + format(u, 0), [xs[u], ys[u]]); addNode(ge, "v" + format(i, 0), [xs[i], ys[i]]); E = E + 1; } }
+      repeat (n) { if (i > u && part[i] != part[u]) { addEdge(ge, "v" + format(u, 0), "v" + format(i, 0)); E = E + 1; } }
     }
   }
   float M = tmax(n, r);

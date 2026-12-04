@@ -65,7 +65,10 @@ Function foot(px, py, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+float shapePreset = 0;
+new UI { type = button; label = "Треугольник 3–4–5"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { A.pos.x = -2; A.pos.y = -2; pAx = A.pos.x; pAy = A.pos.y; B.pos.x = 2; B.pos.y = -2; pBx = B.pos.x; pBy = B.pos.y; C.pos.x = -2; C.pos.y = 1; pCx = C.pos.x; pCy = C.pos.y;  shapePreset = 0; }
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);

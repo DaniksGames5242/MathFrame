@@ -11,6 +11,14 @@ Update {
   float mx = 2; if (5 > mx) { mx = 5; } if (3 > mx) { mx = 3; } if (5 > mx) { mx = 5; } if (m5 > mx) { mx = m5; }
   g = newGraph();
   bar("1", -8, 2, 2 == mx); bar("2", -4, 5, 5 == mx); bar("3", 0, 3, 3 == mx); bar("4", 4, 5, 5 == mx); bar("5", 8, m5, m5 == mx);
-  info = "Частоты значений 1…5: 2, 5, 3, 5, " + format(m5,0) + ".\n\nВыборочная мода — значение(-я) с наибольшей частотой (m = " + format(mx,0) + "), отмечено оранжевым.";
+  string modes = "";
+  list raw = [2,5,3,5,m5];
+  repeat (5) {
+    if (raw[i] == mx) {
+      if (modes != "") { modes = modes + ", "; }
+      modes = modes + format(i+1,0);
+    }
+  }
+  info = "Частоты значений 1…5: 2, 5, 3, 5, " + format(m5,0) + ". Максимальная частота = " + format(mx,0) + ". Мода: " + modes + " (оранжевые столбики).";
 }
 ]

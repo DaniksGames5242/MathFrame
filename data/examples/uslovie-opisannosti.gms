@@ -110,7 +110,10 @@ Start {
   pcx = C.pos.x; pcy = C.pos.y; pdx = D.pos.x; pdy = D.pos.y;
 }
 
+float shapePreset = 0;
+new UI { type = button; label = "Квадрат со стороной 4"; action = "shapePreset = 1" }
 Update {
+  if (shapePreset > 0) { A.pos.x = -2; A.pos.y = -2; pax = A.pos.x; pay = A.pos.y; B.pos.x = 2; B.pos.y = -2; pbx = B.pos.x; pby = B.pos.y; C.pos.x = 2; C.pos.y = 2; pcx = C.pos.x; pcy = C.pos.y; D.pos.x = -2; D.pos.y = 2; pdx = D.pos.x; pdy = D.pos.y;  shapePreset = 0; }
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);
   float mC = abs(C.pos.x - pcx) + abs(C.pos.y - pcy);
@@ -149,7 +152,7 @@ Update {
   float per = sAB + sBC;
   float area = abs((pcx - pax) * (pdy - pby) - (pcy - pay) * (pdx - pbx)) / 2;
   fit = 0;
-  if (abs(sAB - sBC) < 0.01) {
+  if (abs(sAB - sBC) < 0.001) {
     fit = 1;
     // Центр вписанной окружности — пересечение биссектрис углов A и B.
     float ux = (pbx - pax) / ab.length; float uy = (pby - pay) / ab.length;
