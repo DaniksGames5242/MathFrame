@@ -13,3 +13,12 @@ test exits nonzero when a check fails. This uses the checkout's actual page and
 its scripts/styles, mocked at the network boundary; Firebase, currency, and AI
 services are not contacted. Mobile mode emulates Chromium touch input and a
 390px viewport, rather than a physical handset.
+
+Numerical core checks (no browser/npm installation required):
+
+```sh
+node --test numerical.cjs
+```
+
+They include bounded quadrature, finite/partial sums, the Euler step at the
+target, and modular arithmetic checked against exhaustive small cases.

@@ -39,7 +39,7 @@ const fld='#work input:not([type=hidden]):not([type=file]):not([type=checkbox])'
 const out='#work .out';
 const body='#work';
 const rec=(name,expected,actual,pass)=>rows.push({name,expected,actual,pass});
-const math=async(name,expected,s,values,pattern)=>{const start=errors.length;try{if(values) await opts(s,values); const got=await raw(out); rec(name,expected,got,pattern.test(got??'')&&errors.length===start);}catch(e){rec(name,expected,String(e),false);}};
+const math=async(name,expected,s,values,pattern)=>{const start=errors.length;try{if(values) await opts(s,values); await page.waitForFunction(()=>!document.querySelector('#work .num-busy'),{timeout:8000}); const got=await raw(out); rec(name,expected,got,pattern.test(got??'')&&errors.length===start);}catch(e){rec(name,expected,String(e),false);}};
 const key=async t=>page.$$eval('#work .calc-key',(es,t)=>{const b=es.find(e=>e.textContent===t);if(!b)throw Error('key '+t);b.click();},t);
 try {
  await page.goto(base,{waitUntil:'domcontentloaded',timeout:35000});
@@ -145,6 +145,33 @@ try {
  await sv('sequences','fib');await math('Fibonacci F₁₀','55',fld,['10'],/55/);
  await sv('calc2','integral');
  await math('integral x² on [0,1]','≈1/3',fld,['0','1'],/0[.]333333/);
+ await expr('1/(x-0.12345)');
+ await math('integral with interior pole','нет надёжного конечного результата',fld,['0','1'],/не определ|не удалось|разрыв/);
+ await expr('sqrt(x)');
+ await math('integral sqrt(x) reversed','≈−2/3',fld,['1','0'],/[-−]0[.]666666/);
+ await sv('calc2','series');
+ await expr('1/n');
+ await math('infinite harmonic series','частичная сумма, сходимость не определена',fld,['1','inf'],/частичная сумма[\s\S]*сходимость не определена/i);
+ await expr('(1+cos(pi*n))/2');
+ await math('infinite alternating zeros','частичная сумма 100000, не остановиться на нуле',fld,['1','inf'],/частичная сумма[\s\S]*100000[\s\S]*сходимость не определена/i);
+ await expr('n');
+ await math('finite series 1..5','15',fld,['1','5'],/сумма[\s\S]*15/);
+ await math('finite series with fractional bound','требуются целые границы',fld,['1.5','5'],/цел/);
+ await opts(fld,['1','inf']);
+ const wasBusy=(await raw('#work .num-busy'))!==null;
+ await opts(fld,['1','2']);
+ await sleep(350);
+ const recalc=await raw(out);
+ rec('series cancels outdated work','сразу начать фоновую сумму, но смена диапазона оставляет 3',recalc,
+   wasBusy&&/^сумма \(2 членов\)\s*3$/.test(recalc??''));
+ await sv('ode','euler');
+ await expr('1');
+ await math('Euler last short step forward','y(1)≈1, 4 шага',fld,['0','0','1','0.3'],/y\(1\) ≈\s*1\s*шагов\s*4/);
+ await math('Euler last short step backward','y(0)≈0, 4 шага',fld,['1','1','0','0.3'],/y\(0\) ≈\s*0\s*шагов\s*4/);
+ await sv('numtheory','crt');
+ await math('CRT exact large modulus','1234567890123456789 mod 999993500012869992953',fld,['5557896','9999991','5760131','9999973','720891','9999971'],/1234567890123456789.*999993500012869992953/);
+ await math('CRT consistent non-coprime','x≡10 mod 12',fld,['2','4','4','6','0','1'],/≡ 10.*mod 12/);
+ await math('CRT inconsistent','решений нет',fld,['1','4','2','6','0','1'],/решений нет/);
  await sv('calc2','limit');await expr('1/x^2');
  await opts(fld,['0']);const limit=await raw(out);
  rec('limit 1/x² at 0 (explicit)','+∞ с обеих сторон; не конечное число',limit,/∞|бесконеч/.test(limit??''));

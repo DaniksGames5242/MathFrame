@@ -574,6 +574,136 @@
     return s * h / 3;
   }
 
+  // These estimates are bounded and keep a failure distinct from a mathematical
+  // result. A numerical check is not a proof of convergence or regularity.
+  function integrateEstimate(f, a, b) {
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return { error: 'range' };
+    if (a === b) return { value: 0, errorEstimate: 0 };
+    // Different partitions catch grid aliasing, e.g. a fast cosine sampled
+    // at exactly the same phase on every node of a dyadic grid.
+    var coarse=integratePartition(f,a,b,32);
+    if (coarse.error) return coarse;
+    var alternate=integratePartition(f,a,b,31);
+    if (alternate.error) return alternate;
+    var difference=Math.abs(coarse.value-alternate.value);
+    if (difference>Math.max(1e-11,4*(coarse.errorEstimate+alternate.errorEstimate),
+        1e-7*Math.max(Math.abs(coarse.value),Math.abs(alternate.value)))) return {error:'precision'};
+    return {value:coarse.value/2+alternate.value/2,errorEstimate:Math.max(difference,coarse.errorEstimate,alternate.errorEstimate)};
+  }
+  function integratePartition(f, a, b, panels) {
+    var sign = a < b ? 1 : -1, left = Math.min(a,b), right = Math.max(a,b), span = right-left;
+    if (!Number.isFinite(span)) return { error: 'range' };
+    var calls = 0, maxCalls = 32768, total = 0, estimatedError = 0, magnitude = 0, issue;
+    function at(x) {
+      if (++calls > maxCalls) { issue = 'precision'; return NaN; }
+      var value = f(x);
+      if (!Number.isFinite(value)) { issue = 'undefined'; return NaN; }
+      return value;
+    }
+    function simpson(x, y, u, v, w) {
+      return (y-x)*(u/6+v*(2/3)+w/6);
+    }
+    function refine(x, y, fx, fm, fy, old, tol, depth) {
+      var m=x+(y-x)/2, l=x+(m-x)/2, r=m+(y-m)/2;
+      if (!(x<l&&l<m&&m<r&&r<y)) { issue='precision'; return NaN; }
+      var fl=at(l), fr=at(r);
+      if (issue) return NaN;
+      var s1=simpson(x,m,fx,fl,fm), s2=simpson(m,y,fm,fr,fy), now=s1+s2, delta=(now-old)/15;
+      if (!Number.isFinite(now)||!Number.isFinite(delta)) { issue='precision'; return NaN; }
+      if (Math.abs(delta)<=tol) { estimatedError+=Math.abs(delta); return now+delta; }
+      if (depth>=28) { issue='precision'; return NaN; }
+      var subTol=Math.max(tol/2,initialTol/1024);
+      var lo=refine(x,m,fx,fl,fm,s1,subTol,depth+1);
+      if (issue) return NaN;
+      return lo+refine(m,y,fm,fr,fy,s2,subTol,depth+1);
+    }
+    var initialTol, x=left, f0=at(left);
+    for (var i=0;i<panels&&!issue;i++) {
+      var y=i===panels-1?right:left+span*((i+1)/panels);
+      var f1=at(y), fm=at(x+(y-x)/2);
+      var whole=simpson(x,y,f0,fm,f1);
+      if (issue) break;
+      if (!(y>x)||!Number.isFinite(whole)) { issue='precision'; break; }
+      initialTol=Math.max(1e-12/panels,1e-8*Math.abs(whole));
+      var value=refine(x,y,f0,fm,f1,whole,initialTol,0);
+      if (issue||!Number.isFinite(value)) {issue=issue||'precision';break;}
+      total+=value; magnitude+=Math.abs(value);
+      x=y; f0=f1;
+    }
+    if (issue) return { error: issue };
+    if (!Number.isFinite(total)||!Number.isFinite(magnitude)||estimatedError>Math.max(1e-11,1e-7*magnitude)) return { error: 'precision' };
+    return { value: sign*total, errorEstimate: estimatedError };
+  }
+
+  function* sumTermRangeBatches(f, from, to) {
+    if (!Number.isSafeInteger(from)|| !(to===Infinity||Number.isSafeInteger(to)) || to<from) return { error:'range' };
+    var limit=200000, count=0, sum=0, correction=0;
+    while (count<limit) {
+      var n=from+count;
+      if (n>to) break;
+      if (!Number.isSafeInteger(n)) return { error:'range' };
+      var term=f(n);
+      if (!Number.isFinite(term)) return { error:'undefined', index:n };
+      var t=sum+term;
+      correction+=Math.abs(sum)>=Math.abs(term)?(sum-t)+term:(term-t)+sum;
+      sum=t; count++;
+      if (!Number.isFinite(sum)||!Number.isFinite(correction)) return { error:'overflow', index:n };
+      if (count%4096===0 && count<limit && n<to) yield count;
+    }
+    var value=sum+correction;
+    if (!Number.isFinite(value)) return { error:'overflow' };
+    return { value:value, count:count, partial:to===Infinity || from+count-1<to };
+  }
+
+  function sumTermRange(f, from, to) {
+    var iterator=sumTermRangeBatches(f,from,to), state;
+    do { state=iterator.next(); } while(!state.done);
+    return state.value;
+  }
+
+  function eulerEstimate(f, x0, y0, target, h) {
+    if (![x0,y0,target,h].every(Number.isFinite)||h<=0) return { error:'range' };
+    var distance=Math.abs(target-x0), lastY=y0, lo=y0, hi=y0, x=x0, steps=0;
+    if (!Number.isFinite(distance)||distance/h>50000) return { error:'budget' };
+    // Recompute x from the step index to avoid accumulating machine rounding.
+    // Clamp the final step to target, both forwards and backwards.
+    while (x!==target && steps<50000) {
+      var offset=Math.min(distance,(steps+1)*h);
+      var xn=offset>=distance-8*Number.EPSILON*distance?target:x0+Math.sign(target-x0)*offset;
+      if (xn===x) return { error:'range' };
+      var slope=f(x,lastY);
+      if (!Number.isFinite(slope)) return { error:'undefined', x:x };
+      lastY+=(xn-x)*slope;
+      if (!Number.isFinite(lastY)) return { error:'overflow', x:xn };
+      lo=Math.min(lo,lastY); hi=Math.max(hi,lastY);
+      x=xn; steps++;
+    }
+    return x===target?{value:lastY,steps:steps,min:lo,max:hi}:{error:'budget'};
+  }
+
+  // Combine congruences over integers without loss of digits. Compatible
+  // non-coprime moduli are allowed, with period lcm(m₁,…,mₖ).
+  function solveCongruences(residues, moduli) {
+    if (!residues.length||residues.length!==moduli.length||
+        residues.some(function(r){return typeof r!=='bigint';})||
+        moduli.some(function(m){return typeof m!=='bigint'||m<=0n;})) return {error:'range'};
+    function normal(a,m){var r=a%m;return r<0n?r+m:r;}
+    function egcd(a,b) {
+      var u=1n,v=0n;
+      while(b!==0n) { var q=a/b, rem=a%b, c=u-q*v; a=b;b=rem;u=v;v=c;}
+      return [a,u];
+    }
+    var x=0n, period=1n;
+    for(var i=0;i<moduli.length;i++) {
+      var m=moduli[i], r=normal(residues[i],m), eu=egcd(period,m), g=eu[0], d=r-x;
+      if(d%g!==0n) return {error:'inconsistent'};
+      var mReduced=m/g;
+      x+=period*normal(d/g*eu[1],mReduced);
+      period*=mReduced; x=normal(x,period);
+    }
+    return {residue:x,modulus:period};
+  }
+
   /* ------------------------------------------------------- удобная обёртка */
   function compile(src, varName) {
     var ast;
@@ -2242,7 +2372,8 @@
     d: d, simplify: simplify, tex: tex, fmtNum: fmtNum,
     varsIn: function (n) { return Object.keys(varsIn(n)); },
     Frac: Frac, R: R, toFraction: toFraction, gcd: gcd,
-    roots: roots, integrate: integrate,
+    roots: roots, integrate: integrate, integrateEstimate: integrateEstimate,
+    sumTermRange: sumTermRange, sumTermRangeBatches: sumTermRangeBatches, eulerEstimate: eulerEstimate, solveCongruences: solveCongruences,
     FUNCS: FUNCS, CONSTS: CONSTS
   };
 })(window);

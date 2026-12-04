@@ -3007,9 +3007,18 @@
       out.innerHTML = '';
       var a = moreNum(iA), b = moreNum(iB); if (a===null||b===null) return;
       var lin = mf.field.expr(); if (!lin.trim()) return;
-      var comp = MFMath.compile(lin, 'x'); if (!comp) return;
-      var val = MFMath.integrate(function (x) { return comp.at(x); }, a, b);
-      moreResults(out, [['интеграл (численно, Симпсон)', val]]);
+      var comp = MFMath.compile(lin,'x');
+      if (!comp || comp.vars.some(function(v){return v!=='x'&&MFMath.CONSTS[v]===undefined;})) {
+        el('div','err',out,'Введите функцию только от x'); return;
+      }
+      var estimate=MFMath.integrateEstimate(function(x){return comp.at(x);},a,b);
+      if (estimate.error) {
+        el('div','err',out,estimate.error==='undefined'
+          ? 'Подынтегральная функция не определена в одной из точек. Для несобственного интеграла нужен отдельный метод.'
+          : 'Не удалось надёжно оценить интеграл. Проверьте границы и возможные разрывы функции.');
+        return;
+      }
+      moreResults(out,[['интеграл (численная оценка)',estimate.value],['оценка численной погрешности',estimate.errorEstimate]]);
     }
     // числовые поля тоже пересчитывают результат (не только формула)
     c.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', calc); });
@@ -3021,28 +3030,42 @@
     var iFrom = moreField(g, 'от n =', '1');
     var iTo = moreField(g, 'до n = (inf — для ∞)', 'inf');
     var out = el('div', 'out', c);
+    var generation=0, pending=null;
     function calc() {
+      var ticket=++generation; clearTimeout(pending);
       out.innerHTML = '';
-      var from0 = moreNum(iFrom); if (from0 === null) return;
-      var from = Math.round(from0);
-      var toRaw = String(iTo.value).trim().toLowerCase();
-      var to = (toRaw === 'inf' || toRaw === '∞') ? Infinity : Math.round(parseFloat(toRaw));
-      var lin = mf.field.expr(); if (!lin.trim()) return;
-      var comp = MFMath.compile(lin, 'n'); if (!comp) return;
-      var maxIter = 200000, sum = 0, n = from, count = 0, converged = false;
-      var infinite = to === Infinity;
-      if (!infinite && !isFinite(to)) { el('div', 'err', out, 'верхняя граница — число или inf'); return; }
-      var capped = !infinite && to - from + 1 > maxIter;   // слишком много членов — не вешаем вкладку
-      while (count < maxIter && (infinite || n <= to)) {
-        var v = comp.at(n);
-        if (!isFinite(v)) { el('div','err',out,'ряд расходится'); return; }
-        sum += v;
-        if (infinite && Math.abs(v) < 1e-13 && count > 10) { converged = true; count++; break; }
-        n++; count++;
+      var from=moreNum(iFrom), toRaw=iTo.value.trim().toLowerCase();
+      var to=toRaw==='inf'||toRaw==='∞'?Infinity:serviceNumber(iTo.value);
+      if (!Number.isSafeInteger(from)||!(to===Infinity||Number.isSafeInteger(to))||to<from) {
+        if (iFrom.value.trim()&&toRaw) el('div','err',out,'Укажите целые границы по возрастанию или ∞ справа'); return;
       }
-      moreResults(out, [['сумма (≈' + count + ' членов)', sum]]);
-      if (infinite && !converged) el('div', 'sub', out, 'похоже, ряд сходится медленно или расходится — результат приближённый');
-      if (capped) el('div', 'sub', out, 'членов больше ' + maxIter + ' — посчитаны первые ' + maxIter + ', результат приближённый');
+      var lin=mf.field.expr(); if (!lin.trim()) return;
+      var comp=MFMath.compile(lin,'n');
+      if (!comp || comp.vars.some(function(v){return v!=='n'&&MFMath.CONSTS[v]===undefined;})) {
+        el('div','err',out,'Введите формулу члена ряда только от n'); return;
+      }
+      var iterator=MFMath.sumTermRangeBatches(function(n){return comp.at(n);},from,to);
+      function consume(initial) {
+        if(ticket!==generation||(!initial&&!out.isConnected))return;
+        var chunk=iterator.next();
+        if(!chunk.done){
+          if(!out.firstChild) el('div','sub num-busy',out,'Считаю члены ряда…');
+          pending=setTimeout(consume,0); return;
+        }
+        out.innerHTML='';
+        showResult(chunk.value);
+      }
+      consume(true);
+      function showResult(result) {
+        if(result.error) {
+          var text=result.error==='undefined'?'Член ряда не определён при n = '+result.index:
+            result.error==='overflow'?'Сумма выходит за числовой диапазон':'Индексы выходят за числовой диапазон';
+          el('div','err',out,text); return;
+        }
+        moreResults(out,[[(result.partial?'частичная сумма':'сумма')+' ('+result.count+' членов)',result.value]]);
+        if (to===Infinity) el('div','sub',out,'Сходимость не определена. Показана только сумма первых '+result.count+' членов.');
+        else if (result.partial) el('div','sub',out,'Превышен лимит расчёта. Показана только сумма первых '+result.count+' членов.');
+      }
     }
     // числовые поля тоже пересчитывают результат (не только формула)
     c.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', calc); });
@@ -3253,30 +3276,27 @@
   }
   function buildCrtUI(c) {
     var g = el('div', null, c);
-    el('div', 'sub', g, 'x ≡ r₁ (mod m₁), x ≡ r₂ (mod m₂), x ≡ r₃ (mod m₃) — модули должны быть попарно взаимно просты');
+    el('div', 'sub', g, 'x ≡ r₁ (mod m₁), x ≡ r₂ (mod m₂), x ≡ r₃ (mod m₃) — совместимые сравнения по натуральным модулям');
     var g2 = el('div', 'grid2', g);
     var r1=moreField(g2,'r₁','2'), m1=moreField(g2,'m₁','3');
     var r2=moreField(g2,'r₂','3'), m2=moreField(g2,'m₂','5');
     var r3=moreField(g2,'r₃ (можно 0, если не нужно)','2'), m3=moreField(g2,'m₃ (можно 1)','7');
     var out = el('div', 'out', c);
-    // итеративно — рекурсия на огромных/дробных числах переполняла стек
-    function extGCD(a,b){ var x0=1,y0=0,x1=0,y1=1; while(b!==0){ var q=Math.floor(a/b), t=a-q*b; a=b; b=t; t=x0-q*x1; x0=x1; x1=t; t=y0-q*y1; y0=y1; y1=t; } return [a,x0,y0]; }
-    function modInv(a,m){ var r=extGCD(((a%m)+m)%m,m); return r[0]!==1 ? null : ((r[1]%m)+m)%m; }
+    function integer(input) {
+      var raw=input.value.trim().replace(/^−/,'-');
+      if (!/^[+-]?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(raw)) return null;
+      raw=raw.replace(/[ \u00a0\u202f]/g,'');
+      return raw.length<=101?BigInt(raw):null;
+    }
     function calc() {
       out.innerHTML='';
-      var rawR=[moreNum(r1),moreNum(r2),moreNum(r3)], rawM=[moreNum(m1),moreNum(m2),moreNum(m3)];
-      if (rawR.concat(rawM).some(function(v){return v===null;})) return;
-      if (rawR.concat(rawM).some(function(v){return !Number.isInteger(v);})) { el('div','err',out,'остатки и модули — целые числа'); return; }
-      if (rawM.some(function(v){return v<1 || v>1e7;})) { el('div','err',out,'модули — натуральные числа до 10 000 000'); return; }
-      var rs=rawR, ms=rawM;
-      var M2 = ms.reduce(function(a,b){return a*b;},1);
-      var x = 0;
-      for (var i=0;i<ms.length;i++) {
-        var Mi = M2/ms[i], inv = modInv(Mi, ms[i]);
-        if (inv===null) { el('div','err',out,'модули не взаимно просты — решения по CRT нет'); return; }
-        x += rs[i]*Mi*inv;
-      }
-      el('div','big',out, 'x ≡ ' + (((x%M2)+M2)%M2) + ' (mod ' + M2 + ')');
+      var fields=[r1,r2,r3,m1,m2,m3], values=fields.map(integer);
+      if(fields.some(function(input){return !input.value.trim();})) return;
+      if(values.some(function(v){return v===null;})) { el('div','err',out,'Введите целые числа (до 100 цифр)'); return; }
+      if(values.slice(3).some(function(v){return v<1n||v>10000000n;})) { el('div','err',out,'Модули — натуральные числа до 10 000 000'); return; }
+      var result=MFMath.solveCongruences(values.slice(0,3),values.slice(3));
+      if(result.error) { el('div','err',out,'Сравнения несовместимы: решений нет'); return; }
+      el('div','big',out,'x ≡ '+result.residue+' (mod '+result.modulus+')');
     }
     [r1,m1,r2,m2,r3,m3].forEach(function(i){i.addEventListener('input',calc);}); calc();
   }
@@ -3510,9 +3530,12 @@
         ']\n';
     }
 
+    var drawEpoch = 0;
     function updateViz(ast, x0, y0, xt, ymin, ymax) {
+      var epoch = drawEpoch;
       probeState = {}; renderProbe();
       loadGmsEmbed().then(function (G) {
+        if (epoch !== drawEpoch) return;
         var fExpr, slopeExpr;
         try {
           fExpr = G.exprToGms(ast);
@@ -3524,23 +3547,27 @@
     }
 
     function calc() {
-      out.innerHTML='';
+      out.innerHTML=''; drawEpoch++;
       var x0=moreNum(iX0), y0=moreNum(iY0), xt=moreNum(iXt), h=moreNum(iH);
-      if ([x0,y0,xt,h].some(function(v){return v===null;}) || h<=0) return;
-      var lin = mf.field.expr(); if (!lin.trim()) return;
-      var ast; try { ast = MFMath.parse(lin); } catch(e) { return; }
-      var steps = Math.round(Math.abs(xt-x0)/h);
-      if (steps > 500000) { el('div','err',out,'слишком много шагов — увеличьте h'); return; }
-      var dir = xt >= x0 ? 1 : -1;
-      var x=x0, y=y0, yMin=y0, yMax=y0;
-      for (var i=0;i<steps;i++) {
-        var f = MFMath.evalAst(ast, {x:x,y:y});
-        y = y + dir*h*f; x = x + dir*h;
-        if (y < yMin) yMin = y; if (y > yMax) yMax = y;
+      if ([x0,y0,xt,h].some(function(v){return v===null;})) { vizStage.clear(); return; }
+      if(h<=0){vizStage.clear();el('div','err',out,'Шаг h должен быть положительным');return;}
+      var lin=mf.field.expr(), ast;
+      var comp=MFMath.compile(lin,'x');
+      if(!comp||comp.vars.some(function(v){return v!=='x'&&v!=='y'&&MFMath.CONSTS[v]===undefined;})){
+        vizStage.clear();if(lin.trim())el('div','err',out,'Введите функцию от x и y');return;
       }
-      moreResults(out, [['y(' + xt + ') ≈', y], ['шагов', steps]]);
-      el('div','sub',out, 'метод Эйлера — приближённое численное решение, точность растёт при уменьшении h');
-      updateViz(ast, x0, y0, xt, yMin, yMax);
+      ast=comp.ast;
+      var solution=MFMath.eulerEstimate(function(x,y){return MFMath.evalAst(ast,{x:x,y:y});},x0,y0,xt,h);
+      if(solution.error){
+        vizStage.clear();
+        el('div','err',out,solution.error==='budget'?'Нужно больше 50 000 шагов. Увеличьте h.':
+          solution.error==='undefined'?'Правая часть не определена при x = '+moreFmt(solution.x):
+          'Не удалось продолжить расчёт в пределах числовой точности.');
+        return;
+      }
+      moreResults(out,[['y('+xt+') ≈',solution.value],['шагов',solution.steps]]);
+      el('div','sub',out,'Метод Эйлера, численная оценка. Последний шаг при необходимости сокращён до целевой точки.');
+      updateViz(ast,x0,y0,xt,solution.min,solution.max);
     }
     [iX0,iY0,iXt,iH].forEach(function(i){i.addEventListener('input',calc);}); calc();
   }
