@@ -51,15 +51,20 @@
   function qLit(x) {
     if (!isFinite(x)) return F(x);
     if (Number.isInteger(x) && Math.abs(x) <= MAXSAFE) return Q(x, 1);
-    var fr = MF.toFraction(x, 10000000, 1e-13 * Math.max(1, Math.abs(x)));
-    return fr ? Q(fr.n, fr.d) : F(x);
+    // Десятичные цифры введены пользователем, а не получены измерением:
+    // 0.0000000000001 = 1/10^13, а не 0. Не восстанавливаем дробь с допуском.
+    var raw = String(Math.abs(x)).split(/[eE]/), parts = raw[0].split('.');
+    var n = Number(parts.join('')), k = (parts[1] || '').length - Number(raw[1] || 0);
+    if (k < 0) { n *= Math.pow(10, -k); k = 0; }
+    var d = Math.pow(10, k);
+    return Number.isSafeInteger(n) && Number.isSafeInteger(d) ? Q(x < 0 ? -n : n, d) : F(x);
   }
   // Результат ВЫЧИСЛЕНИЯ (double) -> дробь, только если это заведомо дробь с
   // небольшим знаменателем (sin(π/6)=0.49999999999999994 -> 1/2); иначе null.
   function recoverQ(x, maxDen) {
     if (!isFinite(x)) return null;
     var r = Math.round(x);
-    if (Math.abs(x - r) < Math.max(1e-10, 4e-15 * Math.abs(x))) return Q(r, 1);
+    if (Math.abs(x - r) < Math.max(1e-10, 4e-15 * Math.abs(x))) return r === 0 && x !== 0 ? null : Q(r, 1);
     // знаменатель ограничен и допуском: у большого числа погрешность больше,
     // и «случайная» дробь нашлась бы почти всегда (2·10⁶ ≈ 10782521197/4919)
     var tol = 1e-11 * Math.max(1, Math.abs(x)), md = Math.min(maxDen || 10000, Math.floor(Math.sqrt(1e-4 / tol)));
@@ -67,14 +72,18 @@
     var fr = MF.toFraction(x, md, tol);
     return fr ? Q(fr.n, fr.d) : null;
   }
-  function qAdd(a, b) { return (isF(a) || isF(b)) ? F(qv(a) + qv(b)) : Q(a.n * b.d + b.n * a.d, a.d * b.d); }
-  function qSub(a, b) { return (isF(a) || isF(b)) ? F(qv(a) - qv(b)) : Q(a.n * b.d - b.n * a.d, a.d * b.d); }
+  function qAdd(a, b) {
+    if (isF(a) || isF(b)) return F(qv(a) + qv(b));
+    var g = gcd(a.d, b.d);
+    return Q(a.n * (b.d / g) + b.n * (a.d / g), (a.d / g) * b.d);
+  }
+  function qSub(a, b) { return qAdd(a, qNeg(b)); }
   function qMul(a, b) { return (isF(a) || isF(b)) ? F(qv(a) * qv(b)) : Q(a.n * b.n, a.d * b.d); }
   function qDiv(a, b) { if (qZero(b)) return null; return (isF(a) || isF(b)) ? F(qv(a) / qv(b)) : Q(a.n * b.d, a.d * b.n); }
   function qNeg(a) { return isF(a) ? F(-a.f) : Q(-a.n, a.d); }
-  function qZero(a) { return isF(a) ? Math.abs(a.f) < EPS : a.n === 0; }
+  function qZero(a) { return isF(a) ? a.f === 0 : a.n === 0; }
   function qOne(a) { return isF(a) ? Math.abs(a.f - 1) < EPS : (a.n === 1 && a.d === 1); }
-  function qSign(a) { if (isF(a)) return Math.abs(a.f) < EPS ? 0 : (a.f > 0 ? 1 : -1); return a.n > 0 ? 1 : a.n < 0 ? -1 : 0; }
+  function qSign(a) { var x = isF(a) ? a.f : a.n; return x > 0 ? 1 : x < 0 ? -1 : 0; }
   function qAbs(a) { return qSign(a) < 0 ? qNeg(a) : a; }
   function qIsInt(a) { return !isF(a) && a.d === 1; }
   function qEq(a, b) { return qZero(qSub(a, b)); }
@@ -1331,6 +1340,10 @@
       S.add(null, 'Переменная сократилась, получилось неверное числовое равенство — решений нет.', 0);
       return sol([]);
     }
+    if (f.rad && !f.exp && !f.log && !f.trig && !f.other) {
+      var ident = radicalIdentityRegion(L, Rr, v, S);
+      if (ident !== null) return sol([], { intervals: ident });
+    }
     if (f.abs) r = absEq(L, Rr, v, S, cx);
     else if (!f.den && !f.rad && !f.exp && !f.log && !f.trig && !f.other) r = polyEq(L, Rr, v, S, cx);
     else if (f.den && !f.rad && !f.exp && !f.log && !f.trig && !f.other) r = rationalEq(L, Rr, v, S, cx);
@@ -1776,14 +1789,23 @@
   var CXQ = { quiet: true };
   // Корни без показа шагов (для ОДЗ, точек разбиения и т.п.).
   function quietRoots(L, Rr, v) {
-    try { var s = solveEq(L, Rr, v, QUIET, CXQ); return s.all ? null : s.roots; } catch (e) { return []; }
+    try {
+      var s = solveEq(L, Rr, v, QUIET, CXQ);
+      if (s.intervals) return uniqRoots(s.roots.concat(s.intervals.reduce(function (out, iv) {
+        if (iv.lo) out.push(iv.lo);
+        if (iv.hi) out.push(iv.hi);
+        return out;
+      }, [])));
+      return s.all ? null : s.roots;
+    } catch (e) { return []; }
   }
   // Проверка кандидатов подстановкой в исходное уравнение.
   function checkRoots(roots, L, Rr, v, S, reason) {
     var good = [];
     roots.forEach(function (r) {
       var lv = at(L, v, r.val), rv = at(Rr, v, r.val);
-      var ok = isFinite(lv) && isFinite(rv) && Math.abs(lv - rv) < 1e-7 * Math.max(1, Math.abs(lv), Math.abs(rv));
+      var signsAgree = !(squareRootArg(L) && rv < 0) && !(squareRootArg(Rr) && lv < 0);
+      var ok = signsAgree && isFinite(lv) && isFinite(rv) && Math.abs(lv - rv) < 1e-7 * Math.max(1, Math.abs(lv), Math.abs(rv));
       if (ok) { good.push(r); S.add(null, 'Проверка $' + v + ' = ' + r.tex + '$: левая часть $' + numTex(lv).tex + '$, правая $' + numTex(rv).tex + '$ — верно.', 1); }
       else S.add(null, 'Проверка $' + v + ' = ' + r.tex + '$: ' + (isFinite(lv) && isFinite(rv) ? 'левая часть $' + numTex(lv).tex + '$, правая $' + numTex(rv).tex + '$ — не совпадают' : 'выражение не определено') + ' — посторонний корень' + (reason ? ' (' + reason + ')' : '') + ', отбрасываем.', 0);
     });
@@ -1886,7 +1908,7 @@
   }
   function reFromAst(n, v, atoms) {
     function atom(inner, k) {
-      for (var i = 0; i < atoms.length; i++) if (atoms[i].k === k && uTex(atoms[i].inner, v) === uTex(inner, v)) return i;
+      for (var i = 0; i < atoms.length; i++) if (atoms[i].k === k && uDeg(uSub(atoms[i].inner, inner)) < 0) return i;
       atoms.push({ inner: inner, k: k, tex: k === 2 ? '\\sqrt{' + uTex(inner, v) + '}' : '\\sqrt[' + k + ']{' + uTex(inner, v) + '}' });
       return atoms.length - 1;
     }
@@ -1920,6 +1942,54 @@
       return i === 0 ? s : (s.charAt(0) === '-' ? ' - ' + s.slice(1) : ' + ' + s);
     }).join('');
   }
+
+  // У тождественно равных радикалов остаётся ОДЗ. Возведение в квадрат само по
+  // себе не отменяет знак правой части: sqrt(P)=Q при P=Q^2 означает Q>=0.
+  function polynomialSignRegion(ast, op, v, S) {
+    var p = pFromAst(ast), c = p && pToUni(p, v);
+    if (!c || c.some(isF) || uDeg(c) > 2) return null;
+    return solveIneq(ast, Nn(0), op, v, S, CXQ);
+  }
+  function radicalIdentityRegion(L, Rr, v, S) {
+    // Сокращение одинаковых квадратных корней требует строго положительного
+    // подкоренного выражения: при нуле знаменатель всё ещё равен нулю.
+    var quotient = L.t === '/' ? L : Rr.t === '/' ? Rr : null;
+    var unit = quotient === L ? Rr : L;
+    if (quotient && unit.t === 'num' && unit.v === 1 && squareRootArg(quotient.a) && sameMathTree(quotient.a, quotient.b)) {
+      var arg = squareRootArg(quotient.a), region = polynomialSignRegion(arg, '>', v, QUIET);
+      if (region !== null) {
+        S.add(T(arg) + ' > 0', 'Знаменатель не должен равняться нулю; для ненулевого квадратного корня подкоренное выражение строго положительно.', 0);
+        S.add('1 = 1', 'На ОДЗ сокращаем одинаковые множители; подходят все значения из ОДЗ.', 0);
+        return region;
+      }
+    }
+    var atoms = [], reduced = reFromAst(sub(L, Rr), v, atoms);
+    if (reduced && !reduced.length && atoms.length) {
+      var reg = [{ lo: null, hi: null }];
+      var even = atoms.filter(function (a) { return a.k % 2 === 0; });
+      for (var i = 0; i < even.length; i++) {
+        var dom = polynomialSignRegion(uToAst(even[i].inner, v), '≥', v, QUIET);
+        if (dom === null) return null;
+        reg = intersectRegions(reg, dom);
+      }
+      if (even.length) S.add(even.map(function (a) { return uTex(a.inner, v) + ' \\ge 0'; }).join(',\\quad '), 'ОДЗ: под корнем чётной степени может быть только неотрицательное число.', 1);
+      S.add('0 = 0', 'Левые и правые части совпадают после точного преобразования. Подходят все значения из ОДЗ.', 0);
+      return reg;
+    }
+    var left = squareRootArg(L), right = squareRootArg(Rr), rad = left || right, other = left ? Rr : L;
+    if (!rad || (left && right)) return null;
+    var p = pFromAst(rad), q = pFromAst(other);
+    if (!p || !q || pList(p).some(function (t) { return isF(t.c); }) || pList(q).some(function (t) { return isF(t.c); }) || !pIsZero(pSub(p, pMul(q, q)))) return null;
+    var sign = polynomialSignRegion(other, '≥', v, QUIET);
+    if (sign === null) return null;
+    S.add(T(other) + ' \\ge 0', 'Квадратный корень неотрицателен, поэтому и другая часть должна быть неотрицательной.', 0);
+    S.add(T(rad) + ' = \\left(' + T(other) + '\\right)^2', 'Квадраты обеих частей совпадают при всех значениях. Остаётся условие на знак.', 0);
+    return sign;
+  }
+  function squareRootArg(n) {
+    if (n.t === 'fn' && n.name === 'sqrt') return n.a;
+    return n.t === '^' && rootIndex(n.b) === 2 ? n.a : null;
+  }
   function radicalEq(L, Rr, v, S, cx) {
     var atoms = [], E = reFromAst(sub(L, Rr), v, atoms);
     if (!E) return null;
@@ -1951,7 +2021,7 @@
     S.add(uTex(c, v) + ' = 0', 'Раскрываем скобки и переносим всё в одну часть.', 1);
     var g = S.group('Решаем $' + uTex(c, v) + ' = 0$', 1);
     var res = solveUni(c, v, g, cx);
-    if (res.all) return null;
+    if (res.all) fail('после возведения в степень получилось тождество, но точный набор допустимых значений определить не удалось');
     var cs = S.group('Проверка подстановкой в исходное уравнение', 0);
     return sol(checkRoots(res.roots, L, Rr, v, cs, even.length ? 'появился при возведении в степень' : ''), { numeric: res.numeric });
   }
@@ -2431,9 +2501,11 @@
 
   /* ---------------------------------------------- численно */
   function numericEq(L, Rr, v, S, cx, why) {
-    var f = function (x) { return at(sub(L, Rr), v, x); };
+    var diff = sub(L, Rr);
+    var f = function (x) { return at(diff, v, x); };
     if (why) S.add(null, why, 0);
     var roots = numericRoots(f);
+    if (roots.flat) fail('численная проверка нашла целый участок равенства; точные границы не определены. Калькулятор не может дать полный ответ');
     var per = detectPeriod(f, roots.inner);
     if (per) {
       var base = roots.inner.filter(function (x) { return x >= -1e-9 && x < per.T - 1e-9; });
@@ -2459,8 +2531,12 @@
       var h = (b - a) / n, px = a, pf = f(a), pa = Math.abs(pf), ppa = Infinity;
       for (var i = 1; i <= n; i++) {
         var x = a + i * h, fx = f(x);
-        if (fx === 0) push(x);
-        else if (isFinite(pf) && isFinite(fx) && pf * fx < 0) {
+        if (fx === 0) {
+          // Два соседних нуля и нуль между ними: нельзя выдавать точки
+          // сетки за полный набор решений, особенно на участке тождества.
+          if (pf === 0 && f((px + x) / 2) === 0) return false;
+          push(x);
+        } else if (isFinite(pf) && isFinite(fx) && pf * fx < 0) {
           var lo = px, hi = x, flo = pf;
           for (var k = 0; k < 100; k++) { var mdl = (lo + hi) / 2, fm = f(mdl); if (flo * fm <= 0) hi = mdl; else { lo = mdl; flo = fm; } }
           push((lo + hi) / 2);
@@ -2473,9 +2549,9 @@
         ppa = pa; pa = Math.abs(fx); pf = fx; px = x;
       }
     }
-    scan(-12, 12, 24000);
+    if (scan(-12, 12, 24000) === false) return { flat: true, inner: [], all: [] };
     var inner = found.slice().sort(function (a, b) { return a - b; });
-    scan(-120, 120, 24000); scan(-1e4, 1e4, 40000);
+    if (scan(-120, 120, 24000) === false || scan(-1e4, 1e4, 40000) === false) return { flat: true, inner: [], all: [] };
     return { inner: inner, all: found.sort(function (a, b) { return a - b; }) };
   }
   function detectPeriod(f, roots) {
@@ -2505,6 +2581,16 @@
   function solveIneq(L, Rr, op, v, S, cx) {
     var diff = sub(L, Rr), f = features(diff, v);
     var pl = pFromAst(L), pr = pFromAst(Rr), c = pl && pr && pToUni(pSub(pl, pr), v);
+    if (f.rad && !f.exp && !f.log && !f.trig && !f.other) {
+      var atoms = [], reduced = reFromAst(diff, v, atoms);
+      if (reduced && !reduced.length && atoms.length) {
+        var reg0 = radicalIdentityRegion(L, Rr, v, S);
+        if (reg0 !== null) {
+          if (!holdsOp(0, op)) { S.add(null, 'Обе части равны на всей ОДЗ, строгое условие не выполняется.', 0); return []; }
+          return reg0;
+        }
+      }
+    }
     if (c && uDeg(c) <= 1) return linearIneq(L, Rr, op, v, S);
     var fn = function (x) { return at(diff, v, x); };
     // критические точки: нули выражения и точки, где оно не определено
@@ -2810,7 +2896,126 @@
     var body = Object.keys(counts).map(function (p) { return counts[p] > 1 ? p + '^{' + counts[p] + '}' : p; }).join('');
     return parts.length >= 2 || pre ? pre + body : null;
   }
-  function simplifyExpr(ast, vars, S) {
+
+  // sqrt(c * a^(2k)) = sqrt(c) * |a^k|, если c — точный квадрат.
+  // Модуль можно убрать только у известной неотрицательной степени.
+  function knownNonnegative(n) {
+    if (squareRootArg(n) || (n.t === 'fn' && n.name === 'abs')) return true;
+    if (n.t === 'num') return n.v >= 0;
+    if (n.t === '*') return knownNonnegative(n.a) && knownNonnegative(n.b);
+    if (n.t === '+') return knownNonnegative(n.a) && knownNonnegative(n.b);
+    if (n.t === '^') {
+      var k = constQ(n.b);
+      return !!(k && qIsInt(k) && k.n > 0 && k.n % 2 === 0);
+    }
+    return false;
+  }
+  function squareFactor(n) {
+    if (n.t === '^') {
+      var k = constQ(n.b);
+      if (k && qIsInt(k) && k.n > 0 && k.n % 2 === 0) return k.n === 2 ? n.a : pw(n.a, Nn(k.n / 2));
+    }
+    if (n.t === '*') {
+      var a = squareFactor(n.a), b = squareFactor(n.b);
+      return a && b ? (a.t === 'num' && a.v === 1 ? b : b.t === 'num' && b.v === 1 ? a : mul(a, b)) : null;
+    }
+    if (!freeVars(n).length) {
+      var q = constQ(n);
+      if (q && !isF(q) && q.n >= 0) {
+        var rn = Math.sqrt(q.n), rd = Math.sqrt(q.d);
+        if (Number.isInteger(rn) && Number.isInteger(rd)) return NQ(Q(rn, rd));
+      }
+    }
+    return null;
+  }
+  function nonnegativeProduct(a, b) {
+    if (a.t === 'num' && a.v === 1) return b;
+    if (b.t === 'num' && b.v === 1) return a;
+    return mul(a, b);
+  }
+  function absOf(n) {
+    if (knownNonnegative(n)) return n;
+    if (n.t === '*') return nonnegativeProduct(absOf(n.a), absOf(n.b));
+    if (n.t === 'neg') return absOf(n.a);
+    return { t: 'fn', name: 'abs', a: n };
+  }
+  function domainConditions(ast) {
+    var conditions = [], seen = Object.create(null);
+    function keep(a, op) {
+      // A proven constant restriction is either redundant or makes the
+      // entire expression undefined (even if a later simplification erases it).
+      var q = constQ(a);
+      if (q && !isF(q)) {
+        var sign = qSign(q), holds = op === '\\ge' ? sign >= 0 : op === '\\ne' ? sign !== 0 : sign > 0;
+        if (!holds) fail('выражение не определено среди действительных чисел: условие ОДЗ $' + T(a) + ' ' + op + ' 0$ не выполняется');
+        return;
+      }
+      var key = T(a) + op;
+      if (!seen[key]) { seen[key] = true; conditions.push(T(a) + ' ' + op + ' 0'); }
+    }
+    function walk(n) {
+      var arg = squareRootArg(n);
+      if (arg && !knownNonnegative(arg)) keep(arg, '\\ge');
+      if (n.t === '/') keep(n.b, '\\ne');
+      if (n.t === '^' && !arg) {
+        var exp = constQ(n.b);
+        if (exp && !isF(exp)) {
+          if (exp.n <= 0) keep(n.a, '\\ne');
+          if (exp.d % 2 === 0 && !knownNonnegative(n.a)) keep(n.a, '\\ge');
+        }
+      }
+      if (n.t === 'fn' && (n.name === 'log' || n.name === 'ln' || n.name === 'lg')) {
+        keep(n.a, '>');
+        if (n.base) { keep(n.base, '>'); keep(sub(n.base, Nn(1)), '\\ne'); }
+      }
+      kids(n).forEach(walk);
+    }
+    walk(ast);
+    return conditions;
+  }
+  function sameMathTree(a, b) {
+    if (!a || !b) return a === b;
+    return a.t === b.t && a.name === b.name && a.sym === b.sym && a.v === b.v &&
+      a.t !== 'tuple' && sameMathTree(a.a, b.a) && sameMathTree(a.b, b.b) && sameMathTree(a.base, b.base);
+  }
+  function radicalRewrite(ast) {
+    var c = Object.assign({}, ast);
+    if (ast.a) c.a = radicalRewrite(ast.a);
+    if (ast.b) c.b = radicalRewrite(ast.b);
+    var a = c.a, b = c.b, q, r, k;
+    if (c.t === '^' && (r = squareRootArg(a))) {
+      k = constQ(b);
+      if (k && qIsInt(k) && k.n === 2) return r;
+    }
+    var ra = a && squareRootArg(a), rb = b && squareRootArg(b);
+    if (c.t === '*' && ra && rb && sameMathTree(ra, rb)) return ra;
+    if (c.t === '-' && a && b && sameMathTree(a, b)) return Nn(0);
+    q = squareRootArg(c);
+    if (q && (r = squareFactor(q))) return absOf(r);
+    if (q && q.t === '*') {
+      var sa = squareFactor(q.a), sb = squareFactor(q.b);
+      if (sa && sa.t === 'num' && sa.v > 0) return nonnegativeProduct(sa, { t: 'fn', name: 'sqrt', a: q.b });
+      if (sb && sb.t === 'num' && sb.v > 0) return nonnegativeProduct(sb, { t: 'fn', name: 'sqrt', a: q.a });
+    }
+    return c;
+  }
+  function simplifyRadicalExpr(ast, vars, S) {
+    // Преобразуем только там, где умеем выписать ограничения исходной
+    // записи. Незнакомые функции не должны исчезать вместе с их ОДЗ.
+    if (anyNode(ast, function (n) { return n.t === 'fact' || (n.t === 'fn' && ['sqrt', 'abs', 'ln', 'log', 'lg'].indexOf(n.name) < 0) || (n.t === '^' && !squareRootArg(n) && (!constQ(n.b) || isF(constQ(n.b)))); })) return null;
+    var rhs = radicalRewrite(ast), simplified = T(rhs) !== T(ast), conditions = domainConditions(ast);
+    if (conditions.length) S.add(conditions.join(',\\quad '), 'Записываем ОДЗ исходного выражения: эти ограничения сохраняются после упрощения.', 0);
+    if (simplified) S.add(T(ast) + ' = ' + T(rhs), 'Используем свойства квадратного корня на ОДЗ: квадрат корня возвращает подкоренное выражение, а корень из квадрата равен модулю.', 0);
+    var res = simplifyExpr(rhs, vars, S, true);
+    if (conditions.length) res.extra = ['ОДЗ: $' + conditions.join(',\\ ') + '$'].concat(res.extra || []);
+    if (simplified && res.label === 'Дальше не упрощено') res.label = 'Упрощённый вид';
+    return res;
+  }
+  function simplifyExpr(ast, vars, S, skipRadical) {
+    if (!skipRadical && anyNode(ast, function (n) { return !!squareRootArg(n); })) {
+      var radical = simplifyRadicalExpr(ast, vars, S);
+      if (radical) return radical;
+    }
     var notes = [], tl = tlFromAst(ast, notes);
     if (tl) {
       if (notes.length) S.add(termsTex(tl), 'Раскрываем скобки: ' + notes.join('; ') + '.', 1);
@@ -2837,17 +3042,9 @@
     }
     var sm = simplifyMulti(ast, vars, S);
     if (sm) return sm;
-    // тождественная константа? проверяем в случайных (независимых по переменным) точках
-    var vals = [], okc = true;
-    for (var i = 0; i < 6; i++) { var env = {}; vars.forEach(function (x, k) { env[x] = 0.37 + ((i + 1) * (k + 2) * 0.6180339887 + k * 0.414) % 2.7; }); vals.push(evalN(ast, env)); }
-    if (vals.every(function (y) { return isFinite(y) && Math.abs(y - vals[0]) < 1e-9 * Math.max(1, Math.abs(y)); })) {
-      var nt = numTex(vals[0]);
-      S.add(T(ast) + ' = ' + nt.tex, 'Выражение при любых значениях переменных равно одному и тому же числу — оно тождественно постоянно (например, $\\sin^2 x + \\cos^2 x = 1$).', 0);
-      return { label: 'Тождественно равно', items: [{ tex: nt.tex }], extra: [] };
-    }
     var s = MF.simplify(clone(ast));
     S.add(T(s), 'Выражение не многочлен и не дробь из многочленов — делаем только базовые упрощения (убираем умножение на 1, сложение с 0 и т.п.).', 0);
-    return { label: 'Упрощено', items: [{ tex: T(s) }], extra: [] };
+    return { label: T(s) === T(ast) ? 'Дальше не упрощено' : 'Упрощённый вид', items: [{ tex: T(s) }], extra: [] };
   }
 
   /* ============================== 14. ВХОД =============================== */
@@ -2865,6 +3062,69 @@
     return { label: items.length > 1 ? 'Ответ (' + items.length + ' ' + plural(items.length, 'решение', 'решения', 'решений') + ')' : 'Ответ', items: items, note: s.numeric ? 'найдено численно' : '' };
   }
   function pickVar(vars) { return vars.indexOf('x') >= 0 ? 'x' : vars[0]; }
+
+  function isExactComparisonAst(n) {
+    if (n.t === 'num') return !n.sym && !isF(qLit(n.v));
+    if (n.t === 'fn' && n.name !== 'sqrt' && n.name !== 'abs') return false;
+    if (['+', '-', '*', '/', '^', 'neg', 'fn', 'fact'].indexOf(n.t) < 0) return false;
+    return kids(n).every(isExactComparisonAst);
+  }
+  function integerSqrt(n) {
+    if (n < 2n) return n;
+    var x = 1n << BigInt(Math.ceil(n.toString(2).length / 2));
+    var y = (x + n / x) / 2n;
+    while (y < x) { x = y; y = (x + n / x) / 2n; }
+    return x;
+  }
+  function surdCompare(a, b) {
+    if (typeof BigInt === 'undefined') return null;
+    var den = 1n, groups = new Map();
+    function addTerm(key, n, d, ex) {
+      var prev = groups.get(key);
+      groups.set(key, { n: prev ? prev.n * d + n * prev.d : n, d: prev ? prev.d * d : d, ex: ex });
+    }
+    function take(v, sign) {
+      if (v.big) { addTerm('1', sign * BigInt(v.big), 1n, []); return true; }
+      if (!v.s) return false;
+      v.s.forEach(function (t) { addTerm(String(t.rad), sign * BigInt(t.coef.n), BigInt(t.coef.d), t.ex || []); });
+      return true;
+    }
+    if (!take(a, 1n) || !take(b, -1n)) return null;
+    var terms = Array.from(groups.values()).filter(function (t) { return t.n !== 0n; });
+    if (!terms.length) return 0;
+    if (terms.every(function (t) { return t.n > 0n; })) return 1;
+    if (terms.every(function (t) { return t.n < 0n; })) return -1;
+    if (!terms.every(function (t) { return t.ex.every(function (e) { return e[1] === 1 && e[2] === 2; }); })) return null;
+    if (terms.length > 24) return null;
+    terms.forEach(function (t) { den *= t.d; });
+    for (var k = 24; k <= 72; k *= 3) {
+      var unit = 10n ** BigInt(k), lo = 0n, hi = 0n;
+      terms.forEach(function (t) {
+        var r = t.ex.reduce(function (acc, e) { return acc * BigInt(e[0]); }, 1n);
+        var scaled = r * unit * unit, floor = integerSqrt(scaled), ceil = floor * floor === scaled ? floor : floor + 1n;
+        var m = t.n * (den / t.d);
+        lo += m * (m > 0n ? floor : ceil);
+        hi += m * (m > 0n ? ceil : floor);
+      });
+      if (lo > 0n) return 1;
+      if (hi < 0n) return -1;
+    }
+    // Канонические радикалы разные, но знак разности не установлен.
+    return null;
+  }
+  function compareNumbers(L, Rr, lv, rv) {
+    if (sameMathTree(L, Rr)) return 0;
+    if (isExactComparisonAst(L) && isExactComparisonAst(Rr)) {
+      var signed = surdCompare(lv, rv);
+      if (signed !== null) return signed;
+    }
+    var d = lv.x - rv.x;
+    // В численной ветке не считаем близкие неравные числа равными.
+    return Math.abs(d) > 8 * Number.EPSILON * Math.max(1, Math.abs(lv.x), Math.abs(rv.x)) ? Math.sign(d) : null;
+  }
+  function hasRelation(cmp, op) {
+    return op === '=' ? cmp === 0 : op === '≠' ? cmp !== 0 : op === '>' ? cmp > 0 : op === '<' ? cmp < 0 : op === '≥' ? cmp >= 0 : cmp <= 0;
+  }
   function solveSingle(linear, cx) {
     var S = new Steps(), res = { steps: S.list };
     var rel = AL.splitRelation(linear);
@@ -2884,10 +3144,10 @@
     if (!vs.length) {
       res.badge = 'Проверка числового ' + (op === '=' ? 'равенства' : 'неравенства'); res.kind = 'calc';
       var g1 = S.group('Левая часть', 1), lv = traceEval(L, g1), g2 = S.group('Правая часть', 1), rv = traceEval(Rr, g2);
-      var d = valExact(lv) && valExact(rv) && lv.s && rv.s ? AL.surdToNumber(AL.surdSub(lv.s, rv.s)) : lv.x - rv.x;
-      var ok = op === '=' ? Math.abs(d) < 1e-12 * Math.max(1, Math.abs(lv.x)) : holdsOp(d, op);
-      S.add(valTex(lv) + ' ' + relTex(op) + ' ' + valTex(rv), ok ? 'Утверждение верно.' : 'Утверждение неверно.', 0);
-      res.answer = { label: 'Ответ', items: [{ tex: ok ? '\\text{Верно}' : '\\text{Неверно}' }] };
+      var cmp = compareNumbers(L, Rr, lv, rv);
+      var ok = cmp === null ? null : hasRelation(cmp, op);
+      S.add(T(L) + ' ' + relTex(op) + ' ' + T(Rr), ok === null ? 'Численные значения слишком близки. Приближение не доказывает равенства или порядка.' : ok ? 'Утверждение верно.' : 'Утверждение неверно.', 0);
+      res.answer = { label: 'Ответ', items: [{ tex: ok === null ? '\\text{Недостаточно точности}' : ok ? '\\text{Верно}' : '\\text{Неверно}' }] };
       return res;
     }
     if (op === '=' && vs.length === 1) {
@@ -2957,9 +3217,36 @@
     var sols;
     if (vars.length === 1) {
       var v1 = vars[0], cur = null;
-      eqs.forEach(function (r, i) {
-        var s = solveEq(r.L, r.R, v1, S.group('Уравнение ' + (i + 1), 1), cx);
-        var rs = s.all ? null : s.roots;
+      var eqResults = eqs.map(function (r, i) { return solveEq(r.L, r.R, v1, S.group('Уравнение ' + (i + 1), 1), cx); });
+      if (eqResults.some(function (r) { return r.intervals !== null; })) {
+        var accEq = [{ lo: null, hi: null }];
+        eqResults.forEach(function (r, i) {
+          if (r.series) fail('пересечение промежутка и периодического ряда решений пока не поддерживается');
+          if (r.all) {
+            if (!r.allCond) return;
+            // Дробное тождество: убираем нули исходных знаменателей.
+            var den = denominators(sub(eqs[i].L, eqs[i].R), v1);
+            if (!den.length) fail('пересечение с этим дополнительным условием ОДЗ пока не поддерживается');
+            den.forEach(function (d) {
+              if (!pFromAst(d)) fail('пересечение с этим дополнительным условием ОДЗ пока не поддерживается');
+              accEq = intersectRegions(accEq, solveIneq(d, Nn(0), '≠', v1, QUIET, cx));
+            });
+            return;
+          }
+          var region = (r.intervals || []).concat(r.roots.map(function (x) { return { lo: x, hi: x, loInc: true, hiInc: true }; }));
+          accEq = intersectRegions(accEq, region);
+        });
+        ineqs.forEach(function (r, i) {
+          var reg = solveIneq(r.L, r.R, r.op, v1, S.group('Неравенство ' + (i + 1), 1), cx);
+          if (reg.periodic) fail('пересечение с периодическим неравенством пока не поддерживается');
+          accEq = intersectRegions(accEq, reg);
+        });
+        S.add(regionTex(accEq, v1), 'Пересекаем множества решений всех условий системы.', 0);
+        res.answer = { label: 'Ответ', items: [{ tex: regionTex(accEq, v1) }] };
+        return res;
+      }
+      eqResults.forEach(function (r) {
+        var rs = r.all ? null : r.roots;
         cur = cur === null ? rs : rs === null ? cur : cur.filter(function (a) { return rs.some(function (b) { return sameVal(a.val, b.val); }); });
       });
       if (cur === null) fail('все уравнения системы — тождества; добавьте условие, которое задаёт переменную');
