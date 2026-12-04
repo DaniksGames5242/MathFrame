@@ -36,7 +36,7 @@ draw Text { name = "tt"; pos = (lx(1), lz(1), ly(1)); text = "r·dθ"; color = #
 draw Text { name = "tp"; pos = (lx(2), lz(2), ly(2)); text = "r·sinθ·dφ"; color = #ef4444; size = 1.2 }
 
 new UI { name = "sR"; type = slider; label = "r"; variable = r; min = 0.5; max = 2.4; step = 0.05; default = 1.8 }
-new UI { name = "sT"; type = slider; label = "θ°"; variable = thd; min = 5; max = 150; step = 1; default = 55 }
+new UI { name = "sT"; type = slider; label = "θ°"; variable = thd; min = 0; max = 148; step = 1; default = 55 }
 new UI { name = "sP"; type = slider; label = "φ°"; variable = phd; min = 0; max = 330; step = 1; default = 30 }
 new UI { name = "sD"; type = slider; label = "размер элемента"; variable = k; min = 0.1; max = 1; step = 0.05; default = 0.8 }
 
@@ -73,7 +73,7 @@ Update {
 
 dV = r²·sinθ dr dθ dφ,   ∭ f dV = ∭ f(r sinθ cosφ, r sinθ sinφ, r cosθ)·r² sinθ dr dθ dφ.
 
-r = " + format(r, 2) + ", θ = " + format(thd, 0) + "°, φ = " + format(phd, 0) + "°:   точный объём элемента " + format(Vex, 4) + ", приближение r²·sinθ·dr·dθ·dφ = " + format(Vap, 4) + " (относительная ошибка " + format(100 * abs(Vap - Vex) / Vex, 1) + "%). Уменьшите размер элемента — ошибка стремится к нулю.
+r = " + format(r, 2) + ", θ = " + format(thd, 0) + "°, φ = " + format(phd, 0) + "°:   точный объём элемента " + format(Vex, 6) + ", приближение r²·sinθ·dr·dθ·dφ = " + format(Vap, 6) + " (относительная ошибка " + format(100 * abs(Vap - Vex) / Vex, 1) + "%). Вне оси относительная ошибка уменьшается при уменьшении элемента. При θ = 0 локальная оценка равна нулю, но у конечной ячейки может быть ненулевой объём.
 
 Сцену можно вращать мышью.";
 }
