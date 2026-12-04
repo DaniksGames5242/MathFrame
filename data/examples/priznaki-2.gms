@@ -80,7 +80,14 @@ Start {
   pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y; pcx = C.pos.x; pcy = C.pos.y;
 }
 
+float exactRight = 0;
+new UI { type = button; label = "Построить прямой угол"; action = "exactRight = 1" }
 Update {
+  if (exactRight > 0) {
+    C.pos.x = (A.pos.x + B.pos.x - B.pos.y + A.pos.y) / 2;
+    C.pos.y = (A.pos.y + B.pos.y + B.pos.x - A.pos.x) / 2;
+    exactRight = 0;
+  }
   float mA = abs(A.pos.x - pax) + abs(A.pos.y - pay);
   float mB = abs(B.pos.x - pbx) + abs(B.pos.y - pby);
   float mC = abs(C.pos.x - pcx) + abs(C.pos.y - pcy);
@@ -102,17 +109,17 @@ Update {
   O.pos.y = ((ax * ax + ay * ay) * (cx2 - bx) + (bx * bx + by * by) * (ax - cx2) + (cx2 * cx2 + cy2 * cy2) * (bx - ax)) / dd;
 
   float half = ab.length / 2;
-  markC = ""; if (abs(angC.measure - 90) < 0.15) { markC = "#22c55e"; }
+  markC = ""; if (abs(angC.measure - 90) < 0.005) { markC = "#22c55e"; }
 
   if (tab == 1) {
     info = "**Медиана CM** к стороне AB = " + format(cm.length, 2) + ", половина AB = " + format(half, 2) + ".\n\n";
-    if (abs(cm.length - half) < 0.03) { info = info + "**Равны — угол C прямой** (" + format(angC.measure, 0) + "°): вершина C лежит на окружности с диаметром AB."; }
-    else { info = info + "Не равны — угол C = " + format(angC.measure, 0) + "° не прямой."; }
+    if (abs(angC.measure - 90) < 0.005) { info = info + "**Равны — угол C прямой** (" + format(angC.measure, 2) + "°): вершина C лежит на окружности с диаметром AB."; }
+    else { info = info + "Не равны — угол C = " + format(angC.measure, 2) + "° не прямой."; }
   } else {
     float R = sqrt((O.pos.x - ax) * (O.pos.x - ax) + (O.pos.y - ay) * (O.pos.y - ay));
     info = "**Радиус описанной окружности R** = " + format(R, 2) + ", половина AB = " + format(half, 2) + ".\n\n";
-    if (abs(R - half) < 0.03) { info = info + "**Равны — угол C прямой** (" + format(angC.measure, 0) + "°): центр O — середина гипотенузы AB."; }
-    else { info = info + "Не равны — угол C = " + format(angC.measure, 0) + "° не прямой."; }
+    if (abs(angC.measure - 90) < 0.005) { info = info + "**Равны — угол C прямой** (" + format(angC.measure, 2) + "°): центр O — середина гипотенузы AB."; }
+    else { info = info + "Не равны — угол C = " + format(angC.measure, 2) + "° не прямой."; }
   }
 }
 ]

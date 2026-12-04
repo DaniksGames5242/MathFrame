@@ -14,6 +14,7 @@ new Point3D { name = "M"; pos = (0, 0, 0); text = true("M"); color = #22c55e; dy
 new Line3D { name = "ab"; pos = (A, B); interact = false }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "Середина (1; 1; 1)"; action = "A.pos.x = -2; A.pos.y = 0; A.pos.z = 4; B.pos.x = 4; B.pos.y = 2; B.pos.z = -2" }
 string info = "";
 float pax = 0; float pay = 0; float paz = 0;
 float pbx = 0; float pby = 0; float pbz = 0;

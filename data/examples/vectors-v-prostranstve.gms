@@ -35,13 +35,16 @@ new Line3D { name = "e6"; pos = (C, BC) }
 new Line3D { name = "e7"; pos = (AB, ABC) }
 new Line3D { name = "e8"; pos = (AC, ABC) }
 new Line3D { name = "e9"; pos = (BC, ABC) }
+new Line3D { name = "sum"; pos = (O, ABC); color = #22c55e; thickness = 3; interact = false }
+draw Vector3D { name = "vsum"; edge = "sum"; pos = 1; color = #22c55e }
 
 // ---- Векторное произведение a × b, отложенное от O ----
 new Point3D { name = "N"; pos = (0, 0, 0); dynamic = false; collision = false; active = false }
-new Line3D { name = "ln"; pos = (O, N); color = #f59e0b; thickness = 3 }
-draw Vector3D { name = "vn"; edge = "ln"; pos = 1; color = #f59e0b }
+new Line3D { name = "ln"; pos = (O, N); color = #f59e0b; thickness = 3; active = false }
+draw Vector3D { name = "vn"; edge = "ln"; active = false; pos = 1; color = #f59e0b }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "Шаги вдоль осей"; action = "A.pos.x = 2; A.pos.y = 0; A.pos.z = 0; B.pos.x = 0; B.pos.y = 3; B.pos.z = 0; C.pos.x = 0; C.pos.y = 0; C.pos.z = -1" }
 string info = "";
 Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
 
@@ -72,6 +75,6 @@ Update {
   string comp = "**a, b, c некомпланарны** — образуют базис пространства, объём параллелепипеда на них равен |V| = " + num(abs(mixed), 2) + " > 0.";
   if (abs(mixed) < 0.08) { comp = "**a, b, c компланарны** (смешанное произведение ≈ 0) — все три лежат в одной плоскости, параллелепипед вырожден."; }
 
-  info = "**a** = (" + num(ax, 1) + "; " + num(ay, 1) + "; " + num(az, 1) + "), |a| = " + format(la0, 2) + ".  **b** = (" + num(bx, 1) + "; " + num(by, 1) + "; " + num(bz, 1) + "), |b| = " + format(lb0, 2) + ".  **c** = (" + num(cx0, 1) + "; " + num(cy0, 1) + "; " + num(cz0, 1) + "), |c| = " + format(lc0, 2) + ".\n\n**Векторное произведение a × b** (красное) перпендикулярно обоим сомножителям, его длина |a × b| = " + format(nlen, 2) + " равна площади параллелограмма на a и b. cos угла между a и b = " + format(cosAB, 2) + ".\n\n**Смешанное произведение** (a, b, c) = " + num(mixed, 2) + ". " + comp + "\n\nСцену можно вращать мышью.";
+  info = "**Сумма a + b + c** = (" + num(ax+bx+cx0, 1) + "; " + num(ay+by+cy0, 1) + "; " + num(az+bz+cz0, 1) + "). Это диагональ от общего начала до противоположной вершины пространственной фигуры. Складываем отдельно шаги вдоль каждой оси. Длины a, b и c: " + format(la0,2) + ", " + format(lb0,2) + ", " + format(lc0,2) + ".";
 }
 ]

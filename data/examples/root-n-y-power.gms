@@ -1,19 +1,32 @@
 [
 description = "{info}"
-field width = 12; field height = 6;
-camera type = fixed;
-float a = 8; float n = 3; string info = "";
-draw Graph { name = "ax"; graph = "gax"; edgeWidth = 1; nodeRadius = 0; labels = false; interactive = false }
-new Point { name = "P1"; pos = (0, 0); dynamic = false; collision = false; color = #3b82f6 }
-new UI { type = slider; label = "степень n"; variable = n; min = 2; max = 5; step = 1; default = 3 }
-new UI { type = slider; label = "число a"; variable = a; min = -10; max = 10; step = 0.5; default = 8 }
-Function isEven(k) { if (k - 2 * floor(k / 2) == 0) { return 1; } return 0; }
+field width = 17; field height = 18;
+camera type = fixed; drag smoothing = 0;
+float a = 8; float n = 3; float valid = 1;
+string info = "";
+func f(x) = pow(x, n);
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; grid = true; color = #3b82f6; thickness = 3 }
+new Point { name = "P"; pos = (2, 8); dynamic = false; collision = false; color = #f59e0b }
+new Point { name = "Q"; pos = (-2, 8); dynamic = false; collision = false; color = #22c55e }
+new UI { type = slider; label = "показатель n"; variable = n; min = 2; max = 5; step = 1; default = 3 }
+new UI { type = slider; label = "подкоренное число a"; variable = a; min = -8; max = 8; step = 1; default = 8 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  gax = newGraph(); addNode(gax, "a1", [-6.5, 0]); addNode(gax, "a2", [6.5, 0]); addEdge(gax, "a1", "a2");
-  if (isEven(n) == 1 && a < 0) { a = 0; }
-  float x = pow(abs(a), 1 / n); if (a < 0) { x = -x; }
-  P1.pos.x = x;
-  string nm = "нечётной"; if (isEven(n) == 1) { nm = "чётной"; }
-  info = "Корень " + format(n, 0) + "-й степени (" + nm + ") из a = " + format(a, 1) + ": x = ⁿ√a = " + format(x, 3) + ". Проверка: xⁿ = " + format(pow(x, n), 2) + " = a.";
+float even = n - 2*floor(n/2);
+float x = pow(abs(a), 1/n);
+if (a < 0) { x = -x; }
+P.active = a >= 0 || even != 0;
+P.pos.x = x; P.pos.y = a;
+Q.active = a > 0 && even == 0; Q.pos.x = -x; Q.pos.y = a;
+if (a < 0 && even == 0) {
+  info = "При чётном n = " + num(n, 0) + " и a = " + num(a, 0) + " действительных решений xⁿ = a нет.";
+} else {
+  if (a > 0 && even == 0) {
+    info = "Уравнение xⁿ = a имеет два корня x ≈ ±" + num(x, 3) + ". Знак ⁿ√a обозначает только неотрицательный: " + num(x, 3) + " (округлено при необходимости).";
+  } else {
+    info = "Единственное решение xⁿ = a при n = " + num(n, 0) + ", a = " + num(a, 0) + ": x ≈ " + num(x, 3) + ".";
+  }
+}
 }
 ]

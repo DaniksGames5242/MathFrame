@@ -16,8 +16,22 @@ new Angle { name = "angC"; lines = (bc, ca) }
 draw Angle { name = "arcA"; angle = "angA" }
 draw Angle { name = "arcB"; angle = "angB" }
 draw Angle { name = "arcC"; angle = "angC" }
+float exactRight = 0;
+new UI { type = button; label = "Построить прямой угол"; action = "exactRight = 1" }
 Update {
-  string vid = "остроугольный"; if (angA.measure > 90 || angB.measure > 90 || angC.measure > 90) { vid = "тупоугольный"; }
-  info = "**Углы треугольника ABC**: A = " + format(angA.measure, 0) + "°, B = " + format(angB.measure, 0) + "°, C = " + format(angC.measure, 0) + "°.\n\nСумма всегда равна 180°: сейчас треугольник " + vid + ".";
+  if (exactRight > 0) {
+    C.pos.x = (A.pos.x + B.pos.x - B.pos.y + A.pos.y) / 2;
+    C.pos.y = (A.pos.y + B.pos.y + B.pos.x - A.pos.x) / 2;
+    exactRight = 0;
+  }
+  float det = (B.pos.x - A.pos.x) * (C.pos.y - A.pos.y) - (C.pos.x - A.pos.x) * (B.pos.y - A.pos.y);
+  if (abs(det) < 0.0001) { info = "**Треугольник выродился:** три вершины лежат на одной прямой или совпали."; return; }
+  float maxAngle = angA.measure;
+  if (angB.measure > maxAngle) { maxAngle = angB.measure; }
+  if (angC.measure > maxAngle) { maxAngle = angC.measure; }
+  string vid = "остроугольный";
+  if (abs(maxAngle - 90) < 0.0001) { vid = "прямоугольный"; }
+  if (maxAngle > 90.0001) { vid = "тупоугольный"; }
+  info = "**Углы треугольника ABC**: A = " + format(angA.measure, 2) + "°, B = " + format(angB.measure, 2) + "°, C = " + format(angC.measure, 2) + "°.\n\nСумма всегда равна 180°: сейчас треугольник " + vid + ".";
 }
 ]

@@ -1,20 +1,19 @@
 [
 description = "{info}"
-field width = 20; field height = 12;
-camera type = fixed;
-float a = 1; float b = -1; float c = -2; float D = 0; string info = "";
-func f(x) = a * x * x + b * x + c;
-draw Function { name = "gr"; f = "f"; xmin = -10; xmax = 10; grid = true; color = #3b82f6; thickness = 3 }
-new Point { name = "R1"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b; active = D >= 0 }
-new Point { name = "R2"; pos = (0, 0); dynamic = false; collision = false; color = #f59e0b; active = D > 0 }
-new UI { type = slider; label = "a"; variable = a; min = -3; max = 3; step = 0.1; default = 1 }
-new UI { type = slider; label = "b"; variable = b; min = -6; max = 6; step = 0.1; default = -1 }
-new UI { type = slider; label = "c"; variable = c; min = -6; max = 6; step = 0.1; default = -2 }
-Function num(x, d) { if (x < 0) { return "−" + format(-x, d); } return format(x, d); }
+field width = 17; field height = 18;
+camera type = fixed; drag smoothing = 0;
+float t = 0;
+string info = "";
+func f(x) = x * x - 4;
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; grid = true; color = #3b82f6; thickness = 3 }
+new Point { name = "P"; pos = (0, -4); dynamic = false; collision = false; color = #f59e0b }
+new UI { type = slider; label = "кандидат x"; variable = t; min = -3; max = 3; step = 0.5; default = 0 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  if (abs(a) < 0.05) { a = 0.1; }
-  D = b * b - 4 * a * c;
-  if (D >= 0) { float x1 = (-b - sqrt(D)) / (2 * a); float x2 = (-b + sqrt(D)) / (2 * a); if (abs(R1.pos.x - x1) > 0.0001) { R1.pos.x = x1; R1.pos.y = 0; R2.pos.x = x2; R2.pos.y = 0; } info = "Корни уравнения ax² + bx + c = 0 — значения x, обращающие его в верное равенство. D = " + num(D, 2) + " ≥ 0: x₁ = " + num(x1, 2) + ", x₂ = " + num(x2, 2) + " — точки пересечения графика с Ox."; }
-  if (D < 0) { info = "D = " + num(D, 2) + " < 0 — уравнение не имеет действительных корней (график не пересекает Ox)."; }
+float y = f(t);
+P.pos.x = t; P.pos.y = y;
+string status = "не является корнем"; if (y == 0) { status = "является корнем"; }
+info = "При x = " + num(t, 1) + " выражение x² − 4 = " + num(y, 2) + ". Выбранный x " + status + " уравнения x² − 4 = 0.";
 }
 ]

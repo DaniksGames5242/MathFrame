@@ -3275,6 +3275,282 @@
         "sha256": "3a1fe5b4d082ca0d0226dcaebbd2c334e40834ffaa57aa89299a5d0ddec6b003",
         "evidence": "Chromium desktop and mobile, actual reference viewer: Translating the segment leaves its length 5, then scaling it changes its length to 3."
       }
+    },
+    "equation-s-odnoy-peremennoy": {
+      "gms": {
+        "sha256": "3f7a6ee21c98aa7174b3a9ff04c725f25bfd6755ff700dd1d186bb939d039f41",
+        "evidence": "Chromium desktop, actual reference viewer: Сначала решений нет; затем любое действительное число подходит."
+      }
+    },
+    "root-equations": {
+      "gms": {
+        "sha256": "51361a004c10c6d8af9f089205af8cc8287e6512a397469be1f8a59e022b26f3",
+        "evidence": "Chromium desktop, actual reference viewer: При 1 остаток −3, это не корень; при −2 остаток 0, это корень."
+      }
+    },
+    "equation-s-modulem": {
+      "gms": {
+        "sha256": "4493f25877a0cd71e7324fe85e30d25184c26c32e1d8b2177db99b4187e6c4c6",
+        "evidence": "Chromium desktop, actual reference viewer: Два корня −1 и 5; один корень 2; затем нет решений."
+      }
+    },
+    "tekstovye-problems-reshaemye-s-pomoschyu-equations": {
+      "gms": {
+        "sha256": "cc196958b113cbf65b59064336fbef91fff3e605a9c6aa736f2631728d8ca094",
+        "evidence": "Chromium desktop, actual reference viewer: Модель даёт время встречи 2 ч."
+      }
+    },
+    "problems-na-dvizhenie": {
+      "gms": {
+        "sha256": "ce3aca8f5006c634aeab6500f7423e8e4c654822511311583f3488722c9836ca",
+        "evidence": "Chromium desktop, actual reference viewer: При постоянной скорости пройден путь 120 км."
+      }
+    },
+    "problems-na-rabotu": {
+      "gms": {
+        "sha256": "bbfea5b3aca0a2e082a954883bb4a726304c6d355597f704a4e56b39bc812d84",
+        "evidence": "Chromium desktop, actual reference viewer: Производительность, умноженная на время, даёт 100 единиц."
+      }
+    },
+    "problems-na-smesi-i-splavy": {
+      "gms": {
+        "sha256": "33e9bf7aa672aa1dfac4641beb13a03bb848db2adf2588a1c54e62072970d618",
+        "evidence": "Chromium desktop, actual reference viewer: 26 г вещества в 60 г смеси, концентрация ≈43,3%."
+      }
+    },
+    "problems-na-chasti-i-otnosheniya": {
+      "gms": {
+        "sha256": "c42da18030315eac741a50acf5b78181361cef928f1c4dea815805b74b20156c",
+        "evidence": "Chromium desktop, actual reference viewer: Отношение первой части ко второй 3:1, получаются 60 и 20."
+      }
+    },
+    "metod-intervalov": {
+      "gms": {
+        "sha256": "fb6a2e7743c25b341e98ac7203c38fa6caed8c853f1c0d155bbb02218c74bdb2",
+        "evidence": "Chromium desktop, actual reference viewer: Сначала корни сортируются: −4, −3, −1. Затем двойной корень −1 исключает саму точку, не меняя знак."
+      }
+    },
+    "vnesenie-mnozhitelya-pod-znak-kornya": {
+      "gms": {
+        "sha256": "7647d5315191317ae9872fd364ee26aa904044704f47726445f06a7cdc8301c9",
+        "evidence": "Chromium desktop, actual reference viewer: Подкоренное выражение остаётся 18, знак остаётся снаружи."
+      }
+    },
+    "osvobozhdenie-ot-irratsionalnosti-v-znamenatele": {
+      "gms": {
+        "sha256": "1fc5e2aabaead12e702d55300c3d0baff1db5bb0eaf601677f3825e60bc27ca6",
+        "evidence": "Chromium desktop, actual reference viewer: Обе записи показывают ≈0,707; знаменатель преобразованной записи равен 2."
+      }
+    },
+    "root-n-y-power": {
+      "gms": {
+        "sha256": "574dfcf73553d4036535869ae522d541f35d3e1d54ea7d548e1f0fdae4bff8cb",
+        "evidence": "Chromium desktop, actual reference viewer: Кубический корень −2; у квадратного для −8 решения нет; для 4 уравнение имеет ±2, арифметический корень равен 2."
+      }
+    },
+    "arifmeticheskiy-root-n-y-power": {
+      "gms": {
+        "sha256": "6d156bdc8801b26094d3418fb6351b2a62f7d1ea7fbf76591e2c4080339fe0d1",
+        "evidence": "Chromium desktop, actual reference viewer: Корень 2, затем граничная точка (0;0)."
+      }
+    },
+    "properties-kornya-n-y-power": {
+      "gms": {
+        "sha256": "b3695ff77ebdf6a2cdaca7b8040204cdb91d7cb8aa6a421e15e3f8e315bb2857",
+        "evidence": "Chromium desktop, actual reference viewer: Кубический корень из 64 и произведение двух кубических корней из 8 равны 4."
+      }
+    },
+    "root-nechetnoy-power-iz-otritsatelnogo-numbers": {
+      "gms": {
+        "sha256": "8e49b2e09c806205defc35e010ab89e44acfd33bc3051413aac011754b2ea7dd",
+        "evidence": "Chromium desktop, actual reference viewer: ∛(−1)=−1 и ∛1=1; знак сохраняется."
+      }
+    },
+    "nevozmozhnost-kornya-chetnoy-power-iz-otritsatelnogo-numbers": {
+      "gms": {
+        "sha256": "e2f62b16e73f9a9a7d0a5c44ee01fdf70e3524685b0d909b87474f5378726438",
+        "evidence": "Chromium desktop, actual reference viewer: Четвёртая степень −2 равна 16, на границе x=0 значение 0. Результат не бывает отрицательным."
+      }
+    },
+    "triangle": {
+      "gms": {
+        "sha256": "f2bb9432427178e1d5d10c178434521317caa33e9f8acdf41ccb82155658ea5d",
+        "evidence": "Chromium desktop, actual reference viewer: Нажать «Сторона против угла». Против наибольшего угла C лежит самая длинная сторона AB=12."
+      }
+    },
+    "vershiny-treugolnika": {
+      "gms": {
+        "sha256": "cde823cc3217e41e88c50402c2b8e326f569e970cb403681940de799938a44d0",
+        "evidence": "Chromium desktop, actual reference viewer: Перенести C с (0;4) к (0;3). При неподвижных A и B центр трёх вершин перемещается на треть изменения C, теперь G≈(0;−1)."
+      }
+    },
+    "storony-treugolnika": {
+      "gms": {
+        "sha256": "7220fb3ba28ecda4cd30560402f41f71678bdfe5190613cc6302710f504001e9",
+        "evidence": "Chromium desktop, actual reference viewer: Опустить C примерно на одну клетку. Общий периметр около 25,62, AB=10, CA≈BC≈7,81."
+      }
+    },
+    "angles-treugolnika": {
+      "gms": {
+        "sha256": "f1733513003bd01fc9ff265016fe9c1979a2b99a537d7c7aa0fb9ae5da72b7e5",
+        "evidence": "Chromium desktop, actual reference viewer: Перенести C примерно в (5;0). Тупой угол при B около 108°; сумма внутренних углов остаётся 180°."
+      }
+    },
+    "klassifikatsiya": {
+      "gms": {
+        "sha256": "8c1d6436497c91f89aaf7348bf146f6c51556cf9894ab2c753a0bd52822559ea",
+        "evidence": "Chromium desktop, actual reference viewer: Сдвинуть C вправо за B. Разносторонний по сторонам и тупоугольный по углам."
+      }
+    },
+    "po-storonam": {
+      "gms": {
+        "sha256": "77c8cdb30ea28a116003a703ae966905a8a6df36705fc111930e78ee6c4d8c6f",
+        "evidence": "Chromium desktop, actual reference viewer: Подтянуть A к положению над серединой BC до срабатывания привязки. AB=BC=CA, длины около 9–10 единиц, по 60° при каждой вершине."
+      }
+    },
+    "raznostoronniy": {
+      "gms": {
+        "sha256": "c625921a8306828ceedc6b046974e9fa9e8de59de231af26bc4be25754da603c",
+        "evidence": "Chromium desktop, actual reference viewer: Передвинуть C на серединный перпендикуляр стороны AB. BC≈CA≈7,2, треугольник перестаёт быть разносторонним."
+      }
+    },
+    "katet": {
+      "gms": {
+        "sha256": "27e7bffc1c482c2d1b7f7be494c7d54d232b8c3a96a10b5357e75c343508b901",
+        "evidence": "Chromium desktop, actual reference viewer: Подтянуть конец B гипотенузы к A. Гипотенуза короче исходных 11; численно сохраняется AH=CA²/AB."
+      }
+    },
+    "gipotenuza": {
+      "gms": {
+        "sha256": "3a77d220d62bf7c550a295984ab53cd081a055330c26b1c5ba1529d84966ec0b",
+        "evidence": "Chromium desktop, actual reference viewer: Подтянуть B к A. Гипотенуза уменьшается ниже 11, угол C=90°, медиана CO равна половине."
+      }
+    },
+    "priznaki-2": {
+      "gms": {
+        "sha256": "9bb9dd66f8673a7861a965ff9c64b677a02976d655e1c9527b54879f65e51f8b",
+        "evidence": "Chromium desktop, actual reference viewer: На исходной фигуре нажать «По описанной окружности». R не равен 5,50; угол C не прямой."
+      }
+    },
+    "triangle-s-uglami-30-60-90": {
+      "gms": {
+        "sha256": "e5d4225ef024083ab7d52dd92b47179fc749571b6107bfe07f0c1699e16a14e0",
+        "evidence": "Chromium desktop, actual reference viewer: Укоротить AB с 10 примерно до 8. Меньший катет около 4, больший около 6,93, AB около 8."
+      }
+    },
+    "triangle-s-uglami-45-45-90-ravnobedrennyy-pryamougolnyy": {
+      "gms": {
+        "sha256": "cb6ca7d6fa165bb9097a7969e0780b88007ff847383314645ed39114ebfa7579",
+        "evidence": "Chromium desktop, actual reference viewer: Укоротить AB с 10 примерно до 8. Одинаковые катеты около 5,66; AB около 8."
+      }
+    },
+    "osnovnye-properties": {
+      "gms": {
+        "sha256": "42cd1eb79ad154c075e1fc528a70d369fcb0f0f214b3f9d3b2e49c35977a8f3e",
+        "evidence": "Chromium desktop, actual reference viewer: Переключиться на «Медианы». Медиана из A разбита в отношении 2:1, отрезки около 7,92 и 3,96."
+      }
+    },
+    "medialnyy-triangle": {
+      "gms": {
+        "sha256": "d384aca2c9fae0051e486dad4ef3d53707d955dcbfeda188564e5aa700c70fcd",
+        "evidence": "Chromium desktop, actual reference viewer: Подтянуть B к A по основанию с 11 примерно до 9. Параллельная сторона медиального треугольника укорачивается примерно с 5,50 до 4,50, вдвое короче AB."
+      }
+    },
+    "napravlenie-vektora": {
+      "gms": {
+        "sha256": "6b653af368a1f17359797b648ad8ec1ce54f6498792452502caebc8a7ca54bcf",
+        "evidence": "Chromium desktop, actual reference viewer: Перенос A в (3; −2) даёт угол около 326° и единичный вектор с положительной первой и отрицательной второй координатой."
+      }
+    },
+    "sonapravlennye-vectors": {
+      "gms": {
+        "sha256": "594d6f82912186995e35267bfd3189f05fafab4487ff51b5c6a7028c3b39765f",
+        "evidence": "Chromium desktop, actual reference viewer: При коэффициенте 2 длина CD вдвое больше AB и направление совпадает."
+      }
+    },
+    "slozhenie-vektorov": {
+      "gms": {
+        "sha256": "f17fd5f19ea50c281acb6209e2eb1db078a9da9c8f53e41062767daf587bc0c9",
+        "evidence": "Chromium desktop, actual reference viewer: Если опустить B на одну клетку из (1; 3) в (1; 2), зелёная сумма становится примерно (5; 3)."
+      }
+    },
+    "razlozhenie-po-bazisu": {
+      "gms": {
+        "sha256": "4e294182cc01c776f9cc510a6b95c36be5749afa8ad15d8937abd29c766d0163",
+        "evidence": "Chromium desktop, actual reference viewer: При перемещении конца v к (4; 3) коэффициенты обоих базисных векторов становятся примерно равны 1."
+      }
+    },
+    "vectors-v-prostranstve": {
+      "gms": {
+        "sha256": "5a8210bb5313f975dc60ec276824ebabcdcaf5cc2817cea7d316d49f45bc067d",
+        "evidence": "Chromium desktop, actual reference viewer: Кнопка «Шаги вдоль осей» ставит эти три перемещения и показывает их сумму (2; 3; −1)."
+      }
+    },
+    "coordinates-vektora-v-prostranstve": {
+      "gms": {
+        "sha256": "bd5733ac64271d32db88dc2206e9aa2c85fa16d7e5b098bf46c5dcc29ab8b772",
+        "evidence": "Chromium desktop, actual reference viewer: Кнопка устанавливает B в (0; 0; 3), модель показывает AB=(2; 1; 2) и длину 3."
+      }
+    },
+    "vektornoe-proizvedenie": {
+      "gms": {
+        "sha256": "5374764b56d0b02a1a05320590642e60ef7245459e2d2553d00cc7425c6ea052",
+        "evidence": "Chromium desktop, actual reference viewer: Кнопка «Два перпендикуляра» задаёт оба вектора длины 2: результат (0; 0; 4) и площадь 4."
+      }
+    },
+    "smeshannoe-proizvedenie": {
+      "gms": {
+        "sha256": "1cf41bbe8888813d819737be48b149b4aed31829b729bd260048fbe7f9d4b617",
+        "evidence": "Chromium desktop, actual reference viewer: Кнопка «Отрицательный знак» помещает третий вектор по другую сторону основания; модель показывает число −6 и объём 6."
+      }
+    },
+    "komplanarnye-vectors": {
+      "gms": {
+        "sha256": "a7a12e9823f1c702d05d3d8bef60b77f1808257370922bb942e853454be7be57",
+        "evidence": "Chromium desktop, actual reference viewer: Кнопка переносит c в плоскость, заданную a и b. После этого смешанное произведение округляется до 0,00."
+      }
+    },
+    "coordinates-na-ploskosti": {
+      "gms": {
+        "sha256": "c9ea75e0f0852c1fa5d76b40e762df9a52e08c06b2688c410af4f0ce7b74a5ce",
+        "evidence": "Chromium desktop, actual reference viewer: Перетаскивание A из (3; 2) в (−2; 1) показывает отрицательную абсциссу и положительную ординату."
+      }
+    },
+    "coordinates-v-prostranstve": {
+      "gms": {
+        "sha256": "4cd9c74dcf0a2d0f3697e06b0145b5613b33e34577fe3196123cf7136bb6b754",
+        "evidence": "Chromium desktop, actual reference viewer: Кнопка задаёт этот базис и ту же точку. Модель выводит (1; 1; 1)."
+      }
+    },
+    "pryamougolnaya-system-koordinat-v-prostranstve": {
+      "gms": {
+        "sha256": "c21ca67875e5dedf51ad4a8ce4118d89b37a74e0c7de18abe04db84f0a843078",
+        "evidence": "Chromium desktop, actual reference viewer: После установки M=(2; −2; 1) модель показывает знаки проекций и расстояние 3."
+      }
+    },
+    "coordinates-serediny-otrezka-v-prostranstve": {
+      "gms": {
+        "sha256": "2fb055f76b51f88b3db55c0eef457c15d386903134ccb59e81b10cb8dd243774",
+        "evidence": "Chromium desktop, actual reference viewer: Кнопка устанавливает эти концы, и модель выводит M=(1; 1; 1)."
+      }
+    },
+    "vectors-i-coordinates-v-prostranstve-sm-planimetry-vectors-i": {
+      "gms": {
+        "sha256": "c06c76345cc418c6639735cf97687bd6404b63f7c6f5d17129b14fd369c9ea5e",
+        "evidence": "Chromium desktop, actual reference viewer: Вкладка «Вектор AB и расстояние» показывает это перемещение, длину около 7,65 и середину. Это три разных результата для одних и тех же концов."
+      }
+    },
+    "chislovaya-koordinatnaya-pryamaya": {
+      "gms": {
+        "sha256": "0af34782b1d158f67d612080e06d37afe2081e1213d8742e5ccdb516f42726e6",
+        "evidence": "Chromium desktop, actual reference viewer: При переносе B из 2 в 4 модель показывает расстояние около 8 между A и B."
+      }
+    },
+    "proektsiya-naklonnoy-na-plane": {
+      "gms": {
+        "sha256": "ff161d7eeccbbc6c82fdd93b46062af6bf1b285998dca19326abbbaf5ec89aee",
+        "evidence": "Chromium desktop, actual reference viewer: При установке наклона 60° и неизменной длине 3,5 сцена показывает проекцию 1,75."
+      }
     }
   }
 }

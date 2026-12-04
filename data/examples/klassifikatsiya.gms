@@ -71,7 +71,7 @@ Update {
   pax = A.pos.x; pay = A.pos.y; pbx = B.pos.x; pby = B.pos.y; pcx = C.pos.x; pcy = C.pos.y;
 
   float a = bc.length; float b = ca.length; float c = ab.length;
-  float tol = 0.05;
+  float tol = 0.005;
   string bySide = "";
   if (abs(a - b) < tol && abs(b - c) < tol) { bySide = "**равносторонний** (все стороны равны)"; }
   else if (abs(a - b) < tol || abs(b - c) < tol || abs(a - c) < tol) { bySide = "**равнобедренный** (две стороны равны)"; }
@@ -79,10 +79,10 @@ Update {
 
   float mx = max(angA.measure, angB.measure, angC.measure);
   string byAngle = "";
-  if (abs(mx - 90) < 1) { byAngle = "**прямоугольный** (один угол — 90°)"; }
+  if (abs(mx - 90) < 0.005) { byAngle = "**прямоугольный** (один угол — 90°)"; }
   else if (mx > 90) { byAngle = "**тупоугольный** (один угол больше 90°)"; }
   else { byAngle = "**остроугольный** (все углы меньше 90°)"; }
 
-  info = "**По сторонам:** AB = " + num(c, 2) + ", BC = " + num(a, 2) + ", CA = " + num(b, 2) + " — треугольник " + bySide + ".\n\n**По углам:** ∠A = " + num(angA.measure, 0) + "°, ∠B = " + num(angB.measure, 0) + "°, ∠C = " + num(angC.measure, 0) + "° — треугольник " + byAngle + ".";
+  info = "**По сторонам:** AB = " + num(c, 2) + ", BC = " + num(a, 2) + ", CA = " + num(b, 2) + " — треугольник " + bySide + ".\n\n**По углам:** ∠A = " + num(angA.measure, 2) + "°, ∠B = " + num(angB.measure, 2) + "°, ∠C = " + num(angC.measure, 2) + "° — треугольник " + byAngle + ".";
 }
 ]

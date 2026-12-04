@@ -1,0 +1,306 @@
+{
+  "gms": {
+    "equation-s-odnoy-peremennoy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "0 = 0.*при любом x",
+      "evidence": "Сначала решений нет; затем любое действительное число подходит.",
+      "checkpoints": [
+        "решений нет",
+        null
+      ]
+    },
+    "root-equations": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -2
+        }
+      ],
+      "expect": "x = −2[.,]0.*x² − 4 = 0[.,]00.*x является корнем",
+      "evidence": "При 1 остаток −3, это не корень; при −2 остаток 0, это корень.",
+      "checkpoints": [
+        "−3[.,]00.*не является корнем",
+        null
+      ]
+    },
+    "equation-s-modulem": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -1
+        }
+      ],
+      "expect": "При c < 0 решений нет",
+      "evidence": "Два корня −1 и 5; один корень 2; затем нет решений.",
+      "checkpoints": [
+        "Два корня: x₁ ≈ −1[.,]00, x₂ ≈ 5[.,]00",
+        "Единственный корень x ≈ 2[.,]00",
+        null
+      ]
+    },
+    "tekstovye-problems-reshaemye-s-pomoschyu-equations": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 18
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 6
+        }
+      ],
+      "expect": "отсюда t = 2[.,]00 ч",
+      "evidence": "Модель даёт время встречи 2 ч."
+    },
+    "problems-na-dvizhenie": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 80
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 1.5
+        }
+      ],
+      "expect": "80 × 1[.,]5 = \\**120[.,]0 км",
+      "evidence": "При постоянной скорости пройден путь 120 км."
+    },
+    "problems-na-rabotu": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 40
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 2.5
+        }
+      ],
+      "expect": "40 × 2[.,]5 = \\**100[.,]0\\** единиц",
+      "evidence": "Производительность, умноженная на время, даёт 100 единиц."
+    },
+    "problems-na-smesi-i-splavy": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 40
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 50
+        }
+      ],
+      "expect": "c = \\**43[.,]3%\\**",
+      "evidence": "26 г вещества в 60 г смеси, концентрация ≈43,3%."
+    },
+    "problems-na-chasti-i-otnosheniya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 80
+        }
+      ],
+      "expect": "части: \\**60[.,]0\\** и \\**20[.,]0\\**",
+      "evidence": "Отношение первой части ко второй 3:1, получаются 60 и 20."
+    },
+    "metod-intervalov": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        }
+      ],
+      "expect": "Двойной корень −1[.,]0.*на \\(−4[.,]0; −1[.,]0\\) и \\(−1[.,]0; \\+∞\\)",
+      "evidence": "Сначала корни сортируются: −4, −3, −1. Затем двойной корень −1 исключает саму точку, не меняя знак.",
+      "checkpoints": [
+        "слева направо: −4[.,]0, −3[.,]0, −1[.,]0",
+        null
+      ]
+    },
+    "vnesenie-mnozhitelya-pod-znak-kornya": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -3
+        }
+      ],
+      "expect": "−√\\(18[.,]00\\).*минус остаётся снаружи",
+      "evidence": "Подкоренное выражение остаётся 18, знак остаётся снаружи."
+    },
+    "osvobozhdenie-ot-irratsionalnosti-v-znamenatele": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        }
+      ],
+      "expect": "1/√a ≈ 0[.,]707 и √a/a ≈ 0[.,]707.*числу a",
+      "evidence": "Обе записи показывают ≈0,707; знаменатель преобразованной записи равен 2."
+    },
+    "root-n-y-power": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -8
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 4
+        }
+      ],
+      "expect": "два корня x ≈ ±2[.,]000.*только неотрицательный: 2[.,]000",
+      "evidence": "Кубический корень −2; у квадратного для −8 решения нет; для 4 уравнение имеет ±2, арифметический корень равен 2.",
+      "checkpoints": [
+        "a = −8: x ≈ −2[.,]000",
+        "действительных решений xⁿ = a нет",
+        null
+      ]
+    },
+    "arifmeticheskiy-root-n-y-power": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 8
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "a = 0 единственный неотрицательный корень ⁿ√a ≈ 0[.,]000",
+      "evidence": "Корень 2, затем граничная точка (0;0).",
+      "checkpoints": [
+        null,
+        "a = 8 единственный неотрицательный корень ⁿ√a ≈ 2[.,]000",
+        null
+      ]
+    },
+    "properties-kornya-n-y-power": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 8
+        }
+      ],
+      "expect": "ⁿ√\\(a·b\\) = 4[.,]00, ⁿ√a·ⁿ√b = 4[.,]00",
+      "evidence": "Кубический корень из 64 и произведение двух кубических корней из 8 равны 4."
+    },
+    "root-nechetnoy-power-iz-otritsatelnogo-numbers": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": -1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 1
+        }
+      ],
+      "expect": "a = 1[.,]0.*∛a ≈ 1[.,]00.*положительное число",
+      "evidence": "∛(−1)=−1 и ∛1=1; знак сохраняется.",
+      "checkpoints": [
+        "a = −1[.,]0.*∛a ≈ −1[.,]00.*отрицательное число",
+        null
+      ]
+    },
+    "nevozmozhnost-kornya-chetnoy-power-iz-otritsatelnogo-numbers": {
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        }
+      ],
+      "expect": "n = 4.*x = 0[.,]0 получаем y = 0[.,]00",
+      "evidence": "Четвёртая степень −2 равна 16, на границе x=0 значение 0. Результат не бывает отрицательным.",
+      "checkpoints": [
+        null,
+        "x = [-−]2[.,]0 получаем y = 16[.,]00",
+        null
+      ]
+    }
+  }
+}

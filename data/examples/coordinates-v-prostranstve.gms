@@ -31,6 +31,7 @@ new Line3D { name = "l2"; pos = (P1, P2); interact = false }
 new Line3D { name = "l3"; pos = (P2, M); interact = false }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "Два двойных шага"; action = "E1.pos.x = 2; E1.pos.y = 0; E1.pos.z = 0; E2.pos.x = 0; E2.pos.y = 2; E2.pos.z = 0; E3.pos.x = 0; E3.pos.y = 0; E3.pos.z = 1; M.pos.x = 2; M.pos.y = 2; M.pos.z = 1" }
 string info = "";
 float px1 = 0; float py1 = 0; float pz1 = 0;
 float px2 = 0; float py2 = 0; float pz2 = 0;
@@ -66,7 +67,7 @@ Update {
   if (abs(det) > 0.0001) {
     x = (mx * cx + my * cy + mz * cz) / det;
     float dx = e1y * e3z - e1z * e3y; float dy = e1z * e3x - e1x * e3z; float dz = e1x * e3y - e1y * e3x;
-    y = (mx * dx + my * dy + mz * dz) / det;
+    y = -(mx * dx + my * dy + mz * dz) / det;
     float gx = e1y * e2z - e1z * e2y; float gy = e1z * e2x - e1x * e2z; float gz = e1x * e2y - e1y * e2x;
     z = (mx * gx + my * gy + mz * gz) / det;
   }
@@ -74,7 +75,7 @@ Update {
   P2.pos.x = P1.pos.x + y * e2x; P2.pos.y = P1.pos.y + y * e2y; P2.pos.z = P1.pos.z + y * e2z;
 
   info = "**Координаты точки M** в базисе e₁, e₂, e₃ — коэффициенты разложения M = x·e₁ + y·e₂ + z·e₃ (рёбра параллелепипеда на рисунке). При этом базисные векторы **не обязаны быть перпендикулярными** — важна лишь их линейная независимость.\n\nM(" + num(x, 2) + "; " + num(y, 2) + "; " + num(z, 2) + ").";
-  if (abs(det) <= 0.0001) { info = info + " Базис вырожден (векторы компланарны) — разложение невозможно."; }
+  if (abs(det) <= 0.0001) { info = "**Эти векторы не образуют базис пространства.** Коэффициенты для M не определяются однозначно: решений может не быть или их бесконечно много."; }
   else { info = info + " Подвиньте e₁, e₂ или e₃ — координаты той же точки M изменятся, хотя сама точка останется на месте."; }
 }
 ]

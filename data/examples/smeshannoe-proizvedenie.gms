@@ -34,6 +34,7 @@ new Line3D { name = "e8"; pos = (AC, ABC); interact = false }
 new Line3D { name = "e9"; pos = (BC, ABC); interact = false }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "Отрицательный знак"; action = "A.pos.x = 2; A.pos.y = 0; A.pos.z = 0; B.pos.x = 0; B.pos.y = 3; B.pos.z = 0; C.pos.x = 0; C.pos.y = 0; C.pos.z = -1" }
 string info = "";
 float pax = 0; float pay = 0; float paz = 0;
 float pbx = 0; float pby = 0; float pbz = 0;
@@ -66,6 +67,6 @@ Update {
   float trip = ax * bcx + ay * bcy + az * bcz;
 
   info = "**Смешанное произведение** трёх векторов (a, b, c) = a · (b × c) — число, равное объёму параллелепипеда, построенного на a, b, c, со знаком: он положителен, если тройка (a, b, c) правая, и отрицателен, если левая.\n\n(a, b, c) = " + num(trip, 2) + ", значит объём параллелепипеда V = " + format(abs(trip), 2) + ".";
-  if (abs(trip) < 0.03) { info = info + " Векторы почти компланарны — параллелепипед почти вырожден."; }
+  if (abs(trip) < 0.03) { info = info + " Малый модуль означает малый объём; строго нулевое произведение означает компланарность."; }
 }
 ]

@@ -17,6 +17,7 @@ new Line3D { name = "my"; pos = (M, Py); interact = false }
 new Line3D { name = "mz"; pos = (M, Pz); interact = false }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "M = (2; −2; 1)"; action = "M.pos.x = 2; M.pos.y = -2; M.pos.z = 1" }
 string info = "";
 float pmx = 0; float pmy = 0; float pmz = 0;
 float hx = 4.3; float hy = 3.3; float hz = 4.3;
@@ -38,6 +39,6 @@ Update {
   float ca = 0; float cb = 0; float cg = 0;
   if (r > 0.0001) { ca = x / r; cb = y / r; cg = z / r; }
 
-  info = "**Прямоугольная система координат:** три взаимно перпендикулярные оси с общим началом и единичными отрезками. Координаты точки M — длины её ортогональных проекций на оси, взятые со знаком (перпендикуляры из M к осям на рисунке): M(" + num(x, 2) + "; " + num(y, 2) + "; " + num(z, 2) + ").\n\n**Расстояние от начала:** |OM| = √(x² + y² + z²) ≈ " + format(r, 2) + ".\n\n**Направляющие косинусы:** cos α = " + num(ca, 2) + ", cos β = " + num(cb, 2) + ", cos γ = " + num(cg, 2) + " (cos²α + cos²β + cos²γ = " + format(ca * ca + cb * cb + cg * cg, 2) + ").";
+  info = "**Прямоугольная система координат:** три взаимно перпендикулярные оси с общим началом и единичными отрезками. Координаты точки M — координаты оснований ортогональных проекций на соответствующих осях (перпендикуляры из M к осям на рисунке): M(" + num(x, 2) + "; " + num(y, 2) + "; " + num(z, 2) + ").\n\n**Расстояние от начала:** |OM| = √(x² + y² + z²) ≈ " + format(r, 2) + ".\n\n**Направляющие косинусы:** cos α = " + num(ca, 2) + ", cos β = " + num(cb, 2) + ", cos γ = " + num(cg, 2) + " (cos²α + cos²β + cos²γ = " + format(ca * ca + cb * cb + cg * cg, 2) + ").";
 }
 ]

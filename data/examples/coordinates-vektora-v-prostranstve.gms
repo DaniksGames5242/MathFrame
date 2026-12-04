@@ -14,6 +14,7 @@ new Line3D { name = "ab"; pos = (A, B) }
 draw Vector3D { name = "vab"; edge = "ab"; pos = 1; color = #22c55e }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "B = (0; 0; 3)"; action = "A.pos.x = -2; A.pos.y = -1; A.pos.z = 1; B.pos.x = 0; B.pos.y = 0; B.pos.z = 3" }
 string info = "";
 float pax = 0; float pay = 0; float paz = 0;
 float pbx = 0; float pby = 0; float pbz = 0;

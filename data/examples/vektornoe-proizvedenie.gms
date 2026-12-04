@@ -24,6 +24,8 @@ new Line3D { name = "on"; pos = (O, N); color = #22c55e; thickness = 3 }
 draw Vector3D { name = "vn"; edge = "on"; pos = 1; color = #22c55e }
 
 // ---- Логика ----
+new UI { name = "btnPreset"; type = button; label = "Два перпендикуляра"; action = "A.pos.x = 2; A.pos.y = 0; A.pos.z = 0; B.pos.x = 0; B.pos.y = 2; B.pos.z = 0" }
+new UI { name = "btnParallel"; type = button; label = "Параллельные векторы"; action = "A.pos.x = 2; A.pos.y = 0; A.pos.z = 0; B.pos.x = 1; B.pos.y = 0; B.pos.z = 0" }
 string info = "";
 float pax = 0; float pay = 0; float paz = 0;
 float pbx = 0; float pby = 0; float pbz = 0;
@@ -50,7 +52,8 @@ Update {
   float bx = B.pos.x; float by = B.pos.y; float bz = B.pos.z;
   float nx = ay * bz - az * by; float ny = az * bx - ax * bz; float nz = ax * by - ay * bx;
   float nlen = sqrt(nx * nx + ny * ny + nz * nz);
-  if (nlen > 0.0001) { N.pos.x = nx / nlen; N.pos.y = ny / nlen; N.pos.z = nz / nlen; } else { N.pos.x = 0; N.pos.y = 0; N.pos.z = 1; }
+  float sc = min(1, (hx - 0.1) / max(abs(nx), 0.000001), (hy - 0.1) / max(abs(ny), 0.000001), (hz - 0.1) / max(abs(nz), 0.000001));
+  N.pos.x = nx * sc; N.pos.y = ny * sc; N.pos.z = nz * sc;
 
   float dot = ax * bx + ay * by + az * bz;
   float la2 = sqrt(ax * ax + ay * ay + az * az); float lb2 = sqrt(bx * bx + by * by + bz * bz);
@@ -59,6 +62,7 @@ Update {
   float ang = acos(cosang) * 180 / 3.14159265;
 
   info = "**Векторное произведение** a × b — вектор (зелёный), перпендикулярный плоскости a и b; его длина равна площади параллелограмма, построенного на a и b, а направление задаётся правой тройкой (a, b, a × b).\n\n**Координаты:** a × b = (" + num(nx, 2) + "; " + num(ny, 2) + "; " + num(nz, 2) + "), |a × b| = " + format(nlen, 2) + " — площадь параллелограмма (угол между a и b ≈ " + format(ang, 0) + "°).";
-  if (nlen < 0.05) { info = info + " Векторы почти коллинеарны — произведение близко к нулевому."; }
+  if (nlen < 0.000001) { info = "**Векторы коллинеарны:** векторное произведение равно (0; 0; 0), площадь равна 0, направления у результата нет."; }
+  if (sc < 1) { info = info + " Стрелка пропорционально уменьшена, чтобы поместиться в поле; истинная длина указана числом."; }
 }
 ]

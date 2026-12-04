@@ -1,17 +1,25 @@
 [
 description = "{info}"
-field width = 12; field height = 8;
-camera type = fixed;
-float a = 3; float b = 2; string info = ""; float VMAX = 15;
-draw Graph { name = "gb"; graph = "g"; nodeRadius = 0; edgeWidth = 40; labels = false; interactive = false }
-draw Text { name = "l1"; pos = (-2.5, -3.7); text = "a·√b"; size = 0.9 }
-draw Text { name = "l2"; pos = (2.5, -3.7); text = "√(a²·b)"; size = 0.9 }
-new UI { type = slider; label = "a"; variable = a; min = 0.5; max = 6; step = 0.1; default = 3 }
-new UI { type = slider; label = "b"; variable = b; min = 0.5; max = 6; step = 0.1; default = 2 }
-Function bar(k, x, v, c) { addNode(g, k + "0", [x, -3]); addNode(g, k + "1", [x, -3 + 6 * v / VMAX]); addEdge(g, k + "0", k + "1", 1, c); }
+field width = 17; field height = 18;
+camera type = fixed; drag smoothing = 0;
+float a = 3; float b = 2;
+string info = "";
+func f(x) = 1;
+ draw Function { name = "g0"; f = "f"; xmin = -12; xmax = 12; grid = true; color = #f59e0b; thickness = 3 }
+func g(x) = -1;
+ draw Function { name = "g1"; f = "g"; xmin = -12; xmax = 12; grid = false; color = #22c55e; thickness = 3 }
+new Point { name = "P"; pos = (4.24, 1); dynamic = false; collision = false; color = #f59e0b }
+new Point { name = "Q"; pos = (4.24, -1); dynamic = false; collision = false; color = #22c55e }
+new UI { type = slider; label = "множитель a"; variable = a; min = -3; max = 3; step = 0.5; default = 3 }
+new UI { type = slider; label = "подкоренное число b"; variable = b; min = 0; max = 6; step = 0.5; default = 2 }
+Function num(v, d) { if (v < 0) { return "−" + format(-v, d); } return format(v, d); }
+Function term(v, d) { if (v < 0) { return " − " + format(-v, d); } return " + " + format(v, d); }
 Update {
-  float v1 = a * sqrt(b); float v2 = sqrt(a * a * b);
-  g = newGraph(); bar("p", -2.5, v1, "#3b82f6"); bar("q", 2.5, v2, "#f59e0b");
-  info = "При a = " + format(a, 1) + " ≥ 0, b = " + format(b, 1) + ": a·√b = " + format(v1, 2) + ", √(a²·b) = " + format(v2, 2) + " — столбики равны, множитель внесён под корень: a√b = √(a²b).";
+float out = a * sqrt(b); float inside = a * a * b;
+float back = sqrt(inside); if (a < 0) { back = -back; }
+P.pos.x = out; Q.pos.x = back;
+string minus = ""; if (a < 0) { minus = "−"; }
+info = "a²b = " + format(inside, 2) + ". После внесения: a√b = " + minus + "√(" + format(inside, 2) + ") ≈ " + num(out, 2) + ". Оранжевая метка — исходное выражение, зелёная — преобразованное. Их абсциссы совпадают.";
+if (a < 0) { info = info + " При a < 0 знак минус остаётся снаружи."; }
 }
 ]
