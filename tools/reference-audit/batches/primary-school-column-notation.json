@@ -1,0 +1,137 @@
+{
+  "gms": {
+    "slozhenie-stolbikom": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 8
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 5
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 7
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 2
+        },
+        {
+          "kind": "button",
+          "label": "Столбец единиц"
+        },
+        {
+          "kind": "button",
+          "label": "Столбец десятков"
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 6
+        }
+      ],
+      "checkpoints": [
+        null,
+        null,
+        null,
+        "58 \\+ 27 = 85",
+        "^Единицы: 8\\+7=15, перенос в десятки: 1",
+        "58 \\+ 27 = 85",
+        null
+      ],
+      "expect": "58 \\+ 67 = 125.*8\\+7=15, перенос в десятки: 1.*12, перенос в сотни: 1",
+      "evidence": "shows aligned columns and the intermediate one-digit result; preserves both carry operations",
+      "visual": [
+        {
+          "stage": 4,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 6,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    },
+    "vychitanie-stolbikom": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 7
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "button",
+          "label": "Столбец единиц"
+        },
+        {
+          "kind": "button",
+          "label": "Столбец десятков"
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 7
+        }
+      ],
+      "checkpoints": [
+        null,
+        null,
+        "83 − 27 = 56.*единиц стало 13",
+        "^Разменяли десяток: единиц стало 13, десятков осталось 7.*В единицах получаем 6",
+        "83 − 27 = 56",
+        null
+      ],
+      "expect": "83 − 77 = 6.*единиц стало 13, десятков осталось 7.*6 \\+ 77 = 83",
+      "evidence": "displays the borrowed ten above the ones and verifies the difference in both two-digit cases",
+      "visual": [
+        {
+          "stage": 3,
+          "color": [
+            234,
+            88,
+            12
+          ],
+          "present": true
+        },
+        {
+          "stage": 5,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    }
+  },
+  "sharedGrades": {}
+}

@@ -434,6 +434,48 @@
       "title": "Двоичное дерево и перебор вариантов",
       "status": "closed",
       "evidence": "ФРП, с. 102 https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf#page=102; binarnoe-derevo. Desktop and mobile Chromium: Actual tree has one removed descendant; full root-to-leaf choice count changes from 4 to 3 while selected path remains valid."
+    },
+    {
+      "key": "federal-crosswalk-slozhenie-stolbikom",
+      "title": "Запись сложения столбиком с видимым переносом",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 8 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=8; slozhenie-stolbikom. Desktop and mobile Chromium: shows aligned columns and the intermediate one-digit result; preserves both carry operations"
+    },
+    {
+      "key": "federal-crosswalk-vychitanie-stolbikom",
+      "title": "Запись вычитания столбиком с разменом десятка",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 8 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=8; vychitanie-stolbikom. Desktop and mobile Chromium: displays the borrowed ten above the ones and verifies the difference in both two-digit cases"
+    },
+    {
+      "key": "federal-crosswalk-pisemnye-slozhenie-i-vychitanie-mnogoznachnyh-chisel",
+      "title": "Письменное сложение и вычитание многозначных чисел с разменом через нуль",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 15 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=15; pisemnye-slozhenie-i-vychitanie-mnogoznachnyh-chisel. Desktop and mobile Chromium: shows visible column notation for 604−278, propagates borrowing through 1000−1, and carries 999+1 into thousands"
+    },
+    {
+      "key": "federal-crosswalk-sravnenie-chisel-po-razryadam",
+      "title": "Сравнение многозначных чисел по первому различающемуся разряду",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 14 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=14; sravnenie-chisel-po-razryadam. Desktop and mobile Chromium: locates the highest unequal digit even across hundreds and the million boundary; highlights none for equal numbers"
+    },
+    {
+      "key": "federal-crosswalk-kilogrammy-i-grammy-celymi-chislami",
+      "title": "Соотношение килограмма и грамма в целых числах",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 11 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=11; kilogrammy-i-grammy-celymi-chislami. Desktop and mobile Chromium: checks exact kilogram, a lower total with the green full kilogram hidden, then full kilogram plus grams"
+    },
+    {
+      "key": "federal-crosswalk-tonna-tsentner-kilogramm",
+      "title": "Тонна, центнер и килограмм без десятичных дробей",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 15 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=15; tonna-tsentner-kilogramm. Desktop and mobile Chromium: converts each part to kilograms and correctly handles a missing centner component changing the total"
+    },
+    {
+      "key": "federal-crosswalk-mery-dliny-v-celyh-chislah",
+      "title": "Практическое сравнение целых миллиметров, сантиметров, дециметров и метров",
+      "status": "closed",
+      "evidence": "ФРП 1–4, с. 8 https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_matematika_1-4.pdf#page=8; mery-dliny-v-celyh-chislah. Desktop and mobile Chromium: checks the millimetre-to-centimetre boundary, then changes the scale and checks the exact metre"
     }
   ],
   "descriptions": {},
@@ -3116,8 +3158,8 @@
     },
     "slozhenie-stolbikom": {
       "gms": {
-        "sha256": "445943d355190d52cd9c1e9d1f071b70e860901ac92b2ac63f1cd7c03f321fca",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Show and count both carries, including the formerly lost hundreds digit."
+        "sha256": "ec50e01944e7054c7ffabccb196fa6e52f8743dfd8a663b22b94bb5203660f08",
+        "evidence": "Desktop and mobile Chromium: shows aligned columns and the intermediate one-digit result; preserves both carry operations"
       }
     },
     "vychitanie-naturalnyh-chisel": {
@@ -3134,8 +3176,8 @@
     },
     "vychitanie-stolbikom": {
       "gms": {
-        "sha256": "2f09781883f6a1b756f9974e581dcb3978426ceafc177f3a0dea336b1bcd8755",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: Borrow from tens and verify both 83−27 and 83−77."
+        "sha256": "442bbe3b01903ba8440d2f0de7ee87e8748344dddeddf7b31af9416e4a068660",
+        "evidence": "Desktop and mobile Chromium: displays the borrowed ten above the ones and verifies the difference in both two-digit cases"
       }
     },
     "umnozhenie-naturalnyh-chisel": {
@@ -3963,7 +4005,7 @@
     "edinitsy-dliny": {
       "gms": {
         "sha256": "2ed983eb9011f6d712e817650589ba796836a04275639b60c03d1a495dc695f3",
-        "evidence": "Chromium desktop and mobile, actual reference viewer: 2.3 metres represents 230 centimetres and 2300 millimetres."
+        "evidence": "Desktop and mobile Chromium: retains the decimal conversion in its later class"
       }
     },
     "edinitsy-massy": {
@@ -7174,6 +7216,294 @@
       "gms": {
         "sha256": "502549f5846c0c7094dbf5f9f752be70c2121dc7ccd5abce86516d780795371c",
         "evidence": "Desktop and mobile Chromium: Actual tree has one removed descendant; full root-to-leaf choice count changes from 4 to 3 while selected path remains valid."
+      }
+    },
+    "pisemnye-slozhenie-i-vychitanie-mnogoznachnyh-chisel": {
+      "gms": {
+        "sha256": "82c1a449c85a998ce278a631e44353ff819c2b479cefde4458313cf2683da274",
+        "evidence": "Desktop and mobile Chromium: shows visible column notation for 604−278, propagates borrowing through 1000−1, and carries 999+1 into thousands"
+      }
+    },
+    "sravnenie-chisel-po-razryadam": {
+      "gms": {
+        "sha256": "f86041166384224d74eb8056340c974061dbc699335366af56f8fced9a8f2a29",
+        "evidence": "Desktop and mobile Chromium: locates the highest unequal digit even across hundreds and the million boundary; highlights none for equal numbers"
+      }
+    },
+    "kilogrammy-i-grammy-celymi-chislami": {
+      "gms": {
+        "sha256": "9fdf04957d019ce3b1141bbce1c19ee0430c4feab0790039cfd736c9fbed57aa",
+        "evidence": "Desktop and mobile Chromium: checks exact kilogram, a lower total with the green full kilogram hidden, then full kilogram plus grams"
+      }
+    },
+    "tonna-tsentner-kilogramm": {
+      "gms": {
+        "sha256": "50fed50ccccccc8016479169cfd634e138129bdfef8d60f6cca7a693735f4262",
+        "evidence": "Desktop and mobile Chromium: converts each part to kilograms and correctly handles a missing centner component changing the total"
+      }
+    },
+    "mery-dliny-v-celyh-chislah": {
+      "gms": {
+        "sha256": "eb37d3584b493458d2901bec94760cf6d861ec2eb3bf9788ff8d2a06cfbbd9a3",
+        "evidence": "Desktop and mobile Chromium: checks the millimetre-to-centimetre boundary, then changes the scale and checks the exact metre"
+      }
+    },
+    "pryamaya-eylera": {
+      "gms": {
+        "sha256": "aa066345b36f8b216d123c2488cb4829895032887c5106d77b3381558b312b87",
+        "evidence": "Desktop and mobile Chromium: Равносторонний не определяет единственную прямую, прямоугольный даёт медиану к гипотенузе."
+      }
+    },
+    "circle-devyati-tochek-circle-eylera": {
+      "gms": {
+        "sha256": "8e56bde2c222cda1e5c4a24794ab66d6d6b3a00c4efe338eacf5b8d4a344d835",
+        "evidence": "Desktop and mobile Chromium: Прямой треугольник: радиусы 1.25 и 2.50, H=A, середина HB воспроизводится без деления на ноль."
+      }
+    },
+    "ortotreugolnik-triangle-vysot": {
+      "gms": {
+        "sha256": "3d865e2ebe0ae4ec1ed6bcc577be884c0cc59ad734f4b724a8049f5c95f6728c",
+        "evidence": "Desktop and mobile Chromium: Три положения высот, при прямом угле только два основания совпадают."
+      }
+    },
+    "pedalnyy-triangle": {
+      "gms": {
+        "sha256": "872f240e9c6a832e58695f322af2be67302569f9d567d75361e019c06f5ac789",
+        "evidence": "Desktop and mobile Chromium: Педальный треугольник ортоцентра, центр с площадью S/4 и точное вырождение на окружности."
+      }
+    },
+    "pryamaya-simsona": {
+      "gms": {
+        "sha256": "56ea7a1a25a499b8d3e033e0023f27b6fa298b88958212c46200c071083e7e04",
+        "evidence": "Desktop and mobile Chromium: Внутри описанной окружности точка Q образует невырожденную фигуру, а P на окружности — нулевую площадь."
+      }
+    },
+    "circle-brokara": {
+      "gms": {
+        "sha256": "993be3d642f8bef118688921bdd276b9478da205cb408930cee880eebe1d64a3",
+        "evidence": "Desktop and mobile Chromium: Равносторонний случай: угол 30°, окружность стягивается в точку, ось не определяется."
+      }
+    },
+    "os-brokara": {
+      "gms": {
+        "sha256": "1fc27c951b706b0f8b27827c7a4dfb44bdd1388042dcad7f618dc2e0d46bfb93",
+        "evidence": "Desktop and mobile Chromium: При точном равенстве сторон две точки оси совпадают и единственный носитель отсутствует."
+      }
+    },
+    "triangle-napoleona": {
+      "gms": {
+        "sha256": "8c8214aa9f8f6e3b06ab3c7b58e67982127b9c17263c138684821c056a31a01e",
+        "evidence": "Desktop and mobile Chromium: Внутренний случай меняется с малой равносторонней фигуры на одну точку при точном равенстве исходных сторон."
+      }
+    },
+    "okruzhnosti-apolloniya-treugolnika": {
+      "gms": {
+        "sha256": "c160cbbfb5ba58490d97edb6a25934132cdd47411f7a6bbc3d7326c62f6af512",
+        "evidence": "Desktop and mobile Chromium: Движение P не меняет заданное отношение; при равных сторонах вместо окружности появляется прямая. (with actual canvas verification of circle-to-line in the Apollonius case)"
+      }
+    },
+    "zamechatelnye-linii-i-okruzhnosti-treugolnika": {
+      "gms": {
+        "sha256": "13f8a029caa405f089f3a4d42f1f72de739ac63e95ded99c064a25eb2d0ad81a",
+        "evidence": "Desktop and mobile Chromium: Обзор сопоставляет два факта: при равных сторонах центры совпадают, но окружность девяти точек сохраняется. (with actual canvas verification of circle-to-line in the Apollonius case)"
+      }
+    },
+    "mnimaya-edinitsa": {
+      "gms": {
+        "sha256": "2d00694ef23953879a9ed07f36a67ce5c4cfa6803db1aef08115f3404164cd4a",
+        "evidence": "Desktop and mobile Chromium: Каждое умножение на i переводит точку на следующую ось; n=10 совпадает с n=2."
+      }
+    },
+    "algebraicheskaya-forma-kompleksnogo-numbers": {
+      "gms": {
+        "sha256": "2217a8614e653a344a4bff876c199d123d0255a0efb1a98982a1d96a77f16597",
+        "evidence": "Desktop and mobile Chromium: Классификация осей и равенство пары по двум коэффициентам, включая ноль."
+      }
+    },
+    "slozhenie-kompleksnyh-chisel": {
+      "gms": {
+        "sha256": "6cb3ded314adfea31aa7ec1ab42458b9e29fd08f8409dbffa17c598076b92cab",
+        "evidence": "Desktop and mobile Chromium: Противоположные векторы суммируются в 0; изменение мнимой координаты смещает результирующую точку на мнимую ось."
+      }
+    },
+    "vychitanie-kompleksnyh-chisel": {
+      "gms": {
+        "sha256": "9f6b6f4579fca3ea34e91aa07f9f445fd20768a419fa8abe22c6e72fb1375ce8",
+        "evidence": "Desktop and mobile Chromium: Равные числа дают 0, а вычитание отрицательной мнимой части даёт рост с проверкой обратным сложением."
+      }
+    },
+    "delenie-kompleksnyh-chisel-umnozhenie-na-sopryazhennoe": {
+      "gms": {
+        "sha256": "9e206e7cabb4caa181fe4a9e157f27bdf3c830a5ce54a7158fbf6195b1c73de6",
+        "evidence": "Desktop and mobile Chromium: Знаменатель достигает нуля и частное скрыто, затем деление на i и обратная подстановка."
+      }
+    },
+    "kompleksno-sopryazhennye-numbers": {
+      "gms": {
+        "sha256": "87045fc73453eff6a45c6bb2baec3f9d514927836ef14b2995b8c7b8802a5c91",
+        "evidence": "Desktop and mobile Chromium: Действительная ось неподвижна; отражение меняет мнимый знак и сохраняет квадрат модуля; ноль отражается в себя."
+      }
+    },
+    "modul-kompleksnogo-numbers": {
+      "gms": {
+        "sha256": "c2d7e4ec6663262cfa3d9689aa169765a7103876f53db831aa347f33fe9f3013",
+        "evidence": "Desktop and mobile Chromium: Модуль инвариантен при отражении, равен 0 только у начала координат и совпадает с обычным абсолютным значением на действительной оси."
+      }
+    },
+    "kompleksnaya-plane": {
+      "gms": {
+        "sha256": "5e9f087e5c8cfd942d18ae9d93f7f1424757b4ca60af067a6705168380ee792a",
+        "evidence": "Desktop and mobile Chromium: Горизонтальная координата меняет знак при повороте, не при сопряжении; начало координат неподвижно."
+      }
+    },
+    "argument-kompleksnogo-numbers": {
+      "gms": {
+        "sha256": "d562ad860bd77b4a86fa634ac0c9b3c41c444f7c286fdd463459bbb3a41d7234",
+        "evidence": "Desktop and mobile Chromium: На верхней стороне 135°, на разрезе 180°, снизу −135°; полный оборот сохраняет луч. Оранжевая дуга исчезает у нуля."
+      }
+    },
+    "trigonometricheskaya-forma-kompleksnogo-numbers": {
+      "gms": {
+        "sha256": "91c5563a1eb3c5ef035cfbcd07cd4c2334cc9bfcb10080a67f5447bec4110139",
+        "evidence": "Desktop and mobile Chromium: Углы −90° и 270° совпадают по координатам; при r=0 нет направления."
+      }
+    },
+    "formula-muavra": {
+      "gms": {
+        "sha256": "718d2f6e4dfec54afab59ee05c0d4906009c56a61e94515bdfc509691c33d0a3",
+        "evidence": "Desktop and mobile Chromium: Проверены квадрат, куб, целый оборот и исчезновение траектории у нуля по Canvas."
+      }
+    },
+    "izvlechenie-kornya-n-y-power-iz-kompleksnogo-numbers": {
+      "gms": {
+        "sha256": "2b6c6cd93a0efd87fbd8cfb89eaca753fd7023b2ceba020042ba35887eaf2762",
+        "evidence": "Desktop and mobile Chromium: Четыре и два различных корня, поворот при смене аргумента, единственный ноль, корень первой степени возвращает w."
+      }
+    },
+    "kompleksnye-numbers": {
+      "gms": {
+        "sha256": "e8ca530ea0c8d01eaa292a6c638c7b370d3716f54973ff68f1e5dd90f8eeefda",
+        "evidence": "Desktop and mobile Chromium: Произведение исходных точек 3−i; обнуление множителя даёт ноль; прибавление нуля возвращает исходную точку. Предельный тест: (3+3i)² = 18i, рисунок масштабируется вчетверо; результат остаётся видим в точке (0; 4,5) сетки. (including rendered product after uniform rescaling)"
+      }
+    },
+    "umnozhenie-kompleksnyh-chisel": {
+      "gms": {
+        "sha256": "020c57dae344387e28ab07260f8432ccd952a7c75ad4290660977f50a69f23a0",
+        "evidence": "Desktop and mobile Chromium: Нулевой множитель не получает аргумента; умножение на i вращает (2;1) в (−1;2). Предельный тест: (3+3i)² = 18i, рисунок масштабируется вчетверо; результат остаётся видим в точке (0; 4,5) сетки. (including rendered product after uniform rescaling)"
+      }
+    },
+    "axiom": {
+      "gms": {
+        "sha256": "46e2ca21781537e751b4fe9dfaa0d0453bce7d6bc3de768ede9b8386dcc716bb",
+        "evidence": "Desktop and mobile Chromium: Сначала поместите все точки на одну прямую, затем выберите отдельную точку D. Срываются разные правила: сначала третье, затем первое."
+      }
+    },
+    "postulat": {
+      "gms": {
+        "sha256": "f75bf27449b6e8c1c96dc3512c43ad98fb669dedbb345d1d2280b017d15f1e2f",
+        "evidence": "Desktop and mobile Chromium: Сначала установите точную параллельность, затем почти параллельную пару. Малое отклонение от 180° не делает прямые параллельными."
+      }
+    },
+    "opredelenie": {
+      "gms": {
+        "sha256": "8b20c614824f92f20be3811194981b36ade599a3d9938a655e65f5763d1129bd",
+        "evidence": "Desktop and mobile Chromium: Сначала выберите 1, которое не простое и не составное, затем 13. Определение точно задаёт границу."
+      }
+    },
+    "yavnoe-opredelenie": {
+      "gms": {
+        "sha256": "db921ca3e6acbe69e6a37e4d0015d2567deaacc8b9afea9644a7434b19b47637",
+        "evidence": "Desktop and mobile Chromium: Сравните прямоугольник 4 × 2 и квадрат 4 × 4. Четыре прямых угла есть у обоих, одинаковая длина всех сторон — только у второго."
+      }
+    },
+    "induktivnoe-rekursivnoe-opredelenie": {
+      "gms": {
+        "sha256": "6cd4232e7ce5305e6aeee0a9e72e4652987889565755557c9ecdf95be09d66f9",
+        "evidence": "Desktop and mobile Chromium: Задайте n=0 и затем n=5. Модель начинает с 1 и по шагам получает 120."
+      }
+    },
+    "opredelenie-cherez-abstraktsiyu": {
+      "gms": {
+        "sha256": "85c7fe059442ffb5496441960451bf9149f6521cfdd4b1d259a9cc8a80f98091",
+        "evidence": "Desktop and mobile Chromium: Сравните близкий смещённый вектор и точную копию. Модель различает почти равные и равные координаты смещения."
+      }
+    },
+    "theorem": {
+      "gms": {
+        "sha256": "ddd8b559078bc707229c1200194ed16745ab611793b79935000765459215bc9e",
+        "evidence": "Desktop and mobile Chromium: Переключите два утверждения. Для неравенства прямое направление следует из сравнения границ, обратное ломается уже на n=5."
+      }
+    },
+    "lemma": {
+      "gms": {
+        "sha256": "d22d3a397c683dadf50042a643b285e181507f0b78fe90c01de5e5b001ec6122",
+        "evidence": "Desktop and mobile Chromium: Выберите применение к n²+n и задайте n=7: после вынесения множителя видно, что 7²+7=7·8=56."
+      }
+    },
+    "corollary": {
+      "gms": {
+        "sha256": "5ac2e6a9f9fcfdeaebd2ddb4c223f3235bff13dfcd06537771b5a823c776c5f0",
+        "evidence": "Desktop and mobile Chromium: Перейдите от общего треугольника к прямоугольному. Из суммы 180° вычитается угол 90°."
+      }
+    },
+    "property": {
+      "gms": {
+        "sha256": "31f23fa94499cdfa96a8d3ef6d2e4d1e6ed0dbdaaf87c59a023daabb894c63de",
+        "evidence": "Desktop and mobile Chromium: Установите n=36. Из четырёх показанных характеристик выполняются чётность и свойство быть квадратом."
+      }
+    },
+    "priznak": {
+      "gms": {
+        "sha256": "b9638cac911c7b5de428ac58fc5dcceaaeb7e4ac434706dbe5ff13455ed77f7a",
+        "evidence": "Desktop and mobile Chromium: Выберите необходимый признак и n=9. Нечётность сама по себе не доказывает простоту."
+      }
+    },
+    "neobhodimoe-uslovie-neobhodimyy-priznak": {
+      "gms": {
+        "sha256": "ca1819d526e93837e72951aa238c83335c88a734f5efaff8599761a06525c112",
+        "evidence": "Desktop and mobile Chromium: Сравните требование делиться на 4 и на 2 при P «делится на 6». Число 6 опровергает необходимость первого, число 2 показывает недостаточность второго."
+      }
+    },
+    "dostatochnoe-uslovie-dostatochnyy-priznak": {
+      "gms": {
+        "sha256": "ac5c7dd9007608465932d459be5f4f54fa560dcf6ba967e0bbe9194a09572c19",
+        "evidence": "Desktop and mobile Chromium: Поставьте n=10. Два достаточных признака не выполнены, но само утверждение о чётности остаётся верным."
+      }
+    },
+    "neobhodimoe-i-dostatochnoe-uslovie": {
+      "gms": {
+        "sha256": "8d455486542d1b992672e73f4ee20ad9a101a4cbcf81c2035d07eada2b0f5a8d",
+        "evidence": "Desktop and mobile Chromium: Сравните 132 и 134. У первого обе стороны верны, у второго обе ложны."
+      }
+    },
+    "gipoteza": {
+      "gms": {
+        "sha256": "242aea16de2e02f1aeefa12c6a3d20bb642aa6867a4844e99944a018d6dd3257",
+        "evidence": "Desktop and mobile Chromium: Перейдите от n=39 к n=40. Выражение меняется с простого значения 1601 на составное 1681."
+      }
+    },
+    "invariant": {
+      "gms": {
+        "sha256": "8424ca57d08dc1969c664c713e03ad3e96ded6a3e137c3f75a0b6fe9c49e57d2",
+        "evidence": "Desktop and mobile Chromium: Переключите модель с поворота на растяжение с коэффициентом 1,3. В первом случае длина сохраняется, во втором — увеличивается."
+      }
+    },
+    "proof-sm-diskretnaya-matematika-matematicheskaya-logika-meto": {
+      "gms": {
+        "sha256": "6c69ba0d9c15a8afc136afd2f1683c1dd7ec8c6ad8c5c3d4fc76d31c5a1f25e3",
+        "evidence": "Desktop and mobile Chromium: Сравните n=8 и n=7: пары элементов показывают, откуда берётся множитель 2 в каждом из двух случаев."
+      }
+    },
+    "kontrprimer": {
+      "gms": {
+        "sha256": "b841f74202d58f2f3e71bc3be19f391c94300e779746f9687aba0ebee39dd5a7",
+        "evidence": "Desktop and mobile Chromium: Выберите утверждение про квадрат и поставьте n=6. Его квадрат 36 делится на 4, а 6 не делится."
+      }
+    },
+    "algoritm": {
+      "gms": {
+        "sha256": "3980eefa5e64fa161ab9ac628076990df2e628778ac3d9e737fb6207d5cce951",
+        "evidence": "Desktop and mobile Chromium: Передвиньте указатель на первый и последний шаг. Модель покажет, как пары меняются по правилу остатков и получается НОД 6."
       }
     }
   }

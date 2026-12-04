@@ -1,0 +1,267 @@
+{
+  "gms": {
+    "kompleksnye-numbers": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "Умножение"
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "Сложение"
+        },
+        {
+          "kind": "select",
+          "index": 0,
+          "label": "Умножение"
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 3
+        }
+      ],
+      "checkpoints": [
+        "Произведение: 3 − 1i",
+        "Произведение: 2 \\+ 1i",
+        "Произведение: 0 \\+ 0i",
+        "w = 0 \\+ 0i.*Сумма: 2 \\+ 1i"
+      ],
+      "expect": "0 \\+ 18i.*Масштаб для всех точек: 1 деление = 4[.,]00 единиц.*\\(0[.,]00; 4[.,]50\\)",
+      "evidence": "Произведение исходных точек 3−i; обнуление множителя даёт ноль; прибавление нуля возвращает исходную точку. Предельный тест: (3+3i)² = 18i, рисунок масштабируется вчетверо; результат остаётся видим в точке (0; 4,5) сетки.",
+      "visual": [
+        {
+          "stage": 8,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        }
+      ]
+    },
+    "mnimaya-edinitsa": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 4
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 10
+        }
+      ],
+      "checkpoints": [
+        "iⁿ = −1.*\\(−1; 0\\)",
+        "iⁿ = −i.*\\(0; −1\\)",
+        "iⁿ = 1.*\\(1; 0\\)"
+      ],
+      "expect": "n = 10.*остаток 2.*iⁿ = −1",
+      "evidence": "Каждое умножение на i переводит точку на следующую ось; n=10 совпадает с n=2."
+    },
+    "algebraicheskaya-forma-kompleksnogo-numbers": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 0
+        }
+      ],
+      "checkpoints": [
+        "Im z = 1.*мнимой оси",
+        "Нуль лежит на обеих осях.*z ≠ w",
+        null
+      ],
+      "expect": "Нуль лежит на обеих осях.*z = w",
+      "evidence": "Классификация осей и равенство пары по двум коэффициентам, включая ноль."
+    },
+    "slozhenie-kompleksnyh-chisel": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": -2
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 1
+        }
+      ],
+      "checkpoints": [
+        "Сумма z \\+ w = 0 \\+ 0i"
+      ],
+      "expect": "Сумма z \\+ w = 0 \\+ 2i.*\\(0; 2\\)",
+      "evidence": "Противоположные векторы суммируются в 0; изменение мнимой координаты смещает результирующую точку на мнимую ось."
+    },
+    "vychitanie-kompleksnyh-chisel": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": -2
+        }
+      ],
+      "checkpoints": [
+        "Разность z − w = 1 \\+ 0i",
+        "Разность z − w = 0 \\+ 0i"
+      ],
+      "expect": "Разность z − w = 0 \\+ 3i.*Проверка.*2 \\+ 1i",
+      "evidence": "Равные числа дают 0, а вычитание отрицательной мнимой части даёт рост с проверкой обратным сложением."
+    },
+    "umnozhenie-kompleksnyh-chisel": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 3
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 3
+        }
+      ],
+      "checkpoints": [
+        "Произведение z·w = 1 − 2i",
+        "z·w = 0 \\+ 0i.*аргумент не определён",
+        "z·w = −1 \\+ 2i.*углы складываются"
+      ],
+      "expect": "0 \\+ 18i.*Масштаб для всех точек: 1 деление = 4[.,]00 единиц.*\\(0[.,]00; 4[.,]50\\)",
+      "evidence": "Нулевой множитель не получает аргумента; умножение на i вращает (2;1) в (−1;2). Предельный тест: (3+3i)² = 18i, рисунок масштабируется вчетверо; результат остаётся видим в точке (0; 4,5) сетки.",
+      "visual": [
+        {
+          "stage": 6,
+          "color": [
+            34,
+            197,
+            94
+          ],
+          "present": true
+        }
+      ]
+    },
+    "delenie-kompleksnyh-chisel-umnozhenie-na-sopryazhennoe": {
+      "grade": "11",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 3,
+          "value": 1
+        }
+      ],
+      "checkpoints": [
+        "Частное z/w = −1[.,]00 \\+ 2[.,]00i",
+        "w = 0.*Деление не определено"
+      ],
+      "expect": "Частное z/w = 1[.,]00 − 2[.,]00i.*восстановлено 2[.,]00 \\+ 1[.,]00i",
+      "evidence": "Знаменатель достигает нуля и частное скрыто, затем деление на i и обратная подстановка."
+    }
+  }
+}

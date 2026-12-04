@@ -100,7 +100,11 @@ Function ang(px, py, x1, y1, x2, y2) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y;  }
 
+new UI {name="eqGeo"; type=button; label="Точно равносторонний"; action="snapGeo = 1"}
+float snapGeo=0;
 Update {
+  if(snapGeo > 0) { A.pos.x=-4; A.pos.y=-2.5; B.pos.x=4; B.pos.y=-2.5; C.pos.x=0; C.pos.y=-2.5 + 4*sqrt(3); pAx=A.pos.x; pAy=A.pos.y; pBx=B.pos.x; pBy=B.pos.y; pCx=C.pos.x; pCy=C.pos.y; snapGeo=0; }
+
 
   // Ход вершин: одна вершина — сама по себе, две (сторона) — сдвиг на общий вектор, три —
   // перенос фигуры целиком (границу поля держит движок). Недопустимый ход обрезается со скольжением.
@@ -149,7 +153,7 @@ Update {
   Z.pos.x = zx; Z.pos.y = zy;
   float d = sqrt((kx - ox) ^ 2 + (ky - oy) ^ 2);
   axOn = 0;
-  if (d > 0.05) {
+  if (d > 0.000001) {
     axOn = 1;
     float ex = (kx - ox) / d; float ey = (ky - oy) / d;
     E1.pos.x = ox - 40 * ex; E1.pos.y = oy - 40 * ey; E2.pos.x = ox + 40 * ex; E2.pos.y = oy + 40 * ey;
@@ -159,7 +163,7 @@ Update {
   float rb = d / 2;
   float rb1 = sqrt((p1x - zx) ^ 2 + (p1y - zy) ^ 2); float rb2 = sqrt((p2x - zx) ^ 2 + (p2y - zy) ^ 2);
   info = "**Угол Брокара** ω одинаков для всех вершин: ∠Ω₁AB = " + format(u1, 2) + "°, ∠Ω₁BC = " + format(u2, 2) + "°, ∠Ω₁CA = " + format(u3, 2) + "°. Он определяется сторонами: ctg ω = (a² + b² + c²)/(4S) = " + format(sm / (4 * S), 2) + ", откуда ω = " + format(w, 2) + "°.\n\n**Окружность Брокара** проходит через обе точки Брокара Ω₁, Ω₂, центр описанной окружности O и симедианную точку K; отрезок OK — её диаметр. Радиус OK/2 = " + format(rb, 2) + ", расстояния от центра до Ω₁ и Ω₂ — " + format(rb1, 2) + " и " + format(rb2, 2) + ".";
-  if (d <= 0.05) { info = info + "\n\nТреугольник почти равносторонний: O и K совпадают, окружность Брокара стягивается в точку, ось Брокара OK не определена."; }
+  if (d <= 0.000001) { info = info + "\n\nТреугольник равносторонний: O и K совпадают, окружность Брокара стягивается в точку, ось Брокара OK не определена."; }
 
 }
 ]

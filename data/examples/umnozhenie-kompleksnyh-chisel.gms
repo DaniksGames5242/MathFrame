@@ -1,49 +1,31 @@
 [
 description = "{info}"
-field width = 16; field height = 10;
-camera type = fixed;
+field width = 17; field height = 13; camera type = fixed; drag smoothing = 0;
 show axes = true; show grid = true;
 string info = "";
-float p1x = 99; float p1y = 99; float p2x = 99; float p2y = 99;
-
-new Point { name = "O"; pos = (0, 0); dynamic = false; collision = false; active = false }
-new Point { name = "one"; pos = (1, 0); text = true("1"); dynamic = false; collision = false }
-new Point { name = "z1"; pos = (2, 1); text = true("z₁"); pauseOnDrag = false; collideWithPoints = false; color = #3b82f6 }
-new Point { name = "z2"; pos = (0, 1.5); text = true("z₂"); pauseOnDrag = false; collideWithPoints = false; color = #f59e0b }
-new Point { name = "p"; pos = (-1.5, 3); text = true("z₁·z₂"); dynamic = false; collision = false; color = #22c55e }
-new Line { name = "o1"; pos = (O, z1); interact = false; color = #3b82f6; thickness = 3 }
-new Line { name = "o2"; pos = (O, z2); interact = false; color = #f59e0b; thickness = 3 }
-new Line { name = "op"; pos = (O, p); interact = false; color = #22c55e; thickness = 3 }
-draw Vector { name = "v1"; edge = "o1"; pos = 1; color = #3b82f6; thickness = 3 }
-draw Vector { name = "v2"; edge = "o2"; pos = 1; color = #f59e0b; thickness = 3 }
-draw Vector { name = "vp"; edge = "op"; pos = 1; color = #22c55e; thickness = 3 }
-
-Function num(v) { if (v < 0) { return "−" + format(-v, 1); } return format(v, 1); }
-Function num2(v) { if (v < 0) { return "−" + format(-v, 2); } return format(v, 2); }
-Function term(v) { if (v < 0) { return " − " + format(-v, 1); } return " + " + format(v, 1); }
-Function par(v) { if (v < 0) { return "(" + num(v) + ")"; } return num(v); }
-Function cx(a, b) { return num(a) + term(b) + "i"; }
-Function deg(a, b) { return atan2(b, a) * 57.29578; }
-
+Function ns(v,d) { if(v < -0.0000001) {return "−"+format(-v,d);} return format(abs(v),d); }
+Function complex(r,i,d) { if(i < -0.0000001) {return ns(r,d)+" − "+ns(-i,d)+"i";} return ns(r,d)+" + "+ns(i,d)+"i"; }
+Function sq(x,y) { return x*x+y*y; }
+float a = 2; float b = 1; float c = 1; float d = -1;
+new UI { type = slider; label = "Re z"; variable = a; min = -3; max = 3; step = 1; default = 2 }
+new UI { type = slider; label = "Im z"; variable = b; min = -3; max = 3; step = 1; default = 1 }
+new UI { type = slider; label = "Re w"; variable = c; min = -3; max = 3; step = 1; default = 1 }
+new UI { type = slider; label = "Im w"; variable = d; min = -3; max = 3; step = 1; default = -1 }
+new Point { name = "Z"; pos = (2,1); color = #3b82f6; dynamic = false; collision = false; text = true("z") }
+new Point { name = "W"; pos = (1,-1); color = #f97316; dynamic = false; collision = false; text = true("w") }
+new Point { name = "V"; pos = (3,0); color = #22c55e; dynamic = false; collision = false; text = true("результат") }
+draw Graph { name = "resultArrow"; graph = "res"; nodeColor = #22c55e; nodeRadius = 5; edgeWidth = 3; interactive = false; labels = false; showWeights = false }
 Update {
-  float R = min(fieldMaxX, fieldMaxY);
-  float r1 = hypot(z1.pos.x, z1.pos.y); float r2 = hypot(z2.pos.x, z2.pos.y);
-  // модуль произведения |z₁|·|z₂| не должен выходить за поле: сдвинутая точка сжимается к началу координат
-  if (r1 * r2 > R) {
-    float m1 = abs(z1.pos.x - p1x) + abs(z1.pos.y - p1y);
-    float m2 = abs(z2.pos.x - p2x) + abs(z2.pos.y - p2y);
-    if (m1 >= m2) { float k = R / (r1 * r2); z1.pos.x = z1.pos.x * k; z1.pos.y = z1.pos.y * k; }
-    else { float k = R / (r1 * r2); z2.pos.x = z2.pos.x * k; z2.pos.y = z2.pos.y * k; }
-  }
-  if (abs(z1.pos.x - p1x) > 0.00001 || abs(z1.pos.y - p1y) > 0.00001 || abs(z2.pos.x - p2x) > 0.00001 || abs(z2.pos.y - p2y) > 0.00001) {
-    p1x = z1.pos.x; p1y = z1.pos.y; p2x = z2.pos.x; p2y = z2.pos.y;
-    p.pos.x = p1x * p2x - p1y * p2y; p.pos.y = p1x * p2y + p1y * p2x;
-  }
-  float a = p1x; float b = p1y; float c = p2x; float d = p2y;
-  float re = a * c - b * d; float im = a * d + b * c;
-  info = "**Умножение комплексных чисел**: скобки раскрываются как у двучленов, а i² = −1: (a + bi)(c + di) = (ac − bd) + (ad + bc)i.\n\n";
-  info = info + "z₁ = " + cx(a, b) + ", z₂ = " + cx(c, d) + ".\n\n";
-  info = info + "Действительная часть: " + par(a) + "·" + par(c) + " − " + par(b) + "·" + par(d) + " = " + num2(re) + ". Мнимая часть: " + par(a) + "·" + par(d) + " + " + par(b) + "·" + par(c) + " = " + num2(im) + ".\n\n";
-  info = info + "z₁·z₂ = " + num2(re) + term(im) + "i. Модули перемножаются: |z₁|·|z₂| = " + format(hypot(a, b), 2) + "·" + format(hypot(c, d), 2) + " = " + format(hypot(re, im), 2) + ", а аргументы складываются: " + num(deg(a, b)) + "° + " + num(deg(c, d)) + "° ≡ " + num(deg(re, im)) + "° (mod 360°). Перестановка сомножителей ничего не меняет, умножение на 1 не меняет число.";
+ Z.pos.x = a; Z.pos.y = b; W.pos.x = c; W.pos.y = d;
+ float re=a*c-b*d; float im=a*d+b*c;
+ float drawingScale = max(1,max(abs(re),abs(im))/4.5);
+ Z.pos.x = a/drawingScale; Z.pos.y = b/drawingScale; W.pos.x = c/drawingScale; W.pos.y = d/drawingScale;
+ res = newGraph(); addNode(res,"o",[0,0]); addNode(res,"p",[re/drawingScale,im/drawingScale]); if(sq(re,im) > 0) { addEdge(res,"o","p",1,"#22c55e"); } V.pos.x=re/drawingScale; V.pos.y=im/drawingScale;
+ 
+info = "Произведение z·w = "+complex(re,im,0)+". |z·w| = "+ns(sqrt(sq(re,im)),3)+".";
+if(sq(a,b) == 0 || sq(c,d) == 0) { info = info+" Нулевой множитель: аргумент не определён."; }
+else { info = info+" Модули перемножаются; углы складываются по модулю полного оборота."; }
+
+ if(drawingScale > 1) { info = info + " Масштаб для всех точек: 1 деление = "+ns(drawingScale,2)+" единиц; на чертеже результат ("+ns(re/drawingScale,2)+"; "+ns(im/drawingScale,2)+")."; }
 }
 ]

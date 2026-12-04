@@ -1,0 +1,88 @@
+{
+  "gms": {
+    "pisemnye-slozhenie-i-vychitanie-mnogoznachnyh-chisel": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 3
+        },
+        {
+          "kind": "button",
+          "label": "Через нули: 1000 − 1"
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 4
+        },
+        {
+          "kind": "button",
+          "label": "Переносы: 999 + 1"
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 1
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 4
+        }
+      ],
+      "checkpoints": [
+        "десятки.*0 − 1 \\+ 10 − 7 = 2",
+        "сотни.*6 − 1 \\+ 0 − 2 = 3.*326",
+        "сотни.*0 − 1 \\+ 10 − 0 = 9",
+        "единицы.*0 − 0 \\+ 10 − 1 = 9",
+        "тысячи.*1 − 1 \\+ 0 − 0 = 0.*999",
+        "тысячи.*0 \\+ 0 \\+ 1 = 1.*1000",
+        "единицы.*9 \\+ 1 \\+ 0 = 10.*перенос дальше: 1",
+        null
+      ],
+      "expect": "тысячи.*0 \\+ 0 \\+ 1 = 1.*В результате: 1000",
+      "evidence": "shows visible column notation for 604−278, propagates borrowing through 1000−1, and carries 999+1 into thousands",
+      "visual": [
+        {
+          "stage": 1,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 4,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    }
+  },
+  "sharedGrades": {
+    "pisemnye-slozhenie-i-vychitanie-mnogoznachnyh-chisel": {
+      "grades": [
+        "3",
+        "4"
+      ],
+      "excluded": "6"
+    }
+  }
+}

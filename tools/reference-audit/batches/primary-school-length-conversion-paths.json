@@ -1,0 +1,73 @@
+{
+  "gms": {
+    "mery-dliny-v-celyh-chislah": {
+      "grade": "2",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 79
+        },
+        {
+          "kind": "range",
+          "value": 80
+        },
+        {
+          "kind": "button",
+          "label": "Сантиметры, дециметры, метры"
+        },
+        {
+          "kind": "range",
+          "value": 100
+        }
+      ],
+      "checkpoints": [
+        "79 мм = 7 см 9 мм",
+        "80 мм = 8 см 0 мм",
+        "80 см = 8 дм 0 см",
+        null
+      ],
+      "expect": "100 см = 10 дм 0 см.*10 дм = 1 м",
+      "evidence": "checks the millimetre-to-centimetre boundary, then changes the scale and checks the exact metre",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        },
+        {
+          "stage": 3,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    },
+    "edinitsy-dliny": {
+      "grade": "5",
+      "actions": [
+        {
+          "kind": "range",
+          "value": 2.3
+        }
+      ],
+      "expect": "2[.,]3 м = 230 см = 2300 мм",
+      "evidence": "retains the decimal conversion in its later class"
+    }
+  },
+  "sharedGrades": {
+    "mery-dliny-v-celyh-chislah": {
+      "grades": [
+        "2",
+        "3"
+      ],
+      "excluded": "6"
+    }
+  }
+}

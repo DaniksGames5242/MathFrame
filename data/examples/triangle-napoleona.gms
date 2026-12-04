@@ -105,7 +105,11 @@ Function ang(px, py, x1, y1, x2, y2) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y;  }
 
+new UI {name="eqGeo"; type=button; label="Точно равносторонний"; action="snapGeo = 1"}
+float snapGeo=0;
 Update {
+  if(snapGeo > 0) { A.pos.x=-4; A.pos.y=-2.5; B.pos.x=4; B.pos.y=-2.5; C.pos.x=0; C.pos.y=-2.5 + 4*sqrt(3); pAx=A.pos.x; pAy=A.pos.y; pBx=B.pos.x; pBy=B.pos.y; pCx=C.pos.x; pCy=C.pos.y; snapGeo=0; }
+
 
   // Ход вершин: одна вершина — сама по себе, две (сторона) — сдвиг на общий вектор, три —
   // перенос фигуры целиком (границу поля держит движок). Недопустимый ход обрезается со скольжением.
@@ -163,6 +167,7 @@ Update {
   if (mode < 0) { nm = "внутренний"; }
   string sgn = "+";
   if (mode < 0) { sgn = "−"; }
+  if(mode < 0 && max(l1,l2,l3) < 0.000001) { info = "**Внутренний треугольник Наполеона вырождается в точку G.** Все три центра совпадают. Площадь = 0."; return; }
   info = "**" + nm + " треугольник Наполеона равносторонний** при любом треугольнике ABC: A₁B₁ = " + format(l3, 3) + ", B₁C₁ = " + format(l1, 3) + ", C₁A₁ = " + format(l2, 3) + ".\n\n**Его центр совпадает с центроидом G** исходного треугольника: расстояние от G до центра " + format(sqrt((cxn - gx) ^ 2 + (cyn - gy) ^ 2), 3) + ".\n\n**Сторона:** s² = (a² + b² + c²)/6 " + sgn + " 2S/√3 = " + format(ss, 2) + ", измеренная s² = " + format(l1 * l1, 2) + ".\n\n**Площади:** внешний " + format(sOut, 2) + ", внутренний " + format(sIn, 2) + ", разность " + format(sOut - sIn, 2) + " равна площади S = " + format(S, 2) + " исходного треугольника.";
 
 }

@@ -84,7 +84,11 @@ Function slide(px, py, nx, ny, ax, ay, bx, by) {
 
 Start { pAx = A.pos.x; pAy = A.pos.y; pBx = B.pos.x; pBy = B.pos.y; pCx = C.pos.x; pCy = C.pos.y; }
 
+new UI {name="eqGeo"; type=button; label="Точно равносторонний"; action="snapGeo = 1"}
+float snapGeo=0;
 Update {
+  if(snapGeo > 0) { A.pos.x=-4; A.pos.y=-2.5; B.pos.x=4; B.pos.y=-2.5; C.pos.x=0; C.pos.y=-2.5 + 4*sqrt(3); pAx=A.pos.x; pAy=A.pos.y; pBx=B.pos.x; pBy=B.pos.y; pCx=C.pos.x; pCy=C.pos.y; snapGeo=0; }
+
   float mA = abs(A.pos.x - pAx) + abs(A.pos.y - pAy);
   float mB = abs(B.pos.x - pBx) + abs(B.pos.y - pBy);
   float mC = abs(C.pos.x - pCx) + abs(C.pos.y - pCy);
@@ -117,7 +121,7 @@ Update {
   float dok = dist(ox, oy, kx, ky);
   rb = dok / 2;
   // Ось Брокара до краёв поля
-  if (dok > 0.05) {
+  if (dok > 0.000001) {
     float ux = (kx - ox) / dok; float uy = (ky - oy) / dok;
     E1.pos.x = ox - ux * 60; E1.pos.y = oy - uy * 60; E2.pos.x = ox + ux * 60; E2.pos.y = oy + uy * 60;
   } else {
@@ -132,6 +136,7 @@ Update {
   float g3 = acos(((p1x - cx) * (ax - cx) + (p1y - cy) * (ay - cy)) / (dist(p1x, p1y, cx, cy) * b)) * 180 / pi;
   float perp = (p2x - p1x) * (kx - ox) + (p2y - p1y) * (ky - oy);
   if (abs(perp) < 0.0005) { perp = 0; }
+  if(dok <= 0.000001) { info = "**Равносторонний случай:** O, K и обе точки Брокара совпадают; ось не определяется, окружность стягивается в точку. Угол Брокара = " + format(om,2) + "°."; return; }
   info = "**Ось Брокара** (синяя) — прямая через центр описанной окружности O и точку Лемуана K (пересечение симедиан). Здесь OK = " + format(dok, 2) + ".\n\n**Точки Брокара** Ω₁ и Ω₂: для Ω₁ равны углы ∠Ω₁AB = " + format(g1, 2) + "°, ∠Ω₁BC = " + format(g2, 2) + "°, ∠Ω₁CA = " + format(g3, 2) + "°. Этот общий угол — угол Брокара ω, tg ω = 4S / (a² + b² + c²) = 4 · " + format(area, 2) + " / " + format(a2 + b2 + c2, 2) + " = " + format(tw, 3) + ", ω = " + format(om, 2) + "°.\n\n**Окружность Брокара** (жёлтая) построена на диаметре OK и проходит через обе точки Брокара. Отрезок Ω₁Ω₂ перпендикулярен оси: (Ω₁Ω₂) · (OK) = " + num(perp, 3) + ".";
 }
 ]

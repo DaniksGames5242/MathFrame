@@ -1,0 +1,96 @@
+{
+  "gms": {
+    "kilogrammy-i-grammy-celymi-chislami": {
+      "grade": "3",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 500
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 450
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 850
+        }
+      ],
+      "checkpoints": [
+        "500 \\+ 500 = 1000 г.*1 кг 0 г",
+        "500 \\+ 450 = 950 г.*0 кг 950 г",
+        null
+      ],
+      "expect": "500 \\+ 850 = 1350 г.*1350 г = 1 кг 350 г",
+      "evidence": "checks exact kilogram, a lower total with the green full kilogram hidden, then full kilogram plus grams",
+      "visual": [
+        {
+          "stage": 0,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": true
+        },
+        {
+          "stage": 0,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": false
+        },
+        {
+          "stage": 1,
+          "color": [
+            22,
+            163,
+            74
+          ],
+          "present": false
+        },
+        {
+          "stage": 2,
+          "color": [
+            37,
+            99,
+            235
+          ],
+          "present": true
+        }
+      ]
+    },
+    "tonna-tsentner-kilogramm": {
+      "grade": "4",
+      "actions": [
+        {
+          "kind": "range",
+          "index": 0,
+          "value": 2
+        },
+        {
+          "kind": "range",
+          "index": 1,
+          "value": 0
+        },
+        {
+          "kind": "range",
+          "index": 2,
+          "value": 75
+        }
+      ],
+      "checkpoints": [
+        "2 т → 2000 кг.*2 ц → 200 кг.*2230 кг",
+        "0 ц → 0 кг.*2030 кг",
+        null
+      ],
+      "expect": "2 т → 2000 кг.*0 ц → 0 кг.*2000 \\+ 0 \\+ 75 = 2075 кг",
+      "evidence": "converts each part to kilograms and correctly handles a missing centner component changing the total"
+    }
+  }
+}
