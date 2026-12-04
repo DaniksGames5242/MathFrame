@@ -122,6 +122,35 @@ try {
  for(const id of await all('#work .conv-chip')){await tab(id);for(const key of await all('#work .more-toolrow .geo-subchip')){const n=errors.length;await sub(key);const t=await page.$eval('#work .more-toolrow + div',e=>[e.childElementCount,e.innerText.slice(0,100)]).catch(()=>[0,null]); rec('specialized mount '+id+'/'+key,'рабочая панель',t,t[0]>0&&n===errors.length);}}
  await tab('other');await sub('fractions');
  await math('fraction 1/2+1/3','5/6',fld,['1/2','1/3'],/5[\s\S]*6/);
+ await math('fractions pasted spaces and minus','−1/4',fld,['−1 / 2','+1 / 4'],/^-1\/4/);
+ await math('fractions repeating decimal explicitly marked','1/3; десятичная запись приближённая',fld,['1/3','0'],/^1\/3[\s\S]*≈/);
+ await math('fractions large integers stay exact','9007199254740993',fld,['9007199254740992','1'],/^9007199254740993/);
+ await math('fractions zero denominator','знаменатель не может быть нулём',fld,['1/0','1'],/знаменател.*нул/i);
+ await sub('proportion');
+ await math('proportion exact rational','x=2/3',fld,['3','2','1',''],/^x = 2\/3/);
+ await math('proportion zero found denominator rejected','решений нет',fld,['1','5','0',''],/решений нет/);
+ await math('proportion non-unique denominator','любое x, кроме нуля',fld,['0','5','0',''],/любое.*кроме нуля/);
+ await math('proportion given zero denominator','знаменатель не может быть нулём',fld,['3','0','1',''],/знаменател.*нул/i);
+ await math('proportion invalid value is not a blank field','некорректное число',fld,['3','2','1','ошибка'],/некоррект|число/);
+ await math('proportion all terms exact verification','пропорция верна',fld,['0.1','0.3','1','3'],/пропорция верна/i);
+ await sub('percent');
+ const percent=async(i,values,expect,pattern)=>{
+   const blocks=await page.$$('#work .conv-block');
+   await opts('#work .conv-block input',Array.from({length:10},(_,k)=>k<2*i||k>=2*i+2?null:values[k-2*i]));
+   const got=await blocks[i].$eval('.out',e=>e.innerText);
+   rec('percent '+expect,expect,got,pattern.test(got));
+ };
+ await percent(0,['0.1','1500'],'точно 1.5',/^1[.,]5$/);
+ await percent(1,['1','3'],'100/3 %; приближение помечено',/100\/3[\s\S]*≈/);
+ await percent(1,['1','0'],'нулевое целое не допускается',/не определ/i);
+ await percent(2,['0','0'],'любое число при нуле и нуле',/любое число/i);
+ await percent(3,['-100','-50'],'+50 % относительно модуля',/^\+50 %\s[\s\S]*модул/i);
+ await sub('round');
+ await math('round decimal half 1.005','1.01',fld,['1.005','2'],/^1[.,]01/);
+ await math('round negative half −1.25','−1.3',fld,['−1,25','1'],/^[-−]1[.,]3/);
+ await math('round invalid junk','некорректное число',fld,['12abc','1'],/некоррект|введите число/i);
+ await math('round invalid fractional digits','число знаков целое',fld,['1.005','1.5'],/цел/i);
+ await math('round preserves large integer','9007199254740993',fld,['9007199254740993','0'],/^9007199254740993/);
  await tab('combin');await sub('bayes');
  await math('Bayes inputs 0.5,0.8,0.2','P(A|B)=0.8, P(B)=0.5',fld,['0.5','0.8','0.2'],/P\(A\|B\)\s*0\.8\s*P\(B\)[\s\S]*0\.5/);
  await math('Bayes rejects probability >1','отклонить вероятность вне [0;1]',fld,['1.2','0.9','0.05'],/от 0 до 1|ошиб/);

@@ -1,0 +1,117 @@
+/* Exact arithmetic for the decimal, fractions, percentage and proportion tools. */
+(function (root, factory) {
+  'use strict';
+  var api=factory();
+  if (typeof module==='object' && module.exports) module.exports=api;
+  else root.MFSchool=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  var maxDigits=200, maxExponent=300;
+  function abs(n){return n<0n?-n:n;}
+  function gcd(a,b){a=abs(a);b=abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+  function rational(n,d){
+    if(!d)return null;
+    var g=gcd(n,d); if(d<0n)g=-g;
+    return {n:n/g,d:d/g};
+  }
+  function integer(raw){
+    if(!/^[+-]?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(raw)) return null;
+    var s=raw.replace(/[ \u00a0\u202f]/g,'');
+    return s.replace(/^[+-]/,'').length<=maxDigits?BigInt(s):null;
+  }
+  function normalize(raw){return String(raw).trim().replace(/−/g,'-');}
+  function decimal(raw){
+    var str=normalize(raw);
+    if(!str||str.length>maxDigits*2+20)return null;
+    var m=str.match(/^([+-]?)(\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)?(?:[.,](\d*))?(?:e([+-]?\d{1,3}))?$/i);
+    if(!m||!(m[2]||m[3]))return null;
+    var whole=(m[2]||'0').replace(/[ \u00a0\u202f]/g,''), frac=m[3]||'', exp=+(m[4]||0);
+    if(whole.length+frac.length>maxDigits||Math.abs(exp)>maxExponent)return null;
+    var numerator=BigInt(whole+frac)*(m[1]==='-'?-1n:1n);
+    var scale=frac.length-exp;
+    return scale<0?rational(numerator*10n**BigInt(-scale),1n):rational(numerator,10n**BigInt(scale));
+  }
+  function fraction(raw) {
+    var s=normalize(raw);
+    if(!s||s.length>maxDigits*3+20) return {error:'syntax'};
+    s=s.replace(/⁄/g,'/').replace(/\s*\/\s*/g,'/');
+    if(s.indexOf('/')<0){
+      var dec=decimal(s);
+      return dec?{value:dec}:{error:'syntax'};
+    }
+    var mixed=s.match(/^([+-]?)(\d+)[ \u00a0\u202f]+(\d+)\/(\d+)$/);
+    if(mixed){
+      var whole=integer(mixed[2]), top=integer(mixed[3]), bottom=integer(mixed[4]);
+      if(whole===null||top===null||bottom===null)return {error:'syntax'};
+      if(!bottom)return {error:'zero'};
+      return {value:rational((mixed[1]==='-'?-1n:1n)*(whole*bottom+top),bottom)};
+    }
+    var halves=s.split('/');
+    if(halves.length!==2)return {error:'syntax'};
+    var n=integer(halves[0]),d=integer(halves[1]);
+    if(n===null||d===null)return {error:'syntax'};
+    return d?{value:rational(n,d)}:{error:'zero'};
+  }
+  function operate(a,b,op){
+    if(op==='+')return rational(a.n*b.d+b.n*a.d,a.d*b.d);
+    if(op==='-')return rational(a.n*b.d-b.n*a.d,a.d*b.d);
+    if(op==='*')return rational(a.n*b.n,a.d*b.d);
+    if(op==='/')return rational(a.n*b.d,a.d*b.n);
+    return null;
+  }
+  function fractionText(r){return r.d===1n?String(r.n):r.n+'/'+r.d;}
+  function decimalText(r,places){
+    var u=abs(r.n), v=r.d, digits='', rem=u%v, head=(r.n<0n?'-':'')+u/v;
+    for(var i=0;i<places&&rem;i++){
+      rem*=10n;digits+=rem/v;rem%=v;
+    }
+    return {text:head+(digits?'.'+digits:'')+(rem?'…':''),exact:rem===0n};
+  }
+  function exactText(r){var d=decimalText(r,12);return d.exact?d.text:fractionText(r);}
+  // a / b = c / x. Zero denominators are excluded even when both
+  // cross-products vanish. The unknown is represented by an actual blank.
+  function proportion(v){
+    if((v[1]&&v[1].n===0n)||(v[3]&&v[3].n===0n))return {kind:'denominator'};
+    var blank=[];v.forEach(function(x,i){if(x===null)blank.push(i);});
+    if(blank.length>1)return {kind:'incomplete'};
+    var k=blank[0],a=v[0],b=v[1],c=v[2],x=v[3];
+    if(k===undefined)return {kind:operate(operate(a,x,'*'),operate(b,c,'*'),'-').n===0n?'true':'false'};
+    var coefficient=[x,c,b,a][k], left=k===0||k===3;
+    var rhs=left?operate(b,c,'*'):operate(a,x,'*');
+    if(coefficient.n===0n)return {kind:rhs.n===0n?'any':'none',index:k,nonzero:k===1||k===3};
+    var result=operate(rhs,coefficient,'/');
+    if((k===1||k===3)&&result.n===0n)return {kind:'none'};
+    return {kind:'value',index:k,value:result};
+  }
+  function fixed(n,digits){
+    var s=String(abs(n));
+    if(digits)s=s.padStart(digits+1,'0').slice(0,-digits)+'.'+s.padStart(digits+1,'0').slice(-digits);
+    return (n<0n?'-':'')+s;
+  }
+  function quantize(r,digits,mode){
+    var unit=10n**BigInt(Math.abs(digits));
+    var scaled=digits>=0?r.n*unit:r.n, dem=digits>=0?r.d:r.d*unit;
+    var base=scaled/dem, rem=scaled%dem, sign=scaled<0n?-1n:1n;
+    if(rem&&((mode==='nearest'&&abs(rem)*2n>=dem)||(mode==='floor'&&sign<0n)||(mode==='ceil'&&sign>0n)))base+=sign;
+    return base;
+  }
+  function scientific(r,places){
+    if(!r.n)return {coefficient:fixed(0n,places),exponent:0};
+    var a=abs(r.n), d=r.d, e=String(a).length-String(d).length;
+    var scale=10n**BigInt(Math.abs(e));
+    if(e>=0?a<d*scale:a*scale<d)e--;
+    var mantissa=quantize(r,places-e,'nearest');
+    if(abs(mantissa)>=10n**BigInt(places+1)){mantissa/=10n;e++;}
+    return {coefficient:fixed(mantissa,places),exponent:e};
+  }
+  function rounding(r,digits){
+    if(!Number.isInteger(digits)||digits<0||digits>15)return null;
+    var values={};
+    ['nearest','floor','ceil','trunc'].forEach(function(mode){values[mode]=fixed(quantize(r,digits,mode),digits);});
+    values.significant=scientific(r,Math.max(1,digits)-1);
+    values.standard=scientific(r,digits);
+    return values;
+  }
+  return {gcd:gcd,rational:rational,decimal:decimal,fraction:fraction,operate:operate,
+    fractionText:fractionText,decimalText:decimalText,exactText:exactText,proportion:proportion,rounding:rounding};
+});

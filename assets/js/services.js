@@ -3964,107 +3964,156 @@
     }
     iIn.addEventListener('input', conv); conv();
   }
+  function schoolResult(out,text){
+    var big=el('div','big',out);
+    big.textContent=text;big.style.overflowWrap='anywhere';
+    return big;
+  }
+  function schoolDetails(out,items){
+    var dl=el('dl','kv',out);
+    items.forEach(function(item){
+      el('dt',null,dl).textContent=item[0];
+      var val=el('dd',null,dl);val.textContent=item[1];val.style.overflowWrap='anywhere';
+    });
+  }
   function buildPercentUI(c) {
+    var m=window.MFSchool, hundred=m.rational(100n,1n), one=m.rational(1n,1n);
+    function mult(a,b){return m.operate(a,b,'*');}
+    function div(a,b){return m.operate(a,b,'/');}
     function block(title, la, va, lb, vb, f) {
       var box = el('div', 'conv-block', c); el('div', 'conv-block-h', box, title);
       var g = el('div', 'grid2', box), a = moreField(g, la, va), b = moreField(g, lb, vb), out = el('div', 'out', box);
-      function r() { out.innerHTML = ''; var x = moreNum(a), y = moreNum(b); if (x === null || y === null) return; var v = f(x, y); el('div', 'big', out, v === null ? '—' : v); }
-      a.addEventListener('input', r); b.addEventListener('input', r); r();
+      function r() {
+        out.innerHTML='';
+        if(!a.value.trim()||!b.value.trim())return;
+        var x=m.decimal(a.value), y=m.decimal(b.value);
+        if(!x||!y){el('div','err',out,'Введите корректное число');return;}
+        var result=f(x,y);
+        if(result.message){el('div',result.information?'sub':'err',out).textContent=result.message;return;}
+        var v=result.value, suffix=result.percent?' %':'', prefix=result.signed&&v.n>0n?'+':'';
+        schoolResult(out,prefix+m.exactText(v)+suffix);
+        var dec=m.decimalText(v,12);
+        if(!dec.exact)el('div','sub',out).textContent='≈ '+prefix+dec.text+suffix;
+        if(result.note)el('div','sub',out).textContent=result.note;
+      }
+      a.addEventListener('input',r);b.addEventListener('input',r);r();
     }
-    block('Сколько составляет p% от числа', 'p, %', '15', 'число', '240', function (p, n) { return moreFmt(n * p / 100); });
-    block('Сколько процентов одно число от другого', 'часть', '36', 'целое', '240', function (a, b) { return b ? moreFmt(a / b * 100) + ' %' : null; });
-    block('Число по его части и проценту', 'часть', '36', 'это p, %', '15', function (a, p) { return p ? moreFmt(a * 100 / p) : null; });
-    block('Изменение в процентах', 'было', '80', 'стало', '100', function (a, b) { return a ? (b >= a ? '+' : '') + moreFmt((b - a) / a * 100) + ' %' : null; });
-    block('Прибавить / вычесть процент', 'число', '1000', 'p, % (минус — вычесть)', '20', function (n, p) { return moreFmt(n * (1 + p / 100)); });
+    block('Сколько составляет p% от числа','p, %','15','число','240',function(p,n){
+      return {value:div(mult(n,p),hundred)};
+    });
+    block('Сколько процентов одно число от другого','часть','36','целое','240',function(a,b){
+      return b.n?{value:div(mult(a,hundred),b),percent:true}:{message:'Доля от нуля не определена.'};
+    });
+    block('Число по его части и проценту','часть','36','это p, %','15',function(a,p){
+      if(!p.n)return a.n?{message:'Решений нет: 0% любого числа равно 0.'}:
+        {message:'Подходит любое число: 0% от него равно 0.',information:true};
+      return {value:div(mult(a,hundred),p)};
+    });
+    block('Изменение в процентах','было','80','стало','100',function(a,b){
+      if(!a.n)return {message:'Изменение в процентах от нуля не определено.'};
+      var base=a.n<0n?m.rational(-a.n,a.d):a;
+      return {value:div(mult(m.operate(b,a,'-'),hundred),base),percent:true,signed:true,
+        note:a.n<0n?'Изменение рассчитано относительно модуля исходного числа.':null};
+    });
+    block('Прибавить / вычесть процент','число','1000','p, % (минус — вычесть)','20',function(n,p){
+      return {value:mult(n,m.operate(one,div(p,hundred),'+'))};
+    });
   }
   function buildProportionUI(c) {
-    el('div', 'conv-block-h', c, 'a : b = c : x — оставьте одно поле пустым');
-    var g = el('div', 'grid2', c);
-    var f = [moreField(g, 'a', '3'), moreField(g, 'b', '5'), moreField(g, 'c', '12'), moreField(g, 'x', '')];
-    var out = el('div', 'out', c);
-    function r() {
-      out.innerHTML = '';
-      var v = f.map(moreNum), empty = v.map(function (x, i) { return x === null ? i : -1; }).filter(function (i) { return i >= 0; });
-      if (empty.length !== 1) { el('div', 'err', out, 'нужно ровно одно пустое поле'); return; }
-      var k = empty[0], a = v[0], b = v[1], cc = v[2], d = v[3], res;
-      // a·d = b·c
-      if (k === 0) res = d ? b * cc / d : NaN;
-      if (k === 1) res = cc ? a * d / cc : NaN;
-      if (k === 2) res = b ? a * d / b : NaN;
-      if (k === 3) res = a ? b * cc / a : NaN;
-      if (!isFinite(res)) { el('div', 'err', out, 'деление на ноль'); return; }
-      el('div', 'big', out, ['a', 'b', 'c', 'x'][k] + ' = ' + moreFmt(res));
-      el('div', 'alg-check', out, 'по основному свойству пропорции: произведение крайних членов равно произведению средних (a·x = b·c)');
+    var m=window.MFSchool;
+    el('div', 'conv-block-h', c, 'a : b = c : x. Оставьте одно поле пустым для решения или заполните все для проверки');
+    var g=el('div','grid2',c);
+    var f=[moreField(g,'a','3'),moreField(g,'b','5'),moreField(g,'c','12'),moreField(g,'x','')];
+    var out=el('div','out',c),variables=['a','b','c','x'];
+    function r(){
+      out.innerHTML='';
+      var valid=true, values=f.map(function(field){
+        var raw=field.value.trim();if(!raw)return null;
+        var v=m.fraction(raw);if(v.error)valid=false;
+        return v.value||null;
+      });
+      if(!valid){el('div','err',out,'Некорректное число или дробь');return;}
+      var res=m.proportion(values);
+      if(res.kind==='true'||res.kind==='false'){
+        schoolResult(out,res.kind==='true'?'Пропорция верна':'Пропорция неверна');
+        return;
+      }
+      if(res.kind==='any'){
+        schoolResult(out,'Подходит любое значение '+variables[res.index]+(res.nonzero?', кроме нуля':''));
+        return;
+      }
+      if(res.kind!=='value'){
+        el('div','err',out,res.kind==='denominator'?'Знаменатель не может быть нулём':
+          res.kind==='incomplete'?'Для решения заполните три поля':'Решений нет');
+        return;
+      }
+      schoolResult(out,variables[res.index]+' = '+m.exactText(res.value));
+      var dec=m.decimalText(res.value,12);
+      if(!dec.exact)el('div','sub',out).textContent='≈ '+dec.text;
+      el('div','alg-check',out,'По основному свойству пропорции: a·x = b·c. Знаменатели b и x не равны нулю.');
     }
-    f.forEach(function (i) { i.addEventListener('input', r); }); r();
+    f.forEach(function(input){input.addEventListener('input',r);});r();
   }
-  function bgcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { var t = a % b; a = b; b = t; } return a; }
-  function parseFrac(s) {
-    s = String(s).trim().replace(',', '.').replace(/\s+/g, ' ');
-    var m;
-    if ((m = s.match(/^(-?)(\d+) (\d+)\/(\d+)$/))) { var w = BigInt(m[2]), n = BigInt(m[3]), d = BigInt(m[4]); if (!d) return null; var t = w * d + n; return { n: m[1] ? -t : t, d: d }; }
-    if ((m = s.match(/^(-?\d+)\/(-?\d+)$/))) { var dd = BigInt(m[2]); if (!dd) return null; return { n: BigInt(m[1]) * (dd < 0n ? -1n : 1n), d: dd < 0n ? -dd : dd }; }
-    if ((m = s.match(/^(-?)(\d*)\.(\d+)$/)) || (m = s.match(/^(-?)(\d+)$/))) {
-      var fr = m[3] || '', den = 10n ** BigInt(fr.length), num = BigInt((m[2] || '0') + fr);
-      return { n: m[1] ? -num : num, d: den };
-    }
-    return null;
-  }
-  function reduceFrac(f) { var g = bgcd(f.n, f.d) || 1n; return { n: f.n / g, d: f.d / g }; }
   function buildFractionUI(c) {
-    el('div', 'conv-block-h', c, 'Формат: 3/4, 1 2/3 (смешанная), -5/6 или 0.25');
-    var g = el('div', 'grid2', c);
-    var iA = txtField(g, 'первая дробь', '1 2/3');
-    var iB = txtField(g, 'вторая дробь', '3/4');
-    var l = el('label', 'f', g); el('span', null, l, 'действие');
-    var op = el('select', null, l);
-    [['+', '+'], ['-', '−'], ['*', '×'], ['/', ':']].forEach(function (o) { var opt = el('option', null, op, o[1]); opt.value = o[0]; });
-    var out = el('div', 'out', c);
-    function show(f) {
-      var s = f.d === 1n ? String(f.n) : f.n + '/' + f.d;
-      var an = f.n < 0n ? -f.n : f.n;
-      if (f.d !== 1n && an > f.d) s += ' = ' + (f.n < 0n ? '-' : '') + (an / f.d) + ' ' + (an % f.d) + '/' + f.d;
-      return s;
+    var m=window.MFSchool;
+    el('div', 'conv-block-h', c, 'Формат: 3/4, 1 2/3 (смешанная), −5/6 или 0,25');
+    var g=el('div','grid2',c), aIn=txtField(g,'первая дробь','1 2/3'), bIn=txtField(g,'вторая дробь','3/4');
+    var l=el('label','f',g);el('span',null,l,'действие');
+    var op=el('select',null,l);
+    [['+','+'],['-','−'],['*','×'],['/',':']].forEach(function(o){el('option',null,op,o[1]).value=o[0];});
+    var out=el('div','out',c);
+    function r(){
+      out.innerHTML='';
+      if(!aIn.value.trim()||!bIn.value.trim())return;
+      var pa=m.fraction(aIn.value),pb=m.fraction(bIn.value);
+      if(pa.error||pb.error){
+        el('div','err',out,pa.error==='zero'||pb.error==='zero'?'Знаменатель дроби не может быть нулём':'Не удаётся прочитать дробь');
+        return;
+      }
+      var a=pa.value,b=pb.value,res=m.operate(a,b,op.value);
+      if(!res){el('div','err',out,'Деление на ноль');return;}
+      var abs=res.n<0n?-res.n:res.n;
+      var display=m.fractionText(res);
+      if(res.d!==1n&&abs>res.d)display+=' = '+(res.n<0n?'-':'')+(abs/res.d)+' '+(abs%res.d)+'/'+res.d;
+      schoolResult(out,display);
+      var detail=[];
+      if(op.value==='+'||op.value==='-'){
+        var den=a.d/m.gcd(a.d,b.d)*b.d, n1=a.n*(den/a.d), n2=b.n*(den/b.d);
+        detail.push(['общий знаменатель',String(den)],['до сокращения',(op.value==='+'?n1+n2:n1-n2)+'/'+den]);
+      }else if(op.value==='*'){
+        detail.push(['до сокращения',(a.n*b.n)+'/'+(a.d*b.d)]);
+      }else{
+        var inverse=m.rational(b.d,b.n);
+        detail.push(['деление заменяем умножением на',m.fractionText(inverse)],['до сокращения',(a.n*inverse.n)+'/'+(a.d*inverse.d)]);
+      }
+      var dec=m.decimalText(res,12);
+      detail.push(['десятичная запись',(dec.exact?'':'≈ ')+dec.text]);
+      schoolDetails(out,detail);
     }
-    function r() {
-      out.innerHTML = '';
-      var a = parseFrac(iA.value), b = parseFrac(iB.value);
-      if (!a || !b) { el('div', 'err', out, 'не удаётся прочитать дробь'); return; }
-      var res;
-      if (op.value === '+') res = { n: a.n * b.d + b.n * a.d, d: a.d * b.d };
-      if (op.value === '-') res = { n: a.n * b.d - b.n * a.d, d: a.d * b.d };
-      if (op.value === '*') res = { n: a.n * b.n, d: a.d * b.d };
-      if (op.value === '/') { if (!b.n) { el('div', 'err', out, 'деление на ноль'); return; } res = { n: a.n * b.d * (b.n < 0n ? -1n : 1n), d: a.d * (b.n < 0n ? -b.n : b.n) }; }
-      var red = reduceFrac(res);
-      el('div', 'big', out, escHtml(show(red)));
-      var dl = el('dl', 'kv', out);
-      el('dt', null, dl, 'до сокращения'); el('dd', null, dl, res.n + '/' + res.d);
-      el('dt', null, dl, 'десятичная'); el('dd', null, dl, moreFmt(Number(red.n) / Number(red.d)));
-      var ca = reduceFrac(a), cb = reduceFrac(b);
-      el('dt', null, dl, 'общий знаменатель'); el('dd', null, dl, String(ca.d * cb.d / (bgcd(ca.d, cb.d) || 1n)));
-    }
-    [iA, iB].forEach(function (i) { i.addEventListener('input', r); }); op.addEventListener('change', r); r();
+    [aIn,bIn].forEach(function(input){input.addEventListener('input',r);});op.addEventListener('change',r);r();
   }
   function buildRoundUI(c) {
-    var g = el('div', 'grid2', c);
-    var iN = txtField(g, 'число', '3.14159265');
-    var iD = moreField(g, 'знаков после запятой', '2');
-    var out = el('div', 'out', c);
-    function r() {
-      out.innerHTML = '';
-      var x = parseFloat(String(iN.value).replace(',', '.')), d = Math.round(moreNum(iD) || 0);
-      if (!isFinite(x)) return;
-      if (d < 0 || d > 15) { el('div', 'err', out, 'знаков: от 0 до 15'); return; }
-      var k = Math.pow(10, d);
-      el('div', 'big', out, (Math.round(x * k) / k).toFixed(d));
-      var dl = el('dl', 'kv', out);
-      [['вниз (floor)', Math.floor(x * k) / k], ['вверх (ceil)', Math.ceil(x * k) / k], ['отбросить (trunc)', Math.trunc(x * k) / k]].forEach(function (p) {
-        el('dt', null, dl, p[0]); el('dd', null, dl, p[1].toFixed(d));
-      });
-      el('dt', null, dl, 'до ' + (d || 1) + ' знач. цифр'); el('dd', null, dl, String(Number(x.toPrecision(Math.max(1, d)))));
-      el('dt', null, dl, 'стандартный вид'); el('dd', null, dl, x.toExponential(Math.max(0, d)).replace(/e([+-]\d+)/, function (_, e) { return ' · 10<sup>' + Number(e) + '</sup>'; }));
+    var m=window.MFSchool,g=el('div','grid2',c);
+    var iN=txtField(g,'число','3.14159265'),iD=moreField(g,'знаков после запятой','2'),out=el('div','out',c);
+    function r(){
+      out.innerHTML='';
+      if(!iN.value.trim()||!iD.value.trim())return;
+      var value=m.decimal(iN.value), digits=moreNum(iD);
+      if(!value){el('div','err',out,'Введите корректное число');return;}
+      var result=m.rounding(value,digits);
+      if(!result){el('div','err',out,'Число знаков должно быть целым от 0 до 15');return;}
+      schoolResult(out,result.nearest);
+      function standard(v){return v.coefficient+' · 10^'+v.exponent;}
+      // The output is text rather than Number formatting; the student can
+      // see trailing zeros and exact midpoint behaviour.
+      schoolDetails(out,[['вниз (floor)',result.floor],['вверх (ceil)',result.ceil],['отбросить (trunc)',result.trunc],
+        ['до '+(digits||1)+' знач. цифр',result.significant.exponent?standard(result.significant):result.significant.coefficient]]);
+      var dl=el('dl','kv',out);el('dt',null,dl,'стандартный вид');
+      var dd=el('dd',null,dl);dd.textContent=result.standard.coefficient+' · 10';
+      el('sup',null,dd).textContent=String(result.standard.exponent);
+      el('div','sub',out,'При точной половине округление от нуля.');
     }
-    [iN, iD].forEach(function (i) { i.addEventListener('input', r); }); r();
+    [iN,iD].forEach(function(input){input.addEventListener('input',r);});r();
   }
 
   var MORE_CATEGORIES = [

@@ -17,8 +17,10 @@ services are not contacted. Mobile mode emulates Chromium touch input and a
 Numerical core checks (no browser/npm installation required):
 
 ```sh
-node --test numerical.cjs
+node --test numerical.cjs school.cjs
 ```
 
 They include bounded quadrature, finite/partial sums, the Euler step at the
 target, and modular arithmetic checked against exhaustive small cases.
+The school arithmetic checks verify decimal midpoint rounding, fraction syntax,
+exact proportions, and significant figures without a browser.
