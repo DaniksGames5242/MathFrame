@@ -51,6 +51,8 @@ html.light{
 .pg-hint{margin:.7rem .15rem 1rem;color:var(--text-tertiary);font-size:.82rem;max-width:72ch}
 /* появление вкладки при переключении — отклик на действие, не декор */
 .pg-view{animation:pgViewIn 360ms var(--e-out) both}
+#viewEditor{animation-name:pgFade}
+html.mf-no-motion #viewEditor{animation:none}
 @keyframes pgViewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ---- панель действий: одна тихая строка, акцент — только «Запустить» ---- */
@@ -162,7 +164,7 @@ body.pg-resizing{cursor:col-resize;user-select:none}
 @keyframes pgPulse{0%{box-shadow:0 0 0 0 currentColor}100%{box-shadow:0 0 0 8px transparent}}
 
 /* ---- редактор: textarea поверх подсветки ---- */
-.ed{position:relative;flex:1;min-height:0;display:flex;font-family:var(--pg-mono);font-size:13px;line-height:19.5px}
+.ed{position:relative;flex:1;min-height:0;display:flex;font-family:var(--pg-mono);font-size:var(--pg-ed-size,13px);line-height:var(--pg-ed-line,19.5px)}
 .gutter{flex:0 0 auto;padding:10px 8px 10px 10px;text-align:right;color:var(--text-tertiary);opacity:.6;user-select:none;overflow:hidden;white-space:pre;background:var(--bg-sunken)}
 .gutter .e{color:var(--pg-err);opacity:1;font-weight:700}
 .code-wrap{position:relative;flex:1;min-width:0}
@@ -335,6 +337,56 @@ html.mf-no-motion .pg-view,html.mf-no-motion .dlg.show,html.mf-no-motion .dlg.sh
   .toc{position:static;max-height:none}
   .toc nav{max-height:50vh;overflow:auto}
 }
+
+/* A phone shows one working pane, not a second editor-sized page below it. */
+.pg-work-tabs,.pg-work-exit{display:none}
+body.pg-fullscreen{overflow:hidden}
+body.pg-fullscreen > main{z-index:110}
+.ws.fs{padding:max(3.35rem,calc(var(--safe-t) + 2.85rem)) max(.5rem,var(--safe-r)) max(.5rem,var(--safe-b)) max(.5rem,var(--safe-l));
+  background:var(--bg-body);min-height:0}
+.ws.fs .pg-work-exit{display:block;position:absolute;inset:auto max(.65rem,var(--safe-r)) auto auto;top:max(.5rem,var(--safe-t));min-height:36px;font-size:.81rem;background:var(--bg-raised)}
+.pg-share-dialog{color:var(--text-primary);background:var(--bg-raised);border:1px solid var(--border-strong);border-radius:var(--r-lg);
+  padding:1rem;width:min(30rem,calc(100% - 1.5rem));max-height:calc(var(--mf-vv-height,100dvh) - 1.5rem);overflow:auto;box-shadow:var(--shadow-lg)}
+.pg-share-dialog::backdrop{background:rgba(0,0,0,.5)}
+.pg-share-dialog h2{font-size:1.15rem;margin:0 0 .45rem}
+.pg-share-dialog p{color:var(--text-secondary);font-size:.88rem;margin:.4rem 0}
+.pg-share-dialog label{display:block;font-size:.85rem;margin:.55rem 0 .25rem}
+.pg-share-dialog textarea{display:block;resize:none;width:100%;font-size:16px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--bg-sunken);color:var(--text-primary);padding:.5rem}
+.pg-share-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+.pg-share-actions .mini{min-height:44px;font-size:.85rem}
+.pg-share-actions form{margin-inline-start:auto}
+@media (max-width:900px){
+  #viewEditor .tb{gap:.35rem .45rem}
+  #viewEditor .tb .tb-gap,#viewEditor .tb kbd{display:none}
+  #viewEditor .tb>button,#viewEditor .tb .menu-wrap>button,.sw-toggle{min-height:44px}
+  #viewEditor .tb .ib,.pane-h .ib{width:44px;height:44px}
+  #viewEditor .tb .ib-group{flex:none}
+  #viewEditor .tb .menu-wrap{position:static}
+  #viewEditor .tb .menu{left:0;right:0;top:auto;margin-top:3px;min-width:0;width:100%;max-height:min(65vh,max(75px,calc(var(--mf-vv-height,100dvh) - 108px)));overflow:auto}
+  #viewEditor .tb .menu button{min-height:44px}
+  #ws{scroll-margin-top:calc(var(--header-height) + var(--safe-t) + var(--mf-notice-h) + .4rem);gap:.45rem}
+  #ws .pg-work-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+  .pg-work-tabs button{min-height:44px;font-size:.88rem;white-space:nowrap}
+  .pg-work-tabs button[aria-pressed=true]{color:var(--text-primary);background:var(--accent-soft);border-color:var(--accent)}
+  #ws[data-pane=code] #pgResultPane,#ws[data-pane=result] #pgCodePane{display:none}
+  #ws .pane{height:clamp(200px,calc(var(--mf-vv-height,100dvh) - var(--header-height) - 100px),510px);min-height:0}
+  #ws.fs{grid-template-rows:auto minmax(0,1fr);padding-top:max(3.55rem,calc(var(--safe-t) + 3.2rem));
+    bottom:var(--mf-vv-bottom,0px);align-content:stretch;overflow:auto}
+  #ws.fs .pane{height:auto;min-height:0}
+  #ws.fs .pg-work-exit{min-height:44px}
+  .ed{font-size:max(16px,var(--pg-ed-size,16px));line-height:max(24px,var(--pg-ed-line,24px))}
+  .findbar input[type=search]{font-size:16px;min-height:44px}
+  .findbar button{min-height:44px;min-width:44px}
+  .sug{min-width:min(220px,100%);max-width:100%}
+  .dlg-box{max-height:min(80vh,calc(var(--mf-vv-height,100dvh) - 1.5rem))}
+  .dlg-list button{min-height:44px}
+  .dlg-h select{font-size:16px}
+}
+@media(max-width:440px){
+  .dlg-h{flex-wrap:wrap}
+  .dlg-h input{flex-basis:100%}
+  .dlg-h select{max-width:70%}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -345,8 +397,6 @@ html.mf-no-motion .pg-view,html.mf-no-motion .dlg.show,html.mf-no-motion .dlg.sh
 <div id="app-header"></div>
 
 <main>
-  <h1 class="sr-only">Песочница GMS</h1>
-
   <h1 class="sr-only">Песочница GMS</h1>
   <div class="pg-modes" role="tablist" id="pgTabs" aria-label="Режим песочницы">
     <button type="button" role="tab" class="svc on" id="tabEditor" aria-selected="true">
@@ -386,7 +436,7 @@ html.mf-no-motion .pg-view,html.mf-no-motion .dlg.show,html.mf-no-motion .dlg.sh
         <button class="ib" id="bOpen" title="Открыть файл .gms" aria-label="Открыть файл .gms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
         <button class="ib" id="bSave" title="Скачать исходник .gms" aria-label="Скачать исходник .gms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></button>
         <button class="ib" id="bHtml" title="Скачать готовую страницу .html" aria-label="Скачать готовую страницу .html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m14 4-4 16"/></svg></button>
-        <button class="ib" id="bShare" title="Скопировать ссылку с кодом" aria-label="Скопировать ссылку с кодом"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"/></svg></button>
+        <button class="ib" id="bShare" title="Поделиться сценой" aria-label="Поделиться сценой" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"/></svg></button>
       </div>
       <div class="ib-group" role="group" aria-label="Вид">
         <button class="ib" id="bFind" title="Найти и заменить (Ctrl+F)" aria-label="Найти и заменить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -397,11 +447,16 @@ html.mf-no-motion .pg-view,html.mf-no-motion .dlg.show,html.mf-no-motion .dlg.sh
       <input type="file" id="fileIn" accept=".gms,.txt" hidden />
     </div>
 
-    <div class="ws wide-ed" id="ws">
-      <div class="pane mf-ticks">
+    <div class="ws wide-ed" id="ws" data-pane="code">
+      <div class="pg-work-tabs" aria-label="Область редактора" role="group">
+        <button type="button" class="mini" id="pgShowCode" aria-controls="pgCodePane" aria-pressed="true">Код</button>
+        <button type="button" class="mini" id="pgShowResult" aria-controls="pgResultPane" aria-pressed="false">Результат</button>
+      </div>
+      <button type="button" class="mini pg-work-exit" id="pgExitFull">Выйти из полноэкранного режима</button>
+      <div class="pane mf-ticks" id="pgCodePane">
         <div class="pane-h">
           <span class="chip" id="fileName">scene.gms</span><span class="grow"></span>
-          <span class="status" id="status"></span>
+          <span class="status" id="status" role="status"></span>
         </div>
         <div class="findbar" id="findBar" hidden>
           <input type="search" id="fFind" placeholder="Найти" aria-label="Найти" />
@@ -427,7 +482,7 @@ html.mf-no-motion .pg-view,html.mf-no-motion .dlg.show,html.mf-no-motion .dlg.sh
       </div>
       <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="Ширина редактора" title="Потяните, чтобы изменить ширину; двойной щелчок — по умолчанию" tabindex="0"></div>
 
-      <div class="pane mf-ticks">
+      <div class="pane mf-ticks" id="pgResultPane">
         <div class="pane-h">
           <b>Сцена</b><span class="grow"></span>
           <button class="ib sm" id="pvShot" title="Сохранить снимок сцены (.png)" aria-label="Сохранить снимок сцены"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -499,6 +554,18 @@ html.mf-no-motion .pg-view,html.mf-no-motion .dlg.show,html.mf-no-motion .dlg.sh
   </section>
 </main>
 
+<dialog id="pgShareDialog" class="pg-share-dialog" aria-labelledby="pgShareTitle">
+  <h2 id="pgShareTitle">Поделиться сценой</h2>
+  <p>Ссылка открывает копию кода сцены в песочнице.</p>
+  <label for="pgShareUrl">Ссылка с кодом</label>
+  <textarea id="pgShareUrl" rows="2" readonly spellcheck="false"></textarea>
+  <p id="pgShareStatus" role="status"></p>
+  <div class="pg-share-actions">
+    <button type="button" class="mini" id="pgShareCopy">Скопировать</button>
+    <button type="button" class="mini" id="pgShareSystem" hidden>Поделиться…</button>
+    <form method="dialog"><button class="mini" autofocus>Закрыть</button></form>
+  </div>
+</dialog>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-label="Примеры справочника">
   <div class="dlg-box">
     <div class="dlg-h">

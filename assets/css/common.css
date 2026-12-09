@@ -1157,8 +1157,9 @@ body[data-page="reference"] > #app-footer { margin-top: 0; }
 /* Плавное появление страницы целиком (снимается из JS сразу после загрузки) */
 .mf-page-enter { animation: mfPageEnter 520ms var(--e-out) both; }
 @keyframes mfPageEnter {
-  from { opacity: 0; transform: translateY(10px) scale(.995); }
-  to   { opacity: 1; transform: none; }
+  /* A transform on body would re-anchor fixed navigation, dialogs and toolbars. */
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* ---- частицы (MathFrameUI.burst из mathframe-ui.js) ----
@@ -1271,7 +1272,7 @@ html.mf-mobile .section-card, html.mf-mobile .mf-card { backdrop-filter: none; -
   #app-header nav { gap: .1rem; }
   #app-header nav a { padding: .5rem .6rem; font-size: .88rem; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 480px) and (hover: none) {
   :root { --header-height: 60px; --mf-grid-step: 22px; }
   #app-header { padding: 0 1rem; }
   .header-right { margin-left: 1rem; gap: .7rem; }
@@ -1306,7 +1307,7 @@ html.mf-mobile .section-card, html.mf-mobile .mf-card { backdrop-filter: none; -
     transition: max-height var(--t-slow) var(--e-out), opacity var(--t) var(--e-out);
   }
   #app-header nav[inert] { pointer-events: none; }
-  #app-header nav.nav-open { max-height: 80vh; opacity: 1; overflow-y: auto; }
+  #app-header nav.nav-open { max-height: max(0px, calc(var(--mf-vv-height, 100dvh) - var(--header-height) - var(--safe-t))); opacity: 1; overflow-y: auto; overscroll-behavior: contain; }
   #app-header nav a {
     padding: .95rem 1.4rem; border-bottom: 1px solid var(--border);
     font-size: 1rem; border-radius: 0;
@@ -1520,12 +1521,12 @@ a, button, .section-card, .mf-card, .theme-option, .account-circle {
    Полноэкранные диалоги по центру на мобильном неудобны: до крестика далеко,
    клавиатура перекрывает поля. Снизу — привычнее и достаётся большим пальцем.
    ========================================================================== */
-@media (max-width: 560px) {
+@media (max-width: 560px), (max-height: 520px) and (hover: none) {
   .modal {
-    top: auto; bottom: 0; left: 0;
+    top: auto; bottom: var(--mf-vv-bottom, 0px); left: 0;
     transform: translateY(100%);
     width: 100%; max-width: none;
-    max-height: 88dvh;
+    max-height: min(88dvh, var(--mf-vv-height, 100dvh));
     border-radius: var(--r-xl) var(--r-xl) 0 0;
     border-bottom: none;
     padding: 1.5rem 1.25rem calc(1.5rem + var(--safe-b));
@@ -1541,7 +1542,7 @@ a, button, .section-card, .mf-card, .theme-option, .account-circle {
   .modal.sheet-dragging { transition: none; }
   /* Развёрнутая на весь экран шторка */
   .modal.sheet-full {
-    max-height: 100dvh; height: 100dvh;
+    max-height: var(--mf-vv-height, 100dvh); height: var(--mf-vv-height, 100dvh);
     border-radius: 0;
     padding-top: calc(1.5rem + var(--safe-t, env(safe-area-inset-top, 0px)));
   }
@@ -1888,4 +1889,26 @@ html.agent-page .mf-site-banner .msb-close.is-temp { display: flex; }
 }
 @media (max-width: 768px) {
   #mf-consent .mf-consent-btns button { min-height: 44px; }
+}
+
+/* Reachable mobile shell, including shorter landscape screens and safe areas. */
+.account-circle { padding: 0; color: var(--text-primary); }
+.account-circle:focus-visible, .nav-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 768px), (max-height: 480px) and (hover: none) {
+  #app-header { padding-left: max(1rem, var(--safe-l)); padding-right: max(1rem, var(--safe-r)); }
+  #app-header nav { top: calc(var(--header-height) + var(--safe-t)); padding-inline: var(--safe-l) var(--safe-r); }
+  #app-header nav a { min-height: 48px; }
+}
+@media (pointer: coarse) {
+  .account-circle { width: 44px; height: 44px; }
+}
+@media (max-width: 560px), (max-height: 520px) and (hover: none) {
+  .modal.modal.active { scroll-padding-block: .8rem max(1rem,var(--safe-b)); }
+  #auth-modal:not(.sheet-full) .modal-header, #settings-modal:not(.sheet-full) .modal-header {
+    position: sticky; top: 0; z-index: 1; background: var(--bg-raised); padding-block: .25rem;
+  }
+}
+
+@media (max-width: 760px), (max-height: 520px) and (hover: none) {
+  #mf-consent.mf-consent-inline-mobile { position: static; transform: none; width: auto; margin: .75rem max(.75rem,var(--safe-r)) 1rem max(.75rem,var(--safe-l)); box-shadow: none; }
 }

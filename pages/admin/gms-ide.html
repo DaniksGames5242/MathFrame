@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GMS IDE</title>
 <meta name="robots" content="noindex, nofollow" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -265,6 +266,49 @@
   #notesHeader button:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-line)}
   #notesArea{flex:1;resize:none;border:none;background:transparent;color:var(--text);font:13.5px/1.55 var(--font-sans);padding:8px 12px;outline:none}
   #notesArea::placeholder{color:var(--faint)}
+
+  /* Compact IDE: one workspace at a time; the wide screen keeps both panes. */
+  .ide-small{display:none}
+  @media (max-width:680px), (max-width:940px) and (max-height:520px) {
+    body{height:100dvh;padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+    #menubar{height:auto;min-width:0;gap:0;flex-wrap:wrap;padding:0 6px;padding-top:env(safe-area-inset-top,0px)}
+    #menubar .brand{height:auto;min-height:44px;min-width:0;gap:5px;border:0;padding:0 5px;margin:0}
+    #menubar .brand-name{font-size:.65rem;letter-spacing:0}
+    #menubar .brand-name::before,#filename{display:none}
+    #menubar .menu{position:static;flex:1}
+    .menu-btn{width:100%;min-height:44px;padding:4px 5px}
+    .menu-drop{visibility:hidden;left:6px;right:6px;min-width:0;top:calc(100% + 2px);max-height:calc(100dvh - 8rem);overflow:auto;overscroll-behavior:contain}
+    .menu.open .menu-drop{visibility:visible}
+    .menu-drop button{min-height:44px;white-space:normal;gap:5px}
+    .menu-drop .hint{display:none}
+    #menuSettings .menu-drop .hint{display:inline}
+    .ide-small{display:flex;align-items:center;margin-left:auto;justify-content:flex-end;min-height:44px}
+    .ide-small button{min-height:44px;padding:0 7px;border:1px solid transparent;border-radius:var(--r-sm);background:none;color:var(--muted);font:inherit}
+    .ide-small button[aria-pressed=true]{color:var(--text);background:var(--accent-soft);border-color:var(--border-strong)}
+    #statusBar{gap:6px;padding:4px 8px;min-width:0}
+    #currentFileLabel,#statusPath{flex:1;min-width:0}
+    #main{min-width:0}
+    #main:not(.blocked).ide-preview-mobile #editorCol{display:none}
+    body:has(#main.blocked) .ide-small{display:none}
+    #main:not(.blocked):not(.ide-preview-mobile) #preview{display:none}
+    #editorCol{border:0}
+    #editorWrap{min-height:76px}
+    #gutter{width:34px;padding-right:4px}
+    :root{--fs:16px;--lh:22px}
+    #errors{height:clamp(44px,14dvh,100px)}
+    #previewBar{flex-wrap:wrap;padding:3px 6px;gap:4px}
+    #previewBar span{display:none}
+    #previewBar button,#findBar button{min-height:44px;min-width:44px}
+    #previewHost{padding:5px}
+    #findBar{left:2px;right:2px;top:2px;flex-wrap:wrap;gap:4px}
+    #findBar input{min-width:0;flex:1 1 10rem;font-size:16px;min-height:44px}
+    #findCount{min-width:24px}
+    #suggest{max-width:calc(100% - 8px)}
+    #blockedState{padding:12px}
+  }
+  @media (min-width:600px) and (max-width:940px) and (max-height:520px){
+    #menubar .ide-small{order:10}
+  }
 </style>
 </head>
 <body>
@@ -272,6 +316,10 @@
 
 <div id="menubar">
   <div class="brand"><span class="brand-mark">Math<em>Frame</em></span><span class="brand-name">GMS IDE</span></div>
+  <div class="ide-small" role="group" aria-label="Область редактора">
+    <button id="ideCodeMode" type="button" aria-controls="editorCol" aria-pressed="true">Код</button>
+    <button id="idePreviewMode" type="button" aria-controls="preview" aria-pressed="false">Превью</button>
+  </div>
   <div class="menu" id="menuFile">
     <button class="menu-btn">Файл</button>
     <div class="menu-drop">
@@ -386,6 +434,18 @@ const errorsEl = document.getElementById('errors');
 const filenameEl = document.getElementById('filename');
 const preview = document.getElementById('preview');
 const previewFrame = document.getElementById('previewFrame');
+const ideMain = document.getElementById('main');
+const ideCodeMode = document.getElementById('ideCodeMode');
+const idePreviewMode = document.getElementById('idePreviewMode');
+const editorLineHeight = () => parseFloat(getComputedStyle(code).lineHeight) || 19.5;
+const ideCompact = matchMedia('(max-width:680px), (max-width:940px) and (max-height:520px)');
+function switchIdePane(show, focus = false) {
+  ideMain.classList.toggle('ide-preview-mobile', show);
+  ideCodeMode.setAttribute('aria-pressed', String(!show));
+  idePreviewMode.setAttribute('aria-pressed', String(show));
+  if (focus && ideCompact.matches) (show ? idePreviewMode : ideCodeMode).focus({preventScroll:true});
+}
+
 const colorPickerInput = document.getElementById('colorPickerInput');
 
 // ===== Элементы строки состояния / заметок =====
@@ -1131,7 +1191,7 @@ function jumpToLine(ln, col){
     code.selectionStart = pos;
     code.selectionEnd = pos + lineLen;
   }
-  code.scrollTop = Math.max(0, (ln - 1) * 19.5 - code.clientHeight / 2);
+  code.scrollTop = Math.max(0, (ln - 1) * editorLineHeight() - code.clientHeight / 2);
 }
 
 async function doCompileAndSave(){
@@ -1173,10 +1233,27 @@ async function doCompileAndRun(){
   if (!res.success) return;
   await writeCurrentFile();
   await saveHtmlOutput(res.html);
+  showIdePreview(res.html);
+}
+function showIdePreview(html) {
   preview.classList.add('show');
   applyPreviewTheme();
-  previewFrame.srcdoc = res.html;
+  previewFrame.srcdoc = html;
+  switchIdePane(true, true);
 }
+ideCodeMode.addEventListener('click', () => switchIdePane(false));
+idePreviewMode.addEventListener('click', () => {
+  if (ideMain.classList.contains('blocked')) return;
+  if (preview.classList.contains('show')) { switchIdePane(true); return; }
+  // Preview only: no write to GitHub and no save/promotion side effects.
+  closeMenus();
+  const result = compile(code.value);
+  showCompileErrors(result);
+  if (!result.success) { switchIdePane(false); return; }
+  if (file) file.compileStatus = 'ok';
+  updateHeaderLabel();
+  showIdePreview(result.html);
+});
 document.getElementById('btnCompileSave').addEventListener('click', doCompileAndSave);
 document.getElementById('btnCompileRun').addEventListener('click', doCompileAndRun);
 document.getElementById('themeDark').addEventListener('click', () => { previewTheme = 'dark'; applyPreviewTheme(); });
@@ -1184,6 +1261,7 @@ document.getElementById('themeLight').addEventListener('click', () => { previewT
 document.getElementById('previewClose').addEventListener('click', () => {
   preview.classList.remove('show');
   previewFrame.srcdoc = 'about:blank';
+  switchIdePane(false, true);
 });
 
 // ===== Автоматическая проверка/компиляция при простое в наборе текста =====
@@ -1259,7 +1337,7 @@ function gotoMatch(){
   code.selectionStart = pos;
   code.selectionEnd = pos + findInput.value.length;
   const lineNum = code.value.slice(0, pos).split('\n').length;
-  code.scrollTop = Math.max(0, (lineNum - 1) * 19.5 - code.clientHeight / 2);
+  code.scrollTop = Math.max(0, (lineNum - 1) * editorLineHeight() - code.clientHeight / 2);
 }
 findInput.addEventListener('input', runFind);
 findInput.addEventListener('keydown', (e) => {
@@ -1448,21 +1526,23 @@ function getCaretCoords(){
   // #suggest — потомок #codeArea (а не #editorWrap), поэтому ширину #gutter (46px)
   // сюда добавлять не нужно — раньше это уводило подсказку правее нужного места.
   const left = (rect.left - mirrorRect.left);
-  const top = (rect.top - mirrorRect.top) - code.scrollTop + 19.5;
+  const top = (rect.top - mirrorRect.top) - code.scrollTop + editorLineHeight();
   document.body.removeChild(mirror);
   return { left: Math.min(left, code.clientWidth - 40), top };
 }
 
 // ===== Редактирование цвета (визуальный пикер для полей *color* / color) =====
 let CHAR_WIDTH = 7.8;
-(function measureCharWidth(){
+function measureCharWidth(){
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d');
   // шорткат font пуст из-за font-variant-ligatures — собираем шрифт из частей
   const cs = getComputedStyle(code);
   ctx.font = cs.fontSize + ' ' + cs.fontFamily;
   CHAR_WIDTH = ctx.measureText('0').width || CHAR_WIDTH;
-})();
+}
+measureCharWidth();
+ideCompact.addEventListener('change', () => {measureCharWidth();render();});
 
 function buildLineOffsets(src){
   const offsets = [0];
@@ -1520,6 +1600,7 @@ function updateColorSwatches(src){
   colorLayer.innerHTML = '';
   const offsets = buildLineOffsets(src);
   COLOR_FIELD_RE.lastIndex = 0;
+  const lineHeight = editorLineHeight();
   let m;
   while ((m = COLOR_FIELD_RE.exec(src))) {
     const key = m[1];
@@ -1537,7 +1618,7 @@ function updateColorSwatches(src){
     // Небольшой зазор (6px) вместо предыдущих 4px + центрирование по высоте строки,
     // чтобы плашка не залезала на следующий символ кода.
     btn.style.left = (col * CHAR_WIDTH + 6) + 'px';
-    btn.style.top = (line * 19.5 + (19.5 - 14) / 2) + 'px';
+    btn.style.top = (line * lineHeight + (lineHeight - 14) / 2) + 'px';
     const css = swatchCssColor(raw);
     if (css) { btn.style.backgroundColor = css; btn.style.backgroundImage = 'none'; }
     btn.title = raw === 'default' ? 'default — клик: задать цвет, ПКМ: оставить default' : raw + ' — клик: изменить цвет, ПКМ: сбросить на default';

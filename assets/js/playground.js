@@ -238,8 +238,7 @@ async function mountScene(html) {
   if (scene) { scene.destroy(); scene = null; }
   consoleEl.innerHTML = '';
   // новый элемент-хост на каждый запуск: у старого остаётся тень прошлой сцены
-  const host = document.createElement('div');
-  host.className = 'scene-host';
+  const host = sceneHost.cloneNode(false);
   sceneHost.replaceWith(host); sceneHost = host;
   const m = await mountInline(host, html, { onError: sceneError });
   if (seq !== mountSeq) { m.destroy(); return; }
@@ -252,7 +251,21 @@ new MutationObserver(() => { if (scene && sceneThemeAuto) scene.setTheme(siteThe
   .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 let sceneThemeAuto = true;
 
-function run(force) {
+const narrowWork = matchMedia('(max-width: 900px)');
+function showWorkPane(pane, reveal = false) {
+  const panel = $('ws');
+  panel.dataset.pane = pane;
+  $('pgShowCode').setAttribute('aria-pressed', String(pane === 'code'));
+  $('pgShowResult').setAttribute('aria-pressed', String(pane === 'result'));
+  if (!narrowWork.matches) return;
+  if (reveal && !panel.classList.contains('fs')) {
+    requestAnimationFrame(() => panel.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  }
+}
+$('pgShowCode').onclick = () => showWorkPane('code');
+$('pgShowResult').onclick = () => showWorkPane('result');
+
+function run(force, explicit = false) {
   let res;
   const t0 = performance.now();
   try { res = compileScene(code.value); }
@@ -272,10 +285,12 @@ function run(force) {
       if (ln) { errorLines.add(ln); d.onclick = () => jumpToLine(ln); }
       errsEl.appendChild(d);
     }
+    if (explicit && narrowWork.matches) showWorkPane('code', true);
     setStatus(false, res.errors.length + ' ' + plural(res.errors.length, 'ошибка', 'ошибки', 'ошибок'));
     renderEditor();
     return null;
   }
+  if (explicit && narrowWork.matches) showWorkPane('result', true);
   setStatus(true, '✓ скомпилировано за ' + ms + ' мс');
   renderEditor();
   if (force || res.html !== lastHtml) {
@@ -311,7 +326,7 @@ function plural(n, a, b, c) {
 }
 
 $('pvReload').onclick = () => run(true);
-$('bRun').onclick = () => run(true);
+$('bRun').onclick = () => run(true, true);
 function refreshAuto() { $('bAuto').checked = autoRun; }
 $('bAuto').onchange = () => { autoRun = $('bAuto').checked; store.set(LS_AUTO, autoRun ? 'on' : 'off'); if (autoRun) run(); };
 
@@ -373,7 +388,7 @@ const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"' };
 code.addEventListener('keydown', (e) => {
   if (sugVisible() && handleSugKey(e)) return;
   const mod = e.ctrlKey || e.metaKey;
-  if (mod && e.key === 'Enter') { e.preventDefault(); run(true); return; }
+  if (mod && e.key === 'Enter') { e.preventDefault(); run(true, true); return; }
   if (mod && (e.key === 's' || e.key === 'ы')) { e.preventDefault(); store.set(LS_CODE, code.value); toast('Сохранено в браузере'); return; }
   if (mod && e.key === '/') { e.preventDefault(); toggleComment(); return; }
   if (mod && e.code === 'Space') { e.preventDefault(); updateSuggest(true); return; }
@@ -457,11 +472,11 @@ function goToLine() {
 }
 // Размер шрифта редактора: Ctrl + / Ctrl − / Ctrl 0, запоминается.
 const LS_FONT = 'mf-playground-font';
-let fontPx = +store.get(LS_FONT) || 13;
+let fontPx = +store.get(LS_FONT) || (narrowWork.matches ? 16 : 13);
 function setFont(px) {
   fontPx = Math.max(10, Math.min(24, px));
   const ed = code.closest('.ed');
-  ed.style.fontSize = fontPx + 'px'; ed.style.lineHeight = (fontPx * 1.5) + 'px';
+  ed.style.setProperty('--pg-ed-size', fontPx + 'px'); ed.style.setProperty('--pg-ed-line', (fontPx * 1.5) + 'px');
   _cw = 0; store.set(LS_FONT, String(fontPx));
   renderEditor();
 }
@@ -733,7 +748,9 @@ async function pipe(bytes, stream) {
 }
 async function packCode(src) {
   const raw = new TextEncoder().encode(src);
-  if (typeof CompressionStream === 'function') return 'z' + b64u.enc(await pipe(raw, new CompressionStream('deflate-raw')));
+  if (raw.length > 2000 && typeof CompressionStream === 'function') {
+    try { return 'z' + b64u.enc(await pipe(raw, new CompressionStream('deflate-raw'))); } catch {}
+  }
   return 'p' + b64u.enc(raw);
 }
 async function unpackCode(s) {
@@ -741,12 +758,32 @@ async function unpackCode(s) {
   const raw = s[0] === 'z' ? await pipe(bytes, new DecompressionStream('deflate-raw')) : bytes;
   return new TextDecoder().decode(raw);
 }
+const shareDialog = $('pgShareDialog'), shareUrl = $('pgShareUrl'), shareStatus = $('pgShareStatus');
 $('bShare').onclick = async () => {
-  const url = location.origin + location.pathname + '#code=' + await packCode(code.value);
-  history.replaceState(null, '', url);
-  try { await navigator.clipboard.writeText(url); toast('Ссылка с кодом скопирована'); }
-  catch (e) { toast('Ссылка — в адресной строке'); }
+  shareStatus.textContent = '';
+  try {
+    shareUrl.value = location.origin + location.pathname + '#code=' + await packCode(code.value);
+    $('pgShareSystem').hidden = typeof navigator.share !== 'function';
+    if (!shareDialog.open) shareDialog.showModal();
+  } catch { toast('Не удалось создать ссылку. Исходник можно скачать как .gms.'); }
 };
+$('pgShareCopy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(shareUrl.value);
+    shareStatus.textContent = 'Ссылка скопирована.';
+  } catch {
+    shareUrl.focus({ preventScroll: true });
+    shareUrl.select();
+    shareStatus.textContent = 'Ссылка выделена. Скопируйте её через меню браузера.';
+  }
+};
+$('pgShareSystem').onclick = async () => {
+  try { await navigator.share({ title: 'Сцена MathFrame', url: shareUrl.value }); }
+  catch (error) {
+    if (error?.name !== 'AbortError') shareStatus.textContent = 'Не удалось открыть меню отправки. Скопируйте ссылку.';
+  }
+};
+shareDialog.addEventListener('close', () => $('bShare').focus({ preventScroll: true }));
 
 // Меню шаблонов (вместо системного <select>: подписи-пояснения и клавиатура).
 const TEMPLATE_NOTES = {
@@ -834,13 +871,17 @@ $('exSearch').addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') closeExamples();
 });
 
-$('bFull').onclick = () => {
-  const on = $('ws').classList.toggle('fs');
+function setWorkFullscreen(on) {
+  $('ws').classList.toggle('fs', on);
+  document.body.classList.toggle('pg-fullscreen', on);
   $('bFull').classList.toggle('on', on);
-  if (on) toast('Esc — выйти из полноэкранного режима');
-};
+  $('bFull').setAttribute('aria-pressed', String(on));
+  (on ? $('pgExitFull') : $('bFull')).focus({ preventScroll: true });
+}
+$('bFull').onclick = () => setWorkFullscreen(true);
+$('pgExitFull').onclick = () => setWorkFullscreen(false);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && $('ws').classList.contains('fs') && !sugVisible() && !document.querySelector('.dlg.show') && $('findBar').hidden) { $('ws').classList.remove('fs'); $('bFull').classList.remove('on'); }
+  if (e.key === 'Escape' && $('ws').classList.contains('fs') && !sugVisible() && !document.querySelector('.dlg.show') && !shareDialog.open && $('findBar').hidden) setWorkFullscreen(false);
 });
 
 let toastTimer = null;
@@ -855,6 +896,7 @@ function toast(t) {
 const findBar = $('findBar'), fFind = $('fFind'), fRepl = $('fRepl');
 let fHits = [], fIdx = -1;
 function openFind(replace) {
+  if (narrowWork.matches) showWorkPane('code', true);
   findBar.hidden = false;
   const sel = code.value.slice(code.selectionStart, code.selectionEnd);
   if (sel && !sel.includes('\n')) fFind.value = sel;
@@ -1362,7 +1404,7 @@ function markWords(els, words) {
    Старт
    ========================================================================== */
 refreshAuto();
-if (fontPx !== 13) setFont(fontPx);
+if (store.get(LS_FONT)) setFont(fontPx);
 movePill();
 setFileName(fileName);
 (async function boot() {
