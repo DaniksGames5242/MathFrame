@@ -14,7 +14,9 @@ fs.mkdirSync(OUT, { recursive: true });
 // 1) assets целиком (динамические import() геометрии, шрифты, картинки, MathField и т. п.)
 fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 
+fs.copyFileSync(path.join(__dirname, 'desk-provider.js'), path.join(OUT, 'assets', 'js', 'desk-provider.js'));
 fs.copyFileSync(path.join(__dirname, 'desk-collab.js'), path.join(OUT, 'assets', 'js', 'desk-collab.js'));
+fs.copyFileSync(path.join(__dirname, 'desk-auth.css'), path.join(OUT, 'assets', 'css', 'desk-auth.css'));
 
 // 2) board.html: флаг MF_DESKTOP до всех скриптов, без Firebase и входа
 let html = fs.readFileSync(path.join(ROOT, 'pages', 'board.html'), 'utf8');
@@ -42,7 +44,7 @@ html = html.replace(/<script[^>]+firebase-storage-compat[^>]*><\/script>\s*/g, '
 html = html.replace(/(<script[^>]+firebase-auth-compat[^>]*><\/script>)/, '$1\n<script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>');
 html = html.replace(/<script[^>]+src="\/assets\/js\/auth\.js"[^>]*><\/script>\s*/g, '');
 html = html.replace(/<script[^>]+src="\/assets\/js\/common\.js"[^>]*><\/script>\s*/g, '');
-html = html.replace(/<\/head>/i, '<script defer src="/assets/js/desk-collab.js"></script>\n</head>');
+html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/assets/css/desk-auth.css">\n<script defer src="/assets/js/desk-provider.js"></script>\n<script defer src="/assets/js/desk-collab.js"></script>\n</head>');
 html = html.replace('<button class="bd-btn" id="bdSearchBtn"', '<button class="bd-btn" id="bdProfile" title="Профиль" aria-label="Профиль"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>\n        <button class="bd-btn" id="bdSearchBtn"');
 html = html.replace(/<title>[^<]*<\/title>/i, '<title>MathFrame — Доска</title>');
 fs.mkdirSync(path.join(OUT, 'board'), { recursive: true });

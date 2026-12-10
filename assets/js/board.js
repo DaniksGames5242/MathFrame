@@ -123,10 +123,11 @@
             const tx = db.transaction('boards', mode), st = tx.objectStore('boards');
             const req = fn(st);
             tx.oncomplete = () => ok(req && req.result);
-            tx.onerror = () => fail(tx.error);
+            tx.onabort = tx.onerror = () => fail(tx.error);
         }));
     }
     const idbGet = (id) => idbDo('readonly', (st) => st.get(id));
+    const idbAdd = (id, v) => idbDo('readwrite', (st) => st.add(v, id));
     const idbPut = (id, v) => idbDo('readwrite', (st) => st.put(v, id));
     const idbDel = (id) => idbDo('readwrite', (st) => st.delete(id));
     // Кэш привязан к вкладке: не показываем его в другой сессии браузера.
@@ -176,7 +177,10 @@
         if (s && Array.isArray(s.items)) {
             items = s.items.map((it, i) => Object.assign({ z: i }, it, { id: it.id || rid(12) }));
             bg = s.bg || 'cells';
-            if (Array.isArray(s.pages) && s.pages.length) pages = s.pages;
+            if (Array.isArray(s.pages) && s.pages.length) {
+                pages = s.pages;
+                curPage = pages[0].id;
+            }
         }
         sortItems();
         setTitle(cur.name);
@@ -191,6 +195,25 @@
             if (b) { b.updated = Date.now(); lsSet(IDX, list); }
         }, 250);
     }
+    // Native installers must not replace the app before the current board is committed.
+    if (DESK) window.MFBoardFlushForUpdate = async () => {
+        if (shared) {
+            const session = shared;
+            const pending = () => session.pending || session.pendingItems || session.pendingBoard || session.writeError;
+            if (pending() || typeof session.db?.waitForPendingWrites !== 'function') return false;
+            try {
+                await session.db.waitForPendingWrites();
+                return shared === session && !pending();
+            } catch { return false; }
+        }
+        if (!localId) return false;
+        const id = localId, pendingAutosave = saveT;
+        try {
+            // Keep the normal autosave scheduled even if this extra write fails.
+            await idbPut(id, { items, bg, view, pages });
+            return !shared && localId === id && saveT === pendingAutosave;
+        } catch { return false; }
+    };
     function syncOwnerCfg() {
         const box = $('bdOwnerCfg'); if (!box) return;
         box.hidden = !(shared && shared.owner);
@@ -332,6 +355,15 @@
         // большие 4K-панели (интерактивные доски) на слабых ПК: не больше ~8 Мп на холст
         const real = Math.min(window.devicePixelRatio || 1, Math.max(1, Math.sqrt(8e6 / Math.max(1, cw * chh))));
         W = cw / uiZ; H = chh / uiZ; dpr = real * uiZ;
+        compactActionLimit = H;
+        if (boardEl.hasAttribute('data-compact')) {
+            // Toolbar offsets are local physical pixels; canvas handles use logical pixels.
+            // offsetTop ignores entrance animation, unlike getBoundingClientRect().
+            for (const id of ['bdDock', 'bdPages']) {
+                const overlay = $(id);
+                if (overlay.offsetHeight) compactActionLimit = Math.min(compactActionLimit, overlay.offsetTop / uiZ);
+            }
+        }
         const pixelW = Math.round(cw * real), pixelH = Math.round(chh * real);
         if (canvas.width !== pixelW) canvas.width = pixelW;
         if (canvas.height !== pixelH) canvas.height = pixelH;
@@ -920,6 +952,37 @@
 
     // ---------- ручки выделения (экранные координаты)
     const HANDLE = 9;
+    let compactActionLimit = Infinity;
+    const isActionHandle = (h) => h.id === 'del' || h.id === 'more' || h.id === 'edit';
+    function fitCompactActions(hs, count, scale) {
+        if (!boardEl.hasAttribute('data-compact') || !W || !H) return hs;
+        const row = hs.slice(0, count); // delete + more (+ edit on a single point)
+        const inset = Math.max(22 / uiZ, 12 * scale); // finger target and the full painted circle
+        const bottom = Math.min(H, compactActionLimit);
+        const limits = [inset, inset, Math.max(inset, W - inset), Math.max(inset, bottom - inset)];
+        const minX = Math.min(...row.map(h => h.x)), maxX = Math.max(...row.map(h => h.x));
+        const minY = Math.min(...row.map(h => h.y)), maxY = Math.max(...row.map(h => h.y));
+        const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
+        if (minX >= limits[0] && minY >= limits[1] && maxX <= limits[2] && maxY <= limits[3]) return hs;
+
+        // Translate as a unit; never move geometric vertices or resize/rotation handles.
+        const loX = limits[0] - minX, hiX = limits[2] - maxX;
+        const loY = limits[1] - minY, hiY = limits[3] - maxY;
+        if (loX > hiX || loY > hiY) return hs;
+        const baseX = clamp(0, loX, hiX), baseY = clamp(0, loY, hiY);
+        const gap = 26 * scale, geometryHandles = hs.slice(count);
+        let best = Infinity, fitX = baseX, fitY = baseY;
+        for (const dx of [baseX, clamp(baseX - gap, loX, hiX), clamp(baseX + gap, loX, hiX)]) {
+            for (const dy of [baseY, clamp(baseY - gap, loY, hiY), clamp(baseY + gap, loY, hiY)]) {
+                const crowd = row.reduce((sum, h) => sum + geometryHandles.reduce((n, a) =>
+                    n + Math.max(0, (20 * scale) - Math.hypot(h.x + dx - a.x, h.y + dy - a.y)) ** 2, 0), 0);
+                const score = Math.hypot(dx - baseX, dy - baseY) + crowd;
+                if (score < best) { best = score; fitX = dx; fitY = dy; }
+            }
+        }
+        row.forEach(h => { h.x += fitX; h.y += fitY; });
+        return hs;
+    }
     // палец (телефон, интерактивная доска) — ручки крупнее и ловятся издалека; мышь/перо — как обычно
     let coarse = false;
     try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e) {}
@@ -958,7 +1021,7 @@
             out[0] = { id: 'del', x, y };
             out[1] = { id: 'more', x: x + step, y };
             if (canEdit()) out.push({ id: 'edit', x: x + 2 * step, y });
-            return out;
+            return fitCompactActions(out, out.length, S);
         }
         if (one) out.push({ id: 'rot', x: nn.x + up.x * 28 * S, y: nn.y + up.y * 28 * S });
         if (one && one.t === 'solid') {
@@ -974,7 +1037,7 @@
             }
         }
         if (one && GEO[one.t]) getV(one).forEach(([x, y], i) => { const s = toScreen(x, y); out.push({ id: 'v' + i, x: s.x, y: s.y }); });
-        if (one && (one.t === 'line' || one.t === 'arrow' || one.t === 'angle' || one.t === 'circle')) return out;
+        if (one && (one.t === 'line' || one.t === 'arrow' || one.t === 'angle' || one.t === 'circle')) return fitCompactActions(out, 2, S);
         const bigW = f.w * view.k > 34 * S, bigH = f.h * view.k > 34 * S;
         for (const [id, dx, dy] of [['nw', -1, -1], ['ne', 1, -1], ['se', 1, 1], ['sw', -1, 1]]) {
             if (!coarse && (f.w * view.k < 2 || f.h * view.k < 2)) break;
@@ -982,15 +1045,17 @@
         }
         if (bigH) for (const [id, dx] of [['e', 1], ['w', -1]]) { const s = P(dx, 0); out.push({ id, x: s.x, y: s.y }); }
         if (bigW) for (const [id, dy] of [['n', -1], ['s', 1]]) { const s = P(0, dy); out.push({ id, x: s.x, y: s.y }); }
-        return out;
+        return fitCompactActions(out, 2, S);
     }
     function handleAt(sx, sy) {
         const hs = handles();
         // кнопки и вершины важнее ручек рамки
-        const order = (h) => (h.id === 'del' || h.id === 'edit' || h.id === 'more' ? 0 : h.id === 'rot' || h.id === 'r3' ? 1 : h.id[0] === 'v' ? 2 : 3);
+        const order = (h) => (isActionHandle(h) ? 0 : h.id === 'rot' || h.id === 'r3' ? 1 : h.id[0] === 'v' ? 2 : 3);
         hs.sort((a, b) => order(a) - order(b) ||
-            (a.id.startsWith('v3:') && b.id.startsWith('v3:') ?
-                Math.hypot(a.x-sx,a.y-sy)-Math.hypot(b.x-sx,b.y-sy) || b.depth-a.depth : 0));
+            (boardEl.hasAttribute('data-compact') && isActionHandle(a) && isActionHandle(b) ?
+                Math.hypot(a.x-sx,a.y-sy)-Math.hypot(b.x-sx,b.y-sy) :
+                a.id.startsWith('v3:') && b.id.startsWith('v3:') ?
+                    Math.hypot(a.x-sx,a.y-sy)-Math.hypot(b.x-sx,b.y-sy) || b.depth-a.depth : 0));
         const h = hs.find((q) => Math.hypot(q.x - sx, q.y - sy) < (HANDLE + (q.id === 'del' || q.id === 'edit' || q.id === 'more' ? 4 : 3)) * (coarse ? 1.9 : 1));
         return h ? h.id : null;
     }
@@ -2982,13 +3047,37 @@
     }
 
     // ================= МЕНЮ «ФИГУРЫ», «ЗАГОТОВКИ», НАСТРОЙКИ ПЕРА =================
+    const boardTrays = { bdActionTray: 'bdActionToggle', bdToolTray: 'bdToolToggle', bdStyleTray: 'bdStyleToggle' };
+    const compactBoard = window.matchMedia('(max-width:760px), (max-width:960px) and (max-height:500px)');
+    let compactAnchor = null;
     function closeMenus(except) {
+        for (const [id, btn] of Object.entries(boardTrays)) {
+            if (id === except) continue;
+            $(id).hidden = true;
+            $(btn).setAttribute('aria-expanded', 'false');
+        }
         ['bdShapeMenu', 'bdPresetMenu', 'bdPenCfg', 'bdLsMenu', 'bdCfgMenu', 'bdPageMenu', 'bdInstrMenu', 'bdMoreMenu'].forEach((id) => { if (id !== except && $(id)) $(id).hidden = true; });
     }
     function toggleMenu(id, anchor) {
         const m = $(id);
         closeMenus(id);
         m.hidden = !m.hidden;
+        if (boardEl.hasAttribute('data-compact')) {
+            const originTray = anchor.closest('.bd-tray');
+            if (boardTrays[id]) $(boardTrays[id]).setAttribute('aria-expanded', String(!m.hidden));
+            if (m.hidden) {
+                if (compactAnchor?.isConnected) compactAnchor.focus({ preventScroll: true });
+                compactAnchor = null;
+            } else {
+                compactAnchor = originTray ? $(boardTrays[originTray.id]) : anchor;
+                m.scrollTop = 0;
+                // Some menus (sheet switcher) populate immediately after toggleMenu().
+                requestAnimationFrame(() => {
+                    if (!m.hidden) m.querySelector('button:not([disabled]), input, select, a[href]')?.focus({ preventScroll: true });
+                });
+            }
+            return;
+        }
         if (m.hidden) return;
         const r = anchor.getBoundingClientRect(), br = boardEl.getBoundingClientRect(), mr = m.getBoundingClientRect(), mw = mr.width, mh = mr.height;
         const clampX = (x) => Math.max(4, Math.min(x, br.width - mw - 4)), clampY = (y) => Math.max(4, Math.min(y, br.height - mh - 4));
@@ -3085,7 +3174,7 @@
         $('bdPenSt').checked = penCfg.st;
         $('bdPenSt').addEventListener('change', () => { penCfg.st = $('bdPenSt').checked; savePen(); });
         $('bdPenReset').onclick = () => { Object.assign(penCfg, PEN_DEF); savePen(); ['Sm', 'Th', 'Tp'].forEach((k) => { $('bdPen' + k).value = Math.round(penCfg[k.toLowerCase()] * 100); }); $('bdPenSt').checked = penCfg.st; penPreview(); };
-        document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.bd-menu, #bdShapesBtn, #bdFig, #bdPenBtn, #bdLsBtn, #bdCfg, #bdPageLbl, #bdInstr, #bdMore')) closeMenus(); });
+        document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.bd-menu, #bdShapesBtn, #bdFig, #bdPenBtn, #bdLsBtn, #bdCfg, #bdPageLbl, #bdInstr, #bdMore, .bd-compact')) closeMenus(); });
     }
     // вид линии для новых объектов (и выделенных — при смене)
     const STYLED = { line: 1, arrow: 1, circle: 1, rect: 1, ellipse: 1, poly: 1 };
@@ -4271,6 +4360,20 @@
         ].filter(Boolean).map(([a, n, k]) => `<button class="bd-smi" data-sa="${a}">${n}<small>${k}</small></button>`).join('');
         const f = its.length > 1 ? groupFrame(its) : frameOf(its[0]), s = toScreen(f.cx + f.w / 2, f.cy - f.h / 2), br = stage.getBoundingClientRect();
         m.hidden = false;
+        const contextual = boardEl.hasAttribute('data-compact') && handles().find(h => h.id === 'more');
+        if (contextual) {
+            const floor = compactActionLimit * uiZ;
+            m.style.maxHeight = Math.max(44, floor - 12) / uiZ + 'px';
+            m.style.overflowY = 'auto';
+            const rect = m.getBoundingClientRect();
+            const x = contextual.x * uiZ, y = contextual.y * uiZ;
+            const idealY = y + rect.height + 22 <= floor ? y + 22 : y - rect.height - 22;
+            m.style.left = Math.max(6, Math.min(x - rect.width / 2, br.width - rect.width - 6)) / uiZ + 'px';
+            m.style.top = Math.max(6, Math.min(idealY, floor - rect.height - 6)) / uiZ + 'px';
+            return;
+        }
+        m.style.removeProperty('max-height');
+        m.style.removeProperty('overflow-y');
         m.style.left = Math.max(6, Math.min(s.x * uiZ + 30, br.width - m.getBoundingClientRect().width - 6)) + 'px';
         m.style.top = Math.max(6, Math.min(s.y * uiZ + 10, br.height - m.getBoundingClientRect().height - 6)) + 'px';
         zfix(m);
@@ -5377,7 +5480,13 @@
         $('bdPenBtn').hidden = t !== 'pen';
         if (t !== 'select') sel = [];
         stage.style.cursor = '';
-        document.querySelectorAll('#bdTools [data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t));
+        boardEl.querySelectorAll('[data-tool]').forEach((b) => {
+            b.classList.toggle('on', b.dataset.tool === t);
+            b.setAttribute('aria-pressed', String(b.dataset.tool === t));
+        });
+        const toolToggle = $('bdToolToggle');
+        toolToggle.classList.toggle('on', !!$('bdToolTray').querySelector('[data-tool="' + t + '"]'));
+        toolToggle.setAttribute('aria-label', 'Все инструменты' + (toolToggle.classList.contains('on') ? ' · ' + (TOOLS.find(x => x[0] === t)?.[1] || '') : ''));
         stage.className = 'bd-stage ' + (t === 'pan' ? 't-pan' : t === 'text' ? 't-text' : t === 'select' ? 't-select' : 't-draw');
         render();
     }
@@ -5391,16 +5500,20 @@
         $('bdTools').insertAdjacentHTML('beforeend',
             '<button class="bd-btn bd-shbtn" id="bdShapesBtn" title="Фигуры: плоские фигуры и точные 3D-построения" aria-label="Фигуры"><i></i><b>▾</b></button>' +
             '<button class="bd-btn" id="bdPenBtn" title="Настройки пера: сглаживание, нажим, сужение концов" aria-label="Настройки пера" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>');
-        $('bdTools').addEventListener('click', (e) => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
+        boardEl.addEventListener('click', (e) => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
         buildMenus();
 
         $('bdColors').innerHTML = COLORS.map((c) =>
             `<button class="bd-sw${c === 'contrast' ? ' bd-sw-x' : ''}" data-c="${c}" title="${c === 'ink' ? 'Основной: белый на тёмной теме, чёрный на светлой' : c === 'contrast' ? 'Контрастный: сам подстраивается под фон и всё, что под линией' : c}" aria-label="Цвет ${c === 'ink' ? 'основной' : c === 'contrast' ? 'контрастный' : c}">${c === 'contrast' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="white" stroke="#64748b" stroke-width="1.5"/><path d="M12 1a11 11 0 0 0 0 22Z" fill="#111827"/></svg>' : ''}</button>`).join('') +
             '<label class="bd-sw bd-palette" title="Свой цвет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3Z"/><circle cx="7" cy="10" r="1.5" fill="#3e8bff" stroke="none"/><circle cx="11" cy="7" r="1.5" fill="#e5484d" stroke="none"/><circle cx="16" cy="9" r="1.5" fill="#30a46c" stroke="none"/></svg><input type="color" id="bdPick" aria-label="Свой цвет"></label>';
-        const paintSw = () => document.querySelectorAll('#bdColors [data-c]').forEach((b) => {
-            if (b.dataset.c !== 'contrast') b.style.background = paint(b.dataset.c);
-            b.classList.toggle('on', b.dataset.c === color);
-        });
+        const paintSw = () => {
+            $('bdStyleToggle').style.setProperty('--bd-swatch', color === 'contrast' ? 'linear-gradient(90deg,#111827 50%,white 50%)' : paint(color));
+            document.querySelectorAll('#bdColors [data-c]').forEach((b) => {
+                if (b.dataset.c !== 'contrast') b.style.background = paint(b.dataset.c);
+                b.classList.toggle('on', b.dataset.c === color);
+                b.setAttribute('aria-pressed', String(b.dataset.c === color));
+            });
+        };
         $('bdColors').addEventListener('click', (e) => {
             const b = e.target.closest('[data-c]'); if (!b) return;
             color = b.dataset.c; paintSw();
@@ -5413,7 +5526,7 @@
         $('bdSizes').innerHTML = SIZES.map((s) =>
             `<button class="bd-btn bd-size" data-s="${s}" title="Толщина ${s}" aria-label="Толщина ${s}"><i style="width:${Math.min(4 + s, 18)}px;height:${Math.min(4 + s, 18)}px"></i></button>`).join('');
         $('bdSizes').insertAdjacentHTML('beforeend',
-            '<label class="bd-range-w" title="Толщина линии"><input type="range" id="bdSizeR" min="1" max="40" step="1"><b id="bdSizeV"></b></label>' +
+            '<label class="bd-range-w" title="Толщина линии"><input type="range" id="bdSizeR" aria-label="Толщина линии" min="1" max="40" step="1"><b id="bdSizeV"></b></label>' +
             '<button class="bd-btn bd-lsbtn" id="bdLsBtn" title="Вид линии: сплошная, пунктир, точки, штрихпунктир, двойная" aria-label="Вид линии"></button>');
         const syncSize = () => {
             $('bdSizeR').value = size; $('bdSizeV').textContent = size;
@@ -5565,8 +5678,8 @@
     async function openBoards() {
         const dlg = $('bdBoardsDlg');
         dlg.hidden = false;
-        const loc = localList().slice().sort((a, b) => b.updated - a.updated);
-        $('bdLocalList').innerHTML = loc.map((b) => boardRow(b, 'local', !shared && b.id === localId, true)).join('');
+        renderLocalBoards();
+        syncBackupControls();
         $('bdCloudList').innerHTML = '<li class="bd-bnote">Загрузка…</li>';
         $('bdRecentList').innerHTML = '';
         $('bdCloudCount').textContent = '';
@@ -5629,10 +5742,92 @@
         } catch (e) { syncError(e); }
         openBoards();
     }
+    function renderLocalBoards() {
+        const loc = localList().slice().sort((a, b) => b.updated - a.updated);
+        $('bdLocalList').innerHTML = loc.map((b) => boardRow(b, 'local', !shared && b.id === localId, true)).join('');
+    }
+    let backupCandidate = null, backupSeq = 0, backupBusy = false;
+    const localBackupActive = () => !!(localId && !shared && !params.get('b') && window.MFBoardPortable);
+    function backupStatus(message) { $('bdBackupStatus').textContent = message; }
+    function syncBackupControls() {
+        const allowed = localBackupActive();
+        $('bdBackupExport').disabled = $('bdBackupChoose').disabled = !allowed || backupBusy;
+        $('bdBackupSave').hidden = !allowed || !backupCandidate;
+        $('bdBackupSave').disabled = backupBusy;
+    }
+    function resetBackup() {
+        backupSeq++;
+        backupCandidate = null;
+        backupStatus('');
+        syncBackupControls();
+    }
+    function exportBackup() {
+        if (!localBackupActive()) return;
+        try {
+            if (textEd) closeText();
+            const name = localList().find(x => x.id === localId)?.name || 'Моя доска';
+            const source = window.MFBoardPortable.encode(name, { items, bg, pages });
+            const a = document.createElement('a');
+            a.download = (name.replace(/[^\u0400-\u04ff\w .-]/g, '_').slice(0, 64) || 'mathframe') + '.mathframe-board.json';
+            a.href = URL.createObjectURL(new Blob([source], {type:'application/json'}));
+            document.body.append(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+            backupStatus('Копия сохранена в файл.');
+        } catch (e) { backupStatus('Копия не создана. ' + e.message); }
+    }
+    async function readBackup(file) {
+        if (!localBackupActive() || !file || backupBusy) return;
+        resetBackup();
+        const seq = backupSeq;
+        try {
+            if (file.size > window.MFBoardPortable.maxBytes) throw new Error('Файл больше 8 МБ.');
+            const x = window.MFBoardPortable.parse(await file.text());
+            if (seq !== backupSeq) return;
+            backupCandidate = x;
+            backupStatus('«' + (x.name || 'Доска') + '»: листов ' + x.pages.length + ', объектов ' + x.items.length + '. Текущая доска не изменится.');
+        } catch (e) {
+            if (seq === backupSeq) backupStatus('Копия не открыта. ' + e.message);
+        } finally { syncBackupControls(); }
+    }
+    async function saveBackupCopy() {
+        if (!localBackupActive() || !backupCandidate || backupBusy) return;
+        const x = backupCandidate;
+        backupBusy = true; syncBackupControls();
+        const id = rid(12), now = Date.now();
+        const name = (x.name || 'Доска').slice(0, 68) + ' (копия)';
+        let inserted = false;
+        try {
+            // add(), а не put(): даже при совпадении id нельзя затереть существующую доску.
+            await idbAdd(id, { items:x.items, bg:x.background, pages:x.pages });
+            inserted = true;
+            const list = localList();
+            list.push({ id, name, created:now, updated:now });
+            // Не используем lsSet, который скрывает ошибки квоты.
+            localStorage.setItem(IDX, JSON.stringify(list));
+            backupCandidate = null;
+            renderLocalBoards();
+            backupStatus('Копия «' + name + '» создана. Откройте её в списке личных досок.');
+        } catch (e) {
+            if (inserted) await idbDel(id).catch(() => {});
+            backupStatus('Копия не создана. Проверьте свободное место в браузере и попробуйте ещё раз.');
+        } finally { backupBusy = false; syncBackupControls(); }
+    }
     function bindBoards() {
         $('bdBoards').onclick = openBoards;
+        $('bdBackupExport').onclick = exportBackup;
+        $('bdBackupChoose').onclick = () => { if (localBackupActive() && !backupBusy) $('bdBackupFile').click(); };
+        $('bdBackupFile').onchange = (e) => {
+            const file = e.target.files[0];
+            e.target.value = '';
+            readBackup(file);
+        };
+        $('bdBackupSave').onclick = saveBackupCopy;
         $('bdBoardsDlg').addEventListener('click', (e) => {
-            if (e.target === $('bdBoardsDlg') || e.target.closest('[data-close]')) { $('bdBoardsDlg').hidden = true; return; }
+            if (e.target === $('bdBoardsDlg') || e.target.closest('[data-close]')) {
+                $('bdBoardsDlg').hidden = true;
+                if (!backupBusy) resetBackup();
+                return;
+            }
             const a = e.target.closest('[data-act]'); if (!a) return;
             const li = a.closest('[data-id]');
             boardAction(a.dataset.act, li && li.dataset.id, li && li.dataset.kind);
@@ -6103,6 +6298,7 @@
         }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if ((e.key === 'Delete' || e.key === 'Backspace') && sel.length) { e.preventDefault(); deleteSelected(); return; }
+        if (e.code === 'Space' && e.target.closest?.('button, a[href]')) return;
         if (e.code === 'Space') { spaceDown = true; stage.classList.add('t-pan'); e.preventDefault(); return; }
         if (e.code === 'KeyF') { toggleFull(); return; }
         if (e.code === 'KeyI') { $('bdFile').click(); return; }
@@ -6138,11 +6334,106 @@
 
     // окна — прямо в <body>: внутри <main> (свой z-index) их перекрывала шапка сайта
     ['bdMathDlg', 'bdShareDlg', 'bdBoardsDlg'].forEach((id) => document.body.appendChild($(id)));
+
+    function bindCompactBoard() {
+        const toolGroup = $('bdTools');
+        const actionNames = { bdProfile: 'Профиль', bdSearchBtn: 'Поиск', bdImg: 'Изображение',
+            bdMore: 'Фон и экспорт', bdCfg: 'Настройки', bdFull: 'Во весь экран',
+            bdLeave: 'Моя доска', bdZoomOut: 'Отдалить', bdZoomIn: 'Приблизить' };
+        const toolNames = { marker: 'Маркер', line: 'Отрезок', arrow: 'Стрелка', point: 'Точка с подписью',
+            text: 'Текст и формулы', pan: 'Рука: сдвиг', laser: 'Указка', bdPenBtn: 'Настройки пера', bdGraph: 'График',
+            bdFig: 'Заготовки', bdInstr: 'Линейка и циркуль', bdSr: 'Фигуры от руки', bdHand: 'Почерк → текст' };
+        const actions = [...$('bdBar').querySelectorAll('.bd-mid > button, .bd-right > button, #bdLead, #bdLeave')];
+        const tools = [...toolGroup.children].filter(b => !['select', 'pen', 'eraser'].includes(b.dataset.tool) && b.id !== 'bdShapesBtn')
+            .concat([...$('bdDock').querySelectorAll('.bd-mathgrp > button')]);
+        const placements = [];
+        let relocations;
+        const move = (node, to, name) => {
+            const marker = document.createComment('board desktop position');
+            node.before(marker);
+            const label = name ? Object.assign(document.createElement('span'), { className: 'bd-tool-label', textContent: name }) : null;
+            placements.push({ node, marker, to, label });
+        };
+        actions.forEach(node => move(node, $('bdActionTray').querySelector('.bd-mrow'), actionNames[node.id]));
+        tools.forEach(node => move(node, $('bdToolTray').querySelector('.bd-mrow'), toolNames[node.dataset.tool || node.id]));
+        for (const id of ['bdPeople', 'bdRo']) move($(id), $('bdActionTray'));
+        for (const id of ['bdColors', 'bdSizes']) move($(id), $('bdStyleTray'));
+        const update = () => {
+            const active = compactBoard.matches;
+            if (active === relocations) return;
+            const focused = document.activeElement;
+            const focusedPlacement = placements.find(x => x.node === focused || x.node.contains(focused));
+            closeMenus();
+            relocations = active;
+            boardEl.toggleAttribute('data-compact', active);
+            for (const { node, marker, to, label } of placements) {
+                if (active) {
+                    to.append(node);
+                    if (label) node.append(label);
+                } else {
+                    label?.remove();
+                    marker.after(node);
+                }
+            }
+            if (focusedPlacement) {
+                const id = focusedPlacement.to.closest('.bd-tray').id;
+                (active ? $(boardTrays[id]) : focused).focus({ preventScroll: true });
+            }
+        };
+        for (const [id, btn] of Object.entries(boardTrays)) $(btn).onclick = () => toggleMenu(id, $(btn));
+        const keep = new Set(['bdZoomOut', 'bdZoom', 'bdZoomIn', 'bdSr', 'bdLead', 'bdProfile']);
+        for (const id of ['bdActionTray', 'bdToolTray']) $(id).addEventListener('click', (e) => {
+            const b = e.target.closest('button');
+            // Let the original handlers open real dialogs/menus or change tools first.
+            // In particular, search takes focus itself; do not steal it back.
+            if (!b || keep.has(b.id) || $(id).hidden) return;
+            $(id).hidden = true;
+            $(boardTrays[id]).setAttribute('aria-expanded', 'false');
+            if (b.dataset.tool) $(boardTrays[id]).focus({ preventScroll: true });
+        });
+        const dismiss = () => {
+            if (!compactBoard.matches || document.documentElement.classList.contains('dc-modal-open') ||
+                    !boardEl.querySelector('.bd-menu:not([hidden])')) return false;
+            closeMenus();
+            if (compactAnchor?.getClientRects().length) compactAnchor.focus({ preventScroll: true });
+            compactAnchor = null;
+            return true;
+        };
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && dismiss()) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
+        stage.addEventListener('pointerdown', e => {
+            if (e.target === canvas && dismiss()) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
+        // The Android hardware/system Back button dismisses only this board's
+        // open tray before falling through to existing native navigation.
+        if (window.MF_ANDROID) {
+            window.mfDismissBoardTray = dismiss;
+            // Some WebViews shrink the visual viewport, not the CSS viewport,
+            // when the system keyboard appears in immersive mode.
+            const vv = window.visualViewport;
+            if (vv) {
+                const fitHeight = () => boardEl.style.setProperty('--bd-viewport-h', Math.floor(vv.height) + 'px');
+                vv.addEventListener('resize', fitHeight);
+                fitHeight();
+            }
+        }
+        compactBoard.addEventListener('change', update);
+        update();
+    }
+
     const sharedId = (params.get('b') || '').replace(/[^A-Za-z0-9]/g, '');
     (async () => {
     if (!sharedId) await loadLocal(params.get('l')).catch(() => {});
     else await previewShared(sharedId);
     buildBar();
+    bindCompactBoard();
     try { if (sessionStorage.getItem('mf-board-full') === '1') toggleFull(); } catch (e) {}
     setTool('pen');
     syncHistory();

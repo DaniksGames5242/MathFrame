@@ -31,6 +31,10 @@
     },
     "files": [
       "main.js",
+      "update-core.js",
+      "updater.js",
+      "update-public.pem",
+      "windows-signer.sha256",
       "build/icon.png",
       "app/**/*",
       "package.json"

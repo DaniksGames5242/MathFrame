@@ -79,6 +79,10 @@
   ],
   "rewrites": [
     {
+      "source": "/board-sign-in/",
+      "destination": "/pages/board-sign-in.html"
+    },
+    {
       "source": "/api/translate",
       "destination": "/api/seo?kind=translate"
     },
@@ -203,6 +207,26 @@
           "key": "Permissions-Policy",
           "value": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()"
         }
+      ]
+    },
+    {
+      "source": "/board-sign-in/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" }
+      ]
+    },
+    {
+      "source": "/pages/board-sign-in.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" }
       ]
     },
     {

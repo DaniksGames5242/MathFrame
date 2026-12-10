@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/board/";
     private WebView web;
+    private BoardUpdater updater;
 
     private static final Map<String, String> MIME = new HashMap<>();
     static {
@@ -105,11 +106,25 @@ public class MainActivity extends Activity {
             }
         });
 
+        updater = new BoardUpdater(this, web);
         if (state != null) web.restoreState(state); else web.loadUrl(START);
+        updater.schedule();
     }
 
     /** Сохранение PNG/PDF: страница передаёт файл в base64 (см. шим в scripts/copy-site.js). */
     class Bridge {
+        @JavascriptInterface
+        public boolean openProviderBrowser(String address) {
+            if (address == null || address.length() > 320) return false;
+            // Deliberately not a general system-intent bridge. The JS also uses
+            // an immutable canonical site; native validates it independently.
+            if (!address.matches("https://math-frame\\.vercel\\.app/board-sign-in/#session=[A-Za-z0-9_-]{43}&proof=[A-Za-z0-9_-]{43}&provider=(google|apple)\\.com")) return false;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE));
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
         @JavascriptInterface
         public void save(String name, String b64, String mime) {
             try {
@@ -152,5 +167,10 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) immersive(); }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("typeof window.mfDismissBoardTray === 'function' && window.mfDismissBoardTray()", result -> {
+            if ("true".equals(result) || isFinishing() || isDestroyed()) return;
+            if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        });
+    }
 }
