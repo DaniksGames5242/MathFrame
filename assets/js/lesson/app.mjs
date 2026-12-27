@@ -77,7 +77,7 @@ function render(event) {
   plot.render(state);
   controls(event);
   if (type !== 'camera') answer(event);
-  if (['ask', 'reset', 'point', 'set', 'return', 'explore'].includes(type)) announce();
+  if (['ask', 'reset', 'point', 'set', 'return', 'explore', 'answer', 'hint', 'fact'].includes(type)) announce();
   if (type === 'hint' && practice(state.task)) board.run(practiceHint(state, lang));
   // Восстановленный разбор можно досмотреть и без преподавателя.
   if (type === 'ended' && !tutor && !state.task && !state.exploring && state.params.a) nextTask();
@@ -104,13 +104,19 @@ function start() {
 }
 const loading = byId('loading-lesson');
 const shortcut = byId('dialog-open');
+function pending(wait) {
+  loading.hidden = !wait;
+  document.querySelector('.ls-graph').inert = wait;
+  document.querySelector('.ls-modes').inert = wait;
+  byId('reset-open').disabled = wait;
+}
 function connect(loaded) {
   if (ready || disposed) return;
   if (!loaded) {
     tutor?.();
     tutor = null;
   }
-  loading.hidden = true;
+  pending(false);
   start();
   dialog = mount(window.MathFrameDialog, 'lesson-dialog', board.dialog);
   byId('dialog-status').hidden = !!dialog;
@@ -125,7 +131,9 @@ function connect(loaded) {
   else if (board.getState().restored) announce(t('Продолжаем с сохранённого места.', 'Resuming from your saved progress.'));
 }
 if (tutor?.ready) {
-  loading.hidden = false;
+  pending(true);
+  plot.render(board.getState());
+  byId('lesson-formula').textContent = board.getState().formula;
   loading.querySelector('p').textContent = t('Загружаем задание…', 'Loading task…');
   byId('start-practice').textContent = t('Перейти к автономной практике', 'Use local practice');
   byId('start-practice').onclick = () => connect(false);
@@ -168,17 +176,20 @@ byId('theme').onclick = () => {
 for (const button of document.querySelectorAll('dialog [data-close]')) {
   button.onclick = () => button.closest('dialog').close();
 }
+function openPanel(name, opener) {
+  board.run({ type: 'pause' });
+  if (name === 'share') updateShare();
+  // WebKit не фокусирует кнопку по щелчку. Даём showModal точку возврата.
+  opener.focus({ preventScroll: true });
+  byId(name + '-panel').showModal();
+}
 for (const name of ['help', 'reset', 'share']) {
   const opener = byId(name + '-open');
   opener.setAttribute('aria-haspopup', 'dialog');
-  opener.onclick = () => {
-    board.run({ type: 'pause' });
-    if (name === 'share') updateShare();
-    byId(name + '-panel').showModal();
-  };
+  opener.onclick = () => openPanel(name, opener);
 }
 byId('storage-status').onclick = () => {
-  byId('help-open').click();
+  openPanel('help', byId('storage-status'));
   byId('auto-save').focus();
 };
 byId('reset-confirm').onclick = () => {

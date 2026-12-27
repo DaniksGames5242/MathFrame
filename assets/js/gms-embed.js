@@ -116,6 +116,7 @@ export function attachFrame(frame, opts = {}) {
   const fitEl = opts.fit === false ? null : (opts.fit || frame);
   const cleanups = [];
   let lesson = null;
+  let stopFit = null;
   const applyTheme = () => {
     if (opts.theme && opts.theme !== 'auto') {
       try { frame.contentWindow.postMessage({ type: 'geocompiler-set-theme', theme: opts.theme }, '*'); } catch (e) {}
@@ -138,6 +139,8 @@ export function attachFrame(frame, opts = {}) {
   };
   const onLoad = () => {
     lesson?.detach();
+    stopFit?.();
+    stopFit = null;
     // flush — сцена вплотную к краям рамки (без внутреннего отступа документа сцены)
     if (opts.flush) { try { frame.contentDocument.body.style.padding = '2px'; } catch (e) {} }
     // Окно подгоняется под содержимое, поэтому прокрутки внутри сцены не бывает:
@@ -151,16 +154,25 @@ export function attachFrame(frame, opts = {}) {
     }
     applyTheme();
     fit();
-    try {
-      const ro = new ResizeObserver(fit);
-      const d = frame.contentDocument;
-      // .container — само содержимое: у body min-height:100vh, и рост описания или
-      // панели UI внутри него не меняет размер body, пока не превысит окно.
-      ro.observe(d.querySelector('.container') || d.body);
-      ro.observe(d.body);
-      ro.observe(frame);
-      cleanups.push(() => ro.disconnect());
-    } catch (e) {}
+    if (fitEl) {
+      try {
+        // Запись высоты меняет сам наблюдаемый iframe. Выполняем её в новом
+        // кадре, чтобы не вызвать цикл ResizeObserver при изменении подписи.
+        let pending = null;
+        const ro = new ResizeObserver(() => {
+          if (pending === null) pending = requestAnimationFrame(() => { pending = null; fit(); });
+        });
+        stopFit = () => {
+          ro.disconnect();
+          if (pending !== null) cancelAnimationFrame(pending);
+        };
+        const d = frame.contentDocument;
+        // .container растёт и пока высота body по-прежнему равна 100vh.
+        ro.observe(d.querySelector('.container') || d.body);
+        ro.observe(d.body);
+        ro.observe(frame);
+      } catch (e) {}
+    }
     if (opts.onLessonReady || opts.onSelect) {
       lesson = attachLesson(frame, opts);
       if (lesson) opts.onLessonReady?.(lesson.controls);
@@ -169,6 +181,7 @@ export function attachFrame(frame, opts = {}) {
   };
   frame.addEventListener('load', onLoad);
   cleanups.push(() => frame.removeEventListener('load', onLoad));
+  cleanups.push(() => stopFit?.());
   cleanups.push(() => lesson?.detach());
 
   if (!opts.theme || opts.theme === 'auto') {

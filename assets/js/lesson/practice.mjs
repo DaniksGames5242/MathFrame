@@ -31,8 +31,8 @@ function question(kind, params, x, mistake, lang) {
   const { t, n, base } = notation(params, lang);
   switch (kind) {
     case 'vertex':
-      if (mistake) return t('Где здесь ошибка? Перемести точку в вершину параболы.',
-        'Where is the mistake? Move the point to the vertex of the parabola.');
+      if (mistake) return t('Перемести точку в вершину параболы.',
+        'Move the point to the vertex of the parabola.');
       return t('Отметь вершину параболы или введи её координаты.',
         'Mark the vertex of the parabola or enter its coordinates.');
     case 'axis':
@@ -54,8 +54,9 @@ function question(kind, params, x, mistake, lang) {
 }
 
 export function practiceTask(state, lang) {
-  const mistake = !state.task && state.mode === 'error';
-  const index = !state.task ? 0 : (ordinal(state.task) ?? 0) % 999999 + 1;
+  const first = !state.task && !state.player.id;
+  const mistake = first && state.mode === 'error';
+  const index = first ? 0 : (ordinal(state.task) ?? 0) % 999999 + 1;
   let kind = 'vertex', params = state.params, x;
   if (index) {
     const [type, a, h, k, at] = exercises[(index - 1) % exercises.length];

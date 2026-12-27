@@ -40,6 +40,7 @@ export function progress(entry, lang) {
   }
 
   function bind(board) {
+    let written = null;
     const savedMessage = t('Прогресс сохранён в этом браузере.', 'Progress saved in this browser.');
     function save() {
       clearTimeout(timer);
@@ -47,7 +48,11 @@ export function progress(entry, lang) {
       try {
         // Учитываем отключение в другой вкладке даже до события storage.
         if (localStorage.getItem(preference) === 'off') return off();
-        localStorage.setItem(key, JSON.stringify(board.save()));
+        // Повторная пауза при закрытии старой вкладки не должна перезаписать
+        // более свежий прогресс из соседней вкладки тем же старым снимком.
+        const snapshot = JSON.stringify(board.save());
+        if (snapshot !== written) localStorage.setItem(key, snapshot);
+        written = snapshot;
         show(savedMessage);
       } catch { failed(); }
     }
@@ -56,6 +61,7 @@ export function progress(entry, lang) {
       try {
         if (enabled) {
           localStorage.removeItem(preference);
+          written = null;
           save();
         } else {
           off();

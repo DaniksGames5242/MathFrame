@@ -45,7 +45,8 @@ export function setupAnswer(board, lang, practice, next) {
   // В iOS и на некоторых клавиатурах Android в режиме decimal нет минуса.
   byId('sign-inspect').setAttribute('aria-label', t('Сменить знак x', 'Change sign of x'));
   for (const [button, input] of [[signX, x], [signY, y], [byId('sign-inspect'), byId('inspect-x')]]) {
-    button.addEventListener('pointerdown', event => event.preventDefault());
+    // В WebKit отмена pointerdown подавляет click после касания.
+    button.addEventListener('mousedown', event => event.preventDefault());
     button.addEventListener('click', () => {
       const raw = input.value.trim();
       input.value = /^[-−]/.test(raw) ? raw.slice(1) : '-' + raw.replace(/^\+/, '');
@@ -85,7 +86,14 @@ export function setupAnswer(board, lang, practice, next) {
       answer = kind === 'vertex' ? draft : draft.x;
     }
     const checked = board.run({ type: 'answer', answer });
-    if (!checked.ok) message(checked.error);
+    if (!checked.ok) return message(checked.error);
+    // При мгновенной смене вопроса блок с результатом предыдущей попытки
+    // уже скрыт. Оставляем его оценку до первого действия в новом вопросе.
+    const current = board.getState().task;
+    if (current && current.id !== task.id) {
+      byId('task-type').textContent = checked.correct ? t('Верно · Следующий шаг', 'Correct · Next step')
+        : t('Пока неверно · Проверим подробнее', 'Not quite · Let’s take a closer look');
+    }
   });
   hint.addEventListener('click', () => {
     const reply = board.run({ type: 'hint' });
@@ -153,8 +161,10 @@ export function setupAnswer(board, lang, practice, next) {
       }
     }
     if (fresh || type === 'answer') feedback(state);
+    const challenge = state.mode === 'error' && !task.independent && kind === 'vertex';
     const title = state.assisted ? t('С помощью', 'With help') : task.independent
-      ? t('Самостоятельная практика', 'Independent practice') : t('Задание', 'Task');
+      ? t('Самостоятельная практика', 'Independent practice')
+      : challenge ? t('Где здесь ошибка?', 'Where is the mistake?') : t('Задание', 'Task');
     const kicker = byId('task-type');
     if (kicker.textContent !== title) kicker.textContent = title;
     form.hidden = solved;

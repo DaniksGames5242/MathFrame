@@ -1,8 +1,11 @@
 // Из корня репозитория с Playwright: node tests/lesson-browser.cjs
-// Для системного Chromium задайте CHROMIUM_PATH. Запускать сервер не требуется.
+// Для системного Chromium задайте CHROMIUM_PATH. Для проверки на другом
+// движке Playwright задайте LESSON_BROWSER=webkit или firefox.
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const engine = process.env.LESSON_BROWSER || 'chromium';
+assert.ok(['chromium', 'webkit', 'firefox'].includes(engine));
 const { rewrites } = require('../vercel.json');
 
 const root = path.join(__dirname, '..');
@@ -24,18 +27,23 @@ async function open(browser, {
 } = {}) {
   const page = await browser.newPage({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 860 },
-    isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1,
+    isMobile: mobile && engine !== 'firefox', hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1,
     colorScheme: mobile ? 'light' : 'dark', reducedMotion: 'reduce',
   });
   page.setDefaultTimeout(8000);
   const errors = [];
-  page.on('pageerror', e => errors.push(e.stack));
+  page.on('pageerror', e => errors.push(e.stack || e.message));
   page.on('console', m => {
     if (missingView && m.location().url === tutorView && m.text().includes('404')) return;
     if (m.type() === 'error') errors.push(m.location().url + ' ' + m.text());
   });
   await page.route('**/*', route => {
     const { origin, pathname } = new URL(route.request().url());
+    // Вне Chromium отключаем сеть после загрузки страницы. Единственный
+    // допустимый запрос к API до отключения — проверка доступности диалога.
+    if (engine !== 'chromium' && origin === site && pathname === '/api/relay/' && route.request().method() === 'GET') {
+      return route.fulfill({ json: { configured: false, enabled: false } });
+    }
     if (origin !== site || pathname.startsWith('/api/')) {
       errors.push('Неожиданный запрос ' + origin + pathname);
       return route.abort();
@@ -59,10 +67,15 @@ async function open(browser, {
       });
     }
   }, { en, blocked });
-  if (offline) await page.context().setOffline(true);
+  if (offline && engine === 'chromium') await page.context().setOffline(true);
   await page.goto(url);
   await visible(page, '.lesson-plot');
   await page.evaluate(() => document.fonts.ready);
+  if (offline && engine !== 'chromium') {
+    await page.locator('#lesson-dialog textarea').waitFor();
+    await page.waitForLoadState('networkidle');
+    await page.context().setOffline(true);
+  }
   return { page, async close() {
     await page.close();
     assert.equal(viewFailed, missingView);
@@ -114,9 +127,11 @@ async function practice(browser) {
   await layout(page);
   await visible(page, '#dialog-status');
   assert.equal(await page.locator('.lp-dot').count(), 0);
-  // После загрузки не раздаём даже локальные файлы через перехватчик запросов.
+  // После загрузки отсекаем даже перехваченные запросы приложения. Chromium
+  // может отдельно обратиться за значком вкладки уже после события load.
+  const icon = await page.getAttribute('link[rel=icon]', 'href');
+  await page.route(url => url.pathname !== icon, route => route.abort('internetdisconnected'));
   await page.context().setOffline(true);
-  await page.unrouteAll();
   await mark(page, -3, 1);
   assert.match(await page.inputValue('#answer-x'), /^[−-]3$/);
   assert.equal(await page.inputValue('#answer-y'), '1');
@@ -282,6 +297,19 @@ async function linksAndModel(browser) {
   await page.click('#mode-task');
   await answer(page, '−2,4', '1.5');
   await result(page, true);
+  // Перезагрузка продолжает упражнение. При новом входе по исходной
+  // ссылке учителя открывается исходный график без нашей попытки.
+  await page.reload();
+  await result(page, true);
+  await page.goto(lesson + '?h=-2.5&a=-0.5&k=1.5');
+  await visible(page, '#parameters');
+  assert.equal(await page.inputValue('#param-h'), '-2.5');
+  assert.equal(await page.isVisible('#lesson-result'), false);
+  await page.fill('#param-a', '0');
+  await page.selectOption('#inspect', 'vertex');
+  await page.click('#inspect-go');
+  assert.match(await caption(page), /нет вершины/);
+  await page.click('#play-toggle');
   await page.goto(lesson + '?a=4&h=3&k=1');
   await visible(page, '#lesson-notice');
   assert.equal(await page.innerText('#lesson-formula'), formula);
@@ -299,16 +327,17 @@ async function phone(browser) {
   await visible(page, '#mode-task:text("Task")');
   assert.equal(await page.locator('html.light').count(), 0);
   assert.match(await page.innerText('#dialog-status'), /unavailable/i);
-  const plot = page.getByRole('application');
-  const b = await plot.boundingBox();
-  const cdp = await page.context().newCDPSession(page);
-  const pinch = (type, dx) => cdp.send('Input.dispatchTouchEvent', {
-    type, touchPoints: dx ? [-dx, dx].map((x, id) => ({ id, x: b.x + b.width / 2 + x, y: b.y + b.height / 2 })) : [],
-  });
   const start = await curve(page);
-  await pinch('touchStart', 22);
-  await pinch('touchMove', 42);
-  await pinch('touchEnd', 0);
+  if (engine === 'chromium') {
+    const b = await page.getByRole('application').boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    const pinch = (type, dx) => cdp.send('Input.dispatchTouchEvent', {
+      type, touchPoints: dx ? [-dx, dx].map((x, id) => ({ id, x: b.x + b.width / 2 + x, y: b.y + b.height / 2 })) : [],
+    });
+    await pinch('touchStart', 22);
+    await pinch('touchMove', 42);
+    await pinch('touchEnd', 0);
+  } else await page.tap('#zoom-in');
   assert.notEqual(await curve(page), start);
   assert.equal(await page.inputValue('#answer-x'), '');
   await page.tap('#zoom-home');
@@ -336,6 +365,11 @@ async function phone(browser) {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.tap('#mode-explore');
   await layout(page, true);
+  await page.selectOption('#inspect', 'point');
+  await page.fill('#inspect-x', '1');
+  await page.tap('#sign-inspect');
+  await page.tap('#inspect-go');
+  assert.match(await caption(page), /f\(−1\) =/);
   await close();
 }
 
@@ -356,7 +390,7 @@ async function ask(page, text) {
 }
 
 async function dialog(browser) {
-  // В браузере с самого начала нет сети, только локальные файлы страницы.
+  // На момент ввода первого вопроса в браузере уже нет сети.
   const { page, close } = await open(browser, { modules: ['dialog'], offline: true });
   const input = page.locator('#lesson-dialog textarea');
   await visible(page, '#lesson-dialog .mfd-status:text("Нет сети")');
@@ -506,6 +540,7 @@ async function sign(browser) {
   // Масштаб исходный уже при выдаче задачи с другими числами.
   await mark(page, -2, 3);
   assert.equal(await page.inputValue('#answer-y'), '3');
+  if (engine !== 'chromium') await page.context().setOffline(false);
   await page.reload();
   await phase(page, 'transfer');
   assert.equal(await page.textContent('.lp-coords'), '(−2; 3)');
@@ -534,6 +569,7 @@ async function interruptedLoad(browser) {
   await page.click('#more-task');
   await mark(page, -2, 3);
   await page.unroute(tutorView);
+  if (engine !== 'chromium') await page.context().setOffline(false);
   await page.reload();
   await phase(page, 'external');
   assert.equal(await page.textContent('.lp-coords'), '(−2; 3)');
@@ -546,7 +582,8 @@ async function interruptedLoad(browser) {
 
 (async () => {
   assert.equal(pageFile, '/pages/lesson.html');
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true });
+  const executablePath = engine === 'chromium' ? process.env.CHROMIUM_PATH || undefined : undefined;
+  const browser = await playwright[engine].launch({ executablePath, headless: true });
   try {
     for (const test of [practice, storage, linksAndModel, phone, dialog, confident, axis, sign, interruptedLoad]) {
       await test(browser);
