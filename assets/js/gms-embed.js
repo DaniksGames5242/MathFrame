@@ -10,6 +10,7 @@
 //                                    канал переменных new Publish (opts.onVar)
 //   mountScene(host, src, opts)    — compileScene + mountHtml
 //   attachFrame(frame, opts)       — то же для уже созданного iframe (справочник)
+//   opts.onLessonReady, onSelect   — управление 2D-сценой занятия (docs/lesson-gms.md)
 //   exprToGms(ast, rename)         — дерево MFMath → выражение GMS
 //   plotScene(spec)                — сцена «график»: функции, неявные кривые,
 //                                    параметрические/полярные кривые, отметки
@@ -51,10 +52,62 @@ function contentHeight(doc) {
   return Math.ceil(box.getBoundingClientRect().height + pad);
 }
 
+// Подключается только по запросу к 2D-сцене своего источника. Команды
+// проигрывателя не передаются через общий для всех окон канал message.
+function attachLesson(frame, opts) {
+  const win = frame.contentWindow;
+  if (!frame.contentDocument || !win?.__gc2DLesson || win.__gcCombined) return null;
+  let scene = win.__gc2DLesson;
+  const canvas = win.__gc2D_canvas;
+  let down = null, selection = null;
+  const controller = new AbortController();
+  const listen = (event, fn) => canvas.addEventListener(event, fn, { signal: controller.signal });
+  const moved = e => Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) > 7;
+  listen('pointerdown', e => { down = e.isPrimary && e.button === 0 ? e : null; });
+  listen('pointercancel', () => { down = null; });
+  listen('pointermove', e => { if (down && moved(e)) down = null; });
+  listen('pointerup', e => {
+    const tap = down && e.pointerId === down.pointerId && !moved(e);
+    down = null;
+    if (!tap) return;
+    selection = scene.pick(e);
+    opts.onSelect?.({ ...selection });
+  });
+  const controls = Object.freeze({
+    pause: () => scene?.pause(),
+    resume: () => scene?.resume(),
+    setParams(changes) {
+      if (!scene || !changes || typeof changes !== 'object') return false;
+      const prototype = Object.getPrototypeOf(changes);
+      if (prototype !== Object.prototype && prototype !== null) return false;
+      for (const key of Reflect.ownKeys(changes)) {
+        const field = Object.getOwnPropertyDescriptor(changes, key);
+        if (typeof key !== 'string' || !field.enumerable || !Number.isFinite(field.value)) return false;
+      }
+      return scene.setParams(changes);
+    },
+    getState() {
+      if (!scene) return null;
+      const { paused, step, values, camera } = scene.getState();
+      return { paused, step, values: { ...values }, camera: { ...camera }, selection: selection && { ...selection } };
+    },
+  });
+  return {
+    controls,
+    detach() {
+      controller.abort();
+      scene.resume();
+      scene = down = selection = null;
+    },
+  };
+}
+
 /* Подключает к iframe со сценой общие механизмы сайта.
    opts.fit       — элемент, высоту которого подгонять (по умолчанию сам iframe;
                     false — не подгонять);
    opts.onVar     — (name, value) для значений new Publish;
+   opts.onLessonReady — (controls) для управления сценой после загрузки;
+   opts.onSelect  — ({ kind, name, x, y }) при выборе точки на холсте;
    opts.onLoad    — после загрузки сцены;
    opts.theme     — 'auto' (по умолчанию: следовать теме сайта) или 'light'/'dark';
    opts.flush     — убрать внутренний отступ документа сцены.
@@ -62,6 +115,7 @@ function contentHeight(doc) {
 export function attachFrame(frame, opts = {}) {
   const fitEl = opts.fit === false ? null : (opts.fit || frame);
   const cleanups = [];
+  let lesson = null;
   const applyTheme = () => {
     if (opts.theme && opts.theme !== 'auto') {
       try { frame.contentWindow.postMessage({ type: 'geocompiler-set-theme', theme: opts.theme }, '*'); } catch (e) {}
@@ -83,6 +137,7 @@ export function attachFrame(frame, opts = {}) {
     } catch (e) {}
   };
   const onLoad = () => {
+    lesson?.detach();
     // flush — сцена вплотную к краям рамки (без внутреннего отступа документа сцены)
     if (opts.flush) { try { frame.contentDocument.body.style.padding = '2px'; } catch (e) {} }
     // Окно подгоняется под содержимое, поэтому прокрутки внутри сцены не бывает:
@@ -106,10 +161,15 @@ export function attachFrame(frame, opts = {}) {
       ro.observe(frame);
       cleanups.push(() => ro.disconnect());
     } catch (e) {}
+    if (opts.onLessonReady || opts.onSelect) {
+      lesson = attachLesson(frame, opts);
+      if (lesson) opts.onLessonReady?.(lesson.controls);
+    }
     if (opts.onLoad) opts.onLoad(frame);
   };
   frame.addEventListener('load', onLoad);
   cleanups.push(() => frame.removeEventListener('load', onLoad));
+  cleanups.push(() => lesson?.detach());
 
   if (!opts.theme || opts.theme === 'auto') {
     const mo = new MutationObserver(applyTheme);
@@ -136,6 +196,13 @@ export function mountHtml(host, html, opts = {}) {
   frame.style.cssText = 'display:block;width:100%;border:0;background:transparent;' + (opts.minHeight ? 'min-height:' + opts.minHeight + 'px;' : '');
   host.appendChild(frame);
   const detach = attachFrame(frame, opts);
+  if (opts.onLessonReady || opts.onSelect) {
+    // Как в справочнике, для урока берём KaTeX с самого сайта. Автономный
+    // HTML для экспорта по-прежнему генерируется с абсолютными URL.
+    const katex = new URL('../lib/katex/', import.meta.url);
+    html = html.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/katex@0\.16\.9\/dist\/(katex\.min\.(?:css|js))/g,
+      (_, file) => new URL(file, katex).href);
+  }
   frame.srcdoc = html;
   return {
     frame,

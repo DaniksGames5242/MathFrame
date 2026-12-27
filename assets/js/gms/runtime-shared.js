@@ -247,6 +247,7 @@
                 indent + '      wrapper.appendChild(label); wrapper.appendChild(input);\n',
                 indent + '    } else if (ui.type === \'slider\') {\n',
                 indent + '      const input = document.createElement(\'input\'); input.type = \'range\';\n',
+                indent + '      if (ui.label || ui.variable) input.setAttribute(\'aria-label\', ui.label || ui.variable);\n',
                 indent + '      input.min = ui.min; input.max = ui.max; input.step = ui.step || 1; ui._input = input;\n',
                 indent + '      let defaultVal = (ui.default !== undefined && ui.default !== null) ? ui.default : ui.min;\n',
                 indent + '      if (ui.variable) { const val = hooks.getVar(ui.variable); if (val !== undefined) defaultVal = val; }\n',
@@ -269,6 +270,13 @@
                 indent + '        const gcStep = parseFloat(ui.step) || 1;\n',
                 indent + '        const gcSnap = function(v) { const lo = parseFloat(input.min) || 0; return parseFloat((lo + Math.round((v - lo) / gcStep) * gcStep).toFixed(10)); };\n',
                 indent + '        let gcCur = parseFloat(input.value), gcTgt = gcCur, gcRaf = 0, gcLast = 0, gcSent = gcCur;\n',
+                // Синхронизация с проигрывателем прерывает догоняющее движение ползунка.
+                // Меняем только UI, без повторного input и промежуточных значений в сцене.
+                indent + '        ui._syncSlider = function(v) {\n',
+                indent + '          if (gcRaf) cancelAnimationFrame(gcRaf);\n',
+                indent + '          gcRaf = 0; gcCur = gcTgt = gcSent = v;\n',
+                indent + '          input.value = v; valueLabel.textContent = String(v); gcRangeFill();\n',
+                indent + '        };\n',
                 indent + '        if (gcSm > 0) input.step = \'any\';\n',
                 indent + '        const gcApply = function(v) { hooks.setVar(ui.variable, v); hooks.onInteract(); };\n',
                 indent + '        const gcFrame = function(ts) {\n',

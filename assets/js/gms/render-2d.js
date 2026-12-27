@@ -521,6 +521,8 @@ function generate2D(params, pointsData, linesData, figuresData, clustersData, an
             '    let drawFillings = [];\n',
             '    let elapsedTime = 0;\n',
             '    let glStartTime = performance.now();\n',
+            '    let gcPausedAt = null;\n',
+            '    const gcWaits = new Set();\n',
             '    let fillingOffCanvas = null, fillingOffCtx = null;\n',
             '    let drawPunctirs = [];\n',
             '    let drawTexts = [];\n',
@@ -5767,7 +5769,7 @@ function generate2D(params, pointsData, linesData, figuresData, clustersData, an
             '      window.__gcCurrentStep = step;\n',
             '      figures.forEach(applyFigureTransform); clusters.forEach(applyClusterTransform);\n',
             '      updateScene(); window.__gcStepTransitionActive = false; draw();\n',
-            '      if (gcStepAnimation === \'none\' || !gcStepDuration || gcStepDuration <= 0) return;\n',
+            '      if (gcPausedAt !== null || gcStepAnimation === \'none\' || !gcStepDuration || gcStepDuration <= 0) return;\n',
             '      const after = __gcCaptureCanvasSnapshot();\n',
             '      __gcRunStepTransition(before, after, gcStepAnimation, gcStepDuration);\n',
             '    }\n',
@@ -5872,12 +5874,12 @@ function generate2D(params, pointsData, linesData, figuresData, clustersData, an
             '        window.mouseClickX = f.x; window.mouseClickY = f.y; window.mouseClickCount++;\n',
             '    });\n',
             '    canvas.addEventListener(\'touchstart\', function(e) {\n',
-            '        const pos = getPointerPos(e);\n',
+            '        const pos = getPointerPos(e.touches[0]);\n',
             '        const f = pixelToField(pos.x, pos.y);\n',
             '        window.touchX = f.x; window.touchY = f.y; window.touchActive = true; window.touchCount++;\n',
             '    }, { passive: true });\n',
             '    canvas.addEventListener(\'touchmove\', function(e) {\n',
-            '        const pos = getPointerPos(e);\n',
+            '        const pos = getPointerPos(e.touches[0]);\n',
             '        const f = pixelToField(pos.x, pos.y);\n',
             '        window.touchX = f.x; window.touchY = f.y;\n',
             '    }, { passive: true });\n',
@@ -11561,7 +11563,7 @@ function generate2D(params, pointsData, linesData, figuresData, clustersData, an
                 break;
             }
             case 'wait':
-                await new Promise(resolve => setTimeout(resolve, Math.max(0, glEvalExpr(s.arg, ctx)) * 1000));
+                await gcWait(Math.max(0, glEvalExpr(s.arg, ctx)) * 1000);
                 break;
             case 'funcDef':
                 GL_USER_FUNCS[s.name] = { params: s.params, bodyAst: s.body };
@@ -11800,14 +11802,16 @@ function generate2D(params, pointsData, linesData, figuresData, clustersData, an
             '    __gcPublishReady = true;\n',
             '    gcPublishTick();\n',
             '\n',
+            // Start может сразу запустить animate() и вызвать runUpdate().
+            '    let updateRunning = false;\n',
+            '    const hasUpdateBlock = !!(updateCode && updateCode.trim());\n',
             '    resizeCanvas(); createUI();\n',
             '    if (startCode && startCode.trim()) { (async function() { await Start(); figures.forEach(applyFigureTransform); clusters.forEach(applyClusterTransform); updateScene(); draw(); })(); }\n',
             '    // runUpdate теперь ВСЕГДА определена (а не только при непустом Update{}), потому что\n',
             '    // анимации (animate()/animateColor()) должны тикать даже если автор скрипта вообще не\n',
             '    // писал блок Update — см. gcStartAnimLoop, который лениво запускает этот же цикл.\n',
-            '    let updateRunning = false;\n',
-            '    const hasUpdateBlock = !!(updateCode && updateCode.trim());\n',
             '    async function runUpdate() {\n',
+            '      if (gcPausedAt !== null) { __gcAnimLoopRunning = false; return; }\n',
             '      if (updateRunning) return; updateRunning = true;\n',
             '      try {\n',
             '        if (!window.__gcAnimOwner) window.__gcAnimOwner = \'2d\';\n',
@@ -11839,13 +11843,116 @@ function generate2D(params, pointsData, linesData, figuresData, clustersData, an
             '      if (hasUpdateBlock || gcHasActiveAnimations()) { requestAnimationFrame(runUpdate); }\n',
             '      else { __gcAnimLoopRunning = false; }\n',
             '    }\n',
-            '    if (hasUpdateBlock) { __gcAnimLoopRunning = true; runUpdate(); }\n',
+            '    if (hasUpdateBlock) gcStartAnimLoop();\n',
             '\n',
 
             '    window.__gc2D_canvas = canvas;\n',
             '    // полная перерисовка снаружи (визуальный редактор двигает объекты в живой сцене)\n',
             '    window.__gcRedraw = function() { markSceneChanged(); if (typeof updateScene === \'function\') updateScene(); draw(); };\n',
             '    window.__gc2D_isActive = function() { return dragMode !== null || isPanning; };\n',
+            `
+    // Время сценария останавливается, а сам чертёж по-прежнему принимает ввод.
+    function gcWait(ms) {
+      return new Promise(resolve => {
+        let started, timer;
+        const wait = {
+          pause() { clearTimeout(timer); ms -= performance.now() - started; },
+          resume() {
+            started = performance.now();
+            timer = setTimeout(() => { gcWaits.delete(wait); resolve(); }, Math.max(0, ms));
+          }
+        };
+        gcWaits.add(wait);
+        if (gcPausedAt === null) wait.resume();
+      });
+    }
+
+    // Узкий интерфейс для gms-embed. Только 2D (в совмещённой сцене два цикла).
+    if (!window.__gcCombined) window.__gc2DLesson = {
+      pause() {
+        if (gcPausedAt !== null) return;
+        gcPausedAt = performance.now();
+        gcWaits.forEach(w => w.pause());
+        // Снимок перехода нельзя выбирать мышью. Сразу покажем уже активный шаг.
+        if (__gcStepTransRAF !== null) {
+          cancelAnimationFrame(__gcStepTransRAF);
+          __gcStepTransRAF = null; window.__gcStepTransitionActive = false;
+          draw();
+        }
+      },
+      resume() {
+        if (gcPausedAt === null) return;
+        glStartTime += performance.now() - gcPausedAt;
+        gcPausedAt = null;
+        __gcLastFrameTime = null;
+        gcWaits.forEach(w => w.resume());
+        if (hasUpdateBlock || gcHasActiveAnimations()) gcStartAnimLoop();
+      },
+      getState() {
+        const values = Object.fromEntries(Object.entries(window.__gcPublished).filter(([, v]) =>
+          Number.isFinite(v) || typeof v === 'string' || typeof v === 'boolean'));
+        return { paused: gcPausedAt !== null, step: window.__gcCurrentStep, values,
+          camera: { x: camera.offsetX, y: camera.offsetY, zoom: camera.zoom } };
+      },
+      setParams(changes) {
+        // Проверяем весь набор до первой записи. Вычисляемые публикации и
+        // вложенные имена недоступны на запись, как и переменные без ползунка.
+        if (!changes || typeof changes !== 'object' || Array.isArray(changes)) return false;
+        const writes = [];
+        for (const [key, value] of Object.entries(changes)) {
+          if (!Number.isFinite(value) || !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(key) ||
+              !Object.hasOwn(userVars, key) || !Number.isFinite(window[key])) return false;
+          const pubs = publishData.filter(p => p.name === key);
+          const sliders = uiData.filter(u => u.type === 'slider' && u.variable === key);
+          if (pubs.length !== 1 || pubs[0].expr !== key || sliders.length !== 1) return false;
+          const ui = sliders[0], step = ui.step;
+          if (ui.maxExpr || !ui._syncSlider || !Number.isFinite(ui.min) || !Number.isFinite(ui.max) ||
+              value < ui.min || value > ui.max || !Number.isFinite(step) || step <= 0) return false;
+          const n = Math.round((value - ui.min) / step);
+          if (Number((ui.min + n * step).toFixed(10)) !== value) return false;
+          writes.push([ui, value]);
+        }
+        if (!writes.length) return false;
+        for (const [ui, value] of writes) {
+          window[ui.variable] = value;
+          ui._syncSlider(value);
+        }
+        figures.forEach(applyFigureTransform); clusters.forEach(applyClusterTransform);
+        updateScene(); draw();
+        return true;
+      },
+      pick(e) {
+        const pos = getPointerPos(e), at = pixelToField(pos.x, pos.y);
+        const local = obj => {
+          const shift = obj.shift || __gcShifts[obj.name];
+          return shift ? { x: at.x - shift[0], y: at.y - shift[1] } : at;
+        };
+        const scale = fieldScale();
+        let best = (e.pointerType === 'touch' ? 16 : 9) / scale;
+        let hit = { ...at, kind: 'field', name: null };
+        for (const p of points) {
+          if (!p.pos || p.hidden || !isObjectActive(p)) continue;
+          const d = distance(local(p), p.pos);
+          if (d <= best) { best = d; hit = { ...at, kind: 'point', name: p.name }; }
+        }
+        if (hit.name) return hit;
+        // Используем сэмплы последней отрисовки вместе с отметками разрывов.
+        for (const g of drawFunctions) {
+          if (!g.__cachedPts || !isObjectActive(g)) continue;
+          const q = local(g);
+          let prev = null;
+          for (const p of g.__cachedPts) {
+            if (prev && p && !p.brk && Math.abs(p.y - prev.y) * scale <= height * 3) {
+              const d = distance(q, closestPointOnSegment(q, prev, p));
+              if (d <= best) { best = d; hit = { ...at, kind: 'function', name: g.name }; }
+            }
+            prev = p;
+          }
+        }
+        return hit;
+      }
+    };
+`,
             '  })();\n',
             '<' + '/script>\n',
             '</body>\n',
