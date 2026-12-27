@@ -91,7 +91,14 @@ export function setupModel(api, lang) {
           playback(document.hidden || state.player.status === 'paused');
         },
         onLoad(frame) {
-          if (live()) frame.contentDocument.documentElement.lang = lang;
+          if (!live()) return;
+          const root = frame.contentDocument.documentElement;
+          root.lang = lang;
+          // Браузер может подставить белый фон под прозрачный документ
+          // с другой цветовой схемой. На нём пропадают светлые подписи GMS.
+          const style = getComputedStyle(panel);
+          root.style.colorScheme = style.colorScheme;
+          root.style.backgroundColor = style.backgroundColor;
         },
         onVar(key, value) {
           if (!live() || !current.controls) return;

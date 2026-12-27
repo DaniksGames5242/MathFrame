@@ -277,6 +277,14 @@ async function linksAndModel(browser) {
   const frame = page.frameLocator('#model-host iframe');
   const a = frame.getByRole('slider', { name: 'a', exact: true });
   await page.waitForSelector('#model-toggle:enabled');
+  const checkPalette = async () => {
+    const palette = el => {
+      const { colorScheme, backgroundColor } = getComputedStyle(el);
+      return [colorScheme, backgroundColor];
+    };
+    assert.deepEqual(await frame.locator('html').evaluate(palette), await page.locator('#model-panel').evaluate(palette));
+  };
+  await checkPalette();
   assert.equal(await a.inputValue(), '-0.5');
   await page.click('#model-toggle');
   assert.match(await page.innerText('#model-toggle'), /Продолжить/);
@@ -285,6 +293,12 @@ async function linksAndModel(browser) {
   await page.click('#model-panel .ls-player-actions [data-close]');
   await page.locator('#model-host iframe').waitFor({ state: 'detached' });
   assert.equal(await page.innerText('#lesson-formula'), 'y = 2·(x + 2,4)² + 1,5');
+  await page.click('#theme');
+  await page.click('#open-model');
+  await page.waitForSelector('#model-toggle:enabled');
+  await checkPalette();
+  await page.click('#model-panel .ls-player-actions [data-close]');
+  await page.locator('#model-host iframe').waitFor({ state: 'detached' });
   await page.click('#claims summary');
   await page.click('#claim-options button:first-child');
   assert.ok(await page.getAttribute('.lp-example', 'd'));
