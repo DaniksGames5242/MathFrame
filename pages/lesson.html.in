@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Вершина параболы — занятие MathFrame</title>
+  <meta name="description" content="Найди вершину параболы на интерактивной доске, разбери сдвиг графика по шагам и проверь себя на новом примере. Без регистрации.">
+  <link rel="canonical" href="https://math-frame.vercel.app/lesson/">
+  <link rel="icon" href="/assets/img/favicon-32.png">
+  <meta property="og:title" content="Где вершина параболы? Занятие на доске MathFrame">
+  <meta property="og:description" content="Отметь точку на графике и проверь себя. Если запутаешься, разбери построение по шагам.">
+  <meta property="og:image" content="https://math-frame.vercel.app/assets/img/og-image.png">
+  <script>
+    // Только локальный словарь. Ответы на задания не отправляются на перевод.
+    window.MF_I18N_NO_AI = true;
+    try {
+      const t = localStorage.getItem('theme');
+      if (t === 'light' || (t !== 'dark' && !matchMedia('(prefers-color-scheme: dark)').matches))
+        document.documentElement.classList.add('light');
+      if (localStorage.getItem('mf-lang') === 'en') document.documentElement.lang = 'en';
+    } catch { document.documentElement.classList.add('light'); }
+  </script>
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/lesson-plot.css">
+  <link rel="stylesheet" href="/assets/css/lesson.css">
+  <script defer src="/assets/js/i18n.js"></script>
+  <script defer src="/assets/js/lesson/tutor/index.js"></script>
+  <script defer src="/assets/js/lesson/dialog/index.js"></script>
+  <script type="module" src="/assets/js/lesson/app.mjs"></script>
+</head>
+<body data-page="lesson">
+  <svg class="ls-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-curve" viewBox="0 0 24 24"><path d="M3 4Q12 36 21 4M3 13h18M12 3v18"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 2c-1 .9-1.6 1-1.6 2.3M12 17v.1"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
+    <symbol id="i-lamp" viewBox="0 0 24 24"><path d="M9 17c0-3-4-3.5-4-8a7 7 0 1 1 14 0c0 4.5-4 5-4 8Zm1 4h4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  </svg>
+
+  <header class="ls-header">
+    <div class="ls-width ls-header-in">
+      <a class="ls-brand" href="/" aria-label="MathFrame"><img width="34" height="34" src="/assets/img/apple-touch-icon.png" alt="">Math<i>Frame</i></a>
+      <span class="ls-subject">Алгебра · 9 класс</span>
+      <div class="ls-actions">
+        <a class="ls-tool ls-reference" href="/spravochnik/vershina-paraboly/" aria-label="Справочник">
+          <svg aria-hidden="true"><use href="#i-book"/></svg><span>Справочник</span>
+        </a>
+        <button class="ls-tool" id="theme" aria-label="Сменить тему" title="Сменить тему"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
+        <button class="ls-tool" id="help-open" aria-label="Управление доской" title="Управление доской"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
+        <button class="ls-tool ls-share" id="share-open" aria-label="Поделиться">
+          <svg aria-hidden="true"><use href="#i-share"/></svg><span>Поделиться</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ls-width ls-main" id="lesson">
+    <div class="ls-title-row">
+      <h1>Вершина параболы</h1>
+      <div class="ls-modes" role="group" aria-label="Режим доски">
+        <button id="mode-task" aria-pressed="true"><svg aria-hidden="true"><use href="#i-curve"/></svg>Задание</button>
+        <button id="mode-explore" aria-pressed="false"><svg aria-hidden="true"><use href="#i-tune"/></svg>Исследовать</button>
+      </div>
+    </div>
+    <noscript>Включите JavaScript, чтобы выбрать точку и проверить ответ.</noscript>
+    <p id="lesson-notice" class="ls-notice" role="status" hidden></p>
+    <div class="ls-workspace">
+      <section class="ls-graph" aria-label="График функции">
+        <div class="ls-surface">
+          <div class="ls-graph-bar">
+            <button type="button" class="ls-formula" id="lesson-formula" translate="no"></button>
+            <div class="ls-zoom">
+              <button class="ls-tool" id="zoom-out" aria-label="Уменьшить" title="Уменьшить"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+              <button class="ls-tool" id="zoom-in" aria-label="Увеличить" title="Увеличить"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+              <button class="ls-tool" id="zoom-home" aria-label="Вернуть исходный вид" title="Вернуть исходный вид"><svg aria-hidden="true"><use href="#i-home"/></svg></button>
+            </div>
+          </div>
+          <div id="lesson-plot"></div>
+          <div class="ls-graph-foot">
+            <span id="plot-note" translate="no"></span>
+            <button class="ls-text" id="clear-point" hidden>Убрать точку</button>
+          </div>
+        </div>
+        <section class="ls-inspector" aria-label="Задать вопрос об объекте">
+          <div class="ls-inspect-row">
+            <label for="inspect">Разобрать</label>
+            <select id="inspect" translate="no"></select>
+            <button class="ls-outline" id="inspect-go">Почему так?</button>
+          </div>
+          <details id="claims">
+            <summary>Проверить утверждение</summary>
+            <div id="claim-options"></div>
+          </details>
+        </section>
+      </section>
+
+      <div class="ls-side">
+        <section class="ls-surface ls-sheet" aria-label="Ход занятия">
+          <div id="lesson-task">
+            <div class="ls-kicker" id="task-type" translate="no"></div>
+            <h2 id="task-prompt" translate="no"></h2>
+            <form id="lesson-answer" autocomplete="off" novalidate>
+              <div id="answer-fields">
+                <label class="ls-value" id="answer-field"><span id="answer-label">x</span>
+                  <input id="answer-x" name="x" type="text" inputmode="decimal" maxlength="24" placeholder="?" spellcheck="false">
+                </label>
+                <label class="ls-value" id="answer-second"><span>y</span>
+                  <input id="answer-y" name="y" type="text" inputmode="decimal" maxlength="24" placeholder="?" spellcheck="false">
+                </label>
+              </div>
+              <div class="ls-dir" id="direction" hidden>
+                <label><input type="radio" name="direction" value="up"> Вверх</label>
+                <label><input type="radio" name="direction" value="down"> Вниз</label>
+              </div>
+              <p role="alert" class="ls-error" id="answer-error" hidden></p>
+              <button class="ls-primary" id="lesson-check" type="submit">Проверить <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </form>
+            <div id="lesson-result" role="status" translate="no" hidden></div>
+            <button class="ls-primary" id="more-task" hidden>Ещё задание <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="ls-text ls-hint" type="button" id="lesson-hint">
+              <svg aria-hidden="true"><use href="#i-lamp"/></svg><span>Разобрать по шагам</span>
+            </button>
+          </div>
+          <section id="parameters" hidden>
+            <div class="ls-kicker">Параметры</div>
+            <h2 class="ls-param-formula" translate="no">y = a(x − h)² + k</h2>
+            <div id="sliders" translate="no"></div>
+            <p class="ls-memo" id="line-note" hidden>При a = 0 получается горизонтальная прямая без вершины.</p>
+            <button class="ls-text" id="params-reset"><svg aria-hidden="true"><use href="#i-reset"/></svg>Вернуть параметры</button>
+            <button class="ls-outline" id="open-model">Открыть модель GMS</button>
+            <button class="ls-primary" id="back-to-task" hidden>Вернуться к заданию</button>
+          </section>
+          <section class="ls-player" id="lesson-player" translate="no" aria-label="Объяснение" hidden>
+            <div class="ls-player-head">
+              <span class="ls-kicker" id="player-title"></span>
+              <span id="frame-counter"></span>
+            </div>
+            <p id="player-caption" aria-live="polite"></p>
+            <div class="ls-player-actions">
+              <button class="ls-outline" id="play-toggle"></button>
+              <button class="ls-text" id="play-next"></button>
+            </div>
+          </section>
+        </section>
+        <div id="lesson-tutor" translate="no"></div>
+        <div id="lesson-dialog" translate="no"></div>
+        <p id="dialog-status" class="ls-memo" hidden>Свободный диалог недоступен. Доска, объяснения и проверка работают локально.</p>
+      </div>
+    </div>
+    <div class="ls-bottom">
+      <span id="storage-status" translate="no"></span>
+      <button class="ls-text" id="reset-open"><svg aria-hidden="true"><use href="#i-reset"/></svg>Начать заново</button>
+    </div>
+  </main>
+
+  <dialog class="ls-modal" id="share-panel" aria-labelledby="share-title">
+    <div class="ls-modal-heading"><h2 id="share-title">Поделиться доской</h2>
+      <button class="ls-tool" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-cross"/></svg></button>
+    </div>
+    <label class="ls-choice"><input type="radio" name="link" value="scene" checked>Текущий график</label>
+    <label class="ls-choice"><input type="radio" name="link" value="error">Задача «Где здесь ошибка?»</label>
+    <p class="ls-memo">Ссылка откроет график без твоих ответов и истории занятия.</p>
+    <input id="share-link" type="text" readonly aria-label="Ссылка на доску">
+    <button class="ls-primary" id="copy-link">Скопировать ссылку</button>
+    <p role="status" id="copy-status"></p>
+  </dialog>
+  <dialog class="ls-modal" id="help-panel" aria-labelledby="help-title">
+    <div class="ls-modal-heading"><h2 id="help-title">Управление доской</h2>
+      <button class="ls-tool" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-cross"/></svg></button>
+    </div>
+    <p>Поставь точку касанием или введи координаты. До проверки её можно перетащить.</p>
+    <p>Перемещай сетку пальцем или мышью. Сведи два пальца, чтобы уменьшить масштаб.</p>
+    <p>Чтобы прервать объяснение, нажми «Пауза» или выбери объект. Нажми «Продолжить», чтобы вернуться к рассказу.</p>
+    <p>В режиме исследования можно менять числа. Если открыть его до проверки, попытка будет отмечена как сделанная с помощью.</p>
+    <h3>С клавиатуры на графике</h3>
+    <dl class="ls-shortcuts">
+      <dt>← ↑ ↓ →</dt><dd>Сдвиг на единицу</dd>
+      <dt>Shift + →</dt><dd>Шаг в одну десятую</dd>
+      <dt>Enter</dt><dd>Поставить точку</dd>
+      <dt>+ / −</dt><dd>Масштаб</dd>
+      <dt>Home</dt><dd>Исходный вид</dd>
+    </dl>
+    <label class="ls-choice"><input id="auto-save" type="checkbox" checked>Сохранять занятие в этом браузере</label>
+    <p class="ls-memo">Сохраняются текущая сцена, задание и последняя попытка. Отключение удалит сохранённое состояние доски.</p>
+  </dialog>
+  <dialog class="ls-modal" id="reset-panel" aria-labelledby="reset-title">
+    <div class="ls-modal-heading"><h2 id="reset-title">Начать заново?</h2>
+      <button class="ls-tool" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-cross"/></svg></button>
+    </div>
+    <p>Текущее задание и последняя попытка будут сброшены.</p>
+    <button class="ls-primary" id="reset-confirm">Начать заново</button>
+    <button class="ls-text" data-close>Отмена</button>
+  </dialog>
+  <dialog class="ls-modal ls-model" id="model-panel" aria-labelledby="model-title">
+    <div class="ls-modal-heading"><h2 id="model-title">Модель из справочника</h2>
+      <button class="ls-tool" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-cross"/></svg></button>
+    </div>
+    <p class="ls-memo" id="model-status" role="status"></p>
+    <div id="model-host"></div>
+    <div class="ls-player-actions">
+      <button class="ls-outline" id="model-toggle">Пауза</button>
+      <button class="ls-text" data-close>К графику</button>
+    </div>
+  </dialog>
+</body>
+</html>
