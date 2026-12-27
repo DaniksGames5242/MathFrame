@@ -41,7 +41,7 @@ html.light [data-page="lesson"] {
   display: block; width: 19px; height: 19px; flex: none; stroke: currentColor;
   fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
-body[data-page="lesson"] :is(.ls-tool, .ls-text, .ls-outline, .ls-primary, .ls-modes button) {
+body[data-page="lesson"] :is(.ls-tool, .ls-text, .ls-outline, .ls-primary, :where(.ls-modes) button) {
   display: inline-flex; gap: .5rem; justify-content: center; align-items: center;
   font-size: .88rem; font-weight: 550; line-height: 1.25; border-radius: 10px;
   min-height: 40px; padding: 8px 14px; transition: background .15s, color .15s, border-color .15s;
@@ -76,6 +76,8 @@ body[data-page="lesson"] .ls-share { color: var(--lesson-curve); background: var
 .ls-title-row, .ls-bottom, .ls-graph-bar, .ls-graph-foot, .ls-modal-heading, .ls-player-head { justify-content: space-between; gap: 12px; }
 .ls-title-row { flex-wrap: wrap; margin-bottom: clamp(15px, 2.5vh, 26px); }
 .ls-title-row h1 { font-size: clamp(1.95rem, 3.2vw, 2.65rem); line-height: 1.1; letter-spacing: -.035em; }
+#dialog-open { margin-inline: 8px auto; }
+#loading-lesson button { margin-top: 12px; }
 .ls-modes {
   display: flex; border-radius: 13px; padding: 4px; background: var(--mf-ink-3);
 }
@@ -94,7 +96,7 @@ body[data-page="lesson"] .ls-modes button[aria-pressed="true"] {
   background: var(--ls-surface); border: 1px solid var(--border);
   border-radius: 18px; box-shadow: var(--ls-shadow);
 }
-.ls-graph .ls-surface { overflow: clip; }
+.ls-graph .ls-surface { overflow: clip; scroll-margin-top: 8px; }
 .ls-graph-bar { min-height: 66px; padding: 10px 14px 10px 22px; border-bottom: 1px solid var(--border); }
 .ls-main .ls-formula {
   display: flex; align-items: center; gap: 12px; min-height: 40px;
@@ -115,7 +117,9 @@ body[data-page="lesson"] .ls-modes button[aria-pressed="true"] {
 }
 .ls-graph-foot .ls-text { white-space: nowrap; flex: none; }
 .ls-inspector { padding-top: 16px; }
-.ls-inspect-row { display: flex; gap: .65rem; align-items: center; color: var(--text-secondary); font-size: .9rem; }
+.ls-inspect-row { display: flex; gap: .65rem; align-items: center; color: var(--text-secondary); font-size: .9rem; flex-wrap: wrap; }
+.ls-inspect-row #inspect-point { flex: 0 1 98px; min-height: 40px; padding-inline: 9px; }
+.ls-inspect-row #inspect-point input { min-height: 38px; min-width: 40px; }
 .ls-main select, #share-link {
   display: block; background-color: var(--ls-surface); border: 1px solid var(--border-strong); color: var(--text-primary);
   padding: .5rem .85rem; min-height: 40px; min-width: 0; border-radius: 10px; font-size: .88rem;
@@ -125,7 +129,7 @@ body[data-page="lesson"] .ls-modes button[aria-pressed="true"] {
 #claims summary { width: fit-content; padding: 8px 0; cursor: pointer; }
 #claim-options { display: flex; gap: 6px; flex-wrap: wrap; }
 #claim-options .ls-outline { font-size: .8rem; font-weight: 450; text-align: left; }
-.ls-side { display: grid; gap: 16px; }
+.ls-side { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .ls-sheet { padding: clamp(18px, 2vw, 28px); }
 .ls-kicker {
   color: var(--lesson-curve); font: 600 .73rem/1.4 var(--font-mono);
@@ -144,12 +148,15 @@ body[data-page="lesson"] .ls-modes button[aria-pressed="true"] {
 .ls-value:focus-within, .ls-dir label:focus-within {
   outline: 2px solid var(--lesson-curve); outline-offset: 1px;
 }
-.ls-value span { color: var(--text-secondary); font: italic 1.3rem var(--font-math); white-space: nowrap; }
-.ls-value span::after { content: " ="; font-family: var(--font-display); font-style: normal; }
+.ls-value, .ls-value input { min-width: 0; }
+.ls-value label { color: var(--text-secondary); font: 1.3rem var(--font-math); white-space: nowrap; }
+.ls-value label::after { content: " ="; font-family: var(--font-display); font-style: normal; }
+.ls-main .ls-sign { display: none; }
 .ls-value input {
   width: 100%; text-align: right; border: none; background: none; padding: 0;
-  font-size: 1.12rem; font-variant-numeric: tabular-nums; min-height: 46px; color: var(--text-primary);
+  font-variant-numeric: tabular-nums; min-height: 46px; color: var(--text-primary);
 }
+.ls-main .ls-value input { font-size: 1.12rem; }
 .ls-main .ls-value input:focus-visible { outline: none; }
 .ls-value input::placeholder { color: var(--text-tertiary); opacity: 1; }
 .ls-dir label { justify-content: center; cursor: pointer; }
@@ -161,7 +168,7 @@ body[data-page="lesson"] .ls-modes button[aria-pressed="true"] {
 #lesson-result p { margin-top: 5px; font-size: .91rem; }
 #lesson-result:last-child { margin-bottom: 0; }
 body[data-page="lesson"] .ls-hint { display: flex; margin: 10px auto -6px; }
-.ls-player:not(:first-child) { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+.ls-player:not([hidden]) ~ :is(#lesson-task,#parameters) { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
 .ls-player-head .ls-kicker { color: var(--lesson-fact); }
 #frame-counter { color: var(--text-secondary); font-size: .83rem; font-variant-numeric: tabular-nums; }
 #player-caption { margin: 10px 0 14px; font-size: 1rem; line-height: 1.56; }
@@ -181,7 +188,9 @@ body[data-page="lesson"] .ls-hint { display: flex; margin: 10px auto -6px; }
 #dialog-status { display: flex; gap: 10px; align-items: baseline; padding-inline: 4px; }
 #dialog-status::before { content: ""; width: 6px; height: 6px; transform: translateY(-2px); background: var(--text-tertiary); border-radius: 50%; flex: none; }
 .ls-bottom { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 10px; }
-body[data-page="lesson"] .ls-bottom .ls-text { color: var(--text-secondary); flex: none; }
+body[data-page="lesson"] .ls-bottom .ls-text { color: var(--text-secondary); }
+body[data-page="lesson"] #storage-status { font-weight: 400; text-align: left; }
+.ls-bottom #reset-open { flex: none; }
 .ls-modal {
   position: fixed; inset: 0; margin: auto; background: var(--ls-surface); color: var(--text-primary);
   max-width: min(92vw, 460px); width: 100%; max-height: 90svh; border: 1px solid var(--border);
@@ -212,6 +221,11 @@ body[data-page="lesson"] .ls-bottom .ls-text { color: var(--text-secondary); fle
   body[data-page="lesson"] :is(.ls-tool, .ls-text, .ls-outline, .ls-modes button) { min-height: 44px; }
   body[data-page="lesson"] .ls-tool { min-width: 44px; }
   .ls-slider input { height: 36px; }
+  .ls-main #answer-fields .ls-value, .ls-main .ls-inspect-row #inspect-point { padding-right: 0; gap: 4px; }
+  .ls-main .ls-sign {
+    display: block; min-width: 40px; min-height: 44px; margin-left: 1px;
+    color: var(--lesson-curve); font-size: 1.15rem; border-radius: 8px;
+  }
 }
 @media (max-width: 1020px) {
   .ls-width { width: calc(100% - 40px - var(--safe-l) - var(--safe-r)); }
@@ -219,7 +233,10 @@ body[data-page="lesson"] .ls-bottom .ls-text { color: var(--text-secondary); fle
   .ls-graph-foot { padding-inline: 13px; }
   .ls-reference span { display: none; }
   .ls-workspace { grid-template-columns: minmax(0, 1fr) 320px; }
-  .ls-inspect-row label { display: none; }
+  #inspect-label {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%);
+    overflow: hidden; white-space: nowrap;
+  }
   .ls-inspect-row select { flex: 1; }
 }
 @media (max-width: 800px) {
@@ -231,13 +248,16 @@ body[data-page="lesson"] .ls-bottom .ls-text { color: var(--text-secondary); fle
   .ls-brand { font-size: 1.28rem; }
   .ls-brand img { width: 29px; height: 29px; margin-right: 6px; }
   .ls-main { padding-top: 15px; }
+  #dialog-open { margin-inline: 0; }
   .ls-title-row h1 { font-size: 1.85rem; }
   .ls-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .ls-graph { display: contents; }
   .ls-inspector { order: 2; padding-top: 0; }
-  .ls-side { gap: 12px; }
+  .ls-side { display: contents; }
+  .ls-sheet { order: 1; }
+  #lesson-tutor, #lesson-dialog, #dialog-status { order: 3; }
   .ls-surface { border-radius: 14px; }
-  #lesson-plot { height: clamp(270px, min(48svh, 90vw), 435px); }
+  #lesson-plot { height: clamp(256px, min(39svh, 85vw), 405px); }
   .ls-sheet { padding: 18px; }
   .ls-sheet h2 { font-size: 1.18rem; margin: 5px 0 13px; }
   .ls-graph-bar { min-height: 52px; padding-block: 3px; }
@@ -246,19 +266,27 @@ body[data-page="lesson"] .ls-bottom .ls-text { color: var(--text-secondary); fle
   .ls-zoom { gap: 0; }
   .ls-zoom #zoom-home { margin-left: 0; }
   .ls-bottom { margin-top: 8px; }
-  .ls-inspect-row select { font-size: 1rem; }
+  .ls-main .ls-inspect-row select { font-size: 1rem; }
+  .ls-inspect-row #inspect-point { flex-basis: 122px; gap: 2px; }
+  .ls-inspect-row #inspect-point label::after { content: ""; }
+  .ls-inspect-row:has(#inspect-point:not([hidden])) select { flex-basis: 130px; }
+  .ls-player:not([hidden]) ~ :is(#lesson-task,#parameters) { margin-top: 14px; padding-top: 14px; }
 }
 @media (max-width: 600px) {
-  .ls-title-row { justify-content: center; margin-bottom: 12px; gap: 10px; }
-  .ls-title-row h1 { font-size: 1.6rem; width: 100%; }
+  .ls-title-row { justify-content: space-between; margin-bottom: 12px; gap: 6px; }
+  .ls-title-row h1 { font-size: clamp(1.32rem, 6.35vw, 1.68rem); }
+  body[data-page="lesson"] #dialog-open { padding-inline: 4px; min-height: 40px; }
   .ls-modes { width: 100%; padding: 3px; }
   body[data-page="lesson"] .ls-modes button { min-height: 39px; flex: 1; padding-inline: 6px; font-size: .85rem; }
   .ls-main .ls-formula { font-size: 1.18rem; gap: 6px; }
+  .ls-main .ls-formula.is-long { font-size: clamp(1rem, 4.5vw, 1.18rem); word-spacing: -.13em; text-wrap: balance; }
+  .ls-formula.is-long::before { display: none; }
   .ls-formula::before { width: 13px; }
   .ls-graph-bar { gap: 5px; padding-inline: 10px 3px; }
   .ls-graph-foot { gap: 5px; }
   .ls-inspect-row { gap: 7px; }
   .ls-inspect-row .ls-outline { padding-inline: 10px; }
+  .ls-inspect-row:has(#inspect-point:not([hidden])) .ls-outline { flex: 1 0 auto; }
   .ls-bottom { flex-wrap: wrap; gap: 2px; }
   #answer-fields { gap: 8px; margin-bottom: 10px; }
   .ls-value { padding-inline: 10px; gap: 3px; }
@@ -269,5 +297,7 @@ body[data-page="lesson"] .ls-bottom .ls-text { color: var(--text-secondary); fle
   .ls-sheet { padding: 14px; }
   .ls-main .ls-formula { font-size: 1.08rem; }
   .ls-formula::before { display: none; }
+  .ls-main .ls-formula.is-long { letter-spacing: -.03em; word-spacing: -.19em; }
+  .ls-value label::after { content: ""; }
 }
 @media (prefers-reduced-motion: reduce) { .ls-main *, .ls-modal * { transition: none !important; } }

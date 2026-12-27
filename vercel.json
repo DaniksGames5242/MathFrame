@@ -12,6 +12,11 @@
       "permanent": true
     },
     {
+      "source": "/pages/lesson.html",
+      "destination": "/lesson/",
+      "permanent": true
+    },
+    {
       "source": "/pages/spravochnik.html",
       "destination": "/spravochnik/",
       "permanent": true
@@ -113,6 +118,10 @@
     {
       "source": "/",
       "destination": "/pages/home.html"
+    },
+    {
+      "source": "/lesson/",
+      "destination": "/pages/lesson.html"
     },
     {
       "source": "/spravochnik/",

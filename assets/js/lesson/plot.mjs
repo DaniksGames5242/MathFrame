@@ -9,6 +9,9 @@ const same = (a, b) => a?.x === b?.x && a?.y === b?.y;
 const offset = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const inBounds = (n, limit) => n >= 0 && n <= limit;
+const rect = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height });
+const overlaps = (a, b, gap = 0) => a.left < b.right + gap && b.left < a.right + gap &&
+  a.top < b.bottom + gap && b.top < a.bottom + gap;
 
 function node(tag, attrs, value) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -65,8 +68,23 @@ function grid(view, lit) {
   let major = '', minor = '', ticksX = '', ticksY = '';
   const xText = clamp(ox < 48 ? ox + 9 : ox - 9, 6, w - 6);
   const ordinate = 'lp-number ' + (ox < 48 ? 'lp-left' : 'lp-right');
-  const gap = Math.min(16, 0.5 * unit * step);
+  // Между ближайшими подписями по x и y должно оставаться место для строки.
+  const gap = clamp(unit * step - 14.25, 7, 16);
   const yText = clamp(oy > h - 26 ? oy - gap : oy + gap, 12, h - 12);
+  // Координаты в пикселях известны заранее. Не измеряем DOM при каждом жесте.
+  function label(cls, x, y, value, anchor = 0.5) {
+    const axis = cls.includes('lp-axis-name');
+    const width = axis ? 12 : value.length * 7.3, height = axis ? 20 : 14;
+    const area = rect(x - width * anchor, y - height / 2, width, height);
+    if (area.left < 1 || area.right > w - 1 || labels.some(b => overlaps(area, b))) return;
+    labels.push({ ...area, node: text(cls, x, y, value) });
+  }
+  const axisClass = id => lit.has(id) ? 'lp-axis lp-lit' : 'lp-axis';
+  if (onX) label(axisClass('axisX') + ' lp-axis-name', w - 15, oy < 26 ? oy + 16 : oy - 16, 'x');
+  if (onY) label(axisClass('axisY') + ' lp-axis-name', ox > w - 26 ? ox - 16 : ox + 16, 15, 'y');
+  if (ox > 30 && ox < w - 30 && oy > 30 && oy < h - 30) {
+    label('lp-number', ox < 48 ? ox - 10 : ox + 10, oy - 11, '0');
+  }
   for (let i = Math.ceil(-ox / (unit * spacing)); ; i++) {
     const x = X(i * spacing);
     if (x > w) break;
@@ -76,9 +94,9 @@ function grid(view, lit) {
     if (x < 13 || x > w - (onX ? 17 : 14)) continue;
     if (onX) ticksX += `M${x} ${oy - 3}v6`;
     if (i % every) continue;
-    const label = num(i * spacing);
-    if (label.length * 7 + 3 > unit * step && (i / every) % 2) continue;
-    if (x > label.length * 3.7 && w - x > label.length * 3.7) labels.push(text('lp-number', x, yText, label));
+    const value = num(i * spacing);
+    if (value.length * 7 + 3 > unit * step && (i / every) % 2) continue;
+    label('lp-number', x, yText, value);
   }
   for (let i = Math.ceil((oy - h) / (unit * spacing)); ; i++) {
     const y = Y(i * spacing);
@@ -88,37 +106,35 @@ function grid(view, lit) {
     else minor += `M0 ${y}H${w}`;
     if (y < (onY ? 17 : 12) || y > h - 12) continue;
     if (onY) ticksY += `M${ox - 3} ${y}h6`;
-    if (i % every === 0) labels.push(text(ordinate, xText, y, num(i * spacing)));
+    if (i % every === 0) label(ordinate, xText, y, num(i * spacing), ox < 48 ? 0 : 1);
   }
   const nodes = [path('lp-minor', minor), path('lp-grid', major)];
   if (onX) {
-    const cls = lit.has('axisX') ? 'lp-axis lp-lit' : 'lp-axis';
-    nodes.push(path(cls, `M0 ${oy}H${w - 6}m-7 -4l7 4 -7 4${ticksX}`));
-    labels.push(text(cls + ' lp-axis-name', w - 15, oy < 26 ? oy + 16 : oy - 16, 'x'));
+    nodes.push(path(axisClass('axisX'), `M0 ${oy}H${w - 6}m-7 -4l7 4 -7 4${ticksX}`));
   }
   if (onY) {
-    const cls = lit.has('axisY') ? 'lp-axis lp-lit' : 'lp-axis';
-    nodes.push(path(cls, `M${ox} ${h}V6m-4 7l4 -7 4 7${ticksY}`));
-    labels.push(text(cls + ' lp-axis-name', ox > w - 26 ? ox - 16 : ox + 16, 15, 'y'));
-  }
-  if (ox > 30 && ox < w - 30 && oy > 30 && oy < h - 30) {
-    labels.push(text('lp-number', ox + 10, oy - 11, '0'));
+    nodes.push(path(axisClass('axisY'), `M${ox} ${h}V6m-4 7l4 -7 4 7${ticksY}`));
   }
   return { nodes, labels };
 }
 
-function marks(view, state, lit, cursor) {
+function marks(view, state, lit, cursor, labels) {
   const { w, h, X, Y, screen } = view;
   const { fact } = state;
   const p = fact?.params || state.params, point = fact?.params ? null : state.point;
   const vertex = { x: p.h, y: p.k };
   const result = state.lastAnswer?.result;
-  const value = state.task?.kind === 'value' && result?.correct && lit.has('point')
-    ? { x: state.task.x, y: result.expected } : null;
+  // В задании на f(x) кадр «точка» показывает подстановку. Обычный выбор
+  // объекта до проверки не должен выдавать значение функции.
+  const explaining = state.assisted && state.player?.text && !state.selection && !fact;
+  const value = state.task?.kind === 'value' && lit.has('point') && (result?.correct || explaining)
+    ? { x: state.task.x, y: evaluate(p, state.task.x) } : null;
   const checked = fact?.point || value || (p.a && lit.has('vertex') ? vertex : null);
   const vx = X(p.h), vy = Y(p.k);
-  const guides = [], nodes = [], occupied = [];
-  const dots = [checked, point, cursor].filter(Boolean).map(screen);
+  const guides = [], nodes = [];
+  const occupied = [checked, point, cursor].filter(Boolean).map(screen)
+    .filter(({ x, y }) => inBounds(x, w) && inBounds(y, h))
+    .map(({ x, y }) => rect(x - 8, y - 8, 16, 16));
 
   function badge(x, y, label, cls, below = false) {
     const width = label.length * 7.3 + 16;
@@ -128,12 +144,11 @@ function marks(view, state, lit, cursor) {
     outer: for (const dy of below ? [12, -36, -12] : [-36, 12, -12]) {
       for (const dx of [16, -width - 16, -width / 2]) {
         const left = clamp(x + dx, 3, w - width - 3), top = clamp(y + dy, 3, h - 27);
-        const right = left + width, bottom = top + 24;
-        if (occupied.some(b => b.left < right + 3 && left < b.right + 3 && Math.abs(top - b.top) < 27)) continue;
-        if (dots.some(d => d.x >= left - 10 && d.x <= right + 10 && d.y >= top - 10 && d.y <= bottom + 10)) continue;
+        const area = rect(left, top, width, 24), { right, bottom } = area;
+        if (occupied.some(b => overlaps(area, b, 3))) continue;
         const score = 2 * (left < X(0) && right > X(0)) + 2 * (top < Y(0) && bottom > Y(0))
-          + touchesCurve(view, p, left, top, right, bottom);
-        if (!best || score < best.score) best = { left, top, right, score };
+          + touchesCurve(view, p, left, top, right, bottom) + labels.reduce((n, b) => n + overlaps(area, b), 0);
+        if (!best || score < best.score) best = { ...area, score };
         if (score === 0) break outer;
       }
     }
@@ -177,7 +192,7 @@ function marks(view, state, lit, cursor) {
       badge(x, y, pair(cursor), 'lp-point');
     }
   }
-  return { guides, nodes };
+  return { guides, nodes, occupied };
 }
 
 function hit(view, params, pos, radius) {
@@ -208,11 +223,16 @@ export function mountPlot(host, dispatch) {
   svg.append(backdrop, curve, example, traces, labels, overlay);
   host.replaceChildren(svg, status);
 
-  let state, view, lit, gridKey, cursor = null, gesture = null;
+  let state, view, lit, gridKey, gridLabels = [], cursor = null, gesture = null;
   const pointers = new Map();
   function paintMarks() {
     const dragging = gesture?.marker && gesture.dragging && cursor;
-    const m = dragging ? marks(view, { ...state, point: cursor }, lit, null) : marks(view, state, lit, cursor);
+    const m = marks(view, dragging ? { ...state, point: cursor } : state, lit, dragging ? null : cursor, gridLabels);
+    // Если отметка всё же попала на число, убираем только эту подпись до ухода курсора.
+    for (const label of gridLabels) {
+      const visibility = m.occupied.some(b => overlaps(label, b, 1)) ? 'hidden' : '';
+      if (label.node.style.visibility !== visibility) label.node.style.visibility = visibility;
+    }
     traces.replaceChildren(...m.guides);
     overlay.replaceChildren(...m.nodes);
   }
@@ -234,7 +254,11 @@ export function mountPlot(host, dispatch) {
   }
 
   function render(next) {
-    if (next.task?.id !== state?.task?.id || !same(next.point, state?.point)) cursor = null;
+    // Условие или ответ могли смениться, пока ученик ещё держит палец на доске.
+    if (state && (next.task?.id !== state.task?.id || next.attempts !== state.attempts ||
+        next.formula !== state.formula || next.exploring !== state.exploring || !same(next.point, state.point))) {
+      cancelGesture();
+    }
     state = next;
     svg.classList.toggle('lp-solved', solved());
     const w = svg.clientWidth, h = svg.clientHeight;
@@ -250,7 +274,8 @@ export function mountPlot(host, dispatch) {
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       const g = grid(view, lit);
       backdrop.replaceChildren(...g.nodes);
-      labels.replaceChildren(...g.labels);
+      gridLabels = g.labels;
+      labels.replaceChildren(...gridLabels.map(b => b.node));
     }
     const lang = document.documentElement.lang;
     const label = (en ? 'Graph of ' : 'График ') + formula(params, lang);
@@ -310,7 +335,7 @@ export function mountPlot(host, dispatch) {
     if (!view) return;
     const pos = position(e);
     if (!pointers.has(e.pointerId)) {
-      if (pointers.size || e.pointerType === 'touch') return;
+      if (pointers.size || e.pointerType === 'touch' || e.buttons) return;
       const object = objectAt(pos, 8);
       svg.classList.toggle('lp-over-object', Boolean(object));
       cursor = object || solved() ? null : candidate(pos);
@@ -333,8 +358,25 @@ export function mountPlot(host, dispatch) {
     }
   }
 
+  function cancelGesture() {
+    for (const id of pointers.keys()) {
+      if (svg.hasPointerCapture(id)) svg.releasePointerCapture(id);
+    }
+    pointers.clear();
+    cursor = gesture = null;
+    svg.classList.remove('lp-panning', 'lp-over-object');
+  }
+
+  function cancelPreview() {
+    const redraw = !!cursor;
+    cancelGesture();
+    if (redraw) paintMarks();
+  }
+
   function pointerEnd(e) {
-    if (!pointers.delete(e.pointerId)) return;
+    if (!pointers.has(e.pointerId)) return;
+    if (e.type !== 'pointerup') return cancelPreview();
+    pointers.delete(e.pointerId);
     if (pointers.size) {
       const [pos] = pointers.values();
       gesture = { world: view.world(pos), dragging: true };
@@ -345,7 +387,7 @@ export function mountPlot(host, dispatch) {
     gesture = null;
     cursor = null;
     paintMarks();
-    if (e.type !== 'pointerup' || (last.dragging && !last.marker)) return;
+    if (last.dragging && !last.marker) return;
     const pos = position(e);
     const object = !last.dragging && objectAt(pos, last.radius);
     if (object) dispatch({ type: 'select', object });
@@ -380,8 +422,7 @@ export function mountPlot(host, dispatch) {
     } else if (['=', '+', '-'].includes(key)) {
       aim(view.world(center), center, camera.zoom * (key === '-' ? 0.8 : 1.25));
     } else if (key === 'Escape') {
-      cursor = null;
-      paintMarks();
+      cancelPreview();
     } else return;
     e.preventDefault();
   }
@@ -390,11 +431,9 @@ export function mountPlot(host, dispatch) {
   svg.addEventListener('pointerdown', pointerDown);
   svg.addEventListener('pointermove', pointerMove);
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) svg.addEventListener(type, pointerEnd);
-  for (const type of ['pointerleave', 'blur']) {
-    svg.addEventListener(type, () => {
-      if (!pointers.size && cursor) { cursor = null; paintMarks(); }
-    });
-  }
+  svg.addEventListener('pointerleave', () => { if (!pointers.size) cancelPreview(); });
+  svg.addEventListener('blur', cancelPreview);
+  window.addEventListener('blur', cancelPreview);
   svg.addEventListener('wheel', e => {
     if (!view || !(e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
@@ -405,5 +444,12 @@ export function mountPlot(host, dispatch) {
   }, { passive: false });
   const observer = new ResizeObserver(() => { if (state) render(state); });
   observer.observe(svg);
-  return { render, destroy() { observer.disconnect(); svg.remove(); status.remove(); } };
+  function destroy() {
+    window.removeEventListener('blur', cancelPreview);
+    cancelGesture();
+    observer.disconnect();
+    svg.remove();
+    status.remove();
+  }
+  return { render, destroy };
 }

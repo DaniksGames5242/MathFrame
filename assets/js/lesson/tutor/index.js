@@ -54,7 +54,10 @@
         host.replaceChildren(notice, retry);
       }
     };
-    load();
+    // У синхронного mount по-прежнему есть функция отписки. Страница
+    // может дождаться первого задания или открыть практику при сбое импорта.
+    cleanup.ready = load().then(() => !stopped && Boolean(lesson));
+    cleanup.start = () => lesson?.start();
     return cleanup;
   }
   window.MathFrameTutor = { mount };

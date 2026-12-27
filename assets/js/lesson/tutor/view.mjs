@@ -199,7 +199,7 @@ export function createTutor(host, api, lang) {
   window.addEventListener('pageshow', visit);
   document.addEventListener('visibilitychange', visit);
   return {
-    open: lesson.open, handle: lesson.handle,
+    open: lesson.open, handle: lesson.handle, start: () => lesson.action('start'),
     destroy() {
       window.removeEventListener('storage', sync);
       window.removeEventListener('pageshow', visit);

@@ -88,7 +88,7 @@ export function setupModel(api, lang) {
           clearTimeout(current.timer);
           host.removeAttribute('aria-busy');
           toggle.disabled = false;
-          playback(state.player.status === 'paused');
+          playback(document.hidden || state.player.status === 'paused');
         },
         onLoad(frame) {
           if (live()) frame.contentDocument.documentElement.lang = lang;
@@ -96,7 +96,7 @@ export function setupModel(api, lang) {
         onVar(key, value) {
           if (!live() || !current.controls) return;
           // Начальные публикации могут прийти уже после установки параметров доски.
-          const params = current.controls.getState().values;
+          const params = current.controls.getState()?.values;
           if (!validParams(params) || params[key] !== value || same(params, api.getState().params)) return;
           if (!api.run({ type: 'set', params }).ok && live()) fail();
         },
@@ -123,7 +123,9 @@ export function setupModel(api, lang) {
     }
     const controls = active.controls;
     if (!controls) return;
-    if (!same(controls.getState().values, state.params) && !controls.setParams(state.params)) return fail();
+    const values = controls.getState()?.values;
+    if (!values) return;
+    if (!same(values, state.params) && !controls.setParams(state.params)) return fail();
     if (type === 'pause') playback(true);
     if (type === 'frame' || type === 'resume') playback(false);
   });
@@ -131,7 +133,8 @@ export function setupModel(api, lang) {
   function togglePlayback() {
     if (!active) return load();
     if (!active.controls) return;
-    const paused = active.controls.getState().paused;
+    const paused = active.controls.getState()?.paused;
+    if (paused === undefined) return;
     const { status } = api.getState().player;
     if (paused && status === 'paused') api.run({ type: 'resume' });
     else if (!paused && status === 'playing') api.run({ type: 'pause' });

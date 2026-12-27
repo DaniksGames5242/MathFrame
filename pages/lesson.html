@@ -44,6 +44,7 @@
     <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+    <symbol id="i-question" viewBox="0 0 24 24"><path d="M21 11.5a9 8.5 0 0 1-9 8.5q-2.2 0-4-.8L3 21l1.5-4A8 8 0 0 1 3 11.5a9 8.5 0 0 1 18 0Z"/><path d="M8 10h8m-8 4h5"/></symbol>
   </svg>
 
   <header class="ls-header">
@@ -66,6 +67,9 @@
   <main class="ls-width ls-main" id="lesson">
     <div class="ls-title-row">
       <h1>Вершина параболы</h1>
+      <button id="dialog-open" class="ls-text" translate="no" aria-controls="lesson-dialog" hidden>
+        <svg aria-hidden="true"><use href="#i-question"/></svg><span></span>
+      </button>
       <div class="ls-modes" role="group" aria-label="Режим доски">
         <button id="mode-task" aria-pressed="true"><svg aria-hidden="true"><use href="#i-curve"/></svg>Задание</button>
         <button id="mode-explore" aria-pressed="false"><svg aria-hidden="true"><use href="#i-tune"/></svg>Исследовать</button>
@@ -92,10 +96,16 @@
         </div>
         <section class="ls-inspector" aria-label="Задать вопрос об объекте">
           <div class="ls-inspect-row">
-            <label for="inspect">Разобрать</label>
-            <select id="inspect" translate="no"></select>
+            <label id="inspect-label" for="inspect">Разобрать</label>
+            <select id="inspect" aria-labelledby="inspect-label" translate="no"></select>
+            <div id="inspect-point" class="ls-value" hidden>
+              <label for="inspect-x">x</label>
+              <input id="inspect-x" type="text" inputmode="decimal" maxlength="12" placeholder="?" spellcheck="false" aria-describedby="inspect-error">
+              <button type="button" class="ls-sign" id="sign-inspect">±</button>
+            </div>
             <button class="ls-outline" id="inspect-go">Почему так?</button>
           </div>
+          <p role="alert" class="ls-error" id="inspect-error" hidden></p>
           <details id="claims">
             <summary>Проверить утверждение</summary>
             <div id="claim-options"></div>
@@ -105,19 +115,38 @@
 
       <div class="ls-side">
         <section class="ls-surface ls-sheet" aria-label="Ход занятия">
-          <div id="lesson-task">
+          <div id="loading-lesson" translate="no" role="status" hidden>
+            <p class="ls-memo"></p>
+            <button type="button" class="ls-outline" id="start-practice"></button>
+          </div>
+          <section class="ls-player" id="lesson-player" translate="no" aria-labelledby="player-title" hidden>
+            <div class="ls-player-head">
+              <span class="ls-kicker" id="player-title"></span>
+              <span id="frame-counter"></span>
+            </div>
+            <p id="player-caption" aria-live="polite" aria-atomic="true"></p>
+            <div class="ls-player-actions">
+              <button class="ls-outline" id="play-toggle"></button>
+              <button class="ls-text" id="play-next"></button>
+            </div>
+          </section>
+          <div id="lesson-task" hidden>
             <div class="ls-kicker" id="task-type" translate="no"></div>
-            <h2 id="task-prompt" translate="no"></h2>
-            <form id="lesson-answer" autocomplete="off" novalidate>
+            <h2 id="task-prompt" translate="no" tabindex="-1" aria-live="polite"></h2>
+            <form id="lesson-answer" autocomplete="off" novalidate aria-labelledby="task-prompt">
               <div id="answer-fields">
-                <label class="ls-value" id="answer-field"><span id="answer-label">x</span>
-                  <input id="answer-x" name="x" type="text" inputmode="decimal" maxlength="24" placeholder="?" spellcheck="false">
-                </label>
-                <label class="ls-value" id="answer-second"><span>y</span>
-                  <input id="answer-y" name="y" type="text" inputmode="decimal" maxlength="24" placeholder="?" spellcheck="false">
-                </label>
+                <div class="ls-value" id="answer-field">
+                  <label for="answer-x" id="answer-label">x</label>
+                  <input id="answer-x" name="x" type="text" inputmode="decimal" maxlength="24" placeholder="?" spellcheck="false" aria-describedby="answer-error">
+                  <button type="button" class="ls-sign" id="sign-x">±</button>
+                </div>
+                <div class="ls-value" id="answer-second">
+                  <label for="answer-y">y</label>
+                  <input id="answer-y" name="y" type="text" inputmode="decimal" enterkeyhint="done" maxlength="24" placeholder="?" spellcheck="false" aria-describedby="answer-error">
+                  <button type="button" class="ls-sign" id="sign-y">±</button>
+                </div>
               </div>
-              <div class="ls-dir" id="direction" hidden>
+              <div class="ls-dir" id="direction" role="radiogroup" aria-labelledby="task-prompt" aria-describedby="answer-error" hidden>
                 <label><input type="radio" name="direction" value="up"> Вверх</label>
                 <label><input type="radio" name="direction" value="down"> Вниз</label>
               </div>
@@ -139,17 +168,6 @@
             <button class="ls-outline" id="open-model">Открыть модель GMS</button>
             <button class="ls-primary" id="back-to-task" hidden>Вернуться к заданию</button>
           </section>
-          <section class="ls-player" id="lesson-player" translate="no" aria-label="Объяснение" hidden>
-            <div class="ls-player-head">
-              <span class="ls-kicker" id="player-title"></span>
-              <span id="frame-counter"></span>
-            </div>
-            <p id="player-caption" aria-live="polite"></p>
-            <div class="ls-player-actions">
-              <button class="ls-outline" id="play-toggle"></button>
-              <button class="ls-text" id="play-next"></button>
-            </div>
-          </section>
         </section>
         <div id="lesson-tutor" translate="no"></div>
         <div id="lesson-dialog" translate="no"></div>
@@ -157,7 +175,7 @@
       </div>
     </div>
     <div class="ls-bottom">
-      <span id="storage-status" translate="no"></span>
+      <button class="ls-text" id="storage-status" translate="no" aria-haspopup="dialog"></button>
       <button class="ls-text" id="reset-open"><svg aria-hidden="true"><use href="#i-reset"/></svg>Начать заново</button>
     </div>
   </main>
