@@ -123,8 +123,27 @@ async function quota(req, limit) {
   } finally { clearTimeout(timer); }
 }
 
-// Только один получатель за запрос. Никакого поиска, автоматической пересылки
-// резервному провайдеру или записи фрагментов ответа при ошибке.
+// Только категории из нашего списка. Тело ошибки провайдера может содержать
+// сам вопрос и фрагменты генерации, поэтому его нельзя отдавать или логировать.
+async function failure(response) {
+  const { status } = response;
+  if ([400, 422].includes(status)) {
+    const data = await response.json().catch(() => null);
+    const code = data?.error?.code;
+    if (['model_decommissioned', 'model_not_found'].includes(code)) return { status: 503, code: 'model' };
+    if (['model_permission_blocked_org', 'model_permission_blocked_project', 'organization_restricted',
+      'terms_acceptance_required', 'invalid_api_key'].includes(code)) return { status: 503, code: 'denied' };
+    if (code === 'json_validate_failed') return { status: 502, code: 'invalid' };
+    return { status: 502, code: 'rejected' };
+  }
+  await response.body?.cancel();
+  if (status === 429) return { status, code: 'busy', retryAfterSec: response.headers.get('retry-after') };
+  if ([401, 403].includes(status)) return { status: 503, code: 'denied' };
+  if (status === 404) return { status: 503, code: 'model' };
+  return { status: 502, code: 'upstream' };
+}
+
+// Один получатель. Поиск и пересылка резервному провайдеру отключены.
 async function translate(cfg, { question, context }, signal) {
   const input = JSON.stringify({ question, context });
   const key = cfg.keys[Math.floor(Math.random() * cfg.keys.length)];
@@ -151,16 +170,22 @@ async function translate(cfg, { question, context }, signal) {
       response_format: groqFormat(),
     } : { max_tokens: 256, response_format: { type: 'json_object' } }),
   };
-  const response = await fetch(cfg.provider.base + path, {
-    method: 'POST', headers, body: JSON.stringify(body), signal, redirect: 'error',
+  const send = payload => fetch(cfg.provider.base + path, {
+    method: 'POST', headers, body: JSON.stringify(payload), signal, redirect: 'error',
   });
+  let response = await send(body);
+  let wrapped = groqOSS;
   if (!response.ok) {
-    await response.body?.cancel();
-    if (response.status === 429) return { status: 429, code: 'busy', retryAfterSec: response.headers.get('retry-after') };
-    if ([401, 403].includes(response.status)) return { status: 503, code: 'denied' };
-    if ([400, 422].includes(response.status)) return { status: 502, code: 'rejected' };
-    if (response.status === 404) return { status: 503, code: 'model' };
-    return { status: 502, code: 'upstream' };
+    const problem = await failure(response);
+    if (!groqOSS || signal.aborted || !['rejected', 'invalid'].includes(problem.code)) return problem;
+    // Как в api/ai-task.js, при отказе от response_format допускаем один
+    // повтор в рамках того же тайм-аута. Модель, ключ и контекст не меняются.
+    wrapped = false;
+    response = await send({
+      model: cfg.model, temperature: 0, stream: false, max_completion_tokens: 512,
+      messages: [{ role: 'system', content: PROMPT }, { role: 'user', content: input }],
+    });
+    if (!response.ok) return failure(response);
   }
   const data = await response.json();
   const message = data?.choices?.[0]?.message;
@@ -171,7 +196,7 @@ async function translate(cfg, { question, context }, signal) {
   if (typeof text === 'string' && text.length <= 1024 && (!finish || finish === (gemini ? 'STOP' : 'stop'))) {
     try {
       const parsed = JSON.parse(text);
-      const command = validate(groqOSS ? exact(parsed, ['command']) && parsed.command : parsed, context);
+      const command = validate(wrapped ? exact(parsed, ['command']) && parsed.command : parsed, context);
       if (command && COMMANDS.includes(command.type)) return { command };
     } catch (_) { /* В ответе допускается только одна команда JSON. */ }
   }

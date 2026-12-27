@@ -164,6 +164,32 @@ test('Отказ в доступе, формат и отсутствие мод�
   }
 });
 
+test('Отказ Groq от формата допускает один повтор у той же модели, без ослабления проверки', async () => {
+  process.env.NGROK_AI_KEY = '';
+  process.env.AI_AGENT_PROVIDER = 'groq';
+  process.env.AI_AGENT_API_KEYS = 'test-groq';
+  const input = { ...example, provider: 'groq', route: null };
+  upstream = () => calls.length % 2 ? Response.json({ error: { code: 'json_validate_failed' } }, { status: 400 })
+    : completion(calls.length === 2 ? inspect : { ...inspect, text: 'extra' });
+  assert.deepEqual((await request(input)).data, { command: inspect });
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, calls[1].url);
+  assert.equal(calls[0].init.signal, calls[1].init.signal);
+  assert.deepEqual(calls[0].init.headers, calls[1].init.headers);
+  const [first, second] = calls.map(call => JSON.parse(call.init.body));
+  assert.equal(first.model, second.model);
+  assert.deepEqual(first.messages[1], second.messages[1]);
+  assert.equal(second.response_format, undefined);
+  assert.deepEqual((await request(input)).data, { code: 'invalid' });
+  assert.equal(calls.length, 4);
+  upstream = () => Response.json({ error: { code: 'model_permission_blocked_org' } }, { status: 400 });
+  assert.deepEqual((await request(input)).data, { code: 'denied' });
+  assert.equal(calls.length, 5);
+  upstream = () => new Response(null, { status: 429 });
+  assert.equal((await request(input)).data.code, 'busy');
+  assert.equal(calls.length, 6);
+});
+
 test('Разрешены короткий вопрос и точный набор полей контекста', async () => {
   for (const body of [null, [], '{', {}, { ...example, history: [] }, { ...example, audio: 'blob' },
     { ...example, question: ' ' }, { ...example, question: ['one'] }, { ...example, question: 'я'.repeat(501) },
