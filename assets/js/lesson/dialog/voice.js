@@ -7,6 +7,7 @@
     return {
       noSpeech: t('Озвучка недоступна. Продолжай по тексту.', 'Speech output is unavailable. Follow the text instead.'),
       offlineSpeech: t('Без сети нет доступного голоса. Продолжай по тексту.', 'No offline voice is available. You can still read the text.'),
+      selected: t('Звук включён. Можно объяснить выделение или продолжить рассказ.', 'Sound is on. Explain the selection or continue the lesson.'),
       remoteSpeech: t('Для озвучки браузер может отправить текст в свою службу.', 'Your browser may send the text to its speech service.'),
       finishing: t('Завершаю распознавание…', 'Finishing dictation…'),
       noMic: t('Микрофон недоступен. Напиши вопрос.', 'No microphone is available. Type your question.'),
@@ -153,16 +154,23 @@
     function toggleNarration() {
       if (destroyed) return;
       stopMic();
-      if (narration) return disableNarration();
+      if (narration) {
+        // «Стоп» посреди реплики оставляет ученику этот кадр и подсветку.
+        if (speech) interrupt();
+        return disableNarration();
+      }
       if (!canSpeak || !api.run({ type: 'narration', enabled: true }).ok) {
         notify(strings.noSpeech);
         return;
       }
       narration = true;
       notify();
-      const { player, fact, task } = api.getState();
+      const { player, fact, selection, lastAnswer, task } = api.getState();
       if (fact) speak(fact.text);
+      // Пока выделение заменяет подсветку кадра, предыдущая фраза неактуальна.
+      else if (selection && player.text) notify(strings.selected);
       else if (player.text) speak(player.text, player.status === 'playing' ? player : null);
+      else if (!selection && lastAnswer) speak(lastAnswer.result.text);
       else speak(task?.prompt);
     }
 
@@ -236,7 +244,7 @@
       if (!['ask', 'clearTask', 'frame', 'fact', 'answer', 'resume', 'pause', 'explore', 'return',
         'ended', 'select', 'hint', 'set', 'point'].includes(type)) return;
 
-      if (mic && ['ask', 'clearTask', 'frame', 'fact', 'answer', 'resume', 'explore', 'return'].includes(type)) {
+      if (mic && ['ask', 'clearTask', 'frame', 'fact', 'answer', 'resume', 'pause', 'explore', 'return'].includes(type)) {
         stopMic();
         notify();
       }

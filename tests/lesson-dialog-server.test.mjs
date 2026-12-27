@@ -212,15 +212,15 @@ test('Разрешены короткий вопрос и точный набо�
 test('Модель в тесте отдаёт команды. Настоящий проигрыватель возвращает факты и подсветку', async t => {
   const board = createPlayer();
   t.after(() => board.destroy());
-  for (const [command, kind] of [
-    [inspect, 'proof'], [{ type: 'inspect', object: 'point', x: -49.999 }, 'calculation'],
+  for (const [command, kind, question = example.question] of [
+    [inspect, 'proof'], [{ type: 'inspect', object: 'point', x: -49.999 }, 'calculation', 'А что при x = −49,999?'],
     [{ type: 'inspect', object: 'curve' }, 'observation'],
-    [{ type: 'counterexample', claim: 'alwaysPositive' }, 'counterexample'],
-    [{ type: 'set', params: { a: 0 } }, null], [inspect, 'unknown'],
+    [{ type: 'counterexample', claim: 'alwaysPositive' }, 'counterexample', 'Значение всегда строго положительное?'],
+    [{ type: 'set', params: { a: 0 } }, null, 'Пусть a станет нулём, то есть 0'], [inspect, 'unknown'],
   ]) {
     upstream = () => completion(command);
     const { params, selection } = board.getState();
-    const out = await request({ ...example, context: { ...context, params, selection } });
+    const out = await request({ ...example, question, context: { ...context, params, selection } });
     assert.deepEqual(out.data, { command });
     const result = board.dialog.run(out.data.command);
     assert.ok(result.ok);
@@ -229,6 +229,18 @@ test('Модель в тесте отдаёт команды. Настоящий
       assert.equal(result.text, board.getState().fact.text);
       assert.deepEqual(result.objects, board.getState().highlights);
     }
+  }
+});
+
+test('Сервер отклоняет потерю условия и уточняет не названные учеником числа', async () => {
+  for (const [question, answer, expected] of [
+    ['Верно ли, что при a > 0 ветви всегда вверх?', { type: 'counterexample', claim: 'alwaysUp' }, { type: 'unsupported' }],
+    ['У параболы всегда два корня?', { type: 'counterexample', claim: 'alwaysHasRoots' }, { type: 'unsupported' }],
+    ['Чему равно значение в точке −2,125?', { type: 'inspect', object: 'point', x: 2.125 }, { type: 'clarify', reason: 'x' }],
+    ['Поменяй сдвиг', { type: 'set', params: { h: 2 } }, { type: 'clarify', reason: 'parameter' }],
+  ]) {
+    upstream = () => completion(answer);
+    assert.deepEqual((await request({ ...example, question })).data, { command: expected });
   }
 });
 

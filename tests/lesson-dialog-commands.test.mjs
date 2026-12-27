@@ -69,6 +69,8 @@ test('Неоднозначности требуют уточнения, черн
   assert.deepEqual(parse('При икс равно минус два', scene), { ...inspect('point'), x: -2 });
   assert.deepEqual(parse('Чему равен игрек, если икс равен двум?', scene), { ...inspect('point'), x: 2 });
   assert.deepEqual(parse('Вычисли f(3.125)', scene), { ...inspect('point'), x: 3.125 });
+  assert.deepEqual(parse('Чему равно значение функции в точке −2,5?', scene), { ...inspect('point'), x: -2.5 });
+  assert.deepEqual(parse('Посчитай эф от минус трёх', scene), { ...inspect('point'), x: -3 });
   assert.equal(parse('3', task), null, 'число само по себе не проверяется как ответ');
   assert.deepEqual(parse('Дай контрпример', scene), clarify('claim'));
   assert.deepEqual(parse('Корни', scene, 'claim'), { type: 'counterexample', claim: 'alwaysHasRoots' });
@@ -104,6 +106,26 @@ test('Только явные присваивания. Запрещены ду�
   for (const q of ['', ' ', null, 'a=1 и a=2', 'h=3 или h=4', 'h-2', 'h = 1+1', 'a=1e2',
     'Что значит h = -2?', 'Не меняй h на 0', 'Не давай подсказку', 'h=1 и продолжай', 'Сделай всё за меня', 'x − 2', 'икс минус два',
     'Проверь (3,1)', '<b>вершина</b>', ' '.repeat(500) + 'пауза']) assert.equal(parse(q, task), null, q);
+});
+
+test('Предложения модели сохраняют указанные числа, знак и область утверждения', () => {
+  const { proposal } = commands;
+  const point = { type: 'inspect', object: 'point', x: -2.5 };
+  for (const q of ['Возьми −2,5', 'Для минус двух с половиной', 'При минус два с половиной', 'Use minus two and a half']) {
+    assert.deepEqual(proposal(point, task, q), point);
+  }
+  for (const q of ['Что там в точке?', 'Возьми 2,5', 'При x = −2,501', 'Try plus two and a half']) {
+    assert.deepEqual(proposal(point, task, q), clarify('x'));
+  }
+  const set = { type: 'set', params: { h: -2, k: 3 } };
+  assert.deepEqual(proposal(set, scene, 'Сделай h равным минус двум, а k трём'), set);
+  assert.deepEqual(proposal(set, scene, 'Сделай h равным минус двум'), clarify('parameter'));
+  assert.equal(proposal(set, task, 'h = -2, k = 3'), null);
+  const counter = { type: 'counterexample', claim: 'alwaysPositive' };
+  assert.deepEqual(proposal(counter, scene, 'Правда, что всегда y > 0?'), counter);
+  for (const q of ['Всегда y ≥ 0?', 'Всегда y > 0,1?', 'Если a и k положительны, y всегда положителен?', 'Always positive when a is positive?']) {
+    assert.deepEqual(proposal(counter, scene, q), { type: 'unsupported' });
+  }
 });
 
 test('Клиент и relay принимают одну схему, пересобирая команды без ссылок на оригинал', () => {

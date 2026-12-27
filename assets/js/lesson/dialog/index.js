@@ -108,7 +108,7 @@
   function mount(host, api) {
     if (mounts.has(host)) mounts.get(host)();
     let closed = false, commands, voice, reason, config, pending, preview, cooldown = 0;
-    let state, checking = false, replyType = '', exampleMode;
+    let state, checking = false, replyType = '', exampleMode, cooldownTimer;
     const root = element('section', 'dialog');
     root.setAttribute('aria-label', t('Вопрос о параболе', 'Ask about the parabola'));
     root.setAttribute('translate', 'no');
@@ -157,20 +157,32 @@
     status.setAttribute('role', 'status');
     const retry = button(t('Проверить связь', 'Check connection'), 'retry', check);
     const privacy = element('details', 'disclosure');
+    const destination = element('p');
     privacy.append(
       element('summary', '', t('Какие данные уходят', 'What leaves my device?')),
       element('p', '', t(
         'Микрофон включается только по нажатию. При диктовке браузер может передать звук службе распознавания, при озвучке — текст реплики службе синтеза. Диктовку можно исправить до отправки.',
         'The microphone starts only on request. The browser may send audio to its recognition service and lesson text to its speech service. You can edit the transcript before sending.'
       )),
-      element('p', '', t('Команды работают в браузере. Для проверки доступности ИИ сайт обращается к серверу MathFrame без текста вопроса.', 'Commands run in the browser. The site checks AI settings with MathFrame without sending your question.')),
-      element('p', '', t('Только после подтверждения серверу и сервису ИИ передаются один вопрос, значения a, h, k, выбранный объект, тип задания и режим проигрывателя. Ответы, попытки и переписка в запрос не входят. Не вводи личные данные.', 'Only with your approval, MathFrame and the AI service receive one question, the values of a, h and k, the selected object, task type and player status. This excludes previous messages, attempts and answers. Avoid personal details.')),
-      element('p', '', t('Для ограничения запросов сервер использует хеш сетевого адреса и время обращений. MathFrame не сохраняет переписку и звук. У внешних сервисов свои правила обработки данных.', 'For rate limiting, the server uses a hash of the network address and request times. MathFrame saves no conversation or audio. External services have their own data policies.')),
+      element('p', '', t(
+        'Команды работают в браузере. Для проверки настроек ИИ сайт обращается к серверу MathFrame без текста вопроса.',
+        'Commands run in the browser. The site checks AI settings with MathFrame without sending your question.'
+      )),
+      element('p', '', t(
+        'Только с твоего согласия сервер и сервис ИИ получают один вопрос, значения a, h, k, выбранный объект, тип задания и режим проигрывателя. Предыдущие вопросы, попытки и ответы не передаются. Не вводи личные данные.',
+        'With your approval, MathFrame and the AI service receive one question, the values of a, h and k, the selected object, task type and player status. This excludes previous messages, attempts and answers. Avoid personal details.'
+      )),
+      destination,
+      element('p', '', t(
+        'Для ограничения запросов сервер использует хеш сетевого адреса и время обращений. MathFrame не сохраняет переписку и звук. У внешних сервисов свои правила обработки данных.',
+        'To limit requests, the server uses a hash of the network address and request times. MathFrame saves no conversation or audio. External services have their own data policies.'
+      )),
       retry,
     );
     const examples = element('details', 'examples');
     const examplesList = element('div', 'choices');
-    examples.append(element('summary', '', t('Примеры команд', 'Local examples')), examplesList);
+    const examplesNote = element('p');
+    examples.append(element('summary', '', t('Примеры команд', 'Local examples')), examplesNote, examplesList);
     const info = element('div', 'info');
     info.append(examples, privacy);
     root.append(header, selection, output, choices, resume, form, speech, status, info);
@@ -211,6 +223,10 @@
       const mode = !state.task ? 'free' : state.lastAnswer?.result?.correct ? 'solved' : 'task';
       if (exampleMode === mode) return;
       exampleMode = mode;
+      examplesNote.textContent = mode === 'task'
+        ? t('Нажми для запуска. До проверки задания объяснение засчитается как помощь.',
+          'Tap to run. Explanations count as help before you solve the task.')
+        : t('Нажми, чтобы выполнить команду на доске.', 'Tap a command to run it on the board.');
       examplesList.replaceChildren();
       const labels = [t('Где вершина?', 'Where is the vertex?'), t('Всегда ли ветви вверх?', 'Does it always open upward?'), t('Покажи ось симметрии', 'Show the axis of symmetry')];
       if (mode === 'task') labels.push(t('Подсказка', 'Hint'));
@@ -322,6 +338,20 @@
       status.textContent = message;
       status.classList.toggle('mfd-ready', ready);
       retry.disabled = !!checking || !!pending || window.navigator.onLine === false;
+      destination.hidden = !config;
+      if (!config) return;
+      destination.textContent = t('Получатель — ', 'Destination — ') + recipient(config) + '.';
+      if (config.provider === 'groq') {
+        destination.textContent += t(
+          ' Если Groq отклонит формат ответа, сервер может один раз повторить тот же вопрос у той же модели.',
+          ' If Groq rejects the response format, the server may repeat the question once with the same model.'
+        );
+      } else if (['ngrok', 'openrouter'].includes(config.provider)) {
+        destination.textContent += t(
+          ' Шлюз может выбирать поставщика модели.',
+          ' The gateway can choose the service that runs the model.'
+        );
+      }
     }
 
     async function request(controller, body) {
@@ -332,12 +362,12 @@
           redirect: 'error', referrerPolicy: 'no-referrer', signal: controller.signal,
           ...(body ? { body, headers: { 'Content-Type': 'application/json' } } : {}),
         });
-        if (response.status === 429) {
-          const seconds = Number(response.headers.get('Retry-After'));
-          return { error: 'rate', seconds: seconds > 0 ? Math.min(seconds, 86400) : 60 };
-        }
-        const data = await response.json();
+        const data = await response.json().catch(() => null);
         if (controller.signal.aborted) return { error: 'timeout' };
+        if (response.status === 429) {
+          const seconds = Number(response.headers.get('Retry-After') || data?.retryAfterSec);
+          return { error: data?.code === 'busy' ? 'busy' : 'rate', seconds: seconds > 0 ? Math.min(seconds, 86400) : 60 };
+        }
         return response.ok && data ? { data } : { error: data && data.code || 'network' };
       } catch {
         return { error: controller.signal.aborted ? 'timeout' : 'network' };
@@ -348,15 +378,29 @@
 
     function unavailable(result) {
       config = null;
-      if (result.error === 'rate') cooldown = Date.now() + (result.seconds || 60) * 1000;
+      if (result.error === 'rate' || result.error === 'busy') {
+        const ms = (result.seconds || 60) * 1000;
+        cooldown = Date.now() + ms;
+        window.clearTimeout(cooldownTimer);
+        cooldownTimer = window.setTimeout(() => {
+          cooldown = 0;
+          if (!closed && window.navigator.onLine !== false) {
+            service(t('Можно снова проверить доступность свободного диалога.', 'You can check free chat again.'));
+          }
+        }, ms);
+      }
+      const wait = t(' Повтори через ', ' Try again in ') + Math.ceil((cooldown - Date.now()) / 60000) + t(' мин.', ' min.');
       const reasons = {
         network: t('Свободный диалог недоступен.', 'Free chat unavailable.'),
         config: t('Свободный диалог не настроен.', 'Free chat is not configured.'),
         disabled: t('Свободный диалог отключён.', 'Free chat is turned off.'),
-        timeout: t('Сервис не ответил вовремя.', 'Free chat timed out.'),
-        busy: t('Сервис занят.', 'Free chat is busy.'),
+        timeout: t('Свободный диалог не ответил вовремя.', 'Free chat timed out.'),
+        busy: t('Сервис ИИ занят.', 'The AI service is busy.') + wait,
+        rejected: t('Сервис ИИ отклонил запрос.', 'The AI service declined the request.'),
+        denied: t('У сайта нет доступа к сервису ИИ.', 'MathFrame cannot access the AI service.'),
+        model: t('Модель свободного диалога недоступна.', 'The free chat model is unavailable.'),
         invalid: t('Не удалось проверить команду ИИ.', 'Could not verify the AI command.'),
-        rate: t('Лимит запросов. Повтори через ', 'Rate limit reached. Try again in ') + Math.ceil((cooldown - Date.now()) / 60000) + t(' мин.', ' min.'),
+        rate: t('Лимит запросов.', 'Rate limit reached.') + wait,
       };
       const message = window.navigator.onLine === false ? t('Нет сети. Свободный диалог недоступен.', 'Offline. Free chat unavailable.')
         : has(reasons, result.error) ? reasons[result.error] : reasons.network;
@@ -369,9 +413,7 @@
       if (window.navigator.onLine === false || !window.fetch || !window.AbortController) {
         return unavailable({ error: 'network' });
       }
-      if (cooldown > Date.now()) {
-        return unavailable({ error: 'rate', seconds: (cooldown - Date.now()) / 1000 });
-      }
+      if (cooldown > Date.now()) return unavailable({ error: 'rate', seconds: (cooldown - Date.now()) / 1000 });
       const controller = checking = new AbortController();
       config = null;
       service(t('Проверяю настройки свободного диалога…', 'Checking free chat settings…'));
@@ -384,7 +426,7 @@
       else if (data.enabled === false) unavailable({ error: 'disabled' });
       else if (data.configured === true && data.enabled === true && recipient(data)) {
         config = { provider: data.provider, route: data.route };
-        service(t('Свободный диалог настроен. Вопрос отправляется только с твоего согласия.', 'Free chat configured. You choose when to send.'), true);
+        service(t('Свободный диалог настроен. Отправка только с твоего согласия.', 'Free chat configured. You choose when to send.'));
       } else unavailable({ error: 'network' });
       if (replyType === 'unknown') offer();
     }
@@ -393,7 +435,7 @@
       if (pending) {
         pending.abort();
         pending = null;
-        service(t('Запрос отменён. Команды работают без сети.', 'Request cancelled. Local commands still work.'));
+        service(t('Ожидание отменено. Вопрос мог уже уйти в ИИ.', 'Stopped waiting. The question may already have reached the AI service.'));
       }
       if (['unknown', 'offer', 'pending', 'confirm'].includes(replyType)) say('');
     }
@@ -441,7 +483,8 @@
 
     async function submitRemote() {
       if (pending || !preview || !config || closed) return;
-      const body = JSON.stringify({ ...config, question: input.value.trim(), context: contextFor(api.getState()) });
+      const question = input.value.trim();
+      const body = JSON.stringify({ ...config, question, context: contextFor(api.getState()) });
       if (body !== preview) return offer();
       const controller = pending = new AbortController();
       say(t('Разбираю вопрос…', 'Reading your question…'), 'pending');
@@ -451,7 +494,7 @@
       if (pending !== controller || closed) return;
       pending = null;
       const data = result.data;
-      const safe = data && Object.keys(data).length === 1 && commands.validate(data.command, api.getState());
+      const safe = data && Object.keys(data).length === 1 && commands.proposal(data.command, api.getState(), question);
       if (!safe) {
         unavailable(result.error ? result : { error: 'invalid' });
         say(t('Команда не выполнена. Вопрос остался в поле.', 'No command executed. Your question is still in the field.'), 'unknown');
@@ -531,6 +574,7 @@
       unsubscribe();
       if (checking) checking.abort();
       if (pending) pending.abort();
+      window.clearTimeout(cooldownTimer);
       window.removeEventListener('offline', offline);
       window.removeEventListener('online', check);
       window.removeEventListener('pagehide', leave);

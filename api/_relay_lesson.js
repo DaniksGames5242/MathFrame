@@ -7,7 +7,7 @@
 const { createHash } = require('node:crypto');
 const { isIP } = require('node:net');
 const { getConfig, loadAiSettings, checkRateLimitShared } = require('./chat')._internal;
-const { validate, validParams, validObject } = require('../assets/js/lesson/dialog/commands');
+const { proposal, validParams, validObject } = require('../assets/js/lesson/dialog/commands');
 
 const PROVIDERS = ['ngrok', 'mistral', 'groq', 'openrouter', 'gemini'];
 const ROUTES = ['openai', 'anthropic', 'google', 'mistral', 'meta-llama', 'deepseek'];
@@ -15,7 +15,7 @@ const TASKS = ['vertex', 'axis', 'zero', 'symmetry', 'extremum', 'value', 'direc
 const COMMANDS = ['inspect', 'counterexample', 'set', 'select', 'pause', 'resume', 'next', 'replay', 'hint', 'clarify', 'unsupported'];
 
 // Строгий режим Groq для GPT-OSS. Все свойства обязательны, поэтому разные
-// наборы полей описаны отдельно. Ограничения текущей доски проверяет validate.
+// наборы полей описаны отдельно. Предложение также проверяем по доске и вопросу.
 function groqFormat() {
   const record = properties => ({
     type: 'object', properties, required: Object.keys(properties), additionalProperties: false,
@@ -196,7 +196,7 @@ async function translate(cfg, { question, context }, signal) {
   if (typeof text === 'string' && text.length <= 1024 && (!finish || finish === (gemini ? 'STOP' : 'stop'))) {
     try {
       const parsed = JSON.parse(text);
-      const command = validate(wrapped ? exact(parsed, ['command']) && parsed.command : parsed, context);
+      const command = proposal(wrapped ? exact(parsed, ['command']) && parsed.command : parsed, context, question);
       if (command && COMMANDS.includes(command.type)) return { command };
     } catch (_) { /* В ответе допускается только одна команда JSON. */ }
   }

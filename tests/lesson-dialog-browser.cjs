@@ -4,6 +4,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const lessonFile = require('../vercel.json').rewrites.find(r => r.source === '/lesson/')?.destination;
 
 const configured = { configured: true, enabled: true, provider: 'ngrok', route: 'openai' };
 const fixture = `<!doctype html>
@@ -32,6 +33,7 @@ function browserServices({ speech, blockStorage }) {
   window.microphones = [];
   replace('webkitSpeechRecognition', undefined);
   replace('SpeechRecognition', speech ? class {
+    processLocally = false;
     start() { microphones.push(this); this.onstart(); }
     stop() {}
     abort() { this.aborted = true; }
@@ -46,7 +48,7 @@ function browserServices({ speech, blockStorage }) {
   } : undefined);
 }
 
-async function setup(browser, { mobile, speech, blockStorage, english, active = true } = {}) {
+async function setup(browser, { mobile, speech, blockStorage, english, lesson, active = true } = {}) {
   const page = await browser.newPage({
     viewport: mobile ? { width: 320, height: 670 } : { width: 1280, height: 800 },
     isMobile: !!mobile, hasTouch: !!mobile,
@@ -61,6 +63,9 @@ async function setup(browser, { mobile, speech, blockStorage, english, active = 
     if (url.origin !== 'https://mathframe.test') {
       errors.push(url.origin);
       return route.abort();
+    }
+    if (url.pathname === '/lesson/') {
+      return route.fulfill({ path: path.join(__dirname, '..', lessonFile) });
     }
     if (url.pathname === '/') {
       const body = english ? fixture.replace('lang="ru"', 'lang="en" class="light"') : fixture;
@@ -78,7 +83,7 @@ async function setup(browser, { mobile, speech, blockStorage, english, active = 
     }
     return route.fulfill({ status: 404 });
   });
-  await page.goto('https://mathframe.test/');
+  await page.goto(lesson ? 'https://mathframe.test/lesson/?mode=error' : 'https://mathframe.test/');
   const ui = page.locator('.mfd-dialog');
   const input = ui.locator('textarea');
   const activate = locator => mobile ? locator.tap() : locator.click();
@@ -99,7 +104,7 @@ async function setup(browser, { mobile, speech, blockStorage, english, active = 
     assert.deepEqual(replies, []);
     await page.close();
   };
-  await page.waitForSelector(active ? '.mfd-ready' : '.mfd-status:not(:empty)');
+  await page.locator('.mfd-status').filter({ hasText: /настроен|configured/ }).waitFor();
   return { page, ui, input, question, press, state, run, activate, requests, replies, finish };
 }
 
@@ -217,7 +222,77 @@ async function voiceScenario(browser) {
   await page.evaluate(() => { cleanup(); cleanup(); });
   assert.equal(await ui.count(), 0);
   await page.evaluate(() => { window.cleanup = mount(); });
-  await ui.locator('.mfd-ready').waitFor();
+  await ui.locator('.mfd-status').filter({ hasText: 'настроен' }).waitFor();
+  await finish();
+}
+
+// Полная страница из маршрута Vercel. У теста нет доступа к экземпляру доски.
+async function lessonScenario(browser, mobile) {
+  const { page, ui, input, activate, requests, finish } =
+    await setup(browser, { mobile, speech: true, lesson: true, active: false, blockStorage: true });
+  const spoken = () => page.evaluate(() => utterances.at(-1).text);
+  const end = () => page.evaluate(() => utterances.at(-1).onend());
+  const click = selector => activate(page.locator(selector));
+  const caption = () => page.textContent('#player-caption');
+  const phase = name => page.locator('#lesson-tutor [data-phase=' + name + ']').waitFor();
+  const answer = async (x, y) => {
+    if (x != null) await page.fill('#answer-x', String(x));
+    if (y != null) await page.fill('#answer-y', String(y));
+    await click('#lesson-check');
+  };
+  await phase('initial');
+  await page.context().setOffline(true);
+  await click('#dialog-open');
+  await click('.mfd-sound');
+  assert.equal(await spoken(), await page.textContent('#task-prompt'));
+  await answer();
+  await phase('axis');
+  await answer(3);
+  await phase('zero');
+  await answer(-3);
+  await phase('review');
+  const before = await caption();
+  assert.match(before, /−3.+37/);
+  assert.equal(await spoken(), before);
+  await click('.mfd-sound');
+  assert.equal(await page.innerText('#play-toggle'), 'Продолжить');
+  assert.ok(await page.evaluate(() => utterances.at(-1).cancelled));
+  await click('.mfd-sound');
+  await click('#play-toggle');
+  await page.evaluate(() => { window.oldFrame = utterances.at(-1); });
+  await page.selectOption('#inspect', 'axisX');
+  await click('#zoom-in');
+  const curve = page.locator('.lp-curve:not(.lp-example)');
+  const zoomed = await curve.getAttribute('d');
+  await click('#dialog-open');
+  await click('.mfd-mic');
+  assert.equal(await page.evaluate(() => microphones.at(-1)?.processLocally), true);
+  await page.evaluate(() => microphones.at(-1).onresult({
+    resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'А почему здесь так?' } }],
+  }));
+  assert.equal(await input.inputValue(), 'А почему здесь так?');
+  assert.equal(await caption(), before);
+  await click('.mfd-send');
+  assert.match(await caption(), /Ось x/);
+  assert.equal(await spoken(), await caption());
+  assert.ok(await page.locator('.lp-axis.lp-lit').count());
+  assert.equal(await ui.locator('.mfd-reply').isVisible(), false, 'Реплика показана один раз');
+  await click('#play-toggle');
+  await page.evaluate(() => oldFrame.onend());
+  assert.equal(await caption(), before);
+  assert.equal(await curve.getAttribute('d'), zoomed);
+  const total = Number((await page.innerText('#frame-counter')).split('/')[1]);
+  assert.ok(total > 1);
+  for (let i = 1; i <= total; i++) {
+    assert.equal(await page.innerText('#frame-counter'), i + ' / ' + total);
+    assert.equal(await spoken(), await caption());
+    await end();
+  }
+  await phase('transfer');
+  assert.equal(await spoken(), await page.textContent('#task-prompt'));
+  await answer(-2, 3);
+  await page.locator('#lesson-tutor [data-outcome=independent]').waitFor();
+  assert.equal(requests.length, 1);
   await finish();
 }
 
@@ -261,6 +336,11 @@ async function remoteScenario(browser) {
   await question('Давай подвинем это немного');
   replies.push({ json: { command: { type: 'set', params: { h: -2 } } } });
   await send();
+  await ui.getByText(/Укажи параметр и значение/).waitFor();
+  assert.equal((await state()).params.h, 3, 'Не принимаем придуманное моделью число');
+  await question('Сдвиг по горизонтали можно поменять на −2?');
+  replies.push({ json: { command: { type: 'set', params: { h: -2 } } } });
+  await send();
   await ui.getByText('h = -2', { exact: true }).waitFor();
   assert.equal((await state()).params.h, 3);
   await press('h = -2');
@@ -296,13 +376,90 @@ async function remoteScenario(browser) {
   await finish();
 }
 
+async function failureScenario(browser) {
+  const { page, ui, input, question, press, state, run, requests, replies, finish } =
+    await setup(browser, { mobile: true });
+  const send = () => press('Отправить в ИИ');
+  const status = text => ui.locator('.mfd-status').filter({ hasText: text }).waitFor();
+  const retry = () => press('Проверить связь');
+  const draft = 'Помоги разобраться с выражением справа';
+  await page.clock.install();
+  await question(draft);
+  await press('Отмена');
+  assert.equal(await input.inputValue(), draft);
+  assert.equal(requests.length, 1);
+  await question(draft);
+  await input.fill('Отредактированный вопрос');
+  assert.equal(await ui.locator('pre').count(), 0, 'Изменение вопроса снимает подтверждение');
+  await input.evaluate(el => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', 'x'.repeat(501));
+    const event = new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true });
+    if (el.dispatchEvent(event)) throw new Error('Вставка длинного текста была разрешена');
+  });
+  assert.match(await ui.innerText(), /500/);
+  await question('я'.repeat(500));
+  await ui.locator('.mfd-packet summary').tap();
+  assert.equal(await ui.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
+  assert.equal(requests.length, 1);
+  await question(draft);
+  let release;
+  const hold = () => {
+    replies.push(route => { release = () => route.fulfill({ json: { command: { type: 'hint' } } }); });
+    return page.waitForRequest(req => req.method() === 'POST');
+  };
+  const post = hold();
+  await send();
+  await post;
+  await page.clock.fastForward(18_001);
+  await status('не ответил вовремя');
+  await release();
+  assert.equal(await input.inputValue(), draft);
+
+  await retry();
+  const next = hold();
+  await send();
+  await next;
+  await page.context().setOffline(true);
+  await status('Нет сети');
+  await release();
+  await page.context().setOffline(false);
+  await status('настроен');
+  assert.equal(requests.filter(req => req.method() === 'POST').length, 2, 'После подключения не пересылаем вопрос');
+  assert.equal(await input.inputValue(), draft);
+  await question(draft);
+  replies.push({ status: 503, json: { code: 'disabled', details: 'Do not show this' } });
+  await send();
+  await status('отключён');
+  assert.doesNotMatch(await ui.innerText(), /Do not show this/);
+  await retry();
+  replies.push({ status: 200, contentType: 'text/html', body: '<p>invalid service answer</p>' });
+  await send();
+  await status('недоступен');
+  assert.equal(await input.inputValue(), draft);
+  await retry();
+  replies.push({ status: 429, json: { code: 'busy', retryAfterSec: 8 } });
+  await send();
+  await status('занят');
+  await page.clock.fastForward(8001);
+  await status('снова проверить');
+  assert.equal((await state()).fact, null);
+  await run({ type: 'set', params: { a: -1.2, k: -1 } });
+  await question('Покажи вершину');
+  assert.equal((await state()).fact.kind, 'proof');
+  await finish();
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true });
   try {
     await localScenario(browser, false);
     await localScenario(browser, true);
     await voiceScenario(browser);
+    await lessonScenario(browser, false);
+    await lessonScenario(browser, true);
     await remoteScenario(browser);
+    await failureScenario(browser);
     console.log('Диалог в браузере — мышь, касания, офлайн, голос, отмена и ошибки relay пройдены.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

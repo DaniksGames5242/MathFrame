@@ -134,7 +134,36 @@ test('Переходы между кадрами, выделение и откл
   board.run({ type: 'resume' });
   voice.toggleNarration();
   utterances[2].onend();
-  assert.deepEqual(commands, [{ type: 'narration', enabled: true }, { type: 'narration', enabled: false }]);
+  assert.equal(board.getState().player.status, 'paused');
+  assert.deepEqual(commands, [{ type: 'narration', enabled: true }, { type: 'pause' }, { type: 'narration', enabled: false }]);
+});
+
+test('Озвучка после выбора объекта не читает прежний кадр поверх другой подсветки', t => {
+  const { voice, board, utterances } = setup(t);
+  board.tutor.run(story);
+  board.run({ type: 'select', object: 'axisY' });
+  voice.toggleNarration();
+  assert.deepEqual(board.getState().highlights, ['axisY']);
+  assert.equal(utterances.length, 0);
+  assert.match(voice.getState().message, /выделение/);
+  const fact = board.dialog.run({ type: 'inspect', object: 'axisY' });
+  assert.equal(utterances[0].text, fact.text);
+  board.dialog.run({ type: 'resume' });
+  assert.equal(utterances[1].text, story.frames[0].text);
+  assert.deepEqual(board.getState().highlights, story.frames[0].objects);
+});
+
+test('Явная пауза завершает диктовку, повторная озвучка читает открытую проверку', t => {
+  const { voice, board, utterances, recognizers, transcripts } = setup(t);
+  board.tutor.run(ask);
+  voice.listen();
+  board.run({ type: 'pause' });
+  assert.equal(recognizers[0].aborted, true);
+  recognizers[0].result('устаревшая фраза');
+  assert.deepEqual(transcripts, []);
+  const result = board.run({ type: 'answer', answer: { x: 3, y: 1 } });
+  voice.toggleNarration();
+  assert.equal(utterances[0].text, result.text);
 });
 
 test('Озвучиваются только открытые строки задания, ответа и факта, без expected', t => {

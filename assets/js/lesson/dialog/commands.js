@@ -169,7 +169,8 @@
   const numberWords = new Map([
     ['ноль', 0], ['нуль', 0], ['один', 1], ['одна', 1], ['полтора', 1.5], ['два', 2], ['две', 2],
     ['три', 3], ['четыре', 4], ['пять', 5], ['шесть', 6], ['семь', 7], ['восемь', 8], ['девять', 9], ['десять', 10],
-    ['нулю', 0], ['одному', 1], ['единице', 1], ['двум', 2], ['трем', 3], ['четырем', 4], ['пяти', 5],
+    ['нулю', 0], ['нуля', 0], ['одному', 1], ['одного', 1], ['единице', 1], ['двум', 2], ['двух', 2],
+    ['трем', 3], ['трех', 3], ['четырем', 4], ['четырех', 4], ['пяти', 5],
     ['шести', 6], ['семи', 7], ['восьми', 8], ['девяти', 9], ['десяти', 10],
     ['zero', 0], ['one', 1], ['two', 2], ['three', 3], ['four', 4], ['five', 5],
     ['six', 6], ['seven', 7], ['eight', 8], ['nine', 9], ['ten', 10],
@@ -183,6 +184,29 @@
     const half = base !== unsigned;
     if (!Number.isFinite(value) || (half && !Number.isInteger(value))) return null;
     return (/^(?:минус |minus |negative |-)/.test(text) ? -1 : 1) * (value + (half ? 0.5 : 0));
+  }
+
+  // Внешнее предложение проверяем и по исходному вопросу. Одного попадания
+  // в диапазон мало — модель может заменить минус или сама выбрать абсциссу.
+  function proposal(command, state, question) {
+    const safe = validate(command, state);
+    if (!safe || typeof question !== 'string' || question.length > 500) return null;
+    const q = question.toLowerCase().replace(/ё/g, 'е').replace(/−/g, '-').replace(/\s+/g, ' ');
+    if (safe.type === 'counterexample') {
+      // Контрпример движка относится ко всему семейству. Не переносим его
+      // на частный случай с условием или на другое число корней.
+      const restriction = /(?:^|[^\p{L}])(?:при|если|когда|только|кроме|два|двух|if|when|unless|given|only|two)(?!\p{L})/u;
+      const claim = safe.claim === 'alwaysPositive' ? q.replace(/[yу]\s*>\s*0(?![.,]\d)/, '') : q;
+      if (restriction.test(claim) || /[=<>≤≥≠\d]/.test(claim)) return { type: 'unsupported' };
+    }
+    const set = safe.type === 'set';
+    if (set || (safe.type === 'inspect' && safe.object === 'point')) {
+      const parts = q.match(/(?:[+-] ?|(?:минус|плюс|minus|negative|plus) )?(?:\d+(?:[.,]\d+)?|[.,]\d+|\p{L}+)(?: с половиной| and a half)?/gu) || [];
+      const numbers = parts.map(number);
+      const requested = set ? Object.values(safe.params) : [safe.x];
+      if (!requested.every(value => numbers.includes(value))) return { type: 'clarify', reason: set ? 'parameter' : 'x' };
+    }
+    return safe;
   }
 
   function assignment(q, reason) {
@@ -207,6 +231,7 @@
     const source = q.replace(/^(?:вычисли|покажи|найди|посчитай|чему равно|чему равен|какое будет|что будет|сколько будет|what is|what's|find|calculate|evaluate|show) /, '');
     // Без явного «при» или присваивания x − 3 является выражением, а не x = −3.
     const value = /^(?:[xх]|икс)(?: *= *| рав(?:но|ном|ен) | equals | is )(.+)$/.exec(source) ||
+      /^(?:(?:значение функции|значение|[yу]|игрек) в точке |(?:эф|игрек|f) от )(.+)$/.exec(source) ||
       /^(?:(?:значение функции|значение|точк[ау]|[yу]|игрек|график),? )?(?:при|если|в точке) (?:[xх]|икс)(?: *= *| рав(?:но|ном|ен) | )(.+)$/.exec(source) ||
       /^(?:(?:the value of y|the point|y|f\(x\)),? )?(?:at|for|when|if) x(?: *= *| equals | is | )(.+)$/.exec(source) ||
       /^(?:f|y)\( *(.+?) *\)$/.exec(source);
@@ -256,7 +281,7 @@
     return null;
   }
 
-  const commands = Object.freeze({ parse, validate, validParams, validObject });
+  const commands = Object.freeze({ parse, validate, proposal, validParams, validObject });
   if (typeof module !== 'undefined' && module.exports) module.exports = commands;
   else window.MathFrameLessonCommands = commands;
 }());
