@@ -160,13 +160,14 @@ export function inspect(params, object, x, lang) {
         `Квадрат умножается на ноль. При любом h остаётся y = ${K}.`,
         `The square is multiplied by zero. Every h gives y = ${K}.`
       ), ['h', 'curve']);
-      const base = equation({ a, h: 0, k });
-      const shift = h === 0 ? t('Горизонтального сдвига нет.', 'There is no horizontal shift.') : t(
-        `График ${base} сдвигается на ${num(Math.abs(h))} ${h > 0 ? 'вправо' : 'влево'}.`,
-        `The graph of ${base} shifts ${num(Math.abs(h))} to the ${h > 0 ? 'right' : 'left'}.`);
+      if (h === 0) return fact('proof', t(
+        'При h = 0 имеем x − h = x. Горизонтального сдвига нет.',
+        'When h = 0, we get x − h = x. There is no horizontal shift.'
+      ), ['h', 'axisX', 'vertex']);
+      const base = equation({ a, h: 0, k }), distance = num(Math.abs(h));
       return fact('proof', t(
-        `Уравнение x${term(-h)} = 0 даёт x = ${H}. ${shift}`,
-        `Solving x${term(-h)} = 0 gives x = ${H}. ${shift}`
+        `Уравнение x${term(-h)} = 0 даёт x = ${H}. Для любого t при x = t${term(h)} получаем x${term(-h)} = t. Высота та же, что у графика ${base} при x = t. Весь график сдвигается на ${distance} ${h > 0 ? 'вправо' : 'влево'}.`,
+        `Solving x${term(-h)} = 0 gives x = ${H}. For any t, setting x = t${term(h)} gives x${term(-h)} = t. This gives the same height as on the graph of ${base} at x = t. The whole graph shifts ${distance} to the ${h > 0 ? 'right' : 'left'}.`
       ), ['h', 'axisX', 'vertex']);
     }
     case 'k': {

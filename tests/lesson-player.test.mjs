@@ -104,6 +104,43 @@ test('Команды ограничены схемой и правами диа�
   assert.equal(getState().player.index, 1);
 });
 
+test('Сценарий принимает только массивы данных и не читает вычисляемые элементы', () => {
+  const { run, events } = make();
+  const computed = () => Object.defineProperty([], 0, {
+    enumerable: true, get() { throw new Error('Вычисление свойства запрещено'); }
+  });
+  const first = explain.frames[0];
+  for (const frames of [
+    computed(), [{ ...first, objects: computed() }],
+    Object.assign([first], { [Symbol()]: 'extra' }),
+    [{ ...first, objects: Object.defineProperty(['curve'], 'extra', { value: true }) }]
+  ]) assert.equal(run({ ...explain, frames }).ok, false);
+  assert.equal(events.length, 0);
+  assert.ok(run({ ...explain, frames: Object.freeze([first]) }).ok);
+});
+
+test('Явную паузу получают и внешние источники звука и движения, даже без активного кадра', () => {
+  const { run, getState, tick, save, events } = make();
+  run({ type: 'inspect', object: 'curve' });
+  assert.deepEqual(events.map(e => e.type), ['fact']);
+  const before = getState();
+  run({ type: 'pause' });
+  assert.equal(events.at(-1).type, 'pause');
+  assert.deepEqual(getState(), before);
+  run(explain);
+  tick(750);
+  run({ type: 'pause' });
+  tick(5000);
+  run({ type: 'pause' });
+  assert.equal(save().story.remaining, 2250);
+  run({ type: 'resume' });
+  tick(4250);
+  run({ type: 'pause' });
+  assert.equal(getState().player.status, 'ended');
+  assert.deepEqual(events.filter(e => e.type === 'pause').map(e => e.state.player.status),
+    ['idle', 'paused', 'paused', 'ended']);
+});
+
 test('Вопрос о точке ставит рассказ на паузу и временно заменяет выделение. Ракурс сохраняется', () => {
   const { getState, run, events, tick } = make();
   run(ask);
@@ -251,6 +288,37 @@ test('Загрузка прогресса заново проверяет отв
     { ...saved, story: { ...saved.story, index: -1 } }, { ...saved, selection: 'unknown' }]) {
     assert.equal(createPlayer({ saved: bad }).getState().restored, false);
   }
+});
+
+test('Ошибка в сохранении не запускает занятие на неверном кадре или без отметки о помощи', () => {
+  const { run, save } = make();
+  run(ask);
+  run(explain);
+  const saved = save();
+  const { story } = saved;
+  for (const bad of [
+    { ...saved, story: false }, { ...saved, story: { ...story, remaining: 60000 } },
+    { ...saved, story: { ...story, ended: true, remaining: 0 } },
+    { ...saved, story: { ...story, index: 1, ended: true, remaining: 100 } },
+    { ...saved, assisted: false }, { ...saved, assisted: false, story: null, selection: 'vertex' },
+    { ...saved, get version() { throw new Error('getter'); } },
+    { ...saved, story: { ...story, get frames() { throw new Error('getter'); } } }
+  ]) {
+    const state = createPlayer({ saved: bad }).getState();
+    assert.equal(state.restored, false);
+    assert.equal(state.player.status, 'idle');
+    assert.equal(state.task, null);
+  }
+  // Получить объяснение уже после верного ответа можно без потери самостоятельности.
+  run(ask);
+  run(correct);
+  run(explain);
+  run({ type: 'next' });
+  run({ type: 'next' });
+  const solved = createPlayer({ saved: save() }).getState();
+  assert.ok(solved.restored && solved.lastAnswer.result.correct);
+  assert.equal(solved.assisted, false);
+  assert.equal(solved.player.status, 'ended');
 });
 
 test('Подсказка после ошибки сохраняется для следующей попытки и не меняет предыдущую', () => {

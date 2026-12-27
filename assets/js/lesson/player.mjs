@@ -5,6 +5,7 @@ import { HOME, validPoint, validCamera, parseEntry, makeScript } from './scene.m
 
 const idle = () => ({ status: 'idle', index: 0, total: 0, text: '', id: null });
 const sameParams = (p, q) => p.a === q.a && p.h === q.h && p.k === q.k;
+const revealsAnswer = object => ['vertex', 'symmetry', 'h', 'k'].includes(object);
 const fields = {
   set: ['params'], camera: ['camera'], point: ['point'], select: ['object'], inspect: ['object', 'x?'],
   counterexample: ['claim'], answer: ['answer'], pause: [], resume: [], next: [], replay: [], hint: [],
@@ -54,7 +55,9 @@ function checkpoint(state, script, remaining, entryParams) {
 }
 
 function restore(saved, entry, lang) {
-  if (!saved || saved.version !== 1 || saved.mode !== entry.mode) return null;
+  const keys = ['version', 'mode', 'params', 'camera', 'point', 'selection', 'task', 'assisted', 'attempts', 'answer', 'story'];
+  if (entry.mode === 'scene') keys.push('entryParams');
+  if (!record(saved, keys, ['answerAssisted']) || saved.version !== 1 || saved.mode !== entry.mode) return null;
   // Сопоставляем исходную ссылку, даже если ученик уже изменил все три ползунка.
   if (entry.mode === 'scene' && (!validParams(saved.entryParams) || !sameParams(saved.entryParams, entry.params))) return null;
   const { params, camera, point, selection, task, assisted, attempts, answer, story } = saved;
@@ -74,11 +77,15 @@ function restore(saved, entry, lang) {
   }
   let script = null;
   let remaining = 0;
-  if (story) {
+  // Открытая подсказка и самостоятельная незавершённая попытка несовместимы.
+  if (task && !state.lastAnswer?.result.correct && !assisted && (story || revealsAnswer(selection))) return null;
+  if (story !== null) {
+    if (!record(story, ['id', 'frames', 'base', 'index', 'ended', 'remaining'])) return null;
     const { id, frames, base, index, ended } = story;
     script = makeScript(id, frames, base, !!task);
-    if (!script || !Number.isInteger(index) || !script.steps[index] || typeof ended !== 'boolean' ||
-        !Number.isFinite(story.remaining) || story.remaining < 0 || story.remaining > 60000 ||
+    if (!script || !Number.isInteger(index) || index < 0 || index >= script.steps.length || typeof ended !== 'boolean' ||
+        !Number.isFinite(story.remaining) || story.remaining < 0 || story.remaining > script.steps[index].duration ||
+        (ended && (index !== script.steps.length - 1 || story.remaining !== 0 || !sameParams(params, script.steps[index].params))) ||
         (task && !sameParams(params, base))) return null;
     remaining = story.remaining;
     state.player = frameInfo(script, index, ended ? 'ended' : 'paused');
@@ -99,7 +106,7 @@ export function createPlayer({ entry = parseEntry(''), saved, lang = 'ru', clock
   const locked = () => fail('locked', 'Параметры задания закреплены. Откройте исследование.', 'Task parameters are fixed. Open Explore.');
   const solved = () => !!state.lastAnswer?.result.correct;
   const help = () => { if (state.task && !solved()) state.assisted = true; };
-  const timeLeft = () => timer === null || narration ? remaining : Math.max(0, deadline - now());
+  const timeLeft = () => timer === null || narration ? remaining : Math.min(remaining, Math.max(0, deadline - now()));
 
   function getState() {
     const step = script?.steps[state.player.index];
@@ -148,11 +155,14 @@ export function createPlayer({ entry = parseEntry(''), saved, lang = 'ru', clock
     deadline = now() + ms;
     timer = clock.setTimeout(() => { advance(); flush(); }, ms);
   }
-  function pause() {
-    if (state.player.status !== 'playing') return;
-    remaining = timeLeft();
-    cancel();
-    state.player.status = 'paused';
+  function pause(explicit = false) {
+    if (state.player.status === 'playing') {
+      remaining = timeLeft();
+      cancel();
+      state.player.status = 'paused';
+    } else if (!explicit) return;
+    // Явная пауза (например, при скрытии вкладки) нужна также модели GMS
+    // и озвучке ответа на вопрос, даже если сам рассказ сейчас не идёт.
     emit('pause');
   }
   function clearStory() {
@@ -216,7 +226,7 @@ export function createPlayer({ entry = parseEntry(''), saved, lang = 'ru', clock
       case 'select':
         if (c.object !== null && !validObject(state.params, c.object)) return invalid();
         pause();
-        if (['vertex', 'symmetry', 'h', 'k'].includes(c.object)) help();
+        if (revealsAnswer(c.object)) help();
         state.selection = c.object;
         state.fact = null;
         break;
@@ -276,7 +286,7 @@ export function createPlayer({ entry = parseEntry(''), saved, lang = 'ru', clock
         return { ok: true };
       }
       case 'pause':
-        pause();
+        pause(true);
         return { ok: true };
       case 'resume':
         state.fact = state.selection = null;

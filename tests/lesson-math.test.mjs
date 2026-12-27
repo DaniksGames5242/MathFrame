@@ -111,6 +111,38 @@ test('Вершина и ось симметрии опираются на ква
   assert.equal(inspect(p, 'point', 50).point.y, 2210);
 });
 
+test('Доказательство сдвига сопоставляет точки для любой абсциссы, включая сдвиг влево', () => {
+  for (const [params, ru, en] of [[p, 't + 3', 't + 3'], [down, 't − 2,5', 't − 2.5']]) {
+    for (const [lang, shift] of [['ru', ru], ['en', en]]) {
+      const { kind, text } = inspect(params, 'h', undefined, lang);
+      assert.equal(kind, 'proof');
+      assert.ok(text.includes('x = ' + shift));
+      assert.ok(text.includes(formula({ ...params, h: 0 }, lang)));
+      assert.ok(text.includes('x = t.'));
+    }
+    for (const x of [-4, 0, 1.5, 3]) {
+      assert.equal(evaluate(params, x + params.h), evaluate({ ...params, h: 0 }, x));
+    }
+  }
+  assert.match(inspect({ ...p, h: 0 }, 'h').text, /Горизонтального сдвига нет/);
+});
+
+test('Значение функции проверяется до семи знаков и на границах диапазона', () => {
+  for (const [params, x, y] of [
+    [{ a: 0.1, h: 0, k: 0 }, 0.001, 0.0000001],
+    [{ a: -1.9, h: -5, k: 5 }, 9.999, -422.4430019],
+    [{ a: 2, h: 5, k: 5 }, -10, 455],
+    [{ a: -2, h: -5, k: -5 }, 10, -455]
+  ]) {
+    const current = task('value', { x });
+    const result = checkAnswer(params, current, y);
+    assert.ok(result.correct);
+    assert.equal(result.expected, y);
+    assert.ok(result.text.includes(formatNumber(y)));
+    assert.equal(checkAnswer(params, current, y - 0.0000001).correct, false);
+  }
+});
+
 test('При a = 0 нет вершины и единственной вертикальной оси, прямая остаётся доступной', () => {
   assert.ok(validParams(line));
   assert.equal(evaluate(line, -2.1), line.k);

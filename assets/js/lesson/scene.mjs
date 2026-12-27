@@ -40,8 +40,18 @@ export function sharePath(params) {
 }
 
 const text = (value, limit) => typeof value === 'string' && value.trim() !== '' && value.length <= limit;
-const list = (a, max) => Array.isArray(a) && a.length <= max &&
-  Object.keys(a).length === a.length && !a.includes(undefined);
+
+// Как и record(), проверяем структуру до чтения значений. У массива из JSON
+// есть только length и непрерывная последовательность собственных полей данных.
+function list(a, max) {
+  if (!Array.isArray(a) || Object.getPrototypeOf(a) !== Array.prototype || a.length > max ||
+      Reflect.ownKeys(a).length !== a.length + 1) return false;
+  for (let i = 0; i < a.length; i++) {
+    const item = Object.getOwnPropertyDescriptor(a, i);
+    if (!item?.enumerable || !Object.hasOwn(item, 'value')) return false;
+  }
+  return true;
+}
 
 // Проверяем все кадры заранее. Один неверный объект отклоняет весь рассказ.
 // Параметры каждого кадра вычисляются от начала сценария, а не от пробных
