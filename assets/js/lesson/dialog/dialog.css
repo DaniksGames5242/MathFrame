@@ -1,0 +1,187 @@
+/* Встроенная панель занятия. Цвета и размеры из common.css. */
+.mfd-dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  min-width: 0;
+  padding: clamp(14px, 1.6vw, 22px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--ls-surface, var(--bg-card));
+  box-shadow: var(--ls-shadow, var(--shadow-sm));
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mfd-dialog [hidden], .mfd-dialog :empty:is(.mfd-choices, .mfd-speech, .mfd-status) {
+  display: none;
+}
+.mfd-dialog .mfd-header, .mfd-dialog .mfd-tools, .mfd-dialog .mfd-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.mfd-dialog .mfd-header { justify-content: space-between; }
+.mfd-dialog .mfd-title {
+  font: inherit;
+  font-weight: 650;
+  font-size: 1.04rem;
+  letter-spacing: -.025em;
+  margin: 0;
+}
+.mfd-dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 6px 10px;
+  color: var(--text-primary);
+  background: var(--ls-surface, var(--bg-raised));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.3;
+  text-wrap: balance;
+  touch-action: manipulation;
+}
+.mfd-dialog svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.mfd-dialog button:not(:disabled):hover, .mfd-dialog .mfd-resume,
+.mfd-dialog .mfd-selection {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+.mfd-dialog button:disabled { opacity: 0.58; cursor: default; }
+.mfd-dialog :is(button, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.mfd-dialog button[aria-pressed="true"] {
+  border-color: var(--accent-3);
+  background: var(--ls-input, var(--bg-sunken));
+}
+.mfd-dialog .mfd-mic[aria-pressed="true"] svg { fill: currentColor; }
+.mfd-dialog .mfd-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--ls-input, var(--bg-sunken));
+}
+.mfd-dialog .mfd-form:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.mfd-dialog .mfd-input {
+  background: transparent;
+  color: var(--text-primary);
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  border-radius: var(--r);
+  box-shadow: none;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+  min-height: 58px;
+  max-height: 35vh;
+  padding: 7px;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.375;
+}
+.mfd-dialog .mfd-input::placeholder { color: var(--text-secondary); opacity: 1; }
+.mfd-dialog .mfd-tools { flex-wrap: nowrap; gap: 3px; }
+.mfd-dialog :is(.mfd-send, .mfd-mic) {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-color: transparent;
+}
+.mfd-dialog .mfd-mic { background: transparent; }
+.mfd-dialog .mfd-send {
+  background: var(--ls-blue, #2655d9);
+  color: white;
+  border-radius: 50%;
+}
+.mfd-dialog .mfd-send:not(:disabled):hover { background: #204cbd; color: white; }
+.mfd-dialog .mfd-sound {
+  padding-inline: 5px;
+  border-color: transparent;
+  color: var(--lesson-curve, var(--accent));
+}
+.mfd-dialog .mfd-reply {
+  padding: 3px 0 3px 11px;
+  border-inline-start: 2px solid var(--accent-2);
+}
+.mfd-dialog .mfd-reply p { margin: 0; white-space: pre-wrap; }
+.mfd-dialog .mfd-kind { font-size: .875rem; color: var(--lesson-fact, var(--text-primary)); }
+.mfd-dialog .mfd-speech, .mfd-dialog .mfd-status, .mfd-dialog .mfd-info,
+.mfd-dialog .mfd-packet {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  margin: 0;
+}
+.mfd-dialog .mfd-status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 6px 1px 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+.mfd-dialog .mfd-status.mfd-ready::before { background: var(--accent-2); }
+.mfd-dialog .mfd-info {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 3px;
+}
+.mfd-dialog details { min-width: 0; }
+.mfd-dialog .mfd-info details[open] { width: 100%; }
+.mfd-dialog summary {
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  padding: 9px 0;
+}
+.mfd-dialog details p { margin: 0 0 8px; }
+.mfd-dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.8125rem/1.45 var(--font-mono);
+}
+@media (pointer: coarse) {
+  .mfd-dialog button, .mfd-dialog summary { min-height: 44px; }
+  .mfd-dialog summary { padding: 12px 0; }
+}
+@media (max-width: 800px) {
+  .mfd-dialog { border-radius: 14px; padding: 14px 16px; }
+}
+@media (forced-colors: active) {
+  .mfd-dialog .mfd-input:focus { outline: 2px solid Highlight; }
+}
