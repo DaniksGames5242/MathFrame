@@ -8,7 +8,7 @@ android {
         minSdk 24
         targetSdk 34
         // номер сборки из CI — чтобы обновление ставилось поверх предыдущего
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+        versionCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
         versionName '1.0.0'
     }
     // Офлайн-копия доски — та же, что у настольной версии (desktop/app, собирается scripts/copy-site.js)
