@@ -213,6 +213,12 @@ export function createTutor(host, api, lang) {
   const sync = event => {
     controls.refresh();
     if (event.key === 'mf-lesson-autosave' && event.newValue === 'off') lesson.setSaving(false);
+    // У одинакового вопроса о нуле могут быть разные предшествующие ответы.
+    // Другая вкладка заменила снимок. Не приписываем ему наблюдения этой
+    // вкладки при перезагрузке. Текущее задание в памяти не меняется.
+    const board = /^mf-lesson-board-v1:(ru|en):(lesson|error|scene)$/.exec(event.key);
+    if (board) lesson.forgetProgress(board[1], board[2]);
+    if (event.key === null) lesson.forgetProgress();
   };
   syncProgress();
   autoSave?.addEventListener('change', syncProgress);

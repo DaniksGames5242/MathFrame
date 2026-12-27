@@ -16,15 +16,17 @@ assert.equal(route?.destination, '/pages/lesson.html');
 const origin = 'https://mathframe.test';
 
 async function open(browser, { mobile, search = '', lang = 'ru', blocked = false, dialog = true }) {
-  const page = await browser.newPage(mobile
+  const context = await browser.newContext(mobile
     ? { ...phone, viewport: { width: 360, height: 760 } }
     : { viewport: { width: 1366, height: 880 } });
-  page.setDefaultTimeout(8000);
   const errors = [];
   let offline = false;
-  page.on('pageerror', e => errors.push(e.message));
-  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
-  await page.addInitScript(({ blocked, lang, mobile }) => {
+  context.setDefaultTimeout(8000);
+  context.on('page', tab => tab.on('pageerror', e => errors.push(e.message)));
+  context.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  const page = await context.newPage();
+  await context.addInitScript(({ origin, blocked, lang, mobile }) => {
+    if (location.origin !== origin) return;
     if (blocked) {
       for (const key of ['localStorage', 'sessionStorage']) Object.defineProperty(window, key, {
         get() { throw new DOMException('Storage blocked', 'SecurityError'); }
@@ -33,8 +35,8 @@ async function open(browser, { mobile, search = '', lang = 'ru', blocked = false
       localStorage.setItem('mf-lang', lang);
       localStorage.setItem('theme', mobile ? 'light' : 'dark');
     }
-  }, { blocked, lang, mobile });
-  await page.route('**/*', req => {
+  }, { origin, blocked, lang, mobile });
+  await context.route('**/*', req => {
     const url = new URL(req.request().url());
     const file = url.pathname;
     if (offline || url.origin !== origin || req.request().method() !== 'GET') {
@@ -89,7 +91,7 @@ async function open(browser, { mobile, search = '', lang = 'ru', blocked = false
   async function finish() {
     await checkLayout();
     assert.deepEqual(errors, []);
-    await page.close();
+    await context.close();
   }
   await page.clock.setFixedTime(new Date('2026-03-01T10:00:00Z'));
   await page.goto(origin + '/lesson/' + search);
@@ -298,6 +300,37 @@ async function practiceReturn(browser, mobile) {
   await ctx.finish();
 }
 
+async function twoTabs(browser, mobile) {
+  const ctx = await open(browser, { mobile, dialog: false });
+  const { page, click, phase, point, panel } = ctx;
+  await phase('initial');
+  const second = await page.context().newPage();
+  await second.goto(origin + '/lesson/');
+  await second.waitForSelector('.mf-tutor[data-phase="initial"]');
+  await page.bringToFront();
+  await point(3, 1);
+  await click('#lesson-check');
+  await phase('zero');
+  assert.match(await panel.innerText(), /Вершина найдена верно/);
+  // Вторая вкладка доходит до того же вопроса после неверной вершины.
+  await second.bringToFront();
+  await second.fill('#answer-x', '-3');
+  await second.fill('#answer-y', '1');
+  await second.click('#lesson-check');
+  await second.waitForSelector('.mf-tutor[data-phase="axis"]');
+  await second.fill('#answer-x', '3');
+  await second.click('#lesson-check');
+  await second.waitForSelector('.mf-tutor[data-phase="zero"]');
+  await page.bringToFront();
+  await page.reload();
+  await phase('zero');
+  await page.fill('#answer-x', '3');
+  await click('#lesson-check');
+  await phase('review');
+  assert.match(await panel.innerText(), /мало данных/);
+  await ctx.finish();
+}
+
 (async () => {
   const executablePath = engine === 'chromium' ? process.env.CHROMIUM_PATH : process.env.LESSON_BROWSER_PATH;
   const browser = await playwright[engine].launch({ executablePath: executablePath || undefined });
@@ -306,6 +339,7 @@ async function practiceReturn(browser, mobile) {
       for (const topic of ['sign', 'axis', 'slip', 'confident', 'unknown']) await branch(browser, mobile, topic);
       await resume(browser, mobile);
       await practiceReturn(browser, mobile);
+      await twoTabs(browser, mobile);
       console.log('Глава на /lesson/ — пять веток, офлайн, возврат, согласие и удаление', mobile ? '(касания)' : '(мышь)');
     }
   } finally { await browser.close(); }

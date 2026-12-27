@@ -63,15 +63,19 @@ export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage
     } catch { /* Урок не зависит от хранилища. */ }
   }
 
+  function forgetProgress(language, entry) {
+    try {
+      for (const locale of language ? [language] : ['ru', 'en']) {
+        for (const source of entry ? [entry] : ['lesson', 'error', 'scene']) tab?.removeItem(keyFor(locale, source));
+      }
+    } catch { /* Хранилище закрыто. */ }
+  }
+
   function setSaving(enabled) {
     if (saving === enabled) return;
     saving = enabled;
-    if (saving) return remember(api.getState());
-    try {
-      for (const language of ['ru', 'en']) {
-        for (const entry of ['lesson', 'error', 'scene']) tab?.removeItem(keyFor(language, entry));
-      }
-    } catch { /* Хранилище закрыто. */ }
+    if (saving) remember(api.getState());
+    else forgetProgress();
   }
 
   function restore(state, stage) {
@@ -260,5 +264,5 @@ export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage
     }
   }
 
-  return { open, handle, action, setSaving, inProgress: () => started };
+  return { open, handle, action, setSaving, forgetProgress, inProgress: () => started };
 }
