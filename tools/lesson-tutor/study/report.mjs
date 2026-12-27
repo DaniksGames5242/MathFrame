@@ -76,6 +76,33 @@ function rates(counts) {
   };
 }
 
+// Интервал Уилсона сохраняет неопределённость даже при 0 или 100% успехов.
+function wilson(p, n) {
+  const z = 1.96;
+  const scale = 1 + z * z / n;
+  const center = (p + z * z / (2 * n)) / scale;
+  const radius = z * Math.sqrt((p * (1 - p) + z * z / (4 * n)) / n) / scale;
+  return [Math.max(0, center - radius), Math.min(1, center + radius)];
+}
+
+function compare({ tasks, shift, substitution, ...conditions }) {
+  const sameTaskInBothArms = tasks.size === 1 && shift.offered > 0 && substitution.offered > 0;
+  const group = {
+    ...conditions, transferTasks: [...tasks.values()], sameTaskInBothArms,
+    shift: rates(shift), substitution: rates(substitution), shiftMinusSubstitution: null
+  };
+  if (!sameTaskInBothArms || conditions.mismatchedAssignment) return group;
+  // Разность долей по всем начавшим разбор в каждой группе, включая отсев.
+  // Интервал Ньюкомба для двух независимых долей, без поправки на непрерывность.
+  const p = group.shift.documentedPerStart, q = group.substitution.documentedPerStart;
+  const [pl, pu] = wilson(p, shift.started), [ql, qu] = wilson(q, substitution.started);
+  const delta = p - q;
+  group.shiftMinusSubstitution = {
+    delta, interval95: [delta - Math.hypot(p - pl, qu - q), delta + Math.hypot(pu - p, q - ql)]
+  };
+  return group;
+}
+
 export function summarize(inputs) {
   const { train, test } = splitByLearner(inputs);
   const funnel = counters();
@@ -90,8 +117,13 @@ export function summarize(inputs) {
     const begin = events.findIndex(e => e.type !== 'visit');
     if (begin < 0) continue;
     if (events[begin].type !== 'start') { incomplete++; continue; }
-    const next = events.findIndex((e, i) => i > begin && e.type === 'start');
-    const path = events.slice(begin, next < 0 ? events.length : next);
+    // У каждого языка и режима свой снимок. После входа по другой ссылке
+    // можно закончить исходную проверку, в том числе с теми же числами.
+    const { mode, lang } = events[begin];
+    const board = events.slice(begin).filter(e => e.lang === lang &&
+      (lang === undefined || e.mode === mode));
+    const next = board.findIndex((e, i) => i > 0 && e.type === 'start');
+    const path = next < 0 ? board : board.slice(0, next);
     add(funnel, path);
     const explanation = path.findIndex(e => e.type === 'explain');
     if (explanation < 0) continue;
@@ -101,7 +133,7 @@ export function summarize(inputs) {
     const initial = before.find(e => e.type === 'attempt' && e.stage === 'initial');
     if (!initial || initial.attempt !== 1 || before.some(e => e.type === 'offer')) continue;
     const helped = before.some(e => e.type === 'hint' || e.assisted);
-    const conditions = { diagnosis, mode: path[0].mode, initial: initial.params, helped };
+    const conditions = { diagnosis, mode, lang: lang ?? null, initial: initial.params, helped };
     const key = JSON.stringify(conditions);
     if (!groups.has(key)) {
       groups.set(key, {
@@ -121,11 +153,7 @@ export function summarize(inputs) {
     split: { train: train.length, test: test.length },
     visits: { consented, entry: consented - late - incomplete, returnedOnLaterUtcDay: returned, full, late, incomplete },
     firstLesson: rates(funnel),
-    randomizedExplanations: [...groups.values()].map(({ tasks, shift, substitution, ...conditions }) => ({
-      ...conditions, transferTasks: [...tasks.values()],
-      sameTaskInBothArms: tasks.size === 1 && shift.offered > 0 && substitution.offered > 0,
-      shift: rates(shift), substitution: rates(substitution)
-    }))
+    randomizedExplanations: [...groups.values()].map(compare)
   };
 }
 

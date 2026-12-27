@@ -61,15 +61,20 @@ export function ask(stage, params, lang = 'ru', error = false) {
   };
 }
 
-// Одна последовательность для обоих вариантов объяснения. Меняем обе
-// координаты, сохраняя a и разрядность чисел из исходной сцены.
-export function nextParams(base, n = 1) {
-  if (!parabola(base) || !Number.isSafeInteger(n) || n < 1) return null;
+// Один цикл заданий для обоих вариантов объяснения. В каждой колонке
+// все значения различны. Сохраняем a и разрядность чисел исходной сцены.
+export function nextParams(base) {
+  if (!parabola(base)) return null;
   const move = (v, from) => (v * 10 + Math.sign(v) * (Math.round(Math.abs(from) * 10) % 10)) / 10;
-  const pool = [[-2, 3], [-3, 1], [1, -2], [2, -1], [-1, -3], [3, 2]]
-    .map(([h, k]) => ({ a: base.a, h: move(h, base.h), k: move(k, base.k) }))
-    .filter(p => p.h !== base.h && p.k !== base.k);
-  return pool[(n - 1) % pool.length];
+  const pool = [[3, 1], [-2, 3], [1, -2], [-3, -1], [2, -3], [-1, 2]]
+    .map(([h, k]) => ({ a: base.a, h: move(h, base.h), k: move(k, base.k) }));
+  const next = i => pool[(i + 1) % pool.length];
+  const index = pool.findIndex(p => p.h === base.h && p.k === base.k);
+  if (index >= 0) return next(index);
+  // Для произвольной ссылки сразу подбираем две соседние задачи.
+  // Даже при возврате в новой вкладке для второй будет достаточно первой.
+  const fresh = p => p.h !== base.h && p.k !== base.k;
+  return pool.find((p, i) => fresh(p) && fresh(next(i)));
 }
 
 // Близость к типичному отвлекающему ответу. Сюда попадают только
@@ -185,8 +190,8 @@ export function frames(topic, params, lang = 'ru', variant = 'substitution') {
     if (topic === 'axis') {
       const action = h === 0
         ? t('Найди пересечение осей. Здесь начинается отсчёт.', 'Find the intersection of the axes. This is the origin.')
-        : t(`От нуля двигайся ${h > 0 ? 'вправо' : 'влево'} по оси x до числа ${H}. Исправь отметку.`,
-            `Move ${num(Math.abs(h))} units ${h > 0 ? 'right' : 'left'} from zero on the x-axis. Adjust your mark.`);
+        : t(`От нуля двигайся ${h > 0 ? 'вправо' : 'влево'} по оси x до числа ${H}. Перетащи туда отметку.`,
+            `Move ${num(Math.abs(h))} units ${h > 0 ? 'right' : 'left'} from zero on the x-axis. Drag your mark there.`);
       steps.push(frame(action, 'axisX', 'axisY', 'h'));
     }
     return steps;
@@ -219,12 +224,24 @@ export function frames(topic, params, lang = 'ru', variant = 'substitution') {
     const cue = h === 0
       ? t(`На оси y квадрат x² равен нулю. Здесь ${extreme} функции.`,
           `On the y-axis, x² is zero. The function reaches its ${extreme} here.`)
-      : t(`От x = ${H} пройди по вертикали до графика. Здесь ${bracket(h, lang)} = 0. В этой точке ${extreme} функции.`,
-          `From x = ${H}, follow the vertical line to the graph. Here ${bracket(h, lang)} = 0 and the function reaches its ${extreme}.`);
+      : t(`Найди пересечение вертикали x = ${H} с графиком. Здесь ${bracket(h, lang)} = 0. В этой точке ${extreme} функции.`,
+          `Find where the vertical line x = ${H} meets the graph. Here ${bracket(h, lang)} = 0 and the function reaches its ${extreme}.`);
     return [frame(cue, h === 0 ? 'axisY' : 'axisX', 'symmetry', 'vertex'), end];
   }
   if (topic !== 'sign' && topic !== 'unknown') return [];
   if (variant === 'shift') {
+    if (h === 0 && k === 0) {
+      const right = { a, h: 1, k };
+      return [
+        { ...frame(t(`Сравним с ${formula(right, lang)}. Здесь вершина на единицу правее начала координат.`,
+          `Compare with ${formula(right, lang)}. Its vertex is one unit to the right of the origin.`),
+          'curve', 'vertex', 'h'), params: right },
+        { ...frame(t(`Вернём исходный график. Сдвига нет. В начале координат у функции ${extreme}.`,
+          `Back to the original graph. There is no shift. The function reaches its ${extreme} at the origin.`),
+          'axisX', 'axisY', 'vertex'), params: { ...params } },
+        end
+      ];
+    }
     const base = h !== 0 ? { a, h: 0, k } : { a, h, k: 0 };
     const f = formula(base, lang);
     return [

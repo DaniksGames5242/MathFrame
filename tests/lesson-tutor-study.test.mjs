@@ -249,8 +249,34 @@ test('Сравнение отдельно по диагнозу и услови�
   assert.equal(group.substitution.firstCorrectUnassisted, 1);
   assert.equal(group.shift.firstCorrectUnassisted, 0);
   assert.equal(group.sameTaskInBothArms, true);
+  assert.equal(group.shiftMinusSubstitution.delta, -1);
+  // По одному ученику в группе. Даже противоположные результаты совместимы с нулевой разностью.
+  const [low, high] = group.shiftMinusSubstitution.interval95;
+  assert.equal(low, -1);
+  assert.ok(Math.abs(high - (-1 + Math.SQRT2 * 1.96 ** 2 / (1 + 1.96 ** 2))) < 1e-12);
+  assert.equal(summarize([first]).randomizedExplanations[0].shiftMinusSubstitution, null);
   matched.events.find(e => e.type === 'offer').params.h = 2;
-  assert.equal(summarize([matched, first]).randomizedExplanations[0].sameTaskInBothArms, false);
+  const changed = summarize([matched, first]).randomizedExplanations[0];
+  assert.equal(changed.sameTaskInBothArms, false);
+  assert.equal(changed.shiftMinusSubstitution, null);
+});
+
+test('Разность учитывает отсев после начала разбора и скрыта при подмене варианта', () => {
+  const earlyExit = lesson(1, { abandon: true });
+  earlyExit.events.pop(); // Разбор начат, но до новой задачи ученик не дошёл.
+  const success = lesson(2);
+  const guided = lesson(3, { variant: 'substitution', help: true });
+  const inputs = [earlyExit, success, guided];
+  const group = summarize(inputs).randomizedExplanations[0];
+  assert.equal(group.shift.started, 2);
+  assert.equal(group.shift.offered, 1);
+  assert.equal(group.shift.correctAmongUnassisted, 1);
+  assert.equal(group.shiftMinusSubstitution.delta, 0.5);
+  assert.ok(group.shiftMinusSubstitution.interval95[0] < 0);
+  guided.events.find(e => e.type === 'explain').variant = 'shift';
+  const mixed = summarize(inputs).randomizedExplanations[0];
+  assert.equal(mixed.mismatchedAssignment, 1);
+  assert.equal(mixed.shiftMinusSubstitution, null);
 });
 
 test('Оба варианта на настоящей доске дают одну проверочную задачу. Раскрытие вершины считается помощью', t => {

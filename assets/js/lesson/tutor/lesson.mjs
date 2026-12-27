@@ -1,12 +1,25 @@
 // Координатор главы. Математические ответы принимает только общий плеер.
 // После разбора ждём ended, в том числе при озвучке и паузах.
 import { advanceCheck, ask, frames, nextParams, observe, tasks } from './curriculum.mjs';
+import { HOME } from '../scene.mjs';
 
 const stages = Object.keys(tasks);
 const hintTopics = { vertex: 'hintVertex', axis: 'hintAxis', zero: 'hintZero' };
 const reviewId = 'tutor-review';
 const reviewing = state => !state.task && state.player.id === reviewId;
 const stepKey = 'mathframe.lesson.tutor.step.v1';
+const keyFor = (lang, mode) => stepKey + ':' + lang + ':' + mode;
+const solvedInPractice = (stage, state) =>
+  ['initial', 'axis', 'zero'].includes(stage) && state.lastAnswer?.result.correct;
+
+// В любом соотношении сторон график показывает хотя бы 12 единиц при
+// zoom=1. Оставляем по делению у края. Зум при паузе и возврате не трогаем.
+function needsHome({ camera, params }, axisOnly = false) {
+  if (!camera) return false;
+  const { x, y, zoom } = camera;
+  return Math.max(Math.abs(x), Math.abs(y), Math.abs(params.h - x),
+    axisOnly ? 0 : Math.abs(params.k - y)) * zoom > 5;
+}
 
 function taskStage(task) {
   return stages.find(stage => task?.id === 'tutor-' + stage &&
@@ -31,27 +44,40 @@ function signature({ mode, task, params: { a, h, k }, attempts }) {
 
 export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage() }) {
   let cue = 'unknown', started = false, firstResult = null, finished = false;
-  let original = null, taskMode = null, error = '';
+  let extraResult = null, taskMode = null, error = '', mode, saving = true;
+  const record = (type, data) => study.record(type, { ...data, mode, lang });
 
   // Вкладке достаточно одного текущего шага. Не переносим в состояние
   // доски причину ошибки, код ученика или журнал. Вне вкладки и при
   // несовпадении снимков продолжим с доски без догадок о пропущенных шагах.
   function remember(state) {
+    if (!saving || state.exploring) return;
     try {
       const stage = taskStage(state.task);
-      if (!started || !stage) return tab?.removeItem(stepKey);
+      const key = keyFor(lang, state.mode);
+      if (!started || !stage || stage === 'transfer') return tab?.removeItem(key);
       const step = { for: signature(state) };
       if (stage === 'axis' || stage === 'zero') step.cue = cue;
-      if (stage === 'transfer') step.original = original;
       if (stage === 'extra') step.firstResult = firstResult;
-      tab?.setItem(stepKey, JSON.stringify(step));
+      tab?.setItem(key, JSON.stringify(step));
     } catch { /* Урок не зависит от хранилища. */ }
   }
 
-  function restore(state, stage) {
-    if (!stage) return;
+  function setSaving(enabled) {
+    if (saving === enabled) return;
+    saving = enabled;
+    if (saving) return remember(api.getState());
     try {
-      const step = JSON.parse(tab?.getItem(stepKey) ?? 'null');
+      for (const language of ['ru', 'en']) {
+        for (const entry of ['lesson', 'error', 'scene']) tab?.removeItem(keyFor(language, entry));
+      }
+    } catch { /* Хранилище закрыто. */ }
+  }
+
+  function restore(state, stage) {
+    if (!saving || !state.restored || !stage) return;
+    try {
+      const step = JSON.parse(tab?.getItem(keyFor(lang, state.mode)) ?? 'null');
       if (step?.for !== signature(state)) return;
       started = true;
       if (stage === 'axis' || stage === 'zero') {
@@ -59,10 +85,6 @@ export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage
           ? ['opposite', 'offset', 'position', 'repeat', 'axis']
           : ['confirm', 'checkClick', 'checkSign', 'axis'];
         if (choices.includes(step.cue)) cue = step.cue;
-      }
-      if (stage === 'transfer') {
-        const check = nextParams(step.original);
-        if (check && ['a', 'h', 'k'].every(key => check[key] === state.params[key])) original = step.original;
       }
       if (stage === 'extra' && ['independent', 'guided', 'miss', 'retry'].includes(step.firstResult)) {
         firstResult = step.firstResult;
@@ -72,14 +94,16 @@ export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage
 
   function draw(state = api.getState()) {
     const stage = taskStage(state.task);
-    const phase = state.exploring ? 'exploring' : stage || (reviewing(state) ? 'review' :
+    const phase = state.exploring ? 'exploring' : solvedInPractice(stage, state) ? 'checked' :
+      stage || (reviewing(state) ? 'review' :
       state.task || state.player.id ? 'external' : !state.params.a ? 'line' : finished ? 'finished' : 'ready');
     render({
-      phase, topic: reviewing(state) ? cue : null, error, firstResult,
+      phase, topic: reviewing(state) ? cue : null, error, firstResult, extraResult,
       verified: stage === 'zero' && cue === 'confirm',
       outcome: stage && outcome(state),
       assisted: state.assisted,
       retry: stage === 'axis' && state.attempts > 0,
+      guiding: stage === 'axis' && state.player.id === 'tutor-axis-guide' && state.player.status !== 'ended',
       paused: state.player.status === 'paused'
     });
   }
@@ -94,28 +118,27 @@ export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage
     return true;
   }
 
-  function begin(state) {
+  function begin(state, reset = false) {
     cue = 'unknown';
-    taskMode = original = firstResult = null;
+    taskMode = extraResult = firstResult = null;
     started = finished = false;
     error = '';
     remember(state);
-    if (state.exploring || !state.params.a) return draw(state);
+    if (state.exploring || !state.params.a || (reset && state.mode === 'scene')) return draw(state);
     run(ask('initial', state.params, lang, state.mode === 'error'));
   }
 
-  function start(mode) {
-    if (started || !mode) return;
+  function start(active) {
+    if (started || !active) return;
     started = true;
-    study.record('start', { mode });
+    record('start');
     remember(api.getState());
   }
 
   function transfer(state) {
     cue = 'unknown';
-    original = state.params;
-    const params = nextParams(original, 1);
-    if (run(ask('transfer', params, lang))) study.record('offer', { kind: 'vertex', params });
+    const params = nextParams(state.params);
+    if (run(ask('transfer', params, lang))) record('offer', { kind: 'vertex', params });
   }
 
   function explain(state) {
@@ -127,17 +150,21 @@ export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage
       : null;
     const topic = diagnosis === 'axis' ? 'axisBridge' : diagnosis;
     const story = frames(topic, state.params, lang, variant || 'substitution');
+    const first = story[0];
+    if (needsHome(state) || (first.params && needsHome({ camera: state.camera, params: first.params }))) {
+      first.camera = HOME;
+    }
     if (!run({ type: 'clearTask' })) return;
     if (run({ type: 'explain', id: reviewId, frames: story })) {
-      study.record('explain', { diagnosis, variant });
+      record('explain', { diagnosis, variant });
     }
   }
 
-  function answered(event, stage) {
+  function answered(event, stage, restored = false) {
     const { state } = event;
     const observation = observe(event, stage);
     if (!observation) return;
-    study.record('attempt', observation);
+    if (!restored) record('attempt', observation);
     if (stage === 'transfer' || stage === 'extra') {
       if (stage === 'transfer') firstResult = outcome(state);
       remember(state);
@@ -145,13 +172,16 @@ export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage
     }
     cue = advanceCheck(cue, observation);
     if (stage === 'initial') {
+      if (!observation.correct && needsHome(state, true)) run({ type: 'camera', camera: HOME });
       return run(ask(observation.correct ? 'zero' : 'axis', state.params, lang));
     }
     if (stage === 'axis') {
       if (!observation.correct && event.attempts === 1) {
         // Не сбрасываем задание. Повтор после показа уже учитывает помощь.
         remember(state);
-        return run({ type: 'explain', id: 'tutor-axis-guide', frames: frames('axis', state.params, lang) });
+        const story = frames('axis', state.params, lang);
+        if (needsHome(state, true)) story[0].camera = HOME;
+        return run({ type: 'explain', id: 'tutor-axis-guide', frames: story });
       }
       return run(ask('zero', state.params, lang));
     }
@@ -160,7 +190,7 @@ export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage
 
   function handle(event) {
     const { type, state } = event;
-    if (type === 'reset') return begin(state);
+    if (type === 'reset') return begin(state, true);
     if (state.exploring) {
       if (type === 'explore') {
         start(taskMode);
@@ -174,22 +204,30 @@ export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage
     if (['point', 'select', 'fact', 'answer', 'hint'].includes(type)) start(taskMode);
     if (stage && type === 'answer') return answered(event, stage);
     if (stage && type === 'hint') {
-      study.record('hint', { stage });
+      record('hint', { stage });
       const topic = hintTopics[state.task.kind];
-      return run({ type: 'explain', id: 'tutor-hint-' + stage, frames: frames(topic, state.params, lang) });
+      const story = frames(topic, state.params, lang);
+      if (stage !== 'zero' && needsHome(state, stage === 'axis')) story[0].camera = HOME;
+      return run({ type: 'explain', id: 'tutor-hint-' + stage, frames: story });
     }
     if (type === 'ended' && reviewing(state)) return transfer(state);
     if (type !== 'camera' && type !== 'point') draw(state);
   }
 
   function open(state) {
+    mode = state.mode;
+    // У старого ключа не было привязки к языку и входу. Не переносим
+    // неоднозначное наблюдение в одну из шести независимых досок.
+    try { tab?.removeItem(stepKey); } catch { /* Хранилище закрыто. */ }
     study.record('visit');
     const stage = taskStage(state.task);
     taskMode = stage ? state.mode : null;
     // Восстановленный снимок уже содержит задание, ракурс, отметку, последнюю
     // проверку и помощь. Не посылаем повторный ask и не считаем ответ ещё раз.
     const hasDraft = state.selection || (state.point && state.mode !== 'error');
-    started = Boolean((stage && (stage !== 'initial' || state.attempts || state.assisted || hasDraft)) || reviewing(state));
+    // Задание поверх графика по ссылке появляется только по кнопке ученика.
+    const enteredScene = state.restored && state.mode === 'scene';
+    started = Boolean((stage && (stage !== 'initial' || enteredScene || state.attempts || state.assisted || hasDraft)) || reviewing(state));
     restore(state, stage);
     if (reviewing(state)) cue = null;
     if (stage === 'transfer') firstResult = outcome(state);
@@ -202,18 +240,25 @@ export function createLesson(api, { lang = 'ru', study, render, tab = tabStorage
     const state = api.getState();
     if (state.exploring) return;
     const stage = taskStage(state.task);
+    if (name === 'continue' && solvedInPractice(stage, state)) {
+      // Задание успели проверить без преподавателя. Решение уже подтверждено
+      // плеером. Не отправляем его заново и не добавляем в журнал задним числом.
+      const { task, attempts, lastAnswer } = state;
+      return answered({ state, task, attempts, ...lastAnswer }, stage, true);
+    }
     if (name === 'start' && !stage && !reviewing(state)) {
       begin(state);
       return start(taskMode);
     }
     if (!['transfer', 'extra'].includes(stage) || !state.lastAnswer) return;
     if (name === 'extra' && stage === 'transfer') {
-      if (run(ask('extra', nextParams(original ?? state.params, 2), lang))) study.record('extra');
+      if (run(ask('extra', nextParams(state.params), lang))) record('extra');
     } else if (name === 'finish') {
+      if (stage === 'extra') extraResult = outcome(state);
       finished = true;
       run({ type: 'clearTask' });
     }
   }
 
-  return { open, handle, action, inProgress: () => started };
+  return { open, handle, action, setSaving, inProgress: () => started };
 }

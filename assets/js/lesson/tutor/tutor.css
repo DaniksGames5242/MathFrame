@@ -63,4 +63,12 @@
 .mf-tutor-study[open] summary::after { transform: rotate(225deg); margin-block: 3px 0; }
 .mf-tutor-badge { margin-left: auto; font-size: .78rem; }
 .mf-tutor-info p:not([role]) { color: var(--text-secondary); }
-.mf-tutor button { overflow-wrap: anywhere; min-width: 0; }
+.mf-tutor button { overflow-wrap: anywhere; min-width: 0; scroll-margin-block: 10px; }
+
+/* В одну колонку кнопку продолжения ставим сразу после проверенного
+   ответа. Во время разбора рядом с кадром видна причина выбора шага. */
+@media (max-width: 800px) {
+  #lesson-tutor:has(.mf-tutor-actions:not([hidden]), .mf-tutor[data-phase="review"]) { order: 1; }
+  .mf-tutor-progress { padding-block: 12px; }
+  .mf-tutor-progress p { margin-top: 6px; }
+}

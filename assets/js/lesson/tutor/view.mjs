@@ -22,7 +22,18 @@ function button(label, action, callback, primary = false) {
   return node;
 }
 
-function describe({ phase, topic, outcome, assisted, retry, paused, verified }, t, lang) {
+function summary(result, extra, t) {
+  const task = extra ? t('Дополнительная задача', 'Extra problem') : t('Самопроверка', 'Self-check');
+  const note = {
+    independent: t('верно с первой попытки без помощи', 'correct on the first try without help'),
+    guided: t('верно с помощью', 'correct with help'),
+    retry: t('верно после исправления без подсказок', 'correct after a revision without hints'),
+    miss: t('ответ пока неверный', 'not solved yet')
+  }[result];
+  return note ? task + ' — ' + note + '.' : '';
+}
+
+function describe({ phase, topic, outcome, assisted, retry, guiding, paused, verified, firstResult }, t, lang) {
   const step = phase === 'initial' ? 1 : ['axis', 'zero', 'review'].includes(phase) ? 2 : 3;
   const title = {
     initial: t('Вершина', 'Vertex'),
@@ -52,6 +63,9 @@ function describe({ phase, topic, outcome, assisted, retry, paused, verified }, 
   if (phase === 'initial') return { title, step, message: t(
     'Сначала проверь точку. После короткого разбора попробуй решить задачу с другими числами.',
     'Check the point first. After a short walkthrough, try a problem with different numbers.') };
+  if (phase === 'axis' && guiding) return { title, step, message: t(
+    'Посмотри на шкалу. После разбора передвинь отметку или введи число.',
+    'Look at the scale. After the walkthrough, move the mark or type the number.') };
   if (phase === 'axis') return { title, step, message: retry
     ? t('Поправь отметку на той же оси и проверь ещё раз.', 'Adjust the mark on the same axis and check again.')
     : t('Точка не совпала с вершиной. Проверим, как ты читаешь шкалу.', 'That point missed the vertex. Let’s check how you read the scale.') };
@@ -59,13 +73,14 @@ function describe({ phase, topic, outcome, assisted, retry, paused, verified }, 
     ? t('Вершина найдена верно. Проверь теперь, как связаны её положение и формула.', 'You found the vertex. Now connect its position to the formula.')
     : t('Проверим, как связаны формула и положение вершины.', 'Let’s connect the formula to the position of the vertex.') };
   return {
-    title: t('Занятие', 'Lesson'),
+    title: phase === 'finished' ? t('Итог занятия', 'Lesson results') : t('Занятие', 'Lesson'),
     message: {
       exploring: t('Задание на паузе. Вернись к нему, когда закончишь исследование.', 'Task paused. Return when you finish exploring.'),
+      checked: t('Доска уже проверила ответ. Можно перейти к следующему шагу.', 'The board has already checked your answer. You can move on.'),
       ready: t('Разбери вершину на этом графике, затем проверь себя на другом.', 'Study the vertex on this graph, then try another.'),
       line: t('Чтобы поработать с параболой, выбери a, отличное от нуля.', 'Choose a nonzero value of a to work with a parabola.'),
       external: t('Можно закончить текущее задание или перейти к главе о вершине.', 'Finish the current task or switch to the vertex lesson.'),
-      finished: t('Занятие завершено. Теперь можно менять параметры графика.', 'Lesson complete. You can now change the graph parameters.')
+      finished: summary(firstResult, false, t)
     }[phase]
   };
 }
@@ -109,8 +124,8 @@ function studyControls(study, lesson, t) {
       'Участие добровольное. Сравним, после какого разбора легче решить новую задачу. Вариант объяснения может быть выбран случайно.',
       'Participation is optional. We compare which explanation helps with a new problem. You may be randomly assigned a version.')),
     element('p', '', t(
-      'В журнал войдут случайный код, дни возвращения, числа заданий, виды ошибок, результаты, помощь и шаги занятия. Без имени, точных ответов, голоса и переписки.',
-      'The log includes a random code, return days, task parameters, error categories, results, help and lesson steps. No name, raw answers, audio or chat.')),
+      'В журнал войдут случайный код, дни возвращения, язык и режим доски, числа заданий, виды ошибок, результаты, помощь и шаги занятия. Без имени, точных ответов, голоса и переписки.',
+      'The log includes a random code, return days, board language and mode, task parameters, error categories, results, help and lesson steps. No name, raw answers, audio or chat.')),
     element('p', '', t(
       'Журнал хранится только в этом браузере до удаления, максимум 500 событий. Он никуда не отправляется. Перед сменой ученика удали журнал. Скачанный файл и сохранённая доска удаляются отдельно.',
       'This browser stores up to 500 events until deletion. The log is never sent. Delete it before another learner starts. Downloaded files and the saved board are separate.')),
@@ -158,9 +173,10 @@ export function createTutor(host, api, lang) {
 
   const actions = element('div', 'mf-tutor-actions');
   const start = button(t('Начать главу', 'Start lesson'), 'start', () => lesson.action('start'), true);
+  const resume = button(t('Продолжить занятие', 'Continue lesson'), 'continue', () => lesson.action('continue'), true);
   const extra = button(t('Ещё одна задача', 'One more problem'), 'extra', () => lesson.action('extra'), true);
   const finish = button(t('Завершить занятие', 'Finish lesson'), 'finish', () => lesson.action('finish'));
-  actions.append(start, extra, finish);
+  actions.append(start, resume, extra, finish);
   const controls = studyControls(study, lesson, t);
   root.append(live, actions, controls.details);
   host.replaceChildren(root);
@@ -168,6 +184,8 @@ export function createTutor(host, api, lang) {
   function render(view) {
     const { phase, outcome, error, firstResult } = view;
     const copy = describe(view, t, lang);
+    const solved = phase === root.dataset.phase && outcome && outcome !== 'miss' && outcome !== root.dataset.outcome;
+    const completed = phase === 'finished' && phase !== root.dataset.phase;
     root.dataset.phase = phase;
     root.dataset.outcome = outcome || '';
     update(title, copy.title);
@@ -175,24 +193,33 @@ export function createTutor(host, api, lang) {
     track.hidden = !copy.step;
     track.dataset.step = copy.step || '';
     update(message, error || copy.message);
-    update(result, firstResult && ['extra', 'finished'].includes(phase) ? {
-      independent: t('Первая проверка пройдена без помощи.', 'First check passed without help.'),
-      guided: t('Первая проверка пройдена с помощью.', 'First check passed with help.'),
-      retry: t('Первая задача решена после исправления.', 'First check solved after a revision.'),
-      miss: t('При первой проверке ответ не совпал.', 'The first check was not correct.')
-    }[firstResult] : '');
+    update(result, phase === 'extra' ? summary(firstResult, false, t) :
+      phase === 'finished' ? summary(view.extraResult, true, t) : '');
     start.hidden = !['ready', 'external', 'finished'].includes(phase);
+    resume.hidden = phase !== 'checked';
     extra.hidden = phase !== 'transfer' || !outcome;
     finish.hidden = !['transfer', 'extra'].includes(phase) || !outcome;
-    actions.hidden = start.hidden && extra.hidden && finish.hidden;
+    actions.hidden = start.hidden && resume.hidden && extra.hidden && finish.hidden;
     if (controls.details.open) controls.refresh();
+    if (document.hidden) return;
+    if (solved && !finish.hidden) (extra.hidden ? finish : extra).scrollIntoView({ block: 'nearest' });
+    if (completed) live.scrollIntoView({ block: 'nearest' });
   }
 
-  const sync = () => controls.refresh();
+  // Переключатель принадлежит странице. При отключении автосохранения
+  // не оставляем в этой вкладке подсказки для уже удалённых снимков доски.
+  const autoSave = document.getElementById('auto-save');
+  const syncProgress = () => lesson.setSaving(!autoSave || (!autoSave.disabled && autoSave.checked));
+  const sync = event => {
+    controls.refresh();
+    if (event.key === 'mf-lesson-autosave' && event.newValue === 'off') lesson.setSaving(false);
+  };
+  syncProgress();
+  autoSave?.addEventListener('change', syncProgress);
   const visit = () => {
     if (document.visibilityState === 'visible') {
       study.record('visit');
-      sync();
+      controls.refresh();
     }
   };
   window.addEventListener('storage', sync);
@@ -201,6 +228,7 @@ export function createTutor(host, api, lang) {
   return {
     open: lesson.open, handle: lesson.handle, start: () => lesson.action('start'),
     destroy() {
+      autoSave?.removeEventListener('change', syncProgress);
       window.removeEventListener('storage', sync);
       window.removeEventListener('pageshow', visit);
       document.removeEventListener('visibilitychange', visit);

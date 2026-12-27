@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createPlayer } from '../assets/js/lesson/player.mjs';
+import { readNumber, validPoint } from '../assets/js/lesson/scene.mjs';
 import { diagnose, observe } from '../assets/js/lesson/tutor/curriculum.mjs';
 import { createLesson } from '../assets/js/lesson/tutor/lesson.mjs';
 import { createStudy } from '../assets/js/lesson/tutor/study.mjs';
@@ -30,6 +31,25 @@ test('Генерация воспроизводится, задачи и син�
     assert.deepEqual(new Set(split.map(row => row.targets.at(-1))), new Set(labels));
     const signs = new Set(split.map(row => Math.sign(row.history[0].params.h)));
     assert.deepEqual(signs, new Set([-1, 1]));
+  }
+});
+
+test('Ответы симулятора доступны в полях формы, в том числе число на оси без ввода y', () => {
+  const field = value => readNumber(String(value));
+  for (const { history, answers } of [...data.train, ...data.test]) {
+    assert.equal(answers.length, history.length);
+    history.forEach(({ kind }, i) => {
+      const answer = answers[i];
+      if (kind === 'vertex') {
+        assert.ok(validPoint(answer));
+        assert.deepEqual({ x: field(answer.x), y: field(answer.y) }, answer);
+      } else {
+        assert.ok(kind === 'axis' || kind === 'zero');
+        assert.equal(typeof answer, 'number');
+        assert.equal(field(answer), answer);
+        if (kind === 'axis') assert.ok(validPoint({ x: answer, y: 0 }));
+      }
+    });
   }
 });
 

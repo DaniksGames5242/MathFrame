@@ -53,7 +53,9 @@ function simulate(params, source, scale, { chance, pick }) {
     unknown: pick([height, { x: k, y: h }, { x: 0, y: 0 }, click])
   };
   if (!probe('initial', initial[source], [vertex, mirror, click, height])) {
-    const choices = [h, -h, h * 2, { x: h, y: 1 }];
+    // В форме задания на оси вводят только x. Ошибиться можно стороной,
+    // масштабом или отметкой в начале координат. Ординату фиксирует доска.
+    const choices = [h, -h, h * 2, 0];
     const axis = source === 'axis' ? misread : source === 'unknown' ? pick(choices) : h;
     if (!probe('axis', axis, choices)) {
       // Повтор на том же задании после объяснения всегда с помощью.

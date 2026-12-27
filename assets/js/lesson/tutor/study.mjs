@@ -8,6 +8,7 @@ const ID = /^[0-9a-f]{32}$/;
 const DAY = 86400000;
 // Словарь выгрузки v1 не расширяется автоматически при добавлении новых заданий.
 const variants = ['shift', 'substitution'];
+const modes = ['lesson', 'error', 'scene'];
 const diagnoses = ['axis', 'sign', 'confident', 'slip', 'unknown'];
 const errors = {
   vertex: ['mirror', 'height', 'horizontal', 'swap', 'other'],
@@ -30,7 +31,7 @@ function fields(type, source) {
       return {};
     case 'start': {
       const mode = source.mode ?? 'lesson';
-      return ['lesson', 'error', 'scene'].includes(mode) ? { mode } : null;
+      return modes.includes(mode) ? { mode } : null;
     }
     case 'hint':
       return knownStage(stage) ? { stage } : null;
@@ -53,6 +54,15 @@ function fields(type, source) {
   }
 }
 
+// Вкладки одного профиля и шесть независимых снимков доски пишут один
+// журнал. Для старых выгрузок без языка сохраняем исходный набор полей.
+function eventFields(type, source) {
+  const data = fields(type, source);
+  if (!data || type === 'visit' || source.lang === undefined) return data;
+  if (!['ru', 'en'].includes(source.lang) || !modes.includes(source.mode)) return null;
+  return { ...data, mode: source.mode, lang: source.lang };
+}
+
 // Общая граница браузера и офлайн-анализа. Никаких доверенных полей из JSON.
 export function readStudy(value) {
   if (value?.schema !== SCHEMA || !validId(value.learner) || !variants.includes(value.variant)
@@ -62,7 +72,7 @@ export function readStudy(value) {
   const events = [];
   for (const raw of value.events) {
     if (!validDay(raw?.day) || raw.day < (events.at(-1)?.day ?? 0)) return null;
-    const data = fields(raw.type, raw);
+    const data = eventFields(raw.type, raw);
     if (!data) return null;
     events.push({ type: raw.type, day: raw.day, ...data });
   }
@@ -157,7 +167,7 @@ export function createStudy({ storage = browserStorage(), crypto = globalThis.cr
     const { report, origin } = current();
     if (!report || report.events.length >= EVENT_LIMIT) return false;
     try {
-      const data = fields(type, source);
+      const data = eventFields(type, source);
       const day = Math.max(report.events.at(-1).day, today() - origin);
       if (!data || !validDay(day)) return false;
       if (type === 'visit' && report.events.some(e => e.type === 'visit' && e.day === day)) return true;

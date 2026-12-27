@@ -41,16 +41,15 @@ test('Программа связывает навыки, ошибки и зад
 
 test('Перенос и следующее задание меняют обе координаты в допустимом диапазоне', () => {
   const transfer = nextParams(base);
-  const extra = nextParams(transfer, 2);
+  const extra = nextParams(transfer);
   assert.deepEqual(transfer, { a: 1, h: -2, k: 3 });
   assert.deepEqual(extra, { a: 1, h: 1, k: -2 });
-  assert.deepEqual(nextParams(base, 2), extra);
   for (let x = -50; x <= 50; x++) {
     for (let y = -50; y <= 50; y++) {
       const start = { a: -0.5, h: x / 10, k: y / 10 };
       const first = nextParams(start);
-      const more = nextParams(first, 2);
-      for (const [before, after] of [[start, first], [first, more]]) {
+      const more = nextParams(first);
+      for (const [before, after] of [[start, first], [first, more], [start, more]]) {
         assert.ok(validParams(after));
         assert.equal(before.a, after.a);
         for (const name of ['h', 'k']) {
@@ -164,6 +163,7 @@ test('Обе локали и оба способа объяснения дают
       const locked = !['sign', 'unknown'].includes(topic) || variant !== 'shift';
       const script = makeScript('test', story, params, locked);
       assert.ok(script, topic);
+      if (!locked) assert.notDeepEqual(script.steps[0].params, params, 'Сдвиг действительно меняет график');
       assert.deepEqual(script.steps.at(-1).params, params);
       assert.ok(story.every(step => step.objects.length && !/NaN|undefined|Infinity/.test(step.text)));
       if (lang === 'en') assert.ok(story.every(step => !/[а-яё]/i.test(step.text)));

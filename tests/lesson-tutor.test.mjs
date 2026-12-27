@@ -4,6 +4,7 @@ import { createPlayer } from '../assets/js/lesson/player.mjs';
 import { parseEntry } from '../assets/js/lesson/scene.mjs';
 import { createLesson } from '../assets/js/lesson/tutor/lesson.mjs';
 import { createStudy } from '../assets/js/lesson/tutor/study.mjs';
+import { summarize } from '../tools/lesson-tutor/study/report.mjs';
 
 // Настоящие проверка, пометки о помощи и очередь событий. Лишь время
 // останавливаем: следующий кадр приходит по команде пользователя.
@@ -29,6 +30,7 @@ function setup(t, { search = '', saved, study = createStudy({ storage: null }), 
   };
   return {
     board, commands, send, snapshot: () => view, state: api.getState, action: lesson.action,
+    setSaving: lesson.setSaving,
     answer: answer => send('answer', { answer }).correct,
     play() {
       const n = api.getState().player.total;
@@ -127,7 +129,11 @@ test('Вторая попытка, подсказка и вопрос о вер�
   const next = ctx.state().params;
   ctx.answer({ x: next.h, y: next.k });
   assert.equal(ctx.snapshot().outcome, 'guided');
+  ctx.action('finish');
+  assert.equal(ctx.snapshot().firstResult, 'retry');
+  assert.equal(ctx.snapshot().extraResult, 'guided');
   ctx.send('reset');
+  assert.equal(ctx.snapshot().extraResult, null);
   reachCheck(ctx);
   ctx.send('inspect', { object: 'vertex' });
   assert.equal(ctx.snapshot().assisted, true);
@@ -284,9 +290,138 @@ test('Дополнительная задача отличается и от и�
   ctx.answer(first.h);
   ctx.play();
   const second = ctx.state().params;
-  const restored = setup(t, { tab, search, saved: ctx.board.save() });
+  assert.equal(tab.values.size, 0);
+  const restored = setup(t, { tab: memory(), search, saved: ctx.board.save() });
   restored.answer({ x: second.h, y: second.k });
   restored.action('extra');
   const third = restored.state().params;
   for (const key of ['h', 'k']) assert.equal(new Set([first[key], second[key], third[key]]).size, 3);
+});
+
+test('Режимы и языки не подменяют диагноз при возврате к тому же графику', t => {
+  const tab = memory();
+  const ru = setup(t, { tab });
+  ru.answer(mistake);
+  ru.answer(3);
+  const en = setup(t, { tab, lang: 'en' });
+  en.answer(correct);
+  const error = setup(t, { tab, search: '?mode=error' });
+  error.answer(mistake);
+  assert.equal(tab.values.size, 3);
+  const first = setup(t, { tab, saved: ru.board.save() });
+  first.answer(3);
+  assert.equal(first.snapshot().topic, 'slip');
+  const second = setup(t, { tab, saved: en.board.save(), lang: 'en' });
+  second.answer(3);
+  assert.equal(second.snapshot().topic, 'confident');
+  assert.equal(tab.values.size, 1);
+  error.setSaving(false);
+  assert.equal(tab.values.size, 0);
+  error.answer(3);
+  assert.equal(tab.values.size, 0);
+  error.setSaving(true);
+  assert.equal(tab.values.size, 1);
+  error.answer(-3);
+  assert.equal(error.snapshot().topic, 'sign');
+});
+
+test('Переходы по ссылке не теряют старт и завершение другого занятия', t => {
+  const study = createStudy({ storage: memory() });
+  assert.ok(study.consent());
+  const search = '?a=1&h=3&k=1';
+  const scene = setup(t, { study, search });
+  scene.action('start');
+  // Перезагрузили сцену до ответа и потеряли sessionStorage.
+  const first = setup(t, { study, search, saved: scene.board.save() });
+  reachCheck(first);
+  for (const other of [{ search: '?mode=error' }, { lang: 'en', search }]) {
+    const ctx = setup(t, { study, ...other });
+    if (ctx.snapshot().phase === 'ready') ctx.action('start');
+    reachCheck(ctx);
+    ctx.answer(mistake);
+  }
+  const report = () => summarize([study.exportData()]).firstLesson;
+  assert.equal(report().offered, 1);
+  assert.equal(report().attempted, 0);
+  const resume = setup(t, { study, search, saved: first.board.save() });
+  resume.answer({ x: -2, y: 3 });
+  assert.equal(report().firstCorrectUnassisted, 1);
+  assert.equal(study.exportData().events.filter(e => e.type === 'start').length, 3);
+  resume.send('reset');
+  assert.equal(resume.snapshot().phase, 'ready');
+});
+
+test('Старая доска с теми же числами не приносит чужой успех в сравнение объяснений', t => {
+  const study = createStudy({ storage: memory() });
+  const previous = setup(t, { study });
+  reachCheck(previous);
+  assert.ok(study.consent());
+  const first = setup(t, { study, search: '?mode=error' });
+  first.answer(mistake);
+  first.answer(3);
+  first.answer(-3);
+  first.play();
+  const resume = setup(t, { study, saved: previous.board.save() });
+  resume.answer({ x: -2, y: 3 });
+  const report = summarize([study.exportData()]);
+  assert.equal(report.firstLesson.attempted, 0);
+  assert.equal(report.randomizedExplanations.length, 1);
+  const group = report.randomizedExplanations[0];
+  assert.equal(group.mode, 'error');
+  assert.equal(group.lang, 'ru');
+  assert.equal(group.shift.attempted + group.substitution.attempted, 0);
+});
+
+test('После решения в автономной практике можно продолжить без повторной проверки и записи', t => {
+  for (const [prefix, answer, phase] of [
+    [[], correct, 'zero'], [[mistake], 3, 'zero'], [[correct], 3, 'review']
+  ]) {
+    const study = createStudy({ storage: memory() });
+    assert.ok(study.consent());
+    const first = setup(t, { study });
+    for (const value of prefix) first.answer(value);
+    const practice = createPlayer({ saved: first.board.save() });
+    assert.ok(practice.run({ type: 'answer', answer }).correct);
+    const resume = setup(t, { study, saved: practice.save() });
+    practice.destroy();
+    assert.equal(resume.snapshot().phase, 'checked');
+    assert.equal(resume.commands.length, 0);
+    resume.action('continue');
+    assert.equal(resume.snapshot().phase, phase);
+    assert.equal(study.exportData().events.filter(e => e.type === 'attempt').length, prefix.length);
+    if (phase === 'zero') resume.answer(3);
+    resume.play();
+    assert.equal(resume.snapshot().phase, 'transfer');
+  }
+});
+
+test('Сильно приближённая доска показывает оси, сдвиг и подсказку. Вопрос не сбрасывает новый ракурс', t => {
+  const home = { x: 0, y: 0, zoom: 1 };
+  const zoom = { x: 5, y: -5, zoom: 5 };
+  const ctx = setup(t, { search: '?a=-2&h=5&k=-5' });
+  ctx.action('start');
+  ctx.send('camera', { camera: zoom });
+  ctx.answer({ x: 5, y: 0 });
+  assert.deepEqual(ctx.state().camera, home);
+  ctx.send('camera', { camera: zoom });
+  ctx.send('hint');
+  assert.deepEqual(ctx.state().camera, home);
+  ctx.play();
+  ctx.answer(5);
+  ctx.send('camera', { camera: zoom });
+  ctx.answer(6);
+  assert.equal(ctx.state().params.h, 0);
+  assert.deepEqual(ctx.state().camera, home);
+  ctx.send('camera', { camera: zoom });
+  ctx.send('inspect', { object: 'axisX' });
+  ctx.send('resume');
+  assert.deepEqual(ctx.state().camera, zoom);
+  const origin = setup(t, { search: '?a=-2&h=0&k=0' });
+  origin.action('start');
+  origin.answer({ x: 0, y: 1 });
+  origin.answer(0);
+  origin.send('camera', { camera: { x: -1, y: 0, zoom: 5 } });
+  origin.answer(6);
+  assert.equal(origin.state().params.h, 1);
+  assert.deepEqual(origin.state().camera, home);
 });
