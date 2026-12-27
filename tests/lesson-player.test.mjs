@@ -57,6 +57,27 @@ test('Ссылки учителя и десятичный ввод разбир�
   }
 });
 
+test('Прогресс прямой ссылки привязан к исходным параметрам, даже если график уже изменили', () => {
+  const entry = parseEntry('?a=0&h=1&k=3');
+  const board = createPlayer({ entry });
+  board.run({ type: 'set', params: { a: 2, h: 4 } });
+  board.run({ type: 'camera', camera });
+  const saved = JSON.parse(JSON.stringify(board.save()));
+  const same = createPlayer({ entry: parseEntry('?k=3&h=1&a=0'), saved }).getState();
+  assert.ok(same.restored);
+  assert.deepEqual(same.params, { a: 2, h: 4, k: 3 });
+  assert.deepEqual(same.camera, camera);
+  // При a = 0 разные h дают одну и ту же прямую, но разные начальные параметры.
+  for (const search of ['?a=0&h=-1&k=3', '?a=2&h=4&k=3', '?a=0&h=1&k=4', '?a=1&h=1&k=3']) {
+    const other = parseEntry(search);
+    const fresh = createPlayer({ entry: other, saved }).getState();
+    assert.equal(fresh.restored, false);
+    assert.deepEqual(fresh.params, other.params);
+  }
+  delete saved.entryParams;
+  assert.equal(createPlayer({ entry, saved }).getState().restored, false);
+});
+
 test('Команды ограничены схемой и правами диалога, отклонение не меняет сцену и таймер', () => {
   const { getState, run, dialog, tutor, events, tick } = make();
   assert.ok(tutor.run(explain).ok);
@@ -160,6 +181,24 @@ test('Повторная проверка не удваивает успех. Д
   off();
 });
 
+test('Подсветка сдвига засчитывается как помощь только до верного ответа', () => {
+  const { run, getState, events } = make();
+  for (const [object, kind, answer] of [['h', 'axis', 3], ['k', 'extremum', 1]]) {
+    run({ ...ask, task: { ...ask.task, kind } });
+    run({ type: 'select', object: 'curve' });
+    assert.equal(getState().assisted, false);
+    run({ type: 'select', object });
+    assert.ok(getState().assisted);
+    run({ type: 'select', object: null });
+    assert.ok(run({ type: 'answer', answer }).correct);
+    assert.ok(events.at(-1).assisted);
+  }
+  run(ask);
+  run(correct);
+  run({ type: 'select', object: 'h' });
+  assert.equal(getState().assisted, false);
+});
+
 test('Преподаватель может синхронно дать задание, не изменяя событие проверенной попытки', () => {
   const { run, on, tutor } = make();
   const order = [];
@@ -212,6 +251,44 @@ test('Загрузка прогресса заново проверяет отв
     { ...saved, story: { ...saved.story, index: -1 } }, { ...saved, selection: 'unknown' }]) {
     assert.equal(createPlayer({ saved: bad }).getState().restored, false);
   }
+});
+
+test('Подсказка после ошибки сохраняется для следующей попытки и не меняет предыдущую', () => {
+  const { run, save } = make();
+  run(ask);
+  run({ type: 'answer', answer: { x: -3, y: 1 } });
+  run({ type: 'hint' });
+  const saved = JSON.parse(JSON.stringify(save()));
+  const restored = createPlayer({ saved });
+  assert.ok(restored.getState().assisted);
+  assert.equal(restored.getState().lastAnswer.assisted, false);
+  assert.ok(restored.run(correct).correct);
+  assert.ok(createPlayer({ saved: restored.save() }).getState().lastAnswer.assisted);
+  assert.equal(createPlayer({ saved: { ...saved, answerAssisted: 'false' } }).getState().restored, false);
+  assert.equal(createPlayer({ saved: { ...saved, assisted: false, answerAssisted: true } }).getState().restored, false);
+  // В первых снимках v1 был один общий признак помощи.
+  delete saved.answerAssisted;
+  const legacy = createPlayer({ saved }).getState();
+  assert.ok(legacy.restored && legacy.lastAnswer.assisted);
+});
+
+test('Завершение после изменения последнего кадра возвращает его параметры и сохраняет ракурс', () => {
+  const { run, getState, events, tick } = make();
+  const last = { text: 'Вершина в точке (3; 1).', objects: ['vertex'] };
+  run({ ...explain, frames: [last] });
+  run({ type: 'set', params: { a: 0 } });
+  assert.equal(getState().player.status, 'paused');
+  assert.equal(getState().player.text, '');
+  assert.deepEqual(getState().highlights, []);
+  run({ type: 'camera', camera });
+  run({ type: 'next' });
+  assert.equal(events.at(-1).type, 'ended');
+  assert.equal(events.at(-1).state.formula, 'y = (x − 3)² + 1');
+  assert.equal(getState().player.text, last.text);
+  assert.deepEqual(getState().highlights, ['vertex']);
+  assert.deepEqual(getState().camera, camera);
+  tick(60000);
+  assert.equal(events.filter(e => e.type === 'ended').length, 1);
 });
 
 test('Контрпример и вмешательство в свободный сценарий не меняют исходное условие', () => {

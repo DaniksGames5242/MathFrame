@@ -4,6 +4,7 @@ import { validParams, validObject, validTask, record, formula, inspect, countere
 import { HOME, validPoint, validCamera, parseEntry, makeScript } from './scene.mjs';
 
 const idle = () => ({ status: 'idle', index: 0, total: 0, text: '', id: null });
+const sameParams = (p, q) => p.a === q.a && p.h === q.h && p.k === q.k;
 const fields = {
   set: ['params'], camera: ['camera'], point: ['point'], select: ['object'], inspect: ['object', 'x?'],
   counterexample: ['claim'], answer: ['answer'], pause: [], resume: [], next: [], replay: [], hint: [],
@@ -38,11 +39,13 @@ function frameInfo(script, index, status) {
 
 // Не записываем наружу результаты вычислений, историю диалога или события.
 // При возвращении ещё раз проверяем числа и пересчитываем последнюю попытку.
-function checkpoint(state, script, remaining) {
+function checkpoint(state, script, remaining, entryParams) {
   const { version, mode, params, camera, point, selection, task, assisted, attempts, lastAnswer, player } = state;
   return structuredClone({
     version, mode, params, camera, point, selection, task, assisted, attempts,
+    ...(mode === 'scene' ? { entryParams } : {}),
     answer: lastAnswer?.answer ?? null,
+    answerAssisted: lastAnswer?.assisted ?? null,
     story: script && {
       id: script.id, frames: script.frames, base: script.base, index: player.index,
       ended: player.status === 'ended', remaining
@@ -52,16 +55,22 @@ function checkpoint(state, script, remaining) {
 
 function restore(saved, entry, lang) {
   if (!saved || saved.version !== 1 || saved.mode !== entry.mode) return null;
+  // Сопоставляем исходную ссылку, даже если ученик уже изменил все три ползунка.
+  if (entry.mode === 'scene' && (!validParams(saved.entryParams) || !sameParams(saved.entryParams, entry.params))) return null;
   const { params, camera, point, selection, task, assisted, attempts, answer, story } = saved;
+  // Помощь могли запросить уже после попытки. В старых снимках признак был общим.
+  const { answerAssisted = answer === null ? null : assisted } = saved;
   if (!validParams(params) || !validCamera(camera) || (point !== null && !validPoint(point)) ||
       (selection !== null && !validObject(params, selection)) || (task !== null && !validTask(params, task)) ||
       typeof assisted !== 'boolean' || !Number.isSafeInteger(attempts) || attempts < 0 ||
-      (attempts === 0) !== (answer === null) || (!task && (assisted || attempts))) return null;
+      (attempts === 0) !== (answer === null) || (!task && (assisted || attempts)) ||
+      (answer === null) !== (answerAssisted === null)) return null;
   const state = { ...initial(entry), restored: true, params, camera, point, selection, task, assisted, attempts };
   if (answer !== null) {
+    if (typeof answerAssisted !== 'boolean' || (answerAssisted && !assisted)) return null;
     const result = checkAnswer(params, task, answer, lang);
-    if (!result.ok) return null;
-    state.lastAnswer = { answer, result, assisted };
+    if (!result.ok || (result.correct && answerAssisted !== assisted)) return null;
+    state.lastAnswer = { answer, result, assisted: answerAssisted };
   }
   let script = null;
   let remaining = 0;
@@ -70,7 +79,7 @@ function restore(saved, entry, lang) {
     script = makeScript(id, frames, base, !!task);
     if (!script || !Number.isInteger(index) || !script.steps[index] || typeof ended !== 'boolean' ||
         !Number.isFinite(story.remaining) || story.remaining < 0 || story.remaining > 60000 ||
-        (task && formula(params) !== formula(base))) return null;
+        (task && !sameParams(params, base))) return null;
     remaining = story.remaining;
     state.player = frameInfo(script, index, ended ? 'ended' : 'paused');
   }
@@ -94,10 +103,12 @@ export function createPlayer({ entry = parseEntry(''), saved, lang = 'ru', clock
 
   function getState() {
     const step = script?.steps[state.player.index];
-    const frame = step && formula(step.params) === formula(state.params) ? step : null;
+    // Во время пробы с другими параметрами реплика и подсветка исходного кадра устаревают.
+    const frame = step && sameParams(step.params, state.params) ? step : null;
+    const player = step && !frame ? { ...state.player, text: '' } : state.player;
     const objects = state.fact?.objects ?? (state.selection ? [state.selection] :
       frame?.objects ?? (solved() ? state.lastAnswer.result.objects : []));
-    return structuredClone({ ...state, formula: formula(state.params, lang), highlights: objects, exploring: !!suspended });
+    return structuredClone({ ...state, player, formula: formula(state.params, lang), highlights: objects, exploring: !!suspended });
   }
 
   // Слушатель ответа может синхронно запросить следующий шаг. Остальные слушатели
@@ -171,6 +182,7 @@ export function createPlayer({ entry = parseEntry(''), saved, lang = 'ru', clock
     cancel();
     remaining = 0;
     state.player.status = 'ended';
+    state.params = script.steps[state.player.index].params;
     state.fact = null;
     state.selection = null;
     emit('ended');
@@ -204,7 +216,7 @@ export function createPlayer({ entry = parseEntry(''), saved, lang = 'ru', clock
       case 'select':
         if (c.object !== null && !validObject(state.params, c.object)) return invalid();
         pause();
-        if (['vertex', 'symmetry'].includes(c.object)) help();
+        if (['vertex', 'symmetry', 'h', 'k'].includes(c.object)) help();
         state.selection = c.object;
         state.fact = null;
         break;
@@ -332,8 +344,8 @@ export function createPlayer({ entry = parseEntry(''), saved, lang = 'ru', clock
   }
   return {
     ...apiFor('board'), dialog: apiFor('dialog'), tutor: apiFor('tutor'),
-    save: () => suspended ? checkpoint(suspended.state, suspended.script, suspended.remaining) :
-      checkpoint(state, script, timeLeft()),
+    save: () => suspended ? checkpoint(suspended.state, suspended.script, suspended.remaining, entry.params) :
+      checkpoint(state, script, timeLeft(), entry.params),
     destroy() { disposed = true; cancel(); listeners.clear(); queue.length = 0; }
   };
 }
