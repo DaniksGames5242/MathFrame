@@ -125,6 +125,45 @@ test('Макет Gemini получает тот же минимальный ко
   assert.deepEqual(JSON.parse(contents[0].parts[0].text), { question: example.question, context });
 });
 
+test('Для GPT-OSS на Groq используется закрытая схема и повторная проверка операции', async () => {
+  process.env.NGROK_AI_KEY = '';
+  process.env.AI_AGENT_PROVIDER = 'groq';
+  process.env.AI_AGENT_API_KEYS = 'test-groq';
+  const input = { ...example, provider: 'groq', route: null };
+  upstream = () => completion({ command: inspect });
+  assert.deepEqual((await request(input)).data, { command: inspect });
+  const body = JSON.parse(calls[0].init.body);
+  assert.equal(body.reasoning_effort, 'low');
+  assert.equal(body.include_reasoning, false);
+  assert.equal(body.max_completion_tokens, 512);
+  assert.equal(body.response_format.type, 'json_schema');
+  const { strict, schema } = body.response_format.json_schema;
+  assert.equal(strict, true);
+  assert.deepEqual(schema.required, ['command']);
+  function checkClosed(value) {
+    if (value.type === 'object') {
+      assert.equal(value.additionalProperties, false);
+      assert.deepEqual(value.required, Object.keys(value.properties));
+      Object.values(value.properties).forEach(checkClosed);
+    }
+    value.anyOf?.forEach(checkClosed);
+  }
+  checkClosed(schema);
+  for (const invalid of [inspect, { command: inspect, answer: 'extra' }, { command: { type: 'ask' } },
+    { command: { type: 'set', params: { h: 6 } } }]) {
+    upstream = () => completion(invalid);
+    assert.deepEqual((await request(input)).data, { code: 'invalid' });
+  }
+});
+
+test('Отказ в доступе, формат и отсутствие модели различаются без передачи тела ошибки', async () => {
+  for (const [status, code] of [[401, 'denied'], [403, 'denied'], [400, 'rejected'], [422, 'rejected'], [404, 'model']]) {
+    upstream = () => new Response('private failure', { status });
+    const result = await request();
+    assert.deepEqual(result.data, { code });
+  }
+});
+
 test('Разрешены короткий вопрос и точный набор полей контекста', async () => {
   for (const body of [null, [], '{', {}, { ...example, history: [] }, { ...example, audio: 'blob' },
     { ...example, question: ' ' }, { ...example, question: ['one'] }, { ...example, question: 'я'.repeat(501) },
