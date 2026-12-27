@@ -1,0 +1,209 @@
+import { createLesson } from './lesson.mjs';
+import { hypothesis } from './curriculum.mjs';
+import { createStudy } from './study.mjs';
+
+function element(name, className = '', text = '') {
+  const node = document.createElement(name);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+// Не просим скринридер заново произносить неизменный статус на каждом кадре.
+function update(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+
+function button(label, action, callback, primary = false) {
+  const node = element('button', primary ? 'ls-primary' : 'ls-outline', label);
+  node.type = 'button';
+  node.dataset.action = action;
+  node.addEventListener('click', callback);
+  return node;
+}
+
+function describe({ phase, topic, outcome, assisted, retry, paused, verified }, t, lang) {
+  const step = phase === 'initial' ? 1 : ['axis', 'zero', 'review'].includes(phase) ? 2 : 3;
+  const title = {
+    initial: t('Вершина', 'Vertex'),
+    axis: t('Шкала на оси x', 'Scale on the x-axis'),
+    zero: t('Нуль выражения', 'Zero of the expression'),
+    review: t('Разбор на доске', 'Walkthrough'),
+    transfer: t('Самопроверка', 'Self-check'),
+    extra: t('Ещё одна задача', 'One more problem')
+  }[phase];
+  const result = {
+    independent: t('Вершина найдена с первой попытки без подсказок.', 'You found the vertex on your first try without help.'),
+    guided: t('Вершина найдена с помощью. Это была тренировка.', 'You found the vertex with help. This was guided practice.'),
+    retry: t('Верно после исправления, без подсказок.', 'Correct after a revision, without hints.'),
+    miss: t('Пока не получилось. Попробуй исправить точку на этом графике.', 'Not quite yet. Try adjusting the point on this graph.')
+  }[outcome];
+
+  if (phase === 'transfer' || phase === 'extra') {
+    const message = result || (assisted
+      ? t('Теперь это тренировка с помощью. Доведи решение до конца.', 'This is now guided practice. Finish the solution.')
+      : t('Здесь важна первая попытка. Если попросишь помощь, сможешь закончить задачу как тренировку.', 'The first try counts. If you ask for help, you can still finish as guided practice.'));
+    return { title, step, message };
+  }
+  if (phase === 'review') {
+    const message = topic ? hypothesis(topic, lang) : t('После разбора попробуй решить задачу самостоятельно.', 'After the walkthrough, try a problem on your own.');
+    return { title, step, message: paused ? t('Разбор на паузе. Продолжи его с того же шага.', 'Paused. Continue from the same step.') : message };
+  }
+  if (phase === 'initial') return { title, step, message: t(
+    'Сначала проверь точку. После короткого разбора попробуй решить задачу с другими числами.',
+    'Check the point first. After a short walkthrough, try a problem with different numbers.') };
+  if (phase === 'axis') return { title, step, message: retry
+    ? t('Поправь отметку на той же оси и проверь ещё раз.', 'Adjust the mark on the same axis and check again.')
+    : t('Точка не совпала с вершиной. Проверим, как ты читаешь шкалу.', 'That point missed the vertex. Let’s check how you read the scale.') };
+  if (phase === 'zero') return { title, step, message: verified
+    ? t('Вершина найдена верно. Проверь теперь, как связаны её положение и формула.', 'You found the vertex. Now connect its position to the formula.')
+    : t('Проверим, как связаны формула и положение вершины.', 'Let’s connect the formula to the position of the vertex.') };
+  return {
+    title: t('Занятие', 'Lesson'),
+    message: {
+      exploring: t('Задание на паузе. Вернись к нему, когда закончишь исследование.', 'Task paused. Return when you finish exploring.'),
+      ready: t('Разбери вершину на этом графике, затем проверь себя на другом.', 'Study the vertex on this graph, then try another.'),
+      line: t('Чтобы поработать с параболой, выбери a, отличное от нуля.', 'Choose a nonzero value of a to work with a parabola.'),
+      external: t('Можно закончить текущее задание или перейти к главе о вершине.', 'Finish the current task or switch to the vertex lesson.'),
+      finished: t('Занятие завершено. Теперь можно менять параметры графика.', 'Lesson complete. You can now change the graph parameters.')
+    }[phase]
+  };
+}
+
+function download(data) {
+  const link = element('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  link.download = 'mathframe-lesson.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function studyControls(study, lesson, t) {
+  const details = element('details', 'mf-tutor-study');
+  const summary = element('summary');
+  const label = element('span', '', t('Данные для исследования', 'Research data'));
+  const badge = element('span', 'mf-tutor-badge');
+  summary.append(label, badge);
+  const info = element('div', 'mf-tutor-info');
+  const notice = element('p');
+  notice.setAttribute('role', 'status');
+  const consent = button(t('Разрешаю хранить журнал здесь', 'I agree to store the log here'), 'consent', () => {
+    const ok = study.consent({ inProgress: lesson.inProgress() });
+    refresh(ok ? t('Запись включена.', 'Recording enabled.') : t('Не удалось включить запись.', 'Could not enable recording.'));
+  });
+  const save = button(t('Скачать JSON', 'Download JSON'), 'export', () => {
+    const data = study.exportData();
+    if (data) download(data);
+    else refresh(t('Нет доступных данных.', 'No data available.'));
+  });
+  const erase = button(t('Удалить данные и отозвать согласие', 'Delete data and withdraw consent'), 'erase', () => {
+    const ok = study.erase();
+    refresh(ok ? t('Запись отключена, данные исследования удалены.', 'Recording off. Research data deleted.') :
+      t('Удаление не выполнено. Проверь настройки хранилища.', 'Could not delete the data. Check storage settings.'));
+  });
+  const detail = element('p');
+  info.append(
+    element('p', '', t(
+      'Участие добровольное. Сравним, после какого разбора легче решить новую задачу. Вариант объяснения может быть выбран случайно.',
+      'Participation is optional. We compare which explanation helps with a new problem. You may be randomly assigned a version.')),
+    element('p', '', t(
+      'В журнал войдут случайный код, дни возвращения, числа заданий, виды ошибок, результаты, помощь и шаги занятия. Без имени, точных ответов, голоса и переписки.',
+      'The log includes a random code, return days, task parameters, error categories, results, help and lesson steps. No name, raw answers, audio or chat.')),
+    element('p', '', t(
+      'Журнал хранится только в этом браузере до удаления, максимум 500 событий. Он никуда не отправляется. Перед сменой ученика удали журнал. Скачанный файл и сохранённая доска удаляются отдельно.',
+      'This browser stores up to 500 events until deletion. The log is never sent. Delete it before another learner starts. Downloaded files and the saved board are separate.')),
+    detail, consent, save, erase, notice);
+  details.append(summary, info);
+
+  function refresh(message = '') {
+    const status = study.status();
+    badge.textContent = status.consented ? t('Вкл.', 'On') : t('Выкл.', 'Off');
+    detail.textContent = status.stale ? t('В другой вкладке сменился участник. Обнови страницу.', 'Another tab changed the participant. Reload this page.') :
+      status.writeFailed ? t('Часть действий не сохранилась. Проверь свободное место в браузере.', 'Some events could not be saved. Check browser storage.') :
+      !status.available ? t('Хранилище недоступно. Занятие работает без записи.', 'Storage unavailable. The lesson works without recording.') :
+      status.full ? t('Лимит достигнут. Новые действия не записываются.', 'Limit reached. New actions will not be recorded.') :
+      status.consented ? t('Сохранено событий — ', 'Events saved — ') + status.count : '';
+    consent.hidden = !status.available || status.consented || status.canErase;
+    save.hidden = !status.consented;
+    erase.hidden = !status.canErase;
+    update(notice, message);
+  }
+
+  details.addEventListener('toggle', () => { if (details.open) refresh(); });
+  refresh();
+  return { details, refresh };
+}
+
+export function createTutor(host, api, lang) {
+  const t = (ru, en) => lang === 'en' ? en : ru;
+  const study = createStudy();
+  const lesson = createLesson(api, { lang, study, render });
+  const root = element('section', 'mf-tutor ls-surface');
+  root.setAttribute('aria-label', t('Шаги занятия', 'Lesson steps'));
+  const live = element('div', 'mf-tutor-progress');
+  live.setAttribute('role', 'status');
+  live.setAttribute('aria-atomic', 'true');
+  const row = element('div', 'mf-tutor-row');
+  const title = element('strong');
+  const count = element('span', 'mf-tutor-count');
+  const track = element('div', 'mf-tutor-track');
+  track.setAttribute('aria-hidden', 'true');
+  track.append(element('span'), element('span'), element('span'));
+  const message = element('p');
+  const result = element('p', 'mf-tutor-result');
+  row.append(title, count);
+  live.append(row, track, message, result);
+
+  const actions = element('div', 'mf-tutor-actions');
+  const start = button(t('Начать главу', 'Start lesson'), 'start', () => lesson.action('start'), true);
+  const extra = button(t('Ещё одна задача', 'One more problem'), 'extra', () => lesson.action('extra'), true);
+  const finish = button(t('Завершить занятие', 'Finish lesson'), 'finish', () => lesson.action('finish'));
+  actions.append(start, extra, finish);
+  const controls = studyControls(study, lesson, t);
+  root.append(live, actions, controls.details);
+  host.replaceChildren(root);
+
+  function render(view) {
+    const { phase, outcome, error, firstResult } = view;
+    const copy = describe(view, t, lang);
+    root.dataset.phase = phase;
+    root.dataset.outcome = outcome || '';
+    update(title, copy.title);
+    update(count, copy.step ? t('Шаг ', 'Step ') + copy.step + t(' из 3', ' of 3') : '');
+    track.hidden = !copy.step;
+    track.dataset.step = copy.step || '';
+    update(message, error || copy.message);
+    update(result, firstResult && ['extra', 'finished'].includes(phase) ? {
+      independent: t('Первая проверка пройдена без помощи.', 'First check passed without help.'),
+      guided: t('Первая проверка пройдена с помощью.', 'First check passed with help.'),
+      retry: t('Первая задача решена после исправления.', 'First check solved after a revision.'),
+      miss: t('При первой проверке ответ не совпал.', 'The first check was not correct.')
+    }[firstResult] : '');
+    start.hidden = !['ready', 'external', 'finished'].includes(phase);
+    extra.hidden = phase !== 'transfer' || !outcome;
+    finish.hidden = !['transfer', 'extra'].includes(phase) || !outcome;
+    actions.hidden = start.hidden && extra.hidden && finish.hidden;
+    if (controls.details.open) controls.refresh();
+  }
+
+  const sync = () => controls.refresh();
+  const visit = () => {
+    if (document.visibilityState === 'visible') {
+      study.record('visit');
+      sync();
+    }
+  };
+  window.addEventListener('storage', sync);
+  window.addEventListener('pageshow', visit);
+  document.addEventListener('visibilitychange', visit);
+  return {
+    open: lesson.open, handle: lesson.handle,
+    destroy() {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('pageshow', visit);
+      document.removeEventListener('visibilitychange', visit);
+    }
+  };
+}

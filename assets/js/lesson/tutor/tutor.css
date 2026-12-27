@@ -1,0 +1,66 @@
+/* Панель хода занятия в общей боковой колонке. */
+.mf-tutor {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-inline: clamp(16px, 2vw, 26px);
+  font-size: .9rem;
+  line-height: 1.48;
+  color: var(--text-primary);
+}
+.mf-tutor [hidden] { display: none !important; }
+.mf-tutor p:empty { display: none; }
+.mf-tutor-progress { padding-block: 18px 14px; }
+.mf-tutor-row, .mf-tutor-study summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mf-tutor-row strong { font-size: 1rem; letter-spacing: -.012em; }
+.mf-tutor-count {
+  flex: none;
+  color: var(--text-secondary);
+  font: .78rem var(--font-mono);
+}
+.mf-tutor-track { display: flex; gap: 5px; margin-top: 10px; }
+.mf-tutor-track span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.mf-tutor-track span:first-child,
+.mf-tutor-track[data-step="2"] span:nth-child(2),
+.mf-tutor-track[data-step="3"] span { background: var(--lesson-curve, var(--accent)); }
+.mf-tutor[data-outcome="independent"] .mf-tutor-track span { background: var(--ls-success, var(--accent-2)); }
+.mf-tutor-progress p { margin-top: 10px; color: var(--text-secondary); }
+.mf-tutor[data-outcome="independent"] .mf-tutor-progress p:not(.mf-tutor-result) {
+  color: var(--ls-success, var(--accent-2));
+}
+.mf-tutor .mf-tutor-result { font-size: .82rem; }
+.mf-tutor-actions, .mf-tutor-info { display: grid; gap: 10px; padding-bottom: 16px; }
+.mf-tutor-study { border-top: 1px solid var(--border); font-size: .835rem; }
+.mf-tutor-study summary {
+  align-items: center;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 46px;
+  padding: 8px 0;
+  color: var(--text-secondary);
+  list-style: none;
+}
+.mf-tutor-study summary::-webkit-details-marker { display: none; }
+.mf-tutor-study summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 3px 1px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg);
+}
+.mf-tutor-study[open] summary::after { transform: rotate(225deg); margin-block: 3px 0; }
+.mf-tutor-badge { margin-left: auto; font-size: .78rem; }
+.mf-tutor-info p:not([role]) { color: var(--text-secondary); }
+.mf-tutor button { overflow-wrap: anywhere; min-width: 0; }
