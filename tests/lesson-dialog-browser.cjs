@@ -296,6 +296,41 @@ async function lessonScenario(browser, mobile) {
   await finish();
 }
 
+async function keyboardScenario(browser) {
+  const { page, ui, input, requests, finish } = await setup(browser, { mobile: true, lesson: true });
+  const visible = selector => page.waitForFunction(sel => {
+    const bounds = document.querySelector(sel)?.getBoundingClientRect();
+    return bounds?.height > 0 && bounds.top >= 0 && bounds.bottom <= window.visualViewport.height + 1;
+  }, selector);
+  const draft = 'Помоги разобраться с выражением справа';
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.tap('#dialog-open');
+  await page.setViewportSize({ width: 390, height: 420 });
+  await visible('.mfd-input');
+  await input.fill('А почему здесь так?');
+  await input.press('Enter');
+  await visible('.mfd-dialog > .mfd-choices');
+  await visible('.mfd-reply');
+  await page.keyboard.press('Tab');
+  assert.equal(await ui.locator('button:focus').innerText(), 'График');
+  await page.keyboard.press('Escape');
+  assert.equal(await input.evaluate(el => el === document.activeElement), true);
+  await page.setViewportSize({ width: 320, height: 345 });
+  await input.fill(draft);
+  await input.press('Enter');
+  await visible('.mfd-dialog > .mfd-choices');
+  await visible('.mfd-reply');
+  await page.keyboard.press('Enter');
+  assert.equal(requests.length, 1, 'Повторный ввод не подтверждает отправку в ИИ');
+  await page.keyboard.press('Tab');
+  assert.equal(await ui.locator('summary:focus').innerText(), 'Показать точный запрос');
+  await page.keyboard.press('Escape');
+  assert.equal(await input.inputValue(), draft);
+  assert.equal(await ui.locator('.mfd-packet').count(), 0);
+  await visible('.mfd-input');
+  await finish();
+}
+
 async function remoteScenario(browser) {
   const { page, ui, input, question, press, state, run, requests, replies, finish } = await setup(browser);
   const message = 'Поясни изгиб вот этой штуки <b>пожалуйста</b>';
@@ -458,6 +493,7 @@ async function failureScenario(browser) {
     await voiceScenario(browser);
     await lessonScenario(browser, false);
     await lessonScenario(browser, true);
+    await keyboardScenario(browser);
     await remoteScenario(browser);
     await failureScenario(browser);
     console.log('Диалог в браузере — мышь, касания, офлайн, голос, отмена и ошибки relay пройдены.');

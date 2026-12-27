@@ -108,7 +108,7 @@
   function mount(host, api) {
     if (mounts.has(host)) mounts.get(host)();
     let closed = false, commands, voice, reason, config, pending, preview, cooldown = 0;
-    let state, checking = false, replyType = '', exampleMode, cooldownTimer;
+    let state, checking = false, replyType = '', exampleMode, cooldownTimer, viewFrame;
     const root = element('section', 'dialog');
     root.setAttribute('aria-label', t('Вопрос о параболе', 'Ask about the parabola'));
     root.setAttribute('translate', 'no');
@@ -122,6 +122,7 @@
     header.append(element('h2', 'title', t('Спроси о графике', 'Ask about the graph')), sound);
     const selection = button('', 'selection', () => ask(t('Почему здесь так?', 'Why here?'), true));
     const output = element('div', 'reply');
+    output.tabIndex = -1;
     output.setAttribute('aria-live', 'polite');
     output.setAttribute('aria-atomic', 'true');
     const choices = element('div', 'choices');
@@ -188,7 +189,32 @@
     root.append(header, selection, output, choices, resume, form, speech, status, info);
     host.replaceChildren(root);
 
-    function say(text, kind = '') {
+    // Экранная клавиатура может уменьшить только видимую часть страницы.
+    // После уточнения варианты появляются над полем. Показываем их вместе
+    // с вопросом, не забирая прокрутку у проигрывателя и графика.
+    function reveal(reply) {
+      window.cancelAnimationFrame(viewFrame);
+      viewFrame = window.requestAnimationFrame(() => {
+        if (closed || document.hidden || !root.isConnected) return;
+        const active = document.activeElement;
+        if (!root.contains(active) && active !== document.body) return;
+        if (reply ? output.hidden : active !== input) return;
+        const viewport = window.visualViewport;
+        const top = (viewport?.offsetTop || 0) + 8;
+        const space = (viewport?.height || window.innerHeight) - 16;
+        const first = (reply ? output : form).getBoundingClientRect().top;
+        const last = form.getBoundingClientRect().bottom;
+        if (first < top || last > top + space) {
+          window.scrollBy(0, first - top - Math.max(0, (space - (last - first)) / 2));
+        }
+      });
+    }
+
+    function fitInput() {
+      if (document.activeElement === input) reveal(false);
+    }
+
+    function say(text, kind = '', options = false) {
       replyType = kind;
       output.replaceChildren();
       output.hidden = !text;
@@ -196,6 +222,11 @@
       if (text) output.append(element('p', '', text));
       choices.replaceChildren();
       reason = preview = null;
+      if (options && (root.contains(document.activeElement) || document.activeElement === document.body)) {
+        // Tab откроет варианты. Повторный Enter не подтвердит отправку в ИИ.
+        output.focus({ preventScroll: true });
+      }
+      if (text) reveal(true);
     }
 
     function choice(label, action, list = choices) {
@@ -249,7 +280,7 @@
         claim: t('Какое утверждение проверить?', 'Which claim should we check?'),
         parameter: t('Укажи параметр и значение, например h = −2.', 'Give the parameter and its value, such as h = −2.'),
       };
-      say(prompts[why], 'clarify');
+      say(prompts[why], 'clarify', why === 'object' || why === 'claim');
       reason = why;
       if (why === 'object') {
         Object.entries(objects).forEach(([object, label]) => {
@@ -440,6 +471,12 @@
       if (['unknown', 'offer', 'pending', 'confirm'].includes(replyType)) say('');
     }
 
+    function editDraft() {
+      cancelRequest();
+      if (replyType === 'clarify') say('');
+      input.focus();
+    }
+
     function offer() {
       if (!config) {
         say(t('Не узнал команду. Выбери пример или укажи объект на графике.', 'Command not recognised. Pick an example or point to an object on the graph.'), 'unknown');
@@ -448,14 +485,14 @@
       }
       const question = input.value.trim();
       if (!question) return;
-      say(t('Передать этот вопрос через MathFrame в ', 'Send this question via MathFrame to ') + recipient(config) + '?', 'offer');
+      say(t('Передать этот вопрос через MathFrame в ', 'Send this question via MathFrame to ') + recipient(config) + '?', 'offer', true);
       const context = contextFor(api.getState());
       preview = JSON.stringify({ ...config, question, context });
       const packet = element('details', 'packet');
       packet.append(element('summary', '', t('Показать точный запрос', 'Show exact request')), element('pre', '', preview));
       output.append(packet);
       choice(t('Отправить в ИИ', 'Send to AI'), submitRemote);
-      choice(t('Отмена', 'Cancel'), cancelRequest);
+      choice(t('Отмена', 'Cancel'), editDraft);
     }
 
     function confirmModel(command) {
@@ -476,9 +513,9 @@
         (['inspect', 'hint', 'counterexample'].includes(command.type) ||
           command.type === 'select' && ['vertex', 'symmetry', 'h', 'k'].includes(command.object));
       say(help ? t('Это действие засчитается как помощь. Продолжить?', 'This will count as help. Continue?')
-        : t('Правильно понял вопрос?', 'Is this the action you meant?'), 'confirm');
+        : t('Правильно понял вопрос?', 'Is this the action you meant?'), 'confirm', true);
       choice(label, () => act(command));
-      choice(t('Отмена', 'Cancel'), cancelRequest);
+      choice(t('Отмена', 'Cancel'), editDraft);
     }
 
     async function submitRemote() {
@@ -488,7 +525,7 @@
       if (body !== preview) return offer();
       const controller = pending = new AbortController();
       say(t('Разбираю вопрос…', 'Reading your question…'), 'pending');
-      choice(t('Отменить запрос', 'Cancel request'), cancelRequest);
+      choice(t('Отменить запрос', 'Cancel request'), editDraft);
       service(t('Запрос отправлен через MathFrame.', 'Request sent via MathFrame.'));
       const result = await request(controller, body);
       if (pending !== controller || closed) return;
@@ -575,6 +612,9 @@
       if (checking) checking.abort();
       if (pending) pending.abort();
       window.clearTimeout(cooldownTimer);
+      window.cancelAnimationFrame(viewFrame);
+      window.removeEventListener('resize', fitInput);
+      window.visualViewport?.removeEventListener('resize', fitInput);
       window.removeEventListener('offline', offline);
       window.removeEventListener('online', check);
       window.removeEventListener('pagehide', leave);
@@ -583,10 +623,12 @@
       root.remove();
     }
 
+    input.addEventListener('focus', fitInput);
     input.addEventListener('input', () => {
       cancelRequest();
       interrupt();
       send.disabled = !commands || !input.value.trim();
+      fitInput();
     });
     input.addEventListener('paste', event => {
       const length = event.clipboardData?.getData('text/plain').length || 0;
@@ -609,7 +651,7 @@
     });
     root.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
-        cancelRequest();
+        if (['clarify', 'unknown', 'offer', 'pending', 'confirm'].includes(replyType)) editDraft();
         interrupt();
       }
     });
@@ -620,6 +662,8 @@
     updateBoard();
     say('');
     showFact(state.fact);
+    window.addEventListener('resize', fitInput);
+    window.visualViewport?.addEventListener('resize', fitInput);
     window.addEventListener('offline', offline);
     window.addEventListener('online', check);
     window.addEventListener('pagehide', leave);

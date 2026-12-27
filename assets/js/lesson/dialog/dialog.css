@@ -69,7 +69,7 @@
   color: var(--text-primary);
 }
 .mfd-dialog button:disabled { opacity: 0.58; cursor: default; }
-.mfd-dialog :is(button, summary):focus-visible {
+.mfd-dialog :is(button, summary, .mfd-reply):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
