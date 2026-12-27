@@ -1156,6 +1156,10 @@ body[data-page="reference"] > #app-footer { margin-top: 0; }
 
 /* Плавное появление страницы целиком (снимается из JS сразу после загрузки) */
 .mf-page-enter { animation: mfPageEnter 520ms var(--e-out) both; }
+/* При ранней прокрутке transform на body уводит фиксированную шапку
+   с экрана и сбрасывает позицию перед переходом по ссылке. */
+body[data-page="home"].mf-page-enter { animation-name: mfHomeEnter; }
+@keyframes mfHomeEnter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mfPageEnter {
   from { opacity: 0; transform: translateY(10px) scale(.995); }
   to   { opacity: 1; transform: none; }
@@ -1267,16 +1271,13 @@ html.mf-mobile .section-card, html.mf-mobile .mf-card { backdrop-filter: none; -
 /* ============================================================================
    16. АДАПТИВ
    ========================================================================== */
-@media (max-width: 900px) {
+@media (max-width: 1140px) {
   #app-header nav { gap: .1rem; }
-  #app-header nav a { padding: .5rem .6rem; font-size: .88rem; }
+  #app-header nav a { padding: .5rem; font-size: .88rem; }
 }
 @media (max-width: 768px) {
   :root { --header-height: 60px; --mf-grid-step: 22px; }
   #app-header { padding: 0 1rem; }
-  .header-right { margin-left: 1rem; gap: .7rem; }
-  .nav-toggle { display: flex; }
-  .mf-nav-indicator { display: none; }
 
   /* Узкий экран: шапка и карточки занимают почти всю ширину/высоту, и с
      обычным blur(18-20px) процедурный фон под ними полностью смазывается
@@ -1291,9 +1292,15 @@ html.mf-mobile .section-card, html.mf-mobile .mf-card { backdrop-filter: none; -
     backdrop-filter: blur(9px) saturate(140%);
     -webkit-backdrop-filter: blur(9px) saturate(140%);
   }
+}
 
+/* Порог совпадает с mobileNav в common.js. Учитываем ссылку администратора. */
+@media (max-width: 1000px) {
+  .header-right { margin-left: 1rem; gap: .7rem; }
+  .nav-toggle { display: flex; width: 44px; height: 44px; padding: 14px 11px; justify-content: center; gap: 5px; }
+  .mf-nav-indicator { display: none; }
   #app-header nav {
-    position: fixed; top: var(--header-height); left: 0; right: 0;
+    position: fixed; top: calc(var(--header-height) + var(--safe-t)); left: 0; right: 0;
     flex-direction: column; align-items: stretch; gap: 0;
     max-height: 0; overflow: hidden; opacity: 0;
     /* Почти непрозрачный фон: у #app-header свой backdrop-filter, и вложенное
@@ -1306,8 +1313,14 @@ html.mf-mobile .section-card, html.mf-mobile .mf-card { backdrop-filter: none; -
     transition: max-height var(--t-slow) var(--e-out), opacity var(--t) var(--e-out);
   }
   #app-header nav[inert] { pointer-events: none; }
-  #app-header nav.nav-open { max-height: 80vh; opacity: 1; overflow-y: auto; }
+  #app-header nav.nav-open {
+    max-height: 80vh;
+    max-height: min(80dvh, 100dvh - var(--header-height) - var(--safe-t));
+    opacity: 1; overflow-y: auto;
+  }
   #app-header nav a {
+    /* Во время раскрытия высота строки постоянна, иначе под пальцем меняется ссылка. */
+    flex: none;
     padding: .95rem 1.4rem; border-bottom: 1px solid var(--border);
     font-size: 1rem; border-radius: 0;
   }
@@ -1320,6 +1333,9 @@ html.mf-mobile .section-card, html.mf-mobile .mf-card { backdrop-filter: none; -
   #app-header nav.nav-open a:nth-child(4) { animation-delay: 120ms; }
   #app-header nav.nav-open a:nth-child(5) { animation-delay: 150ms; }
   #app-header nav.nav-open a:nth-child(6) { animation-delay: 180ms; }
+  #app-header nav.nav-open a:nth-child(7) { animation-delay: 210ms; }
+  #app-header nav.nav-open a:nth-child(8) { animation-delay: 240ms; }
+  #app-header nav.nav-open a:nth-child(9) { animation-delay: 270ms; }
   @keyframes mfNavItem {
     from { opacity: 0; transform: perspective(600px) rotateY(-18deg) translateX(-14px); }
     to   { opacity: 1; transform: none; }
@@ -1422,8 +1438,6 @@ body { padding-top: calc(var(--header-height) + var(--safe-t) + var(--mf-notice-
 @media (pointer: coarse) {
   .btn { min-height: 44px; padding: .72rem 1.3rem; }
   .btn.small { min-height: 38px; }
-  .nav-toggle { width: 44px; height: 44px; padding: 14px 11px; justify-content: center; gap: 5px; }
-  .nav-toggle span { height: 2px; }
   .modal-close { width: 44px; height: 44px; font-size: 1.8rem; }
   .account-circle { width: 42px; height: 42px; }
   #app-header nav a { min-height: 48px; display: flex; align-items: center; }
@@ -1629,6 +1643,7 @@ html.light [data-page="ai-agent"]   { --accent:color-mix(in oklch, #6d3fd6 85%, 
    ========================================================================== */
 :root {
   --page-color-home:       #5b8cff;  /* синий оси */
+  --page-color-lesson:     #7aa4ff;
   --page-color-reference:  #7a7cff;  /* индиго */
   --page-color-services:   #3ec2a4;  /* бирюза */
   --page-color-forum:      #3fb5e8;  /* небесный */
@@ -1642,6 +1657,7 @@ html.light {
   /* Та же приглушающая правка, что у --accent выше (см. § 2) — иначе цвета
      разделов в шапке и маске перехода остаются «неоновыми» на белом фоне. */
   --page-color-home:       color-mix(in oklch, #2f5fe0 85%, gray 15%);
+  --page-color-lesson:     #2f5ee7;
   --page-color-reference:  color-mix(in oklch, #4a48d8 85%, gray 15%);
   --page-color-services:   color-mix(in oklch, #0f8a72 85%, gray 15%);
   --page-color-forum:      color-mix(in oklch, #0d7fae 85%, gray 15%);
@@ -1655,6 +1671,7 @@ html.light {
 /* 21.1 Каждый пункт шапки знает свой цвет (data-nav-page ставит common.js) */
 #app-header nav a                              { --nav-c: var(--accent); }
 #app-header nav a[data-nav-page="home"]        { --nav-c: var(--page-color-home); }
+#app-header nav a[data-nav-page="lesson"]      { --nav-c: var(--page-color-lesson); }
 #app-header nav a[data-nav-page="reference"]   { --nav-c: var(--page-color-reference); }
 #app-header nav a[data-nav-page="services"]    { --nav-c: var(--page-color-services); }
 #app-header nav a[data-nav-page="forum"]       { --nav-c: var(--page-color-forum); }
@@ -1688,7 +1705,7 @@ html.light #app-header nav a::after { box-shadow: 0 0 8px 0 color-mix(in srgb, v
               box-shadow var(--t), background var(--t);
 }
 /* Мобильное меню: вместо подчёркивания — вертикальная метка слева */
-@media (max-width: 768px) {
+@media (max-width: 1000px) {
   #app-header nav a::after {
     left: 0; right: auto; top: 22%; bottom: 22%;
     width: 3px; height: auto; border-radius: 0 3px 3px 0;

@@ -14,11 +14,11 @@
 <meta property="og:site_name" content="MathFrame" />
 <meta property="og:locale" content="ru_RU" />
 <meta property="og:title" content="MathFrame — интерактивная математика" />
-<meta property="og:description" content="Справочник по математике, интерактивные модели, калькуляторы и доска для чертежей." />
+<meta property="og:description" content="Занятие о параболах без регистрации, справочник по математике, интерактивные модели, калькуляторы и доска для чертежей." />
 <meta property="og:url" content="https://math-frame.vercel.app/" />
 <meta property="og:image" content="https://math-frame.vercel.app/assets/img/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
-  <meta name="description" content="Справочник по математике, интерактивные модели, калькуляторы и доска для чертежей." />
+  <meta name="description" content="Занятие о параболах без регистрации, справочник по математике, интерактивные модели, калькуляторы и доска для чертежей." />
 
   <style>
     @font-face { font-family:'LogoFont'; src:url('/assets/fonts/logo-font.otf') format('opentype');
@@ -80,15 +80,16 @@
     position:relative;z-index:3;
     display:grid;
     grid-template-columns:1.05fr .95fr;
-    align-items:center;
-    gap:3rem;
+    grid-template-areas:"intro lesson" "overview lesson";
+    column-gap:3rem;
     width:100%;
     max-width:1180px;
   }
   @supports (min-height:100svh){
     .hero{min-height:calc(100svh - var(--header-height) - var(--safe-t))}
   }
-  .hero-content{position:relative;z-index:2}
+  .hero-intro{grid-area:intro;align-self:end}
+  .hero-content{grid-area:overview}
 
   .hero-logo{
     height:64px;width:auto;margin-bottom:.9rem;
@@ -135,25 +136,28 @@
     text-transform:uppercase;color:var(--text-tertiary);
   }
 
-  /* ---- саморисующееся доказательство Пифагора: SVG + stroke-dashoffset ---- */
-  .hero-figure{position:relative;z-index:2;display:flex;justify-content:center}
-  .hero-figure svg{width:100%;max-width:430px;height:auto;overflow:visible}
-  .draw{
-    stroke-dasharray:var(--len,400);stroke-dashoffset:var(--len,400);
-    animation:drawIn 1.4s var(--e-out) forwards;animation-delay:var(--d,0s);
+  /* Вход сразу на доску. На телефоне он следует за названием сайта. */
+  .hero-lesson{
+    grid-area:lesson;align-self:center;
+    padding:clamp(1rem,2.4vw,2rem);
+    background:var(--bg-card);border:1px solid var(--border-strong);
+    border-radius:var(--r-xl);box-shadow:var(--shadow);
   }
-  @keyframes drawIn{to{stroke-dashoffset:0}}
-  .figFade{opacity:0;animation:figFade .8s var(--e-out) forwards;animation-delay:var(--d,0s)}
-  @keyframes figFade{to{opacity:1}}
-  .fig-axis{stroke:var(--border-strong);stroke-width:1;fill:none}
-  .fig-tri{stroke:var(--accent);stroke-width:2.2;fill:var(--accent-soft)}
-  .fig-sq-a{stroke:var(--accent-2);stroke-width:1.8;fill:rgba(86,220,200,.12)}
-  .fig-sq-b{stroke:var(--accent-3);stroke-width:1.8;fill:rgba(242,180,92,.12)}
-  .fig-sq-c{stroke:var(--accent);stroke-width:1.8;fill:rgba(91,140,255,.12)}
-  .fig-pt{fill:var(--accent)}
-  .fig-lbl{font-family:var(--font-math);font-style:italic;font-size:15px;fill:var(--text-secondary)}
-  .fig-group{animation:figFloat 9s var(--e-inout) 2.6s infinite;transform-origin:center}
-  @keyframes figFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(-.5deg)}}
+  .hero-lesson .mf-label{color:var(--text-secondary)}
+  .hero-lesson h2{margin:.5rem 0;font-size:clamp(1.55rem,2.5vw,2.2rem)}
+  .hero-lesson p{color:var(--text-secondary);line-height:1.5}
+  .lesson-preview{
+    display:block;width:100%;margin:1.2rem 0;height:auto;
+    border:1px solid var(--border);border-radius:var(--r);background:var(--mf-ink-1);
+    font:16px var(--font-display);fill:var(--text-secondary);
+  }
+  .lesson-preview .curve{stroke:var(--page-color-lesson);stroke-width:3;fill:none}
+  .lesson-preview .point{fill:var(--page-color-board);font-size:20px}
+  html.light .lesson-preview .point{fill:#a84700}
+  .lesson-actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
+  .lesson-actions .btn{flex:1 1 auto;padding:.65rem .85rem;min-height:44px}
+  .lesson-actions .btn-primary{background:#2e59ce;box-shadow:none}
+  .lesson-actions .btn-primary:hover{background:#244ab9}
 
   /* ---- разделы ---- */
   .band{padding:.5rem 0 2rem}
@@ -173,21 +177,25 @@
 
   @media (max-width:900px){
     .hero{padding-top:2rem;min-height:0}
-    .hero-inner{grid-template-columns:1fr;gap:1.8rem}
-    .hero-figure{order:-1;max-width:320px;margin:0 auto}
-    .hero-logo{height:52px}
+    .hero-inner{max-width:550px;grid-template-columns:1fr;grid-template-areas:"intro" "lesson" "overview";gap:1rem}
+    .hero-logo{display:none}
+    .hero h1{margin:0}
+    .hero-content{display:flex;flex-direction:column}
+    .definition{order:1}
+    .hero-meta{order:2;margin-top:0}
   }
   @media (max-width:640px){
-    .hero{padding-top:1.4rem;padding-bottom:2.4rem}
-    /* На небольшом экране действия важнее декоративной иллюстрации. */
-    .hero-figure{order:0;max-width:260px}
+    .hero{padding-top:1rem;padding-bottom:2.4rem}
+    .hero-lesson p{font-size:.94rem}
+    .lesson-preview{margin:.8rem 0;font-size:19px}
+    .lesson-actions{gap:.4rem}
     .definition{margin:1rem 0 1.5rem}
     .definition p{font-size:.97rem}
-    .hero-meta{gap:1.2rem;margin-top:1.6rem}
+    .hero-meta{gap:1.2rem}
     .hero-meta b{font-size:1.2rem}
-    /* На телефоне одна главная кнопка на всю ширину — в неё легко попасть */
     .hero-actions{gap:.6rem}
-    .hero-actions .btn{flex:1 1 100%}
+    .hero-actions .btn{flex:1 1 auto;padding-inline:.6rem}
+    .hero-actions .btn-primary{flex-basis:100%}
   }
   </style>
 
@@ -204,14 +212,49 @@
     <!-- data-mf-tracers: сюда движок кладёт частицы, сносимые полем потока -->
     <section class="hero" id="hero" data-mf-tracers>
       <div class="hero-inner">
-      <div class="hero-content">
+      <div class="hero-intro">
         <img id="heroLogo" src="/assets/img/logo.png" alt="" class="hero-logo"
              data-light-src="/assets/img/logo-light.png"
              data-dark-src="/assets/img/logo.png"
              onerror="this.style.display='none'" />
 
         <h1>Math<span class="w2">Frame</span></h1>
+      </div>
 
+      <section class="hero-lesson" aria-labelledby="lessonHeading">
+        <span class="mf-label">Занятие без регистрации</span>
+        <h2 id="lessonHeading">Вершина параболы</h2>
+        <p>Найдите вершину. Если запутаетесь, разберём сдвиг по шагам.</p>
+        <!-- Сцена ?mode=error. Начало координат (180,180), единица — 30 px. -->
+        <svg class="lesson-preview" viewBox="0 0 420 214" role="img"
+             aria-label="Парабола y = (x − 3)² + 1 и отмеченная точка (−3, 1).">
+          <defs>
+            <pattern id="lessonGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M30 0H0V30" stroke="var(--border-strong)" fill="none"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#lessonGrid)"/>
+          <path d="M0 180H410m-7-4 7 4-7 4M180 214V10m-4 7 4-7 4 7" fill="none" stroke="currentColor" opacity=".55"/>
+          <path class="curve" d="M180 -120Q270 420 360 -120"/>
+          <g text-anchor="middle">
+            <text x="90" y="201">−3</text><text x="168" y="201">0</text><text x="270" y="201">3</text>
+            <text x="168" y="155">1</text><text x="194" y="20">y</text><text x="404" y="201">x</text>
+            <text x="90" y="48" font-size="21" fill="var(--text-primary)">y = (x − 3)² + 1</text>
+            <text class="point" x="90" y="129">(−3, 1)</text>
+          </g>
+          <circle class="point" cx="90" cy="150" r="6"/>
+        </svg>
+        <div class="lesson-actions">
+          <a href="/lesson/" class="btn btn-primary" data-nav-page="lesson">
+            Начать занятие
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+          </a>
+          <a href="/lesson/?mode=error" class="btn" data-nav-page="lesson">Где здесь ошибка?</a>
+        </div>
+      </section>
+
+      <div class="hero-content">
         <div class="definition">
           <p>
             <span class="definition-kw">Объяснить математическую тему правильно — значит:</span>
@@ -250,36 +293,6 @@
         </div>
       </div>
 
-      <div class="hero-figure" aria-hidden="true">
-        <svg viewBox="0 0 340 320" role="presentation">
-          <g class="fig-group">
-            <path class="fig-axis draw" style="--len:300;--d:.1s" d="M40 250 H300"/>
-            <path class="fig-axis draw" style="--len:230;--d:.1s" d="M40 250 V40"/>
-            <path class="fig-sq-a draw" style="--len:370;--d:1.15s" d="M130 250 V160 H40 V250 Z"/>
-            <path class="fig-sq-b draw" style="--len:370;--d:1.45s" d="M130 250 H220 V320 H130 Z"/>
-            <path class="fig-sq-c draw" style="--len:520;--d:1.75s" d="M130 160 L220 250 L310 160 L220 70 Z"/>
-            <path class="fig-tri draw" style="--len:320;--d:.65s" d="M130 250 L130 160 L220 250 Z"/>
-            <path class="figFade" style="--d:1.05s" d="M130 235 H145 V250"
-                  stroke="var(--accent)" stroke-width="1.5" fill="none"/>
-            <circle class="fig-pt figFade" style="--d:.95s" cx="130" cy="250" r="4"/>
-            <circle class="fig-pt figFade" style="--d:1s"   cx="130" cy="160" r="4"/>
-            <circle class="fig-pt figFade" style="--d:1.05s" cx="220" cy="250" r="4"/>
-            <!-- a: середина катета (130,205), выносим влево от линии -->
-            <text class="fig-lbl figFade" style="--d:2s" x="122" y="205"
-                  text-anchor="end" dominant-baseline="middle">a</text>
-            <!-- b: середина катета (175,250), выносим вниз -->
-            <text class="fig-lbl figFade" style="--d:2.05s" x="175" y="266"
-                  text-anchor="middle" dominant-baseline="middle">b</text>
-            <!-- c: середина гипотенузы (175,205) + отступ по внешней нормали (1,-1)/√2 -->
-            <text class="fig-lbl figFade" style="--d:2.1s" x="188" y="192"
-                  text-anchor="middle" dominant-baseline="middle">c</text>
-            <!-- формула — в свободном углу под квадратом a, не пересекает фигуру -->
-            <text class="fig-lbl figFade" style="--d:2.35s" x="80" y="292"
-                  text-anchor="middle" dominant-baseline="middle"
-                  font-size="18" fill="var(--accent)">c² = a² + b²</text>
-          </g>
-        </svg>
-      </div>
       </div>
     </section>
 

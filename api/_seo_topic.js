@@ -84,6 +84,7 @@ module.exports = async function handler(req, res) {
     '<nav class="tp-crumbs"><a href="/spravochnik/">Справочник</a>' + crumbs.map(c => ' › <a href="' + url(c.id) + '">' + esc(c.title) + '</a>').join('') + '</nav>\n' +
     '<p class="tp-kind">' + kind + cls + '</p>\n<h1>' + esc(t.title) + '</h1>\n' +
     '<a class="tp-cta" href="/spravochnik/#' + encodeURIComponent(t.id) + '">' + (t.example ? 'Открыть интерактивный пример' : 'Открыть в справочнике') + '</a>\n' +
+    (t.id === 'vershina-paraboly' ? '<a class="tp-cta" href="/lesson/">Начать занятие</a>\n' : '') +
     '<div class="tp-body" id="tpBody" translate="no">' + fixLinks(t.description) + '</div>\n' +
     (kids.length ? '<section class="tp-more"><h2>' + (t.type === 'folder' ? 'В этом разделе' : 'Подтемы') + '</h2><ul>' + kids.map(link).join('') + '</ul></section>\n' : '') +
     (sibs.length ? '<section class="tp-more"><h2>Рядом</h2><ul>' + sibs.map(link).join('') + '</ul></section>\n' : '') +

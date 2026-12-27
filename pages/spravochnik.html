@@ -798,7 +798,7 @@
       gap: 0.5rem;
       flex-wrap: wrap;
     }
-    .spr-nav-buttons button {
+    .spr-nav-buttons :is(a, button) {
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
@@ -812,11 +812,14 @@
       transition: var(--theme-transition), transform 0.15s, background 0.2s;
       white-space: nowrap;
     }
-    .spr-nav-buttons button:hover {
+    .spr-nav-buttons :is(a, button):hover {
       background: rgba(255,255,255,0.09);
       transform: translateY(-1px);
     }
-    .spr-nav-buttons button[hidden] { display: none; }
+    .spr-nav-buttons [hidden] { display: none; }
+    @media (pointer: coarse) {
+      .spr-nav-buttons a { min-height: 44px; }
+    }
 
     .spr-title {
       font-size: 2.1rem;
@@ -5441,6 +5444,7 @@
                     <div class="spr-nav-buttons">
                       <button type="button" id="sprBackReferrer" hidden></button>
                       <button type="button" id="sprBackParent" hidden>↑ К родительской</button>
+                      <a id="sprLesson" href="/lesson/" hidden>Начать занятие</a>
                     </div>
                   </div>
                   <h1 class="spr-title" id="sprTitle"></h1>
@@ -5519,6 +5523,7 @@
           breadcrumb: document.getElementById('sprBreadcrumb'),
           backReferrer: document.getElementById('sprBackReferrer'),
           backParent: document.getElementById('sprBackParent'),
+          lesson: document.getElementById('sprLesson'),
           title: document.getElementById('sprTitle'),
           description: document.getElementById('sprDescription'),
           example: document.getElementById('sprExample'),
@@ -6660,6 +6665,7 @@
 
       function renderNavButtons(id) {
         const topic = topicsById.get(id);
+        els.lesson.hidden = id !== 'vershina-paraboly';
         if (topic.parent && topicsById.has(topic.parent)) {
           els.backParent.hidden = false;
           els.backParent.onclick = () => navigate(topic.parent, { direction: 'back' });

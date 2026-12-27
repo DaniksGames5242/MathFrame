@@ -1748,6 +1748,7 @@ function renderHeader() {
     // --page-color-<page> в common.css (цвет подсветки и маски перехода).
     const navLinks = [
         { href: '/', text: 'Главная', page: 'home' },
+        { href: '/lesson/', text: 'Занятие', page: 'lesson' },
         { href: '/spravochnik/', text: 'Справочник', page: 'reference' },
         { href: '/mini-services/', text: 'Мини‑сервисы', page: 'services' },
         { href: '/forum/', text: 'Форум', page: 'forum' },
@@ -1794,7 +1795,7 @@ function renderHeader() {
     const nav = document.getElementById('app-nav');
     const navToggle = document.getElementById('nav-toggle');
     const headerRight = navToggle.parentElement;
-    const mobileNav = window.matchMedia('(max-width: 768px)');
+    const mobileNav = window.matchMedia('(max-width: 1000px)');
     let navOpen = false;
 
     function setNavOpen(open, restoreFocus = false) {
@@ -1955,6 +1956,8 @@ function mfCancelLeave() {
 }
 
 function mfStartPageLeave(a, e, page) {
+    // У занятия своя шапка без common.js. Там некому снять маску перехода.
+    if (page === 'lesson') return false;
     const cfg = PAGE_TRANSITION_CONFIG;
     const { color, fill, light } = mfPageColors(page);
     const W = window.innerWidth, H = window.innerHeight;
@@ -2019,6 +2022,7 @@ function mfStartPageLeave(a, e, page) {
 // data-nav-page (шапка и часть карточек главной), остальные уводили резко.
 const MF_PATH_PAGES = [
     [/^\/(index\.html|pages\/home\.html)?$/, 'home'],
+    [/^\/(lesson\/|pages\/lesson\.html)/, 'lesson'],
     [/^\/(spravochnik\/|pages\/spravochnik\.html)/, 'reference'],
     [/^\/(mini-services\/|pages\/mini-services\.html)/, 'services'],
     [/^\/(forum\/|pages\/forum\.html)/, 'forum'],

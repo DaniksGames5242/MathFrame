@@ -3,7 +3,7 @@
 
 const { load, SITE } = require('./_topics');
 
-const STATIC = ['/', '/spravochnik/', '/forum/', '/ai-agent/', '/mini-services/', '/playground/', '/board/', '/support/', '/privacy/', '/terms/'];
+const STATIC = ['/', '/lesson/', '/spravochnik/', '/forum/', '/ai-agent/', '/mini-services/', '/playground/', '/board/', '/support/', '/privacy/', '/terms/'];
 
 module.exports = async function handler(req, res) {
   let list;
