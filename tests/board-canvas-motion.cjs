@@ -29,7 +29,11 @@ const fs = require('node:fs'), path = require('node:path');
                 }))).observe(stage, {childList:true});
                 window.motionTest = {
                     ready: () => W > 100 && !previewPending && cacheKey,
-                    status: () => ({ types:items.map(i=>i.t), hotHandle, selectedKey, fxLog, curPage }),
+                    deselect: () => {
+                        sel = []; drawSelection();
+                        return !!leavingSelection && handles().length === 0;
+                    },
+                    status: () => ({ leaving:!!leavingSelection, types:items.map(i=>i.t), hotHandle, selectedKey, fxLog, curPage }),
                     eraserPos: () => { const r = eraserCursor.getBoundingClientRect();
                         return [Math.round(r.left+r.width/2), Math.round(r.top+r.height/2)]; },
                     vertex: () => { const p = handles().find(h=>h.id==='v0'), r = canvas.getBoundingClientRect();
@@ -53,6 +57,10 @@ const fs = require('node:fs'), path = require('node:path');
         await drag(x-120,y,x+120,y);
         await waitForEffect('reveal');
         await clickTool('select');
+        await page.mouse.click(x,y);
+        await page.waitForFunction(() => motionTest.status().selectedKey);
+        assert.ok(await page.evaluate(() => motionTest.deselect()));
+        await page.waitForFunction(() => !motionTest.status().leaving);
         await page.mouse.click(x,y);
         await page.waitForFunction(() => motionTest.status().selectedKey);
         await page.mouse.move(...await page.evaluate(() => motionTest.vertex()));

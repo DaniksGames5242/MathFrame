@@ -1,0 +1,42 @@
+/* Размер рамки задаётся в экранных пикселях, как у выделения на холсте. */
+.bd-text-frame {
+  position:absolute; z-index:12;
+}
+.bd-text-frame::before {
+  content:""; position:absolute; pointer-events:none; inset:calc(-1 * var(--pad));
+  outline:calc(1.5px * var(--bdz,1)) solid var(--accent);
+  outline-offset:calc(-.75px * var(--bdz,1)); border-radius:calc(3px * var(--bdz,1));
+}
+.bd-text {
+  min-height:1.25em; padding:0; margin:0; border:0; outline:none;
+  background:transparent; color:inherit; cursor:text; caret-color:var(--accent);
+  font:400 1em/1.25 var(--font-display,sans-serif);
+  white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4;
+  user-select:text; -webkit-user-select:text;
+}
+.bd-text-grip {
+  position:absolute; translate:-50% -50%; box-sizing:border-box;
+  width:calc(10px * var(--bdz,1)); height:calc(10px * var(--bdz,1)); padding:0;
+  border:calc(1.5px * var(--bdz,1)) solid var(--accent);
+  border-radius:calc(3px * var(--bdz,1)); background:var(--pnl);
+  touch-action:none;
+}
+.bd-text-grip::after { content:""; position:absolute; inset:-5px }
+.bd-text-grip:is(:focus-visible,:hover) { background:var(--accent); scale:1.18 }
+.bd-text-grip:active { scale:.94 }
+#bdTextSize { flex:none }
+#bdTextSize .bd-btn { font:600 16px var(--bd-font) }
+#bdFontSize {
+  width:52px; height:30px; text-align:center; font:550 13px var(--bd-font);
+  font-variant-numeric:tabular-nums; color:var(--text-primary);
+  padding:0; margin:0; border-radius:8px; border:1px solid var(--bd-line,var(--border));
+  background:var(--bg-secondary); appearance:textfield; -moz-appearance:textfield;
+}
+#bdFontSize::-webkit-inner-spin-button, #bdFontSize::-webkit-outer-spin-button { appearance:none }
+#bdFontSize:is(:hover,:focus) { border-color:var(--accent); outline:none }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.mf-perf,.mf-no-motion) .bd-text-grip {
+    transition:background .12s, scale .2s var(--bd-release);
+  }
+  html:not(.mf-perf,.mf-no-motion) #bdFontSize { transition:border-color .15s }
+}

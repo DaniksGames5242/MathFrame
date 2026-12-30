@@ -92,6 +92,10 @@ const { chromium } = require('playwright');
         await el('#bdShapeMenu').waitFor({ state:'hidden' });
         await tool('pen');
         const checkTab = async index => {
+            await page.waitForFunction(i => {
+                const b = document.getElementById('bdGroup'+i);
+                return Math.abs(b.getBoundingClientRect().left - b.parentNode.getBoundingClientRect().left) < 2;
+            },index);
             const active = await page.evaluate(() => {
                 const tab = bdShapeMenu.querySelector('[aria-pressed=true]');
                 const section = document.getElementById(tab.getAttribute('aria-controls'));
@@ -121,13 +125,36 @@ const { chromium } = require('playwright');
         await page.keyboard.press('Escape');
         await click('#bdCfg');
         const toggle = el('[data-cfg=ms]');
-        const knob = () => toggle.evaluate(input => getComputedStyle(input,'::before').left);
+        const knob = () => toggle.evaluate(input => parseFloat(getComputedStyle(input,'::before').left));
         const off = await knob();
-        await toggle.check();
-        await toggle.evaluate(input => Promise.all(input.getAnimations({subtree:true}).map(a => a.finished)));
-        assert.ok(parseFloat(await knob()) > parseFloat(off));
+        const t = await toggle.boundingBox();
+        await page.mouse.move(t.x+t.width/2,t.y+t.height/2);
+        await page.mouse.down();
+        const settled = () => toggle.evaluate(input => Promise.all(input.getAnimations({subtree:true}).map(a => a.finished)));
+        await settled();
+        assert.ok(await toggle.evaluate(el=>parseFloat(getComputedStyle(el,'::before').scale)>1.2));
+        await page.mouse.up();
+        await settled();
+        const on = await knob();
+        assert.ok(on > off);
+        // Inspect both directions at a fixed time, independent of browser frame rate.
+        for (const checked of [false,true]) {
+            const sample = await toggle.evaluate(input => {
+                input.click();
+                const run = input.getAnimations().find(a => a.transitionProperty==='--bd-travel');
+                run.currentTime = run.effect.getTiming().duration * .3;
+                const style = getComputedStyle(input,'::before');
+                return [parseFloat(style.left),parseFloat(style.scale)];
+            });
+            assert.ok(sample[0] > off && sample[0] < on && sample[1] > 1.25);
+            await settled();
+            assert.equal(await knob(),checked ? on : off);
+        }
         await toggle.press('Space');
         assert.ok(!await toggle.isChecked());
+        await el('[data-cfg=snap]').uncheck();
+        assert.ok(await el('[data-cfg=sr]').isEnabled() && await el('[data-cfg=sV]').isDisabled());
+        await el('[data-cfg=snap]').check();
         await page.keyboard.press('Escape');
         for (const id of ['bdFig','bdInstr','bdCfg','bdMore','bdPageLbl','bdPenBtn']) {
             await click('#'+id);
@@ -138,6 +165,28 @@ const { chromium } = require('playwright');
             await page.keyboard.press('Escape');
             await el(selector).waitFor({ state:'hidden' });
         }
+        await click('#bdBoards');
+        const list = await box('#bdBoardsDlg'), boards = await box('#bdBoards');
+        assert.ok(list.width<390 && list.y>=boards.y+boards.height && Math.abs(list.x-boards.x)<5);
+        await click('#bdBoards');
+        await el('#bdBoardsDlg').waitFor({state:'hidden'});
+        await click('#bdGraph');
+        const plot = await box('#bdMathDlg'), dock = await box('#bdDock');
+        assert.ok(plot.width<480 && plot.height<640 && plot.x>=dock.x+dock.width);
+        await click('#bdMore');
+        await el('#bdMathDlg').waitFor({state:'hidden'});
+        for (const id of ['bdDlApp','bdAbout']) {
+            const details = el('#'+id);
+            for (const open of [true,false]) {
+                assert.ok(await details.evaluate(d => {
+                    d.querySelector('summary').click();
+                    return d.getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.height));
+                }));
+                await details.evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished)));
+                assert.equal(await details.evaluate(d=>d.open),open);
+            }
+        }
+        await page.keyboard.press('Escape');
         await click('#bdFull');
         assert.equal((await box('#board')).y,0);
         await page.keyboard.press('Escape');

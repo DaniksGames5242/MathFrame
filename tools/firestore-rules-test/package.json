@@ -1,7 +1,7 @@
 {
   "name": "mathframe-firestore-rules-test",
   "private": true,
-  "description": "Проверка firestore.rules в эмуляторе Firestore (64 сценария: форум, доски, права, настройки, чаты).",
+  "description": "Проверка firestore.rules в эмуляторе Firestore (69 сценариев: форум, доски, права, настройки, чаты).",
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-mf --config ../../firebase.json \"node test.cjs\""
   },

@@ -20,7 +20,7 @@ const fs = require('node:fs'), path = require('node:path');
                 window.rasterTest = {
                     ready: () => W > 100 && !previewPending,
                     init: list => { items = list; view = { x: 100, y: 0, k: 1.5 }; bg = 'none'; render(); },
-                    all: () => items, picked: selItems, hit,
+                    all: () => items, region:()=>!!cutArea, history:()=>undo.length, picked: selItems, hit,
                     loaded: () => items.every(i => i.t !== 'img' || getImg(i).naturalWidth > 0),
                     xy: (x, y) => { const p = toScreen(x, y), r = stage.getBoundingClientRect();
                         return [r.left + p.x * uiZ, r.top + p.y * uiZ]; }
@@ -58,9 +58,24 @@ const fs = require('node:fs'), path = require('node:path');
         assert.equal(await button.getAttribute('aria-pressed'), 'true');
         await drag(385, 205, 310, 100);
         await loaded();
+        assert.deepEqual(await page.evaluate(() => rasterTest.all()), original);
+        assert.equal(await page.evaluate(() => rasterTest.region()), true);
+        await page.keyboard.press('Escape');
+        assert.equal(await page.evaluate(() => rasterTest.region()), false);
+        await drag(385, 205, 310, 100);
+        const mid = await page.evaluate(() => rasterTest.xy(345,150));
+        await page.mouse.click(...mid);
+        await page.mouse.down();
+        await page.mouse.move(mid[0]+30,mid[1]+30);
+        await page.mouse.move(...mid);
+        await page.mouse.up();
+        assert.equal(await page.evaluate(() => rasterTest.history()), 0);
+        assert.deepEqual(await page.evaluate(() => rasterTest.all()), original);
+        await drag(345, 150, 490, 260);
+        await loaded();
         const parts = await page.evaluate(() => rasterTest.picked());
         assert.equal(parts.length, 3);
-        assert.ok(parts.every(it => it.t === 'img' && it.raster && it.x >= 309 && it.x + it.w <= 386));
+        assert.ok(parts.every(it => it.t === 'img' && it.raster && it.x >= 454 && it.x + it.w <= 531));
         const cut = await page.evaluate(() => rasterTest.all());
         assert.equal(cut.length, 8);
         assert.deepEqual(cut.filter(i => i.lk || i.pg), original.slice(3));
@@ -76,16 +91,16 @@ const fs = require('node:fs'), path = require('node:path');
             const photo = rasterTest.all().find(it => it.id === 'photo');
             return [rasterTest.hit(photo, 240, 140, 0), rasterTest.hit(photo, 340, 140, 0)];
         }), [true, false]);
-        await drag(345, 150, 490, 260);
         assert.ok(await page.evaluate(() => rasterTest.picked().every(i => i.x > 430)));
         await page.keyboard.press('Delete');
         assert.equal(await page.evaluate(() => rasterTest.all().length), 5);
-        for (let i=0; i<3; i++) await page.keyboard.press('Control+z');
+        for (let i=0; i<2; i++) await page.keyboard.press('Control+z');
         assert.deepEqual(await page.evaluate(() => rasterTest.all()), original);
         await page.keyboard.press('Control+Shift+z');
         assert.deepEqual(await page.evaluate(() => rasterTest.all()), cut);
         await loaded();
-        await drag(320, 105, 350, 190);
+        await drag(462, 225, 498, 302);
+        await page.keyboard.press('ArrowRight');
         assert.equal(await page.evaluate(() => rasterTest.picked().length), 3);
         await page.keyboard.press('Control+z');
         assert.deepEqual(await page.evaluate(() => rasterTest.all()), cut);

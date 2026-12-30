@@ -61,11 +61,6 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-stage.t-pan.drag{cursor:grabbing}
 .bd-stage.t-text{cursor:text}
 .bd-stage.t-draw{cursor:crosshair}
-.bd-text{
-  min-width:2ch;padding:0;margin:0;border:0;outline:none;
-  background:transparent;resize:none;overflow:hidden;white-space:pre;line-height:1.25;
-  font-family:var(--font-display, sans-serif)
-}
 .bd-hint{
   position:absolute;left:.7rem;bottom:.55rem;font-size:.74rem;color:var(--text-tertiary);
   pointer-events:none;max-width:calc(100% - 1.4rem)
@@ -217,10 +212,6 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-fx[hidden]{display:none}
 .bd-fx-row{display:flex;gap:.4rem;align-items:center;margin-bottom:.5rem}
 .bd-fx{pointer-events:auto}
-.bd-text{min-height:1.25em;cursor:text}
-.bd-text-frame{position:absolute;z-index:12;width:max-content;outline:1.5px solid var(--accent);outline-offset:3px}
-.bd-text-grip{position:absolute;right:-11px;bottom:-11px;width:15px;height:15px;padding:0;border:2px solid var(--bg-primary,#fff);border-radius:4px;background:var(--accent);cursor:nwse-resize;touch-action:none}
-.bd-text-grip::after{content:"";position:absolute;inset:-6px}
 .bd-chip{display:inline-block;vertical-align:middle;margin:0 .05em}
 .bd-chip .mfld{display:inline-block!important;font-size:1em!important;min-height:0!important;padding:.05em .15em!important;border:1px dashed transparent!important;background:transparent!important;border-radius:4px;overflow:visible!important;color:inherit!important;line-height:1!important;vertical-align:middle}
 .bd-chip .mfld:hover{border-color:var(--accent)!important}
@@ -317,8 +308,13 @@ html.mf-desktop main{max-width:none;padding:0}
 html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
 </style>
 <link rel="stylesheet" href="/assets/css/board.css" />
+<link rel="stylesheet" href="/assets/css/board-popovers.css" />
 <link rel="stylesheet" href="/assets/css/board-props.css" />
+<link rel="stylesheet" href="/assets/css/board-text.css" />
+<link rel="stylesheet" href="/assets/css/board-calculators.css" />
+<link rel="stylesheet" href="/assets/css/board-select.css" />
 <link rel="stylesheet" href="/assets/css/board-section.css" />
+<link rel="stylesheet" href="/assets/css/board-solid-editor.css" />
 <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
@@ -376,6 +372,10 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
           <option value="pr">Прописи</option>
           <option value="none">Чистый</option>
         </select>
+      <details id="bdCalculators" hidden>
+        <summary><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 11h.1m3.9 0h.1m3.9 0h.1M8 15h.1m3.9 0h.1M16 15v3M8 18h.1m3.9 0h.1"/></svg>Калькуляторы</summary>
+        <div class="bd-calc-list"></div>
+      </details>
       <h4>Сохранить</h4>
       <div class="bd-mrow"><button class="bd-btn bd-wide" id="bdSave" title="Скачать PNG" aria-label="Скачать PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Лист в PNG</span></button><button class="bd-btn bd-wide" id="bdPdf" title="Скачать PDF (все листы)" aria-label="Скачать PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 15h6M12 12v6"/></svg><span>Все листы в PDF</span></button></div>
       <h4>Доска</h4>
@@ -425,6 +425,11 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
         <button type="button" class="bd-btn" id="bdVector" aria-pressed="false" title="Вектор" aria-label="Вектор" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/><circle cx="5" cy="19" r="1.4" fill="currentColor"/></svg><span>Вектор</span>
         </button>
+        <div class="bd-grp" id="bdTextSize" role="group" aria-label="Размер шрифта" hidden>
+          <button type="button" class="bd-btn" data-step="-1" aria-label="Уменьшить шрифт" title="Уменьшить шрифт">−</button>
+          <input type="number" id="bdFontSize" inputmode="decimal" min="1" max="512" step="1" aria-label="Размер шрифта" title="Размер шрифта" placeholder="—">
+          <button type="button" class="bd-btn" data-step="1" aria-label="Увеличить шрифт" title="Увеличить шрифт">+</button>
+        </div>
         <div class="bd-grp" id="bdColors" aria-label="Цвет"></div>
         <div class="bd-grp" id="bdSizes" aria-label="Толщина"></div>
       </div>
@@ -447,7 +452,8 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
   </section>
 
   <div class="bd-dlg" id="bdMathDlg" hidden>
-    <div class="bd-dlg-card bd-math-card" role="dialog" aria-modal="true" aria-label="Математика">
+    <div class="bd-dlg-card bd-math-card" role="dialog" aria-labelledby="bdMathTitle">
+      <h2 id="bdMathTitle">График функции</h2>
       <div class="bd-tabs" role="tablist">
         <button data-tab="f" role="tab">Формула</button>
         <button data-tab="g" role="tab">График</button>
@@ -476,34 +482,33 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
   </div>
 
   <div class="bd-dlg" id="bdBoardsDlg" hidden>
-    <div class="bd-dlg-card bd-boards-card" role="dialog" aria-modal="true" aria-labelledby="bdBoardsTtl">
+    <div class="bd-dlg-card bd-boards-card" role="dialog" aria-labelledby="bdBoardsTtl">
       <h2 id="bdBoardsTtl">Доски</h2>
       <div class="bd-bsec">
-        <div class="bd-bhead"><h3>Личные</h3><small>хранятся только в этом браузере</small></div>
-        <p class="bd-bnote">Личные доски не появятся на другом устройстве. Очистка данных сайта удалит их. PNG и PDF сохраняют снимок, а не редактируемую доску.</p>
+        <div class="bd-bhead"><h3>Личные</h3><small>В этом браузере</small><button class="mini-btn" id="bdNewLocal" aria-label="Новая личная доска">+ Новая</button></div>
         <ul class="bd-blist" id="bdLocalList"></ul>
-        <button class="mini-btn" id="bdNewLocal">+ Новая доска</button>
       </div>
       <div class="bd-bsec">
-        <div class="bd-bhead"><h3>Общие</h3><small>на сервере, рисовать вместе по ссылке · <span id="bdCloudCount"></span></small></div>
+        <div class="bd-bhead"><h3>Общие</h3><small id="bdCloudCount"></small><button class="mini-btn" id="bdNewCloud" aria-label="Новая общая доска">+ Новая</button></div>
         <ul class="bd-blist" id="bdCloudList"></ul>
-        <button class="mini-btn" id="bdNewCloud">+ Новая общая доска</button>
       </div>
       <div class="bd-bsec" id="bdJoinRow">
-        <div class="bd-bhead"><h3>Открыть по ссылке</h3><small>вставьте ссылку на общую доску</small></div>
-        <div class="bd-link-row"><input id="bdJoinLink" placeholder="https://math-frame.vercel.app/board/?b=…" aria-label="Ссылка на общую доску"><button class="mini-btn" id="bdJoinBtn">Открыть</button></div>
+        <div class="bd-bhead"><h3>Открыть по ссылке</h3></div>
+        <div class="bd-link-row"><input id="bdJoinLink" placeholder="Ссылка на общую доску" aria-label="Ссылка на общую доску"><button class="mini-btn" id="bdJoinBtn">Открыть</button></div>
       </div>
       <div class="bd-bsec" id="bdRecentWrap" hidden>
         <div class="bd-bhead"><h3>Открытые по ссылке</h3></div>
         <ul class="bd-blist" id="bdRecentList"></ul>
       </div>
-      <p class="bd-dlg-note">Общая доска: до 5000 объектов и 5 МБ, не больше 10 досок на пользователя.</p>
+      <details class="bd-storage"><summary>Хранение и ограничения</summary>
+        <p class="bd-dlg-note">Личные доски хранятся только на этом устройстве. Очистка данных сайта удалит их. В PNG и PDF сохраняется только снимок.<br>До 10 общих досок на пользователя. На каждой до 5000 объектов и 5 МБ.</p>
+      </details>
       <div class="bd-dlg-act"><button class="mini-btn bd-ghost bd-danger" id="bdClearCur">Очистить текущую доску</button><button class="mini-btn" data-close>Закрыть</button></div>
     </div>
   </div>
 
   <div class="bd-dlg" id="bdShareDlg" hidden>
-    <div class="bd-dlg-card" role="dialog" aria-modal="true" aria-labelledby="bdShareTtl">
+    <div class="bd-dlg-card" role="dialog" aria-labelledby="bdShareTtl">
       <h2 id="bdShareTtl">Общая доска</h2>
       <p>Отправьте ссылку — все, кто её откроет, смогут рисовать на этой доске вместе с вами в реальном времени.</p>
       <div class="bd-link-row">
@@ -523,6 +528,9 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
 <script src="/assets/js/mf-math.js"></script>
 <script src="/assets/js/mf-solver.js"></script>
 <script src="/assets/js/mf-keyboard.js"></script>
+<script src="/assets/js/board-select.js"></script>
+<script src="/assets/js/board-calculators.js"></script>
+<script src="/assets/js/board-solid-editor.js"></script>
 <script src="/assets/js/board.js"></script>
 <script>
 /* Прокрутка меню и списков перетаскиванием: на интерактивных досках касание часто приходит как «мышь»

@@ -89,6 +89,9 @@ async function t(name, p, expectOk) {
   await t('доска: участник не включает «только просмотр»', updateDoc(doc(bob, 'boards/' + B), { mode: 'view' }), false);
   await t('доска: владелец отключает чертёж по условию', updateDoc(doc(alice, 'boards/' + B), { noSketch: true, updatedAt: 3 }), true);
   await t('доска: участник не включает чертёж обратно', updateDoc(doc(bob, 'boards/' + B), { noSketch: false }), false);
+  await t('доска: владелец отключает калькуляторы', updateDoc(doc(alice, 'boards/' + B), { noCalc: true, updatedAt: 4 }), true);
+  await t('доска: участник не включает калькуляторы', updateDoc(doc(bob, 'boards/' + B), { noCalc: false }), false);
+  await t('доска: настройка калькуляторов принимает только флаги', updateDoc(doc(alice, 'boards/' + B), { noCalc: 'yes' }), false);
   await t('доска: владелец включает режим просмотра', updateDoc(doc(alice, 'boards/' + B), { mode: 'view', updatedAt: 3 }), true);
   await t('доска «только просмотр»: участник не меняет фон', updateDoc(doc(bob, 'boards/' + V), { bg: 'grid', updatedAt: 2 }), false);
   await t('доска: участник рисует (режим edit)', setDoc(doc(carl, 'boards/n1234567890123456/items/i9'), { x: 1 }), true);

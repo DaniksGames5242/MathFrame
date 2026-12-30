@@ -342,7 +342,7 @@ html:is(.mf-no-motion,.mf-perf) .bd *::after {
   content:""; position:absolute; inset:3px calc(3px + 2.25 * var(--rail)) 3px 3px; z-index:-1;
   background:var(--pnl); border:1px solid var(--border-strong); border-radius:10px;
   box-shadow:0 2px 6px rgb(0 0 0 / .15),inset 0 1px rgb(255 255 255 / .04);
-  transition:left .29s var(--bd-ease),right .29s var(--bd-ease);
+  transition:left .37s var(--bd-ease),right .37s var(--bd-ease);
 }
 .bd-categories[data-direction=next]::before { transition-delay:.065s,0s }
 .bd-categories[data-direction=prev]::before { transition-delay:0s,.065s }
@@ -401,13 +401,31 @@ html:is(.mf-no-motion,.mf-perf) .bd *::after {
 .bd-instrmenu,.bd-pencfg,.bd-pagemenu { width:min(286px,calc(100% - 12px)) }
 .bd-instrmenu .bd-mgrid { grid-template-columns:1fr; gap:3px; margin-bottom:8px }
 #bdInstrMenu .bd-mi { min-height:35px }
-#bdInstrMenu .bd-mi.on { border-color:transparent }
+
 .bd-instrmenu .bd-mi.on svg { color:var(--accent) }
 .bd-instrmenu .bd-mi::after { content:""; margin-left:auto; width:8px; height:8px; border-radius:50% }
 .bd-instrmenu .bd-mi.on::after { background:var(--accent); animation:bdSelect .25s var(--bd-ease) }
-.bd-ls .bd-lsi { font-size:11.5px; background:transparent }
-.bd-ls .bd-lsi.on { background:var(--accent-soft); border-color:transparent }
+#bdLsMenu { width:min(248px,calc(100% - 12px)) }
+.bd-lsmenu .bd-ls { display:flex; flex-direction:column; gap:3px }
+.bd-ls .bd-lsi {
+  display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:12px;
+  padding:0 10px; height:33px; font-size:12px; color:var(--text-primary); background:transparent;
+}
+.bd-ls .bd-lsi svg { width:48px; color:var(--text-tertiary) }
+.bd-ls .bd-lsi.on,#bdInstrMenu .bd-mi.on,#bdSectionBtn {
+  border:1px solid color-mix(in srgb,var(--accent) 54%,transparent);
+  background:linear-gradient(115deg,var(--accent-soft),transparent),var(--accent-soft);
+  color:var(--accent); box-shadow:inset 0 1px rgb(255 255 255 / .05);
+}
 .bd-ls .bd-lsi.on svg { color:var(--accent) }
+.bd-ls .bd-lsi::after {
+  content:""; width:6px; height:10px; border:solid currentColor; border-width:0 1.8px 1.8px 0;
+  margin-left:auto; margin-right:4px; rotate:45deg; scale:0; transition:scale .3s var(--bd-release)
+}
+.bd-ls .bd-lsi.on::after { scale:1 }
+.bd-lsmenu .bd-lsdl { padding:9px 5px 1px; border-top:1px solid var(--border); gap:6px; font-size:11.5px }
+.bd-lsdl input { margin:2px 0; cursor:pointer }
+@media (pointer:coarse) { .bd-ls .bd-lsi { height:40px } }
 .bd-cfgmenu { width:min(310px,calc(100% - 12px)) }
 .bd-cfgmenu label { margin:1px 0; padding:4px 6px; justify-content:space-between; min-height:30px }
 .bd-cfgmenu .bd-chk input { order:1 }
@@ -423,32 +441,52 @@ html:is(.mf-no-motion,.mf-perf) .bd *::after {
 }
 .bd-cfgmenu .bd-sub { margin-left:12px; font-size:12px; color:var(--text-secondary) }
 
-/* Ведущий край бегунка опережает задний. При смене направления в середине
-   движения переход начинается с текущего положения обоих краёв. */
+/* Ход, сжатие и значок зависят от одной позиции. Разворот во время
+   движения продолжается от текущего кадра, без запуска анимации заново. */
+@property --bd-travel { syntax:"<number>"; inherits:true; initial-value:0 }
+@property --bd-press { syntax:"<number>"; inherits:true; initial-value:0 }
 .bd-menu .bd-chk input[type=checkbox] {
-  appearance:none; width:32px; height:18px; border-radius:10px; padding:0; flex:none;
-  background:linear-gradient(var(--accent),var(--accent)) left center / 0% 100% no-repeat var(--border-strong);
+  --bd-travel:0; --bd-press:0;
+  --thumb-x:calc(3px + 16px * var(--bd-travel) + 2.2px * var(--bd-press) * (1 - 2 * var(--bd-travel)));
+  --stretch:calc(4 * var(--bd-travel) * (1 - var(--bd-travel)));
+  appearance:none; width:36px; height:20px; border-radius:12px; padding:0; flex:none;
+  background:linear-gradient(to bottom,rgb(255 255 255 / .08),transparent 80%),var(--border-strong);
+  box-shadow:inset 0 1px 2px rgb(0 0 0 / .15),inset 0 0 0 1px rgb(0 0 0 / .06);
   border:none; display:block; position:relative; cursor:inherit;
-  transition:background-size .28s var(--bd-ease),box-shadow .22s,scale .25s var(--bd-release);
+  transition:--bd-travel .42s cubic-bezier(.36,.06,.15,1.12),--bd-press .24s var(--bd-ease),
+             background-color .33s ease, box-shadow .33s ease;
+}
+@supports (transition-timing-function:linear(0,1)) {
+  .bd-menu .bd-chk input[type=checkbox] {
+    transition-timing-function:linear(0,.026 8%,.135 17%,.395 27%,.71 38%,.922 49%,1.017 60%,1.041 68%,1.018 81%,1),
+                               var(--bd-ease),ease,ease;
+  }
+}
+.bd-menu .bd-chk input[type=checkbox]::before,.bd-menu .bd-chk input[type=checkbox]::after {
+  content:""; position:absolute; left:var(--thumb-x); top:3px; width:14px; height:14px;
+  pointer-events:none; border-radius:50%;
 }
 .bd-menu .bd-chk input[type=checkbox]::before {
-  content:""; position:absolute; inset:3px 17px 3px 3px; border-radius:8px; background:#fff;
-  box-shadow:0 1px 3px rgb(0 0 0 / .22);
-  transition:left .27s var(--bd-release),right .25s var(--bd-release) 55ms,background-color .19s;
+  background:white; box-shadow:0 1px 3px rgb(0 0 0 / .24),0 0 0 .5px rgb(0 0 0 / .06);
+  scale:calc(1 + .41 * var(--stretch) + .28 * var(--bd-press)) calc(1 - .12 * var(--stretch) - .07 * var(--bd-press));
 }
 .bd-menu .bd-chk input[type=checkbox]::after {
-  content:""; position:absolute; top:5px; left:7px; width:4px; height:7px; box-sizing:border-box;
-  border:solid var(--bd-on-accent,#fff); border-width:0 1.6px 1.6px 0;
-  rotate:10deg; scale:0; transition:scale .12s,rotate .12s;
+  background:#777; clip-path:polygon(30% 44%,44% 44%,70% 44%,70% 56%,44% 56%,30% 56%);
+  scale:calc(1 - .42 * var(--stretch) - .12 * var(--bd-press));
+  rotate:calc(-28deg * var(--stretch));
+  transition:clip-path .33s ease,background-color .28s;
 }
-.bd-menu .bd-chk input[type=checkbox]:checked { background-size:100% 100% }
-.bd-menu .bd-chk input[type=checkbox]:checked::before {
-  left:17px; right:3px; background:var(--bd-on-accent,#fff); transition-delay:55ms,0s,0s
+.bd-menu .bd-chk input[type=checkbox]:checked {
+  --bd-travel:1; background-color:var(--accent);
+  box-shadow:inset 0 1px 1px rgb(255 255 255 / .18),0 1px 5px var(--accent-glow)
 }
 .bd-menu .bd-chk input[type=checkbox]:checked::after {
-  rotate:45deg; scale:1; transition:scale .2s .115s var(--bd-release),rotate .24s .1s var(--bd-release);
+  background:color-mix(in srgb,var(--accent) 54%,#17120c);
+  clip-path:polygon(28% 42%,44% 57%,71% 28%,80% 37%,44% 74%,19% 51%);
 }
-.bd-menu .bd-chk:active input:enabled { scale:.93; transition-duration:.08s }
+.bd-menu .bd-chk:active input[type=checkbox]:enabled {
+  --bd-press:1; transition-duration:.42s,.11s,.33s,.33s
+}
 .bd-menu .bd-chk:has(:disabled) { cursor:default; pointer-events:none }
 @media (forced-colors:active) {
   .bd-menu .bd-chk input[type=checkbox] { appearance:auto }
@@ -497,4 +535,28 @@ html:is(.mf-no-motion,.mf-perf) .bd *::after {
 @container (max-width:320px) {
   :is(#bdShapeMenu,#bdPresetMenu) .bd-mgrid { grid-template-columns:1fr }
   #bdGroup2 .bd-mi { min-height:48px }
+}
+
+/* Контекстные действия с условием */
+.bd-task-actions {
+  position:absolute; z-index:5; zoom:var(--bdz,1); width:195px; padding:4px;
+  background:var(--pnl); border:1px solid var(--bd-line,var(--border-strong));
+  border-radius:14px; box-shadow:var(--pnl-sh);
+  transition:opacity .17s,scale .19s var(--bd-ease),display .2s allow-discrete;
+}
+.bd-task-actions[hidden] { display:none; opacity:0; scale:.9; pointer-events:none }
+@starting-style {
+  .bd-task-actions:not([hidden]) { opacity:0; scale:.91 }
+}
+.bd-task-actions .bd-btn {
+  display:flex; gap:9px; justify-content:flex-start; width:100%; padding:0 10px;
+  height:var(--action-h); font:550 12px var(--bd-font); color:var(--text-primary);
+}
+.bd-task-actions:not([hidden]) .bd-btn {
+  --entry-x:-8px; animation:bdArrive .31s calc(30ms * var(--row)) var(--bd-ease) backwards
+}
+.bd-task-actions svg { color:var(--accent) }
+.bd-task-actions .bd-btn:disabled { opacity:.64 }
+@supports (corner-shape:squircle) {
+  .bd-task-actions, #bdStrokePreview { corner-shape:squircle; border-radius:21px }
 }

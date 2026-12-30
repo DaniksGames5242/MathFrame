@@ -47,10 +47,17 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
                 await page.locator('[aria-controls=bdGroup2]').tap();
             }
             await page.locator('[data-sid=custom]').click();
-            await page.locator('#bdSolidOptions [name=section]').fill('@ 1 2 3');
+            assert.equal(await page.locator('#bdSolidOptions [name=section]').count(),0);
             await page.locator('#bdSolidOptions button[type=submit]').click();
             await page.locator('#bdSolidOptions').waitFor({state:'detached'});
             const stage = await page.locator('#bdStage').boundingBox();
+            const vertices = await page.evaluate(()=>window.__solidTest.handles().filter(h=>h.id.startsWith('v3:')));
+            await page.locator('#bdSection').click();
+            for (const i of [0,1,2]) {
+                const h=vertices.find(p=>p.id==='v3:'+i), x=stage.x+h.x, y=stage.y+h.y;
+                if (touch) await page.touchscreen.tap(x,y); else await page.mouse.click(x,y);
+            }
+            await page.locator('#bdSectionApply').click();
             const p = await page.evaluate(()=>window.__solidTest.handles().find((h)=>h.id==='v3:2'));
             const x = stage.x+p.x, y = stage.y+p.y;
             if (touch) await page.touchscreen.tap(x,y); else await page.mouse.click(x,y);

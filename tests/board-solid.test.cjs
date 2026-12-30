@@ -9,7 +9,7 @@ const start = js.indexOf("    const SUB1 = ");
 const end = js.indexOf('    function drawSolid(', start);
 assert.ok(start >= 0 && end > start);
 const lib = vm.runInNewContext(js.slice(start, end) +
-  '({ solidModel, customSolidModel, sectionSegments, makeSolid, solidProj, solidFit, exactSolidAxes, parseSectionPlane })');
+  '({ solidModel, customSolidModel, sectionSegments, sectionPlaneThrough, makeSolid, solidProj, solidFit, exactSolidAxes, parseSectionPlane })');
 const plain = (data) => JSON.parse(JSON.stringify(data));
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 const model = (kind, axes) => ({ kind, sx: axes[0], sy: axes[1], sz: axes[2], yaw: 0, pitch: 0, cx: 0, cy: 0 });
@@ -78,4 +78,28 @@ test('a section plane can be constructed through three numbered spatial points',
   vertices.forEach((v) => near(p[0]*v[0]+p[1]*v[1]+p[2]*v[2],p[3]));
   assert.throws(() => lib.parseSectionPlane('@ 1 2 2',vertices));
   assert.throws(() => lib.parseSectionPlane('@ 1 2 3',[[0,0,0],[1,1,1],[2,2,2]]));
+});
+
+test('additional points and faces are local to the edited solid and follow its dimensions', () => {
+  const box = model('box', [2,3,4]);
+  const built = { ...box, vertices3:'2 1 0\n0 0 0', topology3:'1 9\n9 10 2' };
+  const {m,P} = lib.solidProj(built);
+  assert.equal(m.fixed,8);
+  assert.equal(m.f.length,7);
+  assert.equal(m.edges.length,16);
+  assert.deepEqual(plain(P[8]),[4,3,0]);
+  assert.equal(lib.solidProj(box).m.v.length,8);
+  assert.equal(lib.solidProj(box).m.edges.length,12);
+  built.sy = 5;
+  near(lib.solidProj(built).P[8][1],5);
+});
+
+test('one isolated point can define a section together with two cube vertices', () => {
+  const it = { ...model('cube', [2,2,2]), vertices3:'3 0 0', topology3:'' };
+  const anchors = [{a:8,b:8,t:0},{a:0,b:1,t:.5},{a:6,b:7,t:.5}];
+  it.plane3 = lib.sectionPlaneThrough(it,anchors);
+  const {loops,section} = lib.solidProj(it);
+  assert.equal(loops.length,1);
+  assert.equal(section.length,4);
+  assert.throws(()=>lib.sectionPlaneThrough({...it,vertices3:''},anchors));
 });

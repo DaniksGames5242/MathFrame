@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Калькулятор MathFrame</title>
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/mathfield.css">
+  <link rel="stylesheet" href="/assets/lib/katex/katex.min.css">
+  <link rel="stylesheet" href="/assets/css/mini-services-layout.css">
+  <link rel="stylesheet" href="/assets/css/mini-services.css">
+  <link rel="stylesheet" href="/assets/css/board-select.css">
+  <link rel="stylesheet" href="/assets/css/board-calculators.css">
+</head>
+<body class="bd-calc-body" data-page="services">
+  <div id="svcGrid" hidden></div>
+  <div id="work" class="work" data-board-calc></div>
+  <script>
+    if (parent !== window) {
+      for (const name of ['light','mf-perf','mf-no-motion'])
+        document.documentElement.classList.toggle(name, parent.document.documentElement.classList.contains(name));
+      Object.defineProperty(window, 'Auth', { get: () => parent.Auth });
+    }
+  </script>
+  <script src="/assets/lib/katex/katex.min.js"></script>
+  <script src="/assets/js/mathfield.js"></script>
+  <script src="/assets/js/mf-math.js"></script>
+  <script src="/assets/js/mf-solver.js"></script>
+  <script src="/assets/js/mf-keyboard.js"></script>
+  <script src="/assets/js/mf-school.js"></script>
+  <script src="/assets/js/mf-analytics.js"></script>
+  <script src="/assets/js/services.js"></script>
+  <script src="/assets/js/board-select.js"></script>
+</body>
+</html>

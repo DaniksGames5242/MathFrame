@@ -77,7 +77,7 @@
     let vectorMode = false;
     let tool = 'pen', color = 'contrast', size = 4;
     let undo = [], redo = [];
-    let sectionDraft = null;
+    let sectionDraft = null, solidEditor = null;
     let cur = null;                             // объект, который рисуется сейчас
     let drag = null;                            // перемещение/масштаб в режиме «Выбор»
     let sel = [];                               // id выбранных объектов
@@ -92,7 +92,9 @@
     let spaceDown = false, panDrag = null;
     const pointers = new Map();
     let pinch = null;
-    let textEd = null;
+    let textEd = null, textSize = null;
+    const defaultTextSize = () => textSize ?? 24 / view.k;
+    const paragraphLimit = x => Math.max(80, Math.min(440, W - x - 24)) / view.k;
     let geo = null;                             // многоугольник/угол, который строится щелчками
     let dpr = 1, W = 0, H = 0, uiZ = 1;
     let restoredContentView = false, viewTouched = false;
@@ -204,11 +206,51 @@
             if (b) { b.updated = Date.now(); lsSet(IDX, list); }
         }, 250);
     }
+    // Окна вычислений локальны. Только явная вставка меняет историю доски.
+    let calculators;
+    const calcAllowed = () => !previewPending && (shared ? shared.owner || !shared.noCalc : !sharedId);
+    function calculatorInput() {
+        const picked = selItems();
+        if (picked.length !== 1) return '';
+        const it = picked[0];
+        if (it.t === 'text') return textForSolve(it);
+        if (it.t === 'tex') return it.expr || latexToLinear(it.latex);
+        if (it.t === 'plot') return it.fns.map(f => f.e).join(';');
+        return '';
+    }
+    function calculatorResult(result, win) {
+        if (!calcAllowed() || !canEdit()) return;
+        if (result.plot) {
+            const fns = result.plot.map((e, i) => ({ e, l:'y=' + e, c:FN_COLORS[i] }));
+            if (!fns.length || fns.length > FN_COLORS.length || fns.some(f => !compileFn(f.e)))
+                return toast('Для доски нужна функция от x, например y = x²');
+            const pr = {};
+            for (const n of fnParams(fns)) pr[n] = { v:1, lo:-5, hi:5 };
+            return placePlot({ t:'plot', c:'ink', xr:[-6,6], yr:[-5,5], fns, pr });
+        }
+        const it = { id:rid(12), z:newZ(), t:'text', text:result.text.slice(0,5000), w:0, s:20/view.k, c:'ink' };
+        const frame = canvas.getBoundingClientRect(), r = win.getBoundingClientRect();
+        // По возможности оставляем ответ на открытой части холста.
+        const spaces = [
+            [0,0,r.left-frame.left,frame.height], [r.right-frame.left,0,frame.right-r.right,frame.height],
+            [0,0,frame.width,r.top-frame.top], [0,r.bottom-frame.top,frame.width,frame.bottom-r.bottom]
+        ];
+        const b = layoutText(it);
+        const area = spaces.filter(([, , w,h]) => w > b.w * view.k * uiZ + 32 && h > b.h * view.k * uiZ + 64)
+            .sort((a,b) => b[2]*b[3] - a[2]*a[3])[0];
+        const [x,y,w,h] = area || [0,0,frame.width,frame.height];
+        const c = toWorld((x+w/2)/uiZ, (y+h/2)/uiZ);
+        it.x = c.x - b.w/2; it.y = c.y - b.h/2;
+        if (commit({ add:[it] }) !== false) { selectMade([it]); return !area; }
+    }
+
     function syncOwnerCfg() {
         const box = $('bdOwnerCfg'); if (!box) return;
         box.hidden = !(shared && shared.owner);
         $('bdNoSolve').checked = !(shared && shared.noSolve);
         $('bdNoSketch').checked = !(shared && shared.noSketch);
+        $('bdNoCalc').checked = !shared?.noCalc;
+        calculators?.sync();
         if ($('bdMode')) $('bdMode').value = shared && shared.mode === 'view' ? 'view' : 'edit';
     }
     function setTitle(name) {
@@ -307,6 +349,8 @@
     }
     function doUndo() {
         if (sectionDraft) return sectionUndo();
+        if (solidEditor?.undoPending()) return;
+        cutArea = null;
         if (textEd) closeText();
         const op = undo.pop(); if (!op) return;
         boardTransition('undo', historyObjects(op));
@@ -317,6 +361,7 @@
     }
     function doRedo() {
         if (sectionDraft) return sectionUndo(true);
+        cutArea = null;
         const op = redo.pop(); if (!op) return;
         boardTransition('redo', historyObjects(op));
         apply(op, false); undo.push(op);
@@ -1039,37 +1084,50 @@
         for (const it of its) { const b = bounds(it); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.w); y2 = Math.max(y2, b.y + b.h); }
         return { cx: (x1 + x2) / 2, cy: (y1 + y2) / 2, w: x2 - x1, h: y2 - y1, rot: 0 };
     }
+    // Отступ в экранных пикселях не меняет положение текста или геометрию модели.
+    const paragraphPad = () => 8 * HS();
+    function selectionPad(one,f) {
+        if (one?.t === 'text') return paragraphPad();
+        const touch = coarse ? (44 - Math.min(f.w,f.h)*view.k)/2 : 0;
+        return Math.max(touch, one?.t === 'solid' ? 8 : 0);
+    }
     function handles() {
-        if (tool !== 'select' || !sel.length) return [];
+        if (tool !== 'select') return [];
+        if (cutArea) {
+            const f = drag?.preview?.to || cutArea, a = toScreen(f.cx,f.cy);
+            const w = f.w*view.k/2, h = f.h*view.k/2;
+            const result = [{id:'del',x:Math.min(W-20,a.x+w),y:a.y-h-29 > 18 ? a.y-h-29 : a.y+h+29,step:coarse ? 40 : 30}];
+            if (Math.min(w,h) > 12*HS()) {
+                for (const [id,i,j] of [['nw',-1,-1],['ne',1,-1],['sw',-1,1],['se',1,1]]) {
+                    result.push({id,x:a.x+i*w,y:a.y+j*h});
+                }
+            }
+            return result;
+        }
+        if (!sel.length) return [];
         const its = selItems();
         if (!its.length) return [];
         const one = its.length === 1 ? its[0] : null;
         const f = one ? frameOf(one) : groupFrame(its);
         // на касаниях маленькую рамку раздвигаем, чтобы угловые ручки не слипались под пальцем
-        const S = HS(), pad = coarse ? Math.max(0, (44 - Math.min(f.w, f.h) * view.k) / 2) / view.k : 0;
+        const S = HS(), pad = selectionPad(one,f) / view.k;
         const P = (dx, dy) => { const w = rotPt(f.cx + dx * (f.w / 2 + pad), f.cy + dy * (f.h / 2 + pad), f.cx, f.cy, f.rot); return toScreen(w.x, w.y); };
-        const up = { x: Math.sin(f.rot), y: -Math.cos(f.rot) }, rt = { x: Math.cos(f.rot), y: Math.sin(f.rot) };
-        const out = [];
-        const ne = P(1, -1), nn = P(0, -1);
-        out.push({ id: 'del', x: ne.x + (up.x + rt.x) * 18 * S, y: ne.y + (up.y + rt.y) * 18 * S });
-        out.push({ id: 'more', x: ne.x + (up.x + rt.x) * 18 * S + rt.x * 26 * S, y: ne.y + (up.y + rt.y) * 18 * S + rt.y * 26 * S });
-        if (one && one.t === 'point') {
-            // Три кнопки ниже точки; у края переносим ряд внутрь видимой доски.
-            const ps = toScreen(one.x, one.y);
-            const step = 30 * S, inset = 14 * S;
-            const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-            const x = clamp(ps.x - step, inset, Math.max(inset, W - inset - 2 * step));
-            const y = clamp(ps.y + 30 * S > H - inset ? ps.y - 30 * S : ps.y + 30 * S, inset, Math.max(inset, H - inset));
-            out[0] = { id: 'del', x, y };
-            out[1] = { id: 'more', x: x + step, y };
-            if (canEdit()) out.push({ id: 'edit', x: x + 2 * step, y });
-            return out;
-        }
-        if (one) out.push({ id: 'rot', x: nn.x + up.x * 28 * S, y: nn.y + up.y * 28 * S });
+        // Панель действий остаётся горизонтальной при вращении и доступной у края.
+        const actions = [];
+        if (one && canEdit() && ['solid','plot','text','tex','point'].includes(one.t)) actions.push('edit');
+        if (one && one.t !== 'point') actions.push('rot');
+        if (one?.t === 'solid') actions.push('r3');
+        actions.push('more','del');
+        const step = coarse ? 40 : 30, width = step * actions.length;
+        const center = toScreen(f.cx,f.cy);
+        const extent = Math.abs(Math.sin(f.rot))*f.w/2 + Math.abs(Math.cos(f.rot))*f.h/2 + pad;
+        const left = getComputedStyle($('bdDock')).flexDirection === 'column' ? 63 : 5;
+        const start = Math.max(left,Math.min(W-width-5,center.x-width/2));
+        const top = center.y-extent*view.k-step-3;
+        const y = top > step/2+5 ? top : Math.max(step/2+6, Math.min(H-step/2-6,center.y+extent*view.k+step+3));
+        const out = actions.map((id,i) => ({id,x:start+step*(i+.5),y,step}));
+        if (one?.t === 'point') return out;
         if (one && one.t === 'solid') {
-            const ss = P(0, 1), nw = P(-1, -1);
-            out.push({ id: 'r3', x: ss.x - up.x * 30 * S, y: ss.y - up.y * 30 * S });
-            out.push({ id: 'edit', x: nw.x + (up.x - rt.x) * 18 * S, y: nw.y + (up.y - rt.y) * 18 * S });
             if (one.kind === 'custom' && canEdit()) {
                 const { P: projected } = solidProj(one), scale = one.scale3 || 1;
                 projected.forEach(([x,y,z], i) => {
@@ -1080,9 +1138,11 @@
         }
         if (one && GEO[one.t]) getV(one).forEach(([x, y], i) => { const s = toScreen(x, y); out.push({ id: 'v' + i, x: s.x, y: s.y }); });
         if (one && (one.t === 'line' || one.t === 'arrow' || one.t === 'angle' || one.t === 'circle')) return out;
-        const bigW = f.w * view.k > 34 * S, bigH = f.h * view.k > 34 * S;
+        // Для текста сохраняем все восемь ручек, как в редакторе абзаца.
+        const paragraph = one?.t === 'text';
+        const bigW = paragraph || f.w * view.k > 34 * S, bigH = paragraph || f.h * view.k > 34 * S;
         for (const [id, dx, dy] of [['nw', -1, -1], ['ne', 1, -1], ['se', 1, 1], ['sw', -1, 1]]) {
-            if (!coarse && (f.w * view.k < 2 || f.h * view.k < 2)) break;
+            if (!paragraph && !coarse && (f.w * view.k < 2 || f.h * view.k < 2)) break;
             const s = P(dx, dy); out.push({ id, x: s.x, y: s.y });
         }
         if (bigH) for (const [id, dx] of [['e', 1], ['w', -1]]) { const s = P(dx, 0); out.push({ id, x: s.x, y: s.y }); }
@@ -1096,7 +1156,7 @@
         hs.sort((a, b) => order(a) - order(b) ||
             (a.id.startsWith('v3:') && b.id.startsWith('v3:') ?
                 Math.hypot(a.x-sx,a.y-sy)-Math.hypot(b.x-sx,b.y-sy) || b.depth-a.depth : 0));
-        const h = hs.find((q) => Math.hypot(q.x - sx, q.y - sy) < (HANDLE + (q.id === 'del' || q.id === 'edit' || q.id === 'more' ? 4 : 3)) * (coarse ? 1.9 : 1));
+        const h = hs.find((q) => q.step ? (Math.abs(q.x-sx)<q.step/2 && Math.abs(q.y-sy)<q.step/2) : Math.hypot(q.x - sx, q.y - sy) < (HANDLE + (q.id === 'del' || q.id === 'edit' || q.id === 'more' ? 4 : 3)) * (coarse ? 1.9 : 1));
         return h ? h.id : null;
     }
     let selectedKey = '', selectAt = 0, hotHandle = null, lastHotHandle = null, hotAt = 0;
@@ -1107,89 +1167,130 @@
         hotAt = performance.now();
         renderFast();
     }
-    function drawSelection() {
-        syncProps();
-        if (sectionDraft) return drawSectionEditor();
-        if (tool !== 'select') { selectedKey = ''; return; }
-        const acc = css('--accent') || '#f2a25c';
+    // Снимок хранит геометрию, а не пиксели доски. При исчезновении ручки
+    // уже не принимают клики и не мешают начать следующее действие.
+    let lastSelection = null, leavingSelection = null;
+    const selectionPaths = {
+        edit: new Path2D('M4 16.5 15.9 4.6a2.4 2.4 0 0 1 3.5 3.5L7.5 20 3 21z M13 7.5 16.5 11 M12 20H21'),
+        rot: new Path2D('M4 11a8 8 0 1 1 2.4 7 M4 5v6h6'),
+        r3: new Path2D('M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10'),
+        del: new Path2D('M6 6 18 18 M18 6 6 18')
+    };
+    function paintSelection(s, progress, leaving, hover) {
+        const { frames, group, grip, area } = s;
+        const tint = css('--accent'), surface = css('--bd-surface') || '#fff';
+        const ease = 1-(1-progress)**3, alpha = leaving ? 1-progress**1.5 : ease;
+        const shift = leaving ? -3*ease : 4*(1-ease);
         ctx.save();
-        if (drag && drag.mode === 'marquee') {
-            const a = toScreen(Math.min(drag.x0, drag.x1), Math.min(drag.y0, drag.y1));
-            const w = Math.abs(drag.x1 - drag.x0) * view.k, h = Math.abs(drag.y1 - drag.y0) * view.k;
-            ctx.fillStyle = acc; ctx.globalAlpha = .1; ctx.fillRect(a.x, a.y, w, h);
-            ctx.globalAlpha = 1; ctx.strokeStyle = acc; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(a.x + .5, a.y + .5, w, h);
-            ctx.setLineDash([]);
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 1.5;
+        ctx.lineJoin = ctx.lineCap = 'round';
+        function box(f, dashed, pad = 0) {
+            const c = toScreen(f.cx,f.cy);
+            const w = Math.max(2,f.w*view.k+2*(pad+shift)), h = Math.max(2,f.h*view.k+2*(pad+shift));
+            ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(f.rot);
+            ctx.strokeStyle = tint;
+            if (dashed) ctx.setLineDash([5,4]);
+            ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,3);
+            if (area) { ctx.fillStyle = tint; ctx.globalAlpha *= .075; ctx.fill(); ctx.globalAlpha = alpha; }
+            ctx.stroke(); ctx.restore();
         }
-        const its = selItems();
-        if (!its.length) { selectedKey = ''; ctx.restore(); return; }
-        const now = performance.now(), key = drag?.mode === 'marquee' ? '' : sel.join('|');
-        if (key !== selectedKey) {
-            selectedKey = key;
-            selectAt = now;
-        }
-        const animate = motionEnabled() && !drag?.moved && !!key;
-        const enter = animate ? Math.min(1, (now - selectAt) / 210) : 1;
-        const hover = animate ? Math.min(1, (now - hotAt) / 125) : 1;
-        if (enter < 1 || hover < 1) renderFast();
-        // Рамка сходится к объекту, центры ручек с первого кадра остаются точными.
-        const offset = (1 - enter) ** 3;
-        ctx.lineDashOffset = 12 * offset;
-        const gap = (4 + 5 * offset) / view.k;
-        ctx.strokeStyle = acc; ctx.lineWidth = 1.5;
-        const box = (f, dash) => {
-            const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([dx, dy]) => {
-                const w = rotPt(f.cx + dx * (f.w / 2 + gap), f.cy + dy * (f.h / 2 + gap), f.cx, f.cy, f.rot);
-                return toScreen(w.x, w.y);
-            });
-            ctx.setLineDash(dash ? [5, 4] : []);
-            ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.stroke();
-            ctx.setLineDash([]);
-        };
-        if (its.length > 1) { ctx.globalAlpha = .55; its.forEach((it) => box(frameOf(it), true)); ctx.globalAlpha = 1; box(groupFrame(its), true); }
-        else if (!(GEO[its[0].t] && its[0].t !== 'poly')) box(frameOf(its[0]), true);
-        const appear = 1 - .5 * offset + .1 * Math.sin(Math.PI * enter);
-        const HSc = HS() * appear;
-        for (const h of handles()) {
+        if (group) {
+            ctx.globalAlpha *= .4;
+            frames.forEach(f => box(f,true));
+            ctx.globalAlpha = alpha; box(group,false,s.pad);
+        } else if (frames.length) box(frames[0],area,s.pad);
+
+        const bar = grip.filter(h => h.step);
+        const scale = leaving ? 1-.27*ease : .72+.28*ease+.07*Math.sin(Math.PI*progress);
+        if (bar.length) {
+            const { x, y, step } = bar[0], w = step*bar.length;
             ctx.save();
-            const focus = h.id === hotHandle ? hover : h.id === lastHotHandle ? 1 - hover : 0;
-            const scale = HSc * (1 + focus * (drag ? -.08 : .16));
-            if (scale !== 1) { ctx.translate(h.x, h.y); ctx.scale(scale, scale); ctx.translate(-h.x, -h.y); }
-            if (focus) {
-                ctx.fillStyle = h.id === 'del' ? '#e5484d' : acc;
-                ctx.globalAlpha = .15 * focus;
-                ctx.beginPath(); ctx.arc(h.x, h.y, 14, 0, Math.PI * 2); ctx.fill();
-                ctx.globalAlpha = 1;
-            }
-            ctx.beginPath();
-            if (h.id === 'more') {
-                ctx.fillStyle = boardFill(); ctx.arc(h.x, h.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = acc; for (const d of [-4, 0, 4]) { ctx.beginPath(); ctx.arc(h.x + d, h.y, 1.6, 0, Math.PI * 2); ctx.fill(); }
-            } else if (h.id === 'del' || h.id === 'edit') {
-                ctx.fillStyle = h.id === 'del' ? '#e5484d' : acc;
-                ctx.arc(h.x, h.y, 10, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath();
-                if (h.id === 'del') { ctx.moveTo(h.x - 4, h.y - 4); ctx.lineTo(h.x + 4, h.y + 4); ctx.moveTo(h.x + 4, h.y - 4); ctx.lineTo(h.x - 4, h.y + 4); }
-                else { ctx.moveTo(h.x - 4, h.y + 4); ctx.lineTo(h.x + 4, h.y - 4); ctx.moveTo(h.x - 5, h.y + 5); ctx.lineTo(h.x - 3.5, h.y + 5); }
-                ctx.stroke(); ctx.strokeStyle = acc; ctx.lineWidth = 1.5;
-            } else if (h.id === 'r3') {
-                // 3D-поворот: шар с орбитой
-                ctx.fillStyle = acc; ctx.arc(h.x, h.y, 10, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
-                ctx.beginPath(); ctx.ellipse(h.x, h.y, 6.5, 2.6, 0, 0, Math.PI * 2); ctx.stroke();
-                ctx.beginPath(); ctx.ellipse(h.x, h.y, 2.6, 6.5, 0, 0, Math.PI * 2); ctx.stroke();
-                ctx.strokeStyle = acc; ctx.lineWidth = 1.5;
-            } else if (h.id === 'rot') {
-                ctx.fillStyle = boardFill(); ctx.arc(h.x, h.y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.beginPath(); ctx.arc(h.x, h.y, 3, -Math.PI * .1, Math.PI * 1.3); ctx.stroke();
-            } else if (h.id[0] === 'v') {
-                ctx.fillStyle = acc; ctx.arc(h.x, h.y, 6, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = acc;
+            ctx.translate(x-step/2,y+shift);
+            ctx.beginPath(); ctx.roundRect(-2,-step/2-2,w+4,step+4,12);
+            ctx.fillStyle = surface;
+            ctx.shadowColor = '#0003'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+            ctx.fill(); ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = css('--bd-line') || css('--border'); ctx.lineWidth = 1; ctx.stroke();
+            ctx.restore();
+        }
+        for (const h of grip) {
+            const focus = leaving ? 0 : h.id === hotHandle ? hover : h.id === lastHotHandle ? 1-hover : 0;
+            const size = scale * (1+focus*(drag ? -.08 : .13));
+            ctx.save();
+            ctx.translate(h.x,h.y+(h.step ? shift : 0));
+            if (h.step) {
+                const col = h.id === 'del' ? (isLight() ? '#bb3943' : '#ff8583') :
+                    h.id === 'edit' || focus > .4 ? tint : css('--text-primary');
+                const half = h.step/2-1;
+                if (focus || h.id === 'edit') {
+                    ctx.fillStyle = col; ctx.globalAlpha = alpha*((h.id === 'edit' ? .1 : 0)+focus*.13);
+                    ctx.beginPath(); ctx.roundRect(-half,-half,2*half,2*half,9); ctx.fill();
+                }
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2;
+                const k = (h.step>30 ? .85 : .73)*size;
+                ctx.scale(k,k); ctx.translate(-12,-12);
+                if (h.id === 'more') {
+                    for (const x of [5,12,19]) {
+                        ctx.beginPath(); ctx.arc(x,12,1.9,0,Math.PI*2); ctx.fill();
+                    }
+                } else ctx.stroke(selectionPaths[h.id]);
             } else {
-                ctx.fillStyle = boardFill(); ctx.rect(h.x - 5, h.y - 5, 10, 10); ctx.fill(); ctx.stroke();
+                const k = size*s.factor;
+                ctx.scale(k,k);
+                ctx.beginPath();
+                if (h.id[0] === 'v') ctx.arc(0,0,5,0,Math.PI*2);
+                else ctx.roundRect(-5,-5,10,10,3);
+                ctx.fillStyle = focus > .4 ? tint : surface; ctx.strokeStyle = tint;
+                ctx.fill(); ctx.stroke();
             }
             ctx.restore();
         }
         ctx.restore();
+    }
+    function drawSelection() {
+        syncProps();
+        const active = tool === 'select' && !sectionDraft && !solidEditor;
+        const its = active ? selItems() : [];
+        const area = active && cutArea && (drag?.preview?.to || cutArea);
+        const key = area ? 'area' : its.map(it=>it.id).join('|');
+        const now = performance.now(), motion = motionEnabled() && !cur;
+        if (key !== selectedKey) {
+            if (lastSelection && motion && lastSelection.page === curPage && drag?.mode !== 'marquee') {
+                leavingSelection = {...lastSelection, at:now};
+            }
+            selectedKey = key; selectAt = now; lastSelection = null;
+        }
+        if (leavingSelection) {
+            const t = (now-leavingSelection.at)/190;
+            if (motion && t<1 && leavingSelection.page === curPage) {
+                paintSelection(leavingSelection,t,true,0);
+                renderFast();
+            } else leavingSelection = null;
+        }
+        if (sectionDraft) return drawSectionEditor();
+        if (solidEditor) return solidEditor.draw();
+        if (!active) return;
+        if (drag?.mode === 'marquee') {
+            const a = toScreen(Math.min(drag.x0, drag.x1), Math.min(drag.y0, drag.y1));
+            const w = Math.abs(drag.x1-drag.x0)*view.k, h = Math.abs(drag.y1-drag.y0)*view.k;
+            ctx.save(); ctx.fillStyle = ctx.strokeStyle = css('--accent'); ctx.globalAlpha = .1;
+            ctx.fillRect(a.x,a.y,w,h); ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.setLineDash([4,3]);
+            ctx.strokeRect(a.x+.5,a.y+.5,w,h); ctx.restore();
+        }
+        if (!key) return;
+        const enter = motion && !drag?.moved && drag?.mode !== 'marquee' ? Math.min(1,(now-selectAt)/245) : 1;
+        const hover = motion ? Math.min(1,(now-hotAt)/145) : 1;
+        if (enter<1 || hover<1) renderFast();
+        const skip = its.length === 1 && GEO[its[0].t] && its[0].t !== 'poly';
+        const frames = area ? [area] : skip ? [] : its.map(frameOf);
+        const group = its.length>1 ? groupFrame(its) : null;
+        lastSelection = {
+            frames, group, pad:area || skip ? 0 : selectionPad(group ? null : its[0],group || frames[0]),
+            grip:handles(), factor:HS(), page:curPage, area:!!area
+        };
+        paintSelection(lastSelection,enter,false,hover);
     }
 
     // ---- Отрисовка: не чаще раза в кадр. Полная (render) перерисовывает фон и все объекты в
@@ -1426,12 +1527,26 @@
         }
         const x1=view.x+W/view.k, y1=view.y+H/view.k;
         const visible = items.filter(i => inView(i) && !editing.has(i.id) && strokeOnScreen(i, view.x, view.y, x1, y1));
+        if (solidEditor?.preview) {
+            const i = visible.findIndex(it => it.id === solidEditor.preview.id);
+            if (i >= 0) visible[i] = solidEditor.preview;
+        }
         if (sectionDraft?.original?.plane3) {
             const i = visible.findIndex(it => it.id === sectionDraft.original.id);
             if (i >= 0) visible[i] = {...visible[i], plane3:null};
         }
-        drawList(c, visible);
-        if (bcfg.ms) for (const it of items) drawMeasures(c, it);
+        let scene = visible;
+        if (drag?.preview) {
+            const {updates,pieces} = drag.preview;
+            scene = items.filter(inView).map(it => updates.get(it.id) || it);
+            for (const it of pieces) if (!byId(it.id)) scene.push(it);
+            scene.sort((a,b) => (a.z||0)-(b.z||0));
+        }
+        drawList(c, scene);
+        if (bcfg.ms) {
+            const tags = { used:[], fill:css('--bd-surface') || '#fff', border:css('--border-strong'), ink:css('--accent') };
+            for (const it of scene) drawMeasures(c,it,tags);
+        }
     }
     // Штрих пера, пока его ведут: на отдельный слой каждый кадр дорисовываются только новые
     // кусочки — время кадра не растёт с длиной линии (после отпускания штрих сглаживается целиком).
@@ -1897,40 +2012,81 @@
     }
     const hasMath = (t) => /\$[^$]+\$/.test(t);
     const layoutCache = new Map();
+    const graphemes = typeof Intl.Segmenter === 'function' && new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    // tw — ширина абзаца в координатах доски. Без неё короткие подписи
+    // и старые объекты занимают ровно столько места, сколько нужно тексту.
     function layoutText(it) {
         const ready = !!(window.MathJax && MathJax.tex2svg);
-        const key = it.s + '|' + ready + '|' + it.text;
+        const limit = it.tw > 0 ? it.tw : Infinity;
+        const key = [it.s, limit, it.textH, ready, it.text].join('|');
         let L = layoutCache.get(key);
         if (L) return L;
         if (!ready && hasMath(it.text)) loadMathJax().then(() => { layoutCache.clear(); render(); }, () => {});
-        const s = it.s, ex = s * .45;
+        const s = it.s, ex = s * .45, lines = [];
         ctx.save(); ctx.font = textFont(s);
-        const lines = String(it.text).split('\n').map((ln) => {
-            const segs = [];
+        const measure = t => ctx.measureText(t).width;
+        let segs = [], w = 0, pending = '';
+        function finish() {
+            let asc = s * .8, desc = s * .25;
+            for (const g of segs) if (g.t === 'm') {
+                asc = Math.max(asc, g.h - g.d);
+                desc = Math.max(desc, g.d);
+            }
+            lines.push({ segs, w, asc, h: asc + desc + s * .2 });
+            segs = []; w = 0; pending = '';
+        }
+        function append(g) {
+            // Отрисовываем строку целиком, сохраняя кернинг и лигатуры.
+            const prev = segs[segs.length - 1];
+            if (g.t === 's' && prev?.t === 's') { prev.v += g.v; prev.w += g.w; }
+            else segs.push(g);
+            w += g.w;
+        }
+        function add(g) {
+            const space = pending ? measure(pending) : 0;
+            if (segs.length && w + space + g.w > limit) finish();
+            if (pending && space + g.w <= limit) append({ t: 's', v: pending, w: space });
+            pending = '';
+            append(g);
+        }
+        function plain(text) {
+            if (!text) return;
+            if (limit === Infinity) return add({ t: 's', v: text, w: measure(text) });
+            for (const token of text.match(/[ \t]+|[^ \t]+/g)) {
+                if (token[0] === ' ' || token[0] === '\t') { pending = token; continue; }
+                const width = measure(token);
+                if (width <= limit) { add({ t: 's', v: token, w: width }); continue; }
+                // Только длинное слово делим по графемам, не разрывая эмодзи и диакритику.
+                if (w) finish();
+                const chars = graphemes ? graphemes.segment(token) : token;
+                for (const ch of chars) {
+                    const v = ch.segment || ch;
+                    add({ t: 's', v, w: measure(v) });
+                }
+            }
+        }
+        for (const ln of String(it.text).split('\n')) {
             let last = 0, m;
             const re = /\$([^$\n]+)\$/g;
             while ((m = re.exec(ln))) {
-                if (m.index > last) segs.push({ t: 's', v: ln.slice(last, m.index) });
+                plain(ln.slice(last, m.index));
                 const d = texDims(m[1]);
-                if (d) segs.push({ t: 'm', v: m[1], w: d.wEx * ex, h: d.hEx * ex, d: d.dEx * ex });
-                else segs.push({ t: 's', v: m[0] });
+                if (d) add({ t: 'm', v: m[1], w: d.wEx * ex, h: d.hEx * ex, d: d.dEx * ex });
+                else plain(m[0]);
                 last = m.index + m[0].length;
             }
-            if (last < ln.length || !segs.length) segs.push({ t: 's', v: ln.slice(last) });
-            let w = 0, asc = s * .8, desc = s * .25;
-            for (const g of segs) {
-                if (g.t === 's') g.w = ctx.measureText(g.v).width;
-                else { asc = Math.max(asc, g.h - g.d); desc = Math.max(desc, g.d); }
-                w += g.w;
-            }
-            return { segs, w, asc, h: asc + desc + s * .2 };
-        });
+            plain(ln.slice(last));
+            finish();
+        }
         ctx.restore();
-        L = { lines, w: Math.max(4, ...lines.map((l) => l.w)), h: lines.reduce((a, l) => a + l.h, 0) };
+        // Неразрывная формула может быть шире заданной колонки.
+        L = { lines, w: lines.reduce((a, l) => Math.max(a, l.w), it.tw || 4),
+            h: Math.max(it.textH || 0, lines.reduce((a, l) => a + l.h, 0)) };
         if (layoutCache.size > 500) layoutCache.clear();
         layoutCache.set(key, L);
         return L;
     }
+    document.fonts?.addEventListener('loadingdone', () => { layoutCache.clear(); render(); });
     function drawText(c, it) {
         const L = layoutText(it), col = paint(it.c);
         c.font = textFont(it.s); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
@@ -2035,19 +2191,25 @@
     // Custom wireframes and planar faces share the same projection and board persistence.
     // Use text fields in the persisted item: Firestore cannot store nested arrays.
     const customModelCache = new Map();
-    function customSolidModel(points, topology) {
-        const key = points + '\n|' + topology;
+    // У стандартного тела индексы начинаются с его исходных вершин.
+    // Достроенные точки хранятся в тех же долях полуосей и масштабируются вместе с телом.
+    function customSolidModel(points, topology, baseKind = '') {
+        const key = baseKind + '|' + points + '\n|' + topology;
         if (customModelCache.has(key)) return customModelCache.get(key);
         const rows = (text) => (text || '').trim().split(/\n|;/).map((r) => r.trim()).filter(Boolean);
         const values = (r) => r.split(/[\s,]+/).map(Number);
-        const v = rows(points).map(values);
-        if (!v.length || v.length > 200 || v.some((p) => p.length !== 3 || p.some((x) => !Number.isFinite(x) || Math.abs(x) > 1e5))) {
+        const base = baseKind && solidModel(baseKind);
+        const extra = rows(points).map(values);
+        if ((!extra.length && !base) || extra.length > 200 || extra.some((p) => p.length !== 3 || p.some((x) => !Number.isFinite(x) || Math.abs(x) > 1e5))) {
             throw new Error('Введите от 1 до 200 строк с тремя координатами X Y Z.');
         }
-        const f = [], edges = [], used = new Map();
+        const v = base ? base.v.concat(extra) : extra;
+        const f = base ? base.f.slice() : [], edges = base ? base.edges.slice() : [], used = new Map();
         const edge = (a, b, face) => {
+            if (base && a < base.v.length && b < base.v.length &&
+                base.edges.some(e => e.hard && (e.a === a && e.b === b || e.a === b && e.b === a))) return;
             const k = a < b ? a + ',' + b : b + ',' + a;
-            if (!used.has(k)) { const e = { a, b, f: [], hard: true }; used.set(k, e); edges.push(e); }
+            if (!used.has(k)) { const e = { a, b, f: [], hard: true, extra:true }; used.set(k, e); edges.push(e); }
             if (face != null) used.get(k).f.push(face);
         };
         const ts = rows(topology);
@@ -2070,15 +2232,16 @@
             f.push({ i: ids, g: 'custom' });
         }
         const lb = v.map((_, i) => String.fromCharCode(65 + i % 26) + (i < 26 ? '' : Math.floor(i / 26)));
-        const m = { v, f, edges, inner: [], lb };
+        const m = { v, f, edges, inner: base ? base.inner : [], lb, fixed:base ? base.v.length : 0 };
         if (customModelCache.size >= 32) customModelCache.delete(customModelCache.keys().next().value);
         customModelCache.set(key, m);
         return m;
     }
     function modelFor(it) {
-        if (it.kind !== 'custom') return solidModel(it.kind);
-        try { return customSolidModel(it.vertices3, it.topology3); }
-        catch { return { v: [], f: [], edges: [], inner: [], lb: [] }; }
+        const base = it.kind === 'custom' ? '' : it.kind;
+        if (base && !it.vertices3 && !it.topology3) return solidModel(base);
+        try { return customSolidModel(it.vertices3, it.topology3, base); }
+        catch { return base ? solidModel(base) : { v: [], f: [], edges: [], inner: [], lb: [] }; }
     }
     function sectionSegments(m, xyz, plane) {
         if (!plane) return [];
@@ -2296,10 +2459,7 @@
                 input.type = 'number'; input.inputMode = 'decimal'; input.step = 'any'; input.min = '0.000001'; input.max = '100000'; input.required = true;
             });
         }
-        field('Сечение Ax + By + Cz = D (необязательно)', 'section', before?.plane3text || (before?.plane3 || []).join(' ')).placeholder = '0 1 0 0';
-        hint(kind === 'custom' ? 'Например, 0 1 0 2 — плоскость Y = 2; @ 1 2 3 — плоскость через точки 1, 2 и 3.' :
-            'Координаты отсчитываются от центра рамки тела. Например, 0 1 0 0 — плоскость Y = 0.');
-        if (/^(sph|cyl|cone)$/.test(kind)) hint('Криволинейное сечение отображается по приближённой сетке тела.');
+        hint('Для сечения выделите фигуру на доске и укажите три точки кнопкой «Сечение».');
         const err = document.createElement('p'); err.className = 'bd-solid-error'; err.setAttribute('role','alert'); form.append(err);
         const actions = document.createElement('footer');
         const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Отмена'; cancel.onclick = () => d.close();
@@ -2326,14 +2486,7 @@
                     next.lb = Array.from(next.lb, (l) => l || '');
                 }
                 next.exact3 = true;
-                const section = data.get('section').trim();
-                const model = modelFor(next);
-                if (section !== before?.plane3text) delete next.section3;
-                const plane = next.section3 ? sectionPlaneThrough(next, next.section3) : parseSectionPlane(section, model.v.map(([x,y,z]) => [x*next.sx,y*next.sy,z*next.sz]));
-                if (plane) {
-                    if (!model.f.length) throw new Error('Для сечения нужны грани. Одних точек и рёбер недостаточно.');
-                    next.plane3 = plane; next.plane3text = next.section3 ? plane.join(' ') : section;
-                } else { delete next.plane3; delete next.plane3text; }
+                refreshSection(next, modelFor(next));
                 const center = before ? {x:before.cx,y:before.cy} : toWorld(W/2,H/2);
                 next.cx = center.x; next.cy = center.y;
                 if (!before?.exact3) {
@@ -2350,24 +2503,45 @@
                     next.cx += center.x - next.x - next.w/2; next.cy += center.y - next.y - next.h/2;
                     solidFit(next);
                 }
-                if (commit(before ? { mod: [[clone(before),next]] } : { add: [next] }) !== false) selectMade([next]);
+                if (commit(before ? { mod: [[clone(before),next]] } : { add: [next] }) === false) return;
+                if (solidEditor && before) render(); else selectMade([next]);
                 d.close();
             } catch (error) { err.textContent = error.message; }
         };
         d.showModal();
     }
+    function refreshSection(next, m) {
+        if (next.section3) {
+            next.plane3 = sectionPlaneThrough(next, next.section3);
+            next.plane3text = next.plane3.join(' ');
+        } else if (next.plane3text) {
+            // Старые доски хранят уравнение или ссылку на три номера вершин.
+            next.plane3 = parseSectionPlane(next.plane3text, m.v.map(([x,y,z]) => [x*next.sx,y*next.sy,z*next.sz]));
+        }
+        if (next.plane3 && !m.f.length) throw new Error('Сначала удалите сечение с фигуры.');
+    }
+    // Сохраняем положение неподвижных точек, когда из-за достроений меняется
+    // центр рамки, вокруг которого применён поворот на плоскости доски.
+    function refitSolid(before,next) {
+        solidFit(next);
+        if (!before.rot) return next;
+        const a = frameOf(before), b = frameOf(next);
+        const c = rotPt(b.cx,b.cy,a.cx,a.cy,a.rot);
+        next.cx += c.x-b.cx; next.cy += c.y-b.cy;
+        return solidFit(next);
+    }
     function relocateSolidVertex(before,index,coords,label) {
         const current = modelFor(before);
         if (!current.v[index] || coords.length !== 3 || coords.some((x) => !Number.isFinite(x))) throw new Error('Введите три числовые координаты.');
         const next = clone(before);
-        next.vertices3 = current.v.map((p,i) => (i === index ? coords : p).join(' ')).join('\n');
-        const m = customSolidModel(next.vertices3,next.topology3);
-        next.lb = m.lb.map((l,i) => i === index ? label : before.lb?.[i] ?? l);
-        if (next.section3) {
-            next.plane3 = sectionPlaneThrough(next, next.section3);
-            next.plane3text = next.plane3.join(' ');
-        } else if (next.plane3text) next.plane3 = parseSectionPlane(next.plane3text,m.v);
-        return solidFit(next);
+        const fixed = current.fixed || 0;
+        if (index < fixed) throw new Error('Размеры исходного тела меняются в параметрах.');
+        next.vertices3 = current.v.slice(fixed).map((p,i) => (i + fixed === index ?
+            coords.map((x,j)=>x/[next.sx,next.sy,next.sz][j]) : p).join(' ')).join('\n');
+        const m = customSolidModel(next.vertices3,next.topology3, next.kind === 'custom' ? '' : next.kind);
+        next.lb = m.lb.map((l,i) => i === index ? label : before.lb?.[i] ?? '');
+        refreshSection(next,m);
+        return refitSolid(before,next);
     }
     function openSolidVertex(before, startIndex) {
         if (!canEdit()) return;
@@ -2386,15 +2560,16 @@
         const coords = ['X','Y','Z'].map((axis) => form.elements.namedItem(axis));
         const error = form.querySelector('[role=alert]');
         m.v.forEach((_,i) => {
+            if (i < (m.fixed || 0)) return;
             const option = document.createElement('option'); option.value = i;
-            const value = before.lb?.[i] ?? m.lb[i];
+            const value = before.lb?.[i] ?? '';
             option.textContent = 'Точка ' + (i+1) + (value ? ' ('+value+')' : '');
             pick.append(option);
         });
         const selectPoint = () => {
             const index = Number(pick.value);
-            coords.forEach((input,i) => { input.value = m.v[index][i]; });
-            label.value = before.lb?.[index] ?? m.lb[index];
+            coords.forEach((input,i) => { input.value = +(m.v[index][i]*[before.sx,before.sy,before.sz][i]).toPrecision(12); });
+            label.value = before.lb?.[index] ?? '';
             error.textContent = '';
         };
         pick.value = startIndex; pick.onchange = selectPoint; selectPoint();
@@ -2441,7 +2616,7 @@
             const fr = e.f.map((k) => front[k]);
             const anyF = fr.some(Boolean);
             if (!e.hard) { if (fr.length === 2 && fr[0] !== fr[1]) { vis.moveTo(X(e.a), Y(e.a)); vis.lineTo(X(e.b), Y(e.b)); } continue; }
-            const p = anyF || it.kind === 'custom' ? vis : hid;
+            const p = anyF || e.extra ? vis : hid;
             p.moveTo(X(e.a), Y(e.a)); p.lineTo(X(e.b), Y(e.b));
         }
         for (const [a, b] of m.inner) { hid.moveTo(X(a), Y(a)); hid.lineTo(X(b), Y(b)); }
@@ -2449,8 +2624,9 @@
         c.save(); c.setLineDash([7, 6]); c.lineWidth = Math.max(1, (it.lw || 2.5) * .8); c.stroke(hid); c.restore();
         if (it.plane3 && c.canvas !== layerCv) paintSolidSection(c, it);
         // вершины многогранника — точки
-        if (!/^(cyl|cone|sph)$/.test(it.kind)) {
-            const used = new Set(it.kind === 'custom' ? P.map((_, i) => i) : []); m.f.forEach((fc) => fc.i.forEach((i) => used.add(i)));
+        if (!/^(cyl|cone|sph)$/.test(it.kind) || it.vertices3) {
+            const first = /^(cyl|cone|sph)$/.test(it.kind) ? m.fixed : 0;
+            const used = Array.from({length:P.length-first}, (_,i)=>i+first);
             const rr = 2 + (it.lw || 2.5) * .5;
             c.beginPath(); used.forEach((i) => { c.moveTo(X(i) + rr, Y(i)); c.arc(X(i), Y(i), rr, 0, Math.PI * 2); }); c.fill();
         }
@@ -2468,6 +2644,35 @@
             c.save(); c.translate(q.x, q.y); c.rotate(-(it.rot || 0)); c.fillText(t, 0, 0); c.restore();
         });
         c.restore();
+    }
+
+    function editSolid(it) {
+        if (!canEdit() || !it || it.lk || it.t !== 'solid') return;
+        closeMenus();
+        setTool('select');
+        stopBoardEffects();
+        sel = [it.id];
+        const page = curPage, board = localId, room = shared;
+        const current = () => {
+            const target = selOne();
+            return canEdit() && page === curPage && board === localId && room === shared &&
+                target?.id === it.id && inView(target) && !target.lk ? target : null;
+        };
+        solidEditor = window.MFBoardSolidEditor({
+            stage, ctx, current, modelFor, solidProj, refitSolid, customSolidModel, refreshSection,
+            sectionScreen, sectionHit, visibleSolidEdges, rotPt, frameOf, toScreen, toWorld,
+            openSolidOptions, openSolidVertex, clone, render, renderFast, isLight, boardFill,
+            viewport:() => ({k:view.k, width:W, height:H, coarse}),
+            close() { solidEditor = null; stage.style.cursor = ''; render(); },
+            section:target => startSection(target,true),
+            save(before, next) {
+                if (before !== current() || commit({mod:[[clone(before),next]]}) === false) return false;
+                stopBoardEffects();
+                render();
+                return true;
+            }
+        });
+        render();
     }
 
     // Сечение: до «Готово» меняется только локальный черновик.
@@ -2521,7 +2726,7 @@
         $('bdSectionApply').onclick = () => saveSection(false);
     }
     const canSection = it => it?.t === 'solid' && inView(it) && !it.lk && modelFor(it).f.length > 0;
-    function startSection(target = selOne()) {
+    function startSection(target = selOne(), resumeEditor = false) {
         if (!canEdit()) return toast('Владелец доски включил режим «только просмотр»');
         closeMenus();
         if (target?.t === 'solid' && !canSection(target)) return toast('Для сечения нужны грани и незакреплённое тело');
@@ -2529,7 +2734,7 @@
         setTool('select');
         stopBoardEffects();
         sel = [];
-        sectionDraft = { page:curPage, localId, shared, points:[], undo:[], redo:[] };
+        sectionDraft = { page:curPage, localId, shared, resumeEditor, points:[], undo:[], redo:[] };
         if (canSection(target)) chooseSectionBody(target);
         $('bdSectionBar').hidden = false;
         $('bdSectionBar').focus({preventScroll:true});
@@ -2537,13 +2742,19 @@
         updateSection();
         render();
     }
+    function visibleSolidEdges(m, front) {
+        return m.edges.filter(e => e.hard || front[e.f[0]] !== front[e.f[1]])
+            .concat(m.inner.map(([a,b]) => ({a,b})));
+    }
     function chooseSectionBody(it) {
         const s = sectionDraft;
         s.original = it;
         sel = [it.id];
         const {m,front} = solidProj(it);
-        s.edges = m.edges.filter(e => e.hard || front[e.f[0]] !== front[e.f[1]])
-            .concat(m.inner.map(([a,b]) => ({a,b})));
+        s.edges = visibleSolidEdges(m,front);
+        // В том числе отдельно поставленные точки за пределами рёбер.
+        s.firstPoint = m.fixed ?? m.v.length;
+        for (let a = s.firstPoint; a < m.v.length; a++) s.edges.push({a,b:a});
         if (it.section3?.length === 3) {
             try {
                 sectionPlaneThrough(it, it.section3);
@@ -2565,14 +2776,16 @@
             it.vertices3 === s.original.vertices3 && it.topology3 === s.original.topology3 &&
             String(it.plane3) === String(s.original.plane3);
     }
-    function endSection() {
+    function endSection(resume = true) {
         if (!sectionDraft) return;
+        const back = resume && sectionDraft.resumeEditor && selOne()?.id === sectionDraft.original?.id;
         sectionDraft = null;
         const bar = $('bdSectionBar'), focused = bar.contains(document.activeElement);
         bar.hidden = true;
         bar.classList.remove('bd-section-low');
         stage.style.cursor = '';
         syncHistory(); render();
+        if (back) return editSolid(selOne());
         if (focused) requestAnimationFrame(() => { if (!sectionDraft && !$('bdSection').hidden) $('bdSection').focus({preventScroll:true}); });
     }
     function saveSection(remove) {
@@ -2598,7 +2811,7 @@
         const s = sectionDraft;
         const n = s.points.length;
         const text = !s.original ? 'Выберите объёмную фигуру' : n === 3 ? 'Перетяните точку или подтвердите' :
-            'Укажите ' + ['первую','вторую','третью'][n] + ' точку на ребре или вершине';
+            'Укажите ' + ['первую','вторую','третью'][n] + ' точку на чертеже';
         $('bdSectionStatus').textContent = error || text;
         $('bdSectionStatus').classList.toggle('is-error', !!error);
         $('bdSectionCount').textContent = s.original ? n + ' / 3' : '';
@@ -2628,6 +2841,15 @@
     // проекции параметр тот же и в пространстве.
     function sectionHit(s, screen, p, alt) {
         const radius = coarse ? 18 : 10;
+        // Отдельная точка должна выбираться целиком, даже рядом с ребром.
+        if (s.firstPoint != null) {
+            let closest, d0 = radius;
+            for (let i=s.firstPoint; i<screen.length; i++) {
+                const d = Math.hypot(screen[i][0]-p.x,screen[i][1]-p.y);
+                if (d < d0) { closest = {a:i,b:i,t:0}; d0 = d; }
+            }
+            if (closest) return closest;
+        }
         let best, dist = radius, depth = -Infinity;
         for (const {a,b} of s.edges) {
             const [x,y,z] = screen[a], [u,v,w] = screen[b];
@@ -2868,12 +3090,12 @@
             c.font = fs + 'px sans-serif'; c.globalAlpha = .8;
             c.textAlign = 'center'; c.textBaseline = 'top';
             for (let i = 0, v = Math.ceil(x0 / sx) * sx; i < 200 && v <= x1 - sx / 2; i++, v += sx) {
-                if (Math.abs(v) < sx / 2) continue;
+                if (Math.abs(v) < sx / 2 || X(v)-c.measureText(fmtTick(v)).width/2 < x+1) continue;
                 c.fillText(fmtTick(v), X(v), Math.min(ay + 3, y + h - fs - 2));
             }
             c.textAlign = 'right'; c.textBaseline = 'middle';
             for (let i = 0, v = Math.ceil(y0 / sy) * sy; i < 200 && v <= y1 - sy / 2; i++, v += sy) {
-                if (Math.abs(v) < sy / 2) continue;
+                if (Math.abs(v) < sy / 2 || Y(v)+fs/2 > y+h-1) continue;
                 c.fillText(fmtTick(v), Math.max(ax - 4, x + fs * 2.4), Y(v));
             }
             c.textAlign = 'left'; c.textBaseline = 'top'; c.font = 'italic ' + (fs + 2) + 'px serif';
@@ -3274,9 +3496,10 @@
     function buildMath() {
         if (M.tex || !mathReady()) return;
         M.tex = new MathField($('bdTexField'), { label: 'Формула', onChange: () => {} });
-        M.kb = new MFKeyboard($('bdKb'), M.tex, { collapsed: false, allowSystem: true, allowComplex: true, onEnter: () => mathOk() });
+        M.kb = new MFKeyboard($('bdKb'), M.tex, { collapsed: !coarse, allowSystem: true, allowComplex: true, onEnter: () => mathOk() });
         $('bdTexField').addEventListener('focus', () => { M.kb.field = M.tex; });
         $('bdMathDlg').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => mathTab(b.dataset.tab)));
+        new ResizeObserver(plotPreview).observe($('bdPlotPrev'));
         $('bdFnAdd').onclick = () => { addFnRow(''); plotPreview(); };
         ['bdX0', 'bdX1', 'bdY0', 'bdY1'].forEach((id) => $(id).addEventListener('input', plotPreview));
         $('bdMathOk').onclick = mathOk;
@@ -3320,7 +3543,7 @@
     }
     function plotPreview() {
         if (M.tab !== 'g') return;
-        const cv = $('bdPlotPrev'), r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+        const cv = $('bdPlotPrev'), r = {width:cv.clientWidth,height:cv.clientHeight}, d = (window.devicePixelRatio || 1)*uiZ;
         if (!r.width) return;
         cv.width = r.width * d; cv.height = r.height * d;
         const g = cv.getContext('2d');
@@ -3353,6 +3576,7 @@
         }
         $('bdMathOk').textContent = editing ? 'Готово' : 'Вставить';
         $('bdMathDlg').hidden = false;
+        $('bdMathTitle').textContent = tab === 'f' ? 'Формула' : 'График функции';
         mathTab(tab);
     }
     function closeMath() { $('bdMathDlg').hidden = true; M.editing = null; }
@@ -3530,22 +3754,35 @@
     // Единица — деление координатной сетки (2 клетки).
     const UNIT = 50;
     const fmtM = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
-    function drawMeasures(c, it) {
-        if (!bcfg.ms || !inView(it)) return;
+    function drawMeasures(c, it, tags) {
+        if (!['line','arrow','circle','poly'].includes(it.t)) return;
         c.save(); c.setLineDash([]); c.globalCompositeOperation = 'source-over';
-        c.font = '600 ' + textFont(12 / view.k); c.textAlign = 'center'; c.textBaseline = 'middle';
-        const tag = (t, x, y) => {
-            const w = c.measureText(t).width + 8 / view.k, h = 16 / view.k;
-            c.fillStyle = boardFill(); c.globalAlpha = .85; c.fillRect(x - w / 2, y - h / 2, w, h);
-            c.globalAlpha = 1; c.fillStyle = '#3e8bff'; c.fillText(t, x, y);
+        c.setTransform(dpr,0,0,dpr,0,0);
+        c.font = '600 12px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        // Отступ учитывает и толщину самого штриха, и проекцию всей таблички
+        // на нормаль к наклонному отрезку. Измерения остаются горизонтальными.
+        const tag = (t, x, y, nx=0, ny=0) => {
+            const p = toScreen(x,y), w = Math.ceil(c.measureText(t).width)+14, h = 21;
+            const gap = (Math.abs(nx)*w+Math.abs(ny)*h+(it.w || 1)*view.k)/2 + 7;
+            for (const offset of nx || ny ? [gap,gap+14,-gap] : [0]) {
+                const cx = Math.round(p.x+nx*offset)+.5, cy = Math.round(p.y+ny*offset)+.5;
+                const left = cx-w/2, top = cy-h/2;
+                if (left<2 || top<2 || left+w>W-2 || top+h>H-2) continue;
+                if (tags.used.some(b => Math.abs(b.cx-cx)<(b.w+w)/2+4 && Math.abs(b.cy-cy)<h+4)) continue;
+                tags.used.push({cx,cy,w});
+                c.fillStyle = tags.fill; c.lineWidth = 1; c.strokeStyle = tags.border;
+                c.beginPath(); c.roundRect(left,top,w,h,7); c.fill(); c.stroke();
+                c.fillStyle = tags.ink; c.fillText(t,cx,cy+.5);
+                break;
+            }
         };
-        const segTag = (x1, y1, x2, y2, side) => {
-            const L = Math.hypot(x2 - x1, y2 - y1); if (L * view.k < 18) return;
-            const nx = -(y2 - y1) / L, ny = (x2 - x1) / L, o = (14 / view.k) * (side || 1);
-            tag(fmtM(L / UNIT), (x1 + x2) / 2 + nx * o, (y1 + y2) / 2 + ny * o);
+        const segTag = (x1,y1,x2,y2,side) => {
+            const L = Math.hypot(x2-x1,y2-y1);
+            if (L*view.k < 20) return;
+            tag(fmtM(L/UNIT),(x1+x2)/2,(y1+y2)/2,-(y2-y1)*side/L,(x2-x1)*side/L);
         };
         if (it.t === 'line' || it.t === 'arrow') segTag(it.x1, it.y1, it.x2, it.y2, -1);
-        else if (it.t === 'circle') { const r = Math.hypot(it.x2 - it.x1, it.y2 - it.y1); tag('r = ' + fmtM(r / UNIT), it.x1, it.y1 + r + 12 / view.k); }
+        else if (it.t === 'circle') { const r = Math.hypot(it.x2 - it.x1, it.y2 - it.y1); tag('r = ' + fmtM(r / UNIT), it.x1,it.y1+r,0,1); }
         else if (it.t === 'poly') {
             const p = it.p, n = p.length / 2;
             let cx = 0, cy = 0, A = 0;
@@ -3562,8 +3799,15 @@
                     const j = (i + n - 1) % n, k = (i + 1) % n;
                     const a1 = Math.atan2(p[2 * j + 1] - p[2 * i + 1], p[2 * j] - p[2 * i]), a2 = Math.atan2(p[2 * k + 1] - p[2 * i + 1], p[2 * k] - p[2 * i]);
                     let d = Math.abs(a2 - a1); if (d > Math.PI) d = 2 * Math.PI - d;
-                    const dx = cx - p[2 * i], dy = cy - p[2 * i + 1], l = Math.hypot(dx, dy) || 1;
-                    tag(fmtM(d * 180 / Math.PI) + '°', p[2 * i] + dx / l * 30 / view.k, p[2 * i + 1] + dy / l * 30 / view.k);
+                    // На биссектрисе отступ до каждой стороны одинаков. Учитываем
+                    // проекцию горизонтальной плашки на обе нормали.
+                    const dx = Math.cos(a1)+Math.cos(a2), dy = Math.sin(a1)+Math.sin(a2);
+                    const l = Math.hypot(dx,dy), label = fmtM(d*180/Math.PI)+'°';
+                    const w = Math.ceil(c.measureText(label).width)+14;
+                    const reach = a => (Math.abs(Math.sin(a))*w+Math.abs(Math.cos(a))*21)/2;
+                    const margin = (Math.max(reach(a1),reach(a2))+5+(it.w || 1)*view.k/2)/Math.sin(d/2);
+                    if (l > .001 && margin+8 < Math.hypot(cx-p[2*i],cy-p[2*i+1])*view.k)
+                        tag(label,p[2*i]+dx/l*margin/view.k,p[2*i+1]+dy/l*margin/view.k);
                 }
             }
         }
@@ -3805,12 +4049,71 @@
             toast(e.name === 'SecurityError' ? 'Нет доступа к пикселям изображения' : e.message);
             return;
         }
-        // Все пары «остаток + вырезка» меняют доску за одну операцию отмены.
-        if (mod.length || del.length) {
-            if (commit({ mod, add, del }) === false) return;
+        if (brush) {
+            if (mod.length || del.length) commit({mod,del});
+            return;
         }
-        if (!brush) sel = picked;
+        const fragments = new Set(add.map(it => it.id));
+        const whole = picked.filter(id => !fragments.has(id)).map(id => clone(byId(id)));
+        return { mod, whole, pieces:[...whole,...add] };
     }
+    // До перемещения, копирования или удаления храним только координаты рамки.
+    let cutArea = null;
+    function selectArea(d, end) {
+        const w = Math.abs(end.x-d.x0), h = Math.abs(end.y-d.y0);
+        const area = { cx:(d.x0+end.x)/2, cy:(d.y0+end.y)/2, w, h, rot:0 };
+        if (Math.min(w,h)*view.k < 3) return;
+        if (items.some(it => {
+            if (!inView(it) || it.lk || it.t === 'curtain' || it.ex1 || it.ex2) return false;
+            const b = bounds(it);
+            return Math.abs(b.x+b.w/2-area.cx) < (w+b.w)/2 && Math.abs(b.y+b.h/2-area.cy) < (h+b.h)/2;
+        })) cutArea = area;
+    }
+    function prepareArea(f) {
+        return editPixels({x0:f.cx-f.w/2,y0:f.cy-f.h/2}, {x:f.cx+f.w/2,y:f.cy+f.h/2});
+    }
+    function moveArea(d, w, shift) {
+        const f = d.f0;
+        let dx = w.x-d.w0.x, dy = w.y-d.w0.y;
+        if (shift && !d.hid) {
+            if (Math.abs(dx)>Math.abs(dy)) dy=0; else dx=0;
+        }
+        d.preview = null;
+        if (Math.hypot(dx,dy)*view.k < 2) return;
+        const to = d.hid ? scaleFrame(f,d.hid,w,shift) : {...f, cx:f.cx+dx, cy:f.cy+dy};
+        if (Math.max(Math.abs(f.w-to.w),Math.abs(f.h-to.h),Math.abs(f.cx-to.cx),Math.abs(f.cy-to.cy))*view.k < 1) return;
+        if (!d.parts) d.parts = prepareArea(f) || { pieces:[] };
+        if (!d.parts.pieces.length) return;
+        const pieces = d.parts.pieces.map(it => d.hid ? groupApply(it,f,to) : moved(it,dx,dy));
+        const updates = new Map(d.parts.mod.map(([before,after]) => [before.id,after]));
+        for (const it of pieces) updates.set(it.id,it);
+        d.preview = { to, pieces, updates };
+    }
+    function applyArea(parts, pieces) {
+        if (!parts?.pieces.length) return;
+        const mod = parts.mod.slice(), add = [], del = [];
+        const originals = [...mod.map(([before]) => before), ...parts.whole];
+        // Не перезаписываем изменения соавтора, пришедшие во время перетаскивания.
+        if (originals.some(before => JSON.stringify(byId(before.id)) !== JSON.stringify(before))) {
+            return toast('Область изменилась. Выделите её заново.');
+        }
+        const whole = new Map(parts.whole.map(it => [it.id,it]));
+        if (!pieces) del.push(...parts.whole);
+        for (const it of pieces || []) {
+            if (whole.has(it.id)) mod.push([whole.get(it.id), it]);
+            else add.push(it);
+        }
+        const op = {};
+        if (mod.length) op.mod = mod;
+        if (del.length) op.del = del;
+        if (add.length) op.add = add;
+        if (commit(op) !== false) {
+            cutArea = null;
+            sel = (pieces || []).map(it => it.id);
+        }
+        render();
+    }
+
     function hasPixels(g, x, y, w, h) {
         const pixels = g.getImageData(x, y, w, h).data;
         for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) return true;
@@ -4015,6 +4318,37 @@
                     { duration:190, easing:'ease-out' });
             }
         }
+        let tabFrame = 0;
+        function stopSlide() {
+            if (tabFrame) cancelAnimationFrame(tabFrame);
+            tabFrame = 0;
+            shelves.style.removeProperty('scroll-snap-type');
+        }
+        // Запоминаем вкладку сразу, прокручиваем от фактического положения.
+        // Палец или тачпад могут перехватить управление в середине перехода.
+        function slideTo(i, animate) {
+            const from = shelves.scrollLeft, to = i*shelfWidth;
+            stopSlide();
+            if (!animate || Math.abs(to-from)<2 || !motionEnabled()) {
+                shelves.scrollLeft = to;
+                return;
+            }
+            const start = performance.now(), duration = Math.abs(to-from)>1.3*shelfWidth ? 465 : 385;
+            shelves.style.scrollSnapType = 'none';
+            function step(now) {
+                if (menu.hidden || !motionEnabled() || now-start >= duration) {
+                    shelves.scrollLeft = to;
+                    stopSlide();
+                    return;
+                }
+                const t = Math.max(0,(now-start)/duration);
+                shelves.scrollLeft = from+(to-from)*(1-(1-t)**3*(1+2.35*t));
+                tabFrame = requestAnimationFrame(step);
+            }
+            tabFrame = requestAnimationFrame(step);
+        }
+        shelves.addEventListener('pointerdown',stopSlide,{passive:true});
+        shelves.addEventListener('wheel',e => { if (e.deltaX) stopSlide(); },{passive:true});
         function selectGroup(i, fromSwipe = false) {
             const direction = Math.sign(i - current);
             current = i;
@@ -4022,7 +4356,7 @@
             // scrollLeft может быть сброшен или соответствовать прежней ширине.
             shelfWidth = shelves.clientWidth;
             if (!fromSwipe && shelfWidth) {
-                shelves.scrollTo({ left:i * shelfWidth, behavior:'instant' });
+                slideTo(i, !!direction);
             }
             if (direction) categories.dataset.direction = direction > 0 ? 'next' : 'prev';
             tabs.forEach((b,j) => {
@@ -4032,23 +4366,10 @@
             });
             showNote(groups[i][3]);
             if (!direction || !motionEnabled() || !shelves.animate) return;
-            // При жесте страницу уже переместил палец. При клике новый раздел
-            // раскрывается от выбранной стороны, а ряды мягко догоняют его.
-            const page = sections[i];
-            for (const a of shelves.getAnimations({subtree:true})) {
-                if (a.id === 'bd-category') a.cancel();
-            }
-            // Сама страница остаётся неподвижной для scroll-snap, а граница
-            // прокрутки обрезает въезжающие элементы даже при изменении zoom.
-            page.querySelectorAll('.bd-mi, h4, #bdSectionBtn').forEach((el,j) => {
-                const offset = (fromSwipe ? 6 : 26) * direction;
-                el.animate([
-                    { translate:offset+'px 0', opacity:fromSwipe ? .86 : .14 },
-                    { translate:(-direction * 1.2)+'px 0', opacity:1, offset:.76 },
-                    { translate:'0 0', opacity:1 }
-                ], { id:'bd-category', duration:255, delay:Math.floor(j/2)*10,
-                    easing:'cubic-bezier(.2,.8,.24,1)', fill:'backwards' });
-            });
+            // Всё содержимое движется единым полотном, без паузы между вкладками.
+            if (!fromSwipe) sections[i].animate(
+                [{opacity:.72},{opacity:1}], {duration:395,easing:'ease-in-out'}
+            );
         }
         selectGroup(0);
         tabs.forEach((b,i) => b.addEventListener('click', () => selectGroup(i)));
@@ -4061,7 +4382,7 @@
             tabs[target].focus({preventScroll:true});
         });
         shelves.addEventListener('scroll', () => {
-            if (menu.hidden || !shelfWidth || shelfWidth !== shelves.clientWidth) return;
+            if (menu.hidden || tabFrame || !shelfWidth || shelfWidth !== shelves.clientWidth) return;
             const i = Math.max(0, Math.min(groups.length-1, Math.round(shelves.scrollLeft / shelfWidth)));
             if (i !== current) selectGroup(i, true);
         }, { passive:true });
@@ -4070,8 +4391,9 @@
         }).observe(shelves);
         $('bdSectionBtn').onclick = () => { closeMenus(); startSection(); };
         function describe(e) {
+            if (tabFrame) return;
             const item = e.target.closest('.bd-mi, #bdSectionBtn');
-            showNote(item?.id === 'bdSectionBtn' ? 'Выберите тело и укажите три точки на его рёбрах или вершинах.' : item?.dataset.hint || groups[current][3]);
+            showNote(item?.id === 'bdSectionBtn' ? 'Укажите три точки на рёбрах, вершинах или среди построенных точек.' : item?.dataset.hint || groups[current][3]);
         }
         for (const b of shelves.querySelectorAll('.bd-mi')) {
             if (b.title !== b.textContent) {
@@ -4122,6 +4444,7 @@
         $('bdShapesBtn').onclick = () => {
             toggleMenu('bdShapeMenu', $('bdShapesBtn'));
             if (!menu.hidden) selectGroup(current);
+            else stopSlide();
         };
         $('bdFig').onclick = () => toggleMenu('bdPresetMenu', $('bdFig'));
         // настройки доски
@@ -4129,6 +4452,7 @@
         $('bdCfgMenu').innerHTML = '<h4>Отображение</h4><label>Размер интерфейса <select data-cfg="ui"><option value="auto">авто (по экрану)</option><option value="1">100 %</option><option value="1.25">125 %</option><option value="1.5">150 %</option><option value="1.75">175 %</option><option value="2">200 %</option><option value="2.5">250 %</option></select></label>' + chk('ms', 'Измерения на лету<small>Длины, углы и площади. 1 ед. = 2 клетки</small>') +
             chk('sr', 'Фигуры от руки<small>Выравнивать линии, окружности и многоугольники</small>') + '<div id="bdOwnerCfg" hidden><h4>Общая доска (вы владелец)</h4><label class="bd-chk"><input type="checkbox" id="bdNoSolve"> Кнопка «Решить» у участников</label>' +
             '<label class="bd-chk"><input type="checkbox" id="bdNoSketch"> Кнопка «Начертить по условию» у участников</label>' +
+            '<label class="bd-chk"><input type="checkbox" id="bdNoCalc"> Калькуляторы у участников</label>' +
             '<label>Участники могут <select id="bdMode"><option value="edit">рисовать</option><option value="view">только смотреть</option></select></label></div>' +
             '<h4>Распознавание почерка</h4><label>Задержка, с <input type="range" data-cfg="hd" min="1" max="20"><b id="bdHdV"></b></label>' +
             chk('hf', 'Рамка вокруг надписи') +
@@ -4143,7 +4467,7 @@
             const k = el.dataset.cfg;
             if (el.type === 'checkbox') el.checked = !!bcfg[k]; else el.value = bcfg[k];
             if (el.tagName === 'SELECT') return;
-            const dep = (k[0] === 's' && k !== 'snap') ? !bcfg.snap : k === 'names' ? !bcfg.cur : false;
+            const dep = /^s[A-Z]/.test(k) ? !bcfg.snap : k === 'names' ? !bcfg.cur : false;
             el.disabled = dep; el.closest('label').style.opacity = dep ? .45 : '';
         }) || ($('bdHdV').textContent = bcfg.hd);
         $('bdCfgMenu').addEventListener('input', (e) => {
@@ -4172,6 +4496,12 @@
                 syncOwnerCfg(); syncError(e);
             });
         });
+        $('bdNoCalc').addEventListener('change', () => {
+            if (!shared?.owner) return;
+            shared.ref.update({ noCalc: !$('bdNoCalc').checked, updatedAt: Date.now() }).catch(e => {
+                syncOwnerCfg(); syncError(e);
+            });
+        });
         $('bdHand').onclick = handToggle;
         $('bdCfgMenu').addEventListener('input', handBtn);
         handBtn();
@@ -4187,7 +4517,7 @@
         $('bdPenSt').checked = penCfg.st;
         $('bdPenSt').addEventListener('change', () => { penCfg.st = $('bdPenSt').checked; savePen(); });
         $('bdPenReset').onclick = () => { Object.assign(penCfg, PEN_DEF); savePen(); ['Sm', 'Th', 'Tp'].forEach((k) => { $('bdPen' + k).value = Math.round(penCfg[k.toLowerCase()] * 100); }); $('bdPenSt').checked = penCfg.st; penPreview(); };
-        document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.bd-menu, #bdShapesBtn, #bdFig, #bdPenBtn, #bdLsBtn, #bdCfg, #bdPageLbl, #bdInstr, #bdMore')) closeMenus(); });
+        document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.bd-menu, .bd-options, #bdShapesBtn, #bdFig, #bdPenBtn, #bdLsBtn, #bdCfg, #bdPageLbl, #bdInstr, #bdMore')) closeMenus(); });
     }
     // вид линии для новых объектов (и выделенных — при смене)
     const STYLED = { arc: 1, line: 1, arrow: 1, circle: 1, rect: 1, ellipse: 1, poly: 1 };
@@ -4268,19 +4598,21 @@
             const n = it.p.length / 2;
             let best = -1, bd = 1e9;
             for (let i = 0; i < n; i++) { const d = Math.hypot(it.p[2 * i] - w.x, it.p[2 * i + 1] - w.y); if (d < bd) { bd = d; best = i; } }
+            if (bd*view.k > 24 || !it.lb[best]) return;
             const q = vertexLabelPos(it, best), s = toScreen(q.x, q.y);
-            return openLabel(it, s.x, s.y, (o) => (o.lb || [])[best], (o, v) => { o.lb = Array.from({ length: n }, (_, k) => (o.lb || [])[k] || ''); o.lb[best] = v; }, 'Вершина');
+            return openLabel(it, s.x, s.y, (o) => (o.lb || [])[best], (o, v) => { o.lb = Array.from({ length: n }, (_, k) => (o.lb || [])[k] || ''); o.lb[best] = v; }, 'Подпись вершины');
         }
         if (it.t === 'solid') {
+            if (!it.lb?.some(Boolean)) return;
             const { P, m } = solidProj(it), f = frameOf(it), z = it.scale3 || 1;
             let best = -1, bd = 1e9;
             P.forEach((q, i) => {
                 const wq = rotPt(it.cx + q[0]*z, it.cy - q[1]*z, f.cx, f.cy, it.rot || 0), d = Math.hypot(wq.x - w.x, wq.y - w.y);
                 if (d < bd && (m.f.some((fc) => fc.i.includes(i)) || (it.lb || [])[i] !== undefined)) { bd = d; best = i; }
             });
-            if (best < 0) return;
+            if (best < 0 || bd*view.k > 24 || !it.lb[best]) return;
             const wq = rotPt(it.cx + P[best][0]*z, it.cy - P[best][1]*z, f.cx, f.cy, it.rot || 0), s = toScreen(wq.x, wq.y);
-            return openLabel(it, s.x, s.y - 18, (o) => (o.lb || [])[best], (o, v) => { o.lb = (o.lb || []).slice(); for (let k = 0; k <= best; k++) if (o.lb[k] === undefined) o.lb[k] = ''; o.lb[best] = v; }, 'Вершина');
+            return openLabel(it, s.x, s.y - 18, (o) => (o.lb || [])[best], (o, v) => { o.lb = (o.lb || []).slice(); for (let k = 0; k <= best; k++) if (o.lb[k] === undefined) o.lb[k] = ''; o.lb[best] = v; }, 'Подпись вершины');
         }
         if (it.t === 'vec') {
             const sx = it.w / it.bw, sy = it.h / it.bh, f = frameOf(it);
@@ -4297,7 +4629,7 @@
     function editItem(it, w) {
         if (!it) return;
         if (it.t === 'curtain') { const n = clone(it); if (n.fold) delete n.fold; else n.fold = 1; commit({ mod: [[clone(it), n]] }); render(); return; }
-        if (it.t === 'solid' && !w) return openSolidOptions(it.kind, it);
+        if (it.t === 'solid' && !w) return editSolid(it);
         if (it.t === 'plot') return openMath('g', it);
         if (it.t === 'tex') return openMath('f', it);
         if (it.t === 'text') { sel = []; return openText(it.x, it.y, it); }
@@ -4329,14 +4661,14 @@
         return null;
     }
     stage.addEventListener('dblclick', (e) => {
-        if (sectionDraft) return;
+        if (sectionDraft || solidEditor) return;
         if (tool === 'poly' && geo) { finishGeo(true, false); return; }
-        if (tool !== 'select' || (e.target !== canvas && e.target !== stage) || !canEdit()) return;
+        if (partialSelect || tool !== 'select' || (e.target !== canvas && e.target !== stage) || !canEdit()) return;
         const p = localPt(e), w = toWorld(p.x, p.y);
         const it = pointLabelHit(w.x, w.y) || topHit(w.x, w.y, hitTol(), true);
         if (!it) return;
         sel = [it.id];
-        if (it.t === 'plot' || it.t === 'tex' || it.t === 'text') editItem(it);
+        if (it.t === 'solid' || it.t === 'plot' || it.t === 'tex' || it.t === 'text') editItem(it);
         else labelAt(it, w);
         render();
     });
@@ -4384,7 +4716,7 @@
         if (window.MathField && (tree || !latex)) {
             const f = new MathField(host, {
                 label: 'Формула',
-                onChange: (fld, enter) => { if (enter) leaveFormula(fld, 1); if (textEd) { textEd.place(); sendTextDraft(); } },
+                onChange: (fld, enter) => { if (enter) leaveFormula(fld, 1); textEd?.refresh(); },
                 onExit: (d) => leaveFormula(f, d)
             });
             if (tree) {
@@ -4403,7 +4735,7 @@
             chip.title = 'Щёлкните, чтобы править как текст';
             const d = texDims(latex);
             if (d) host.innerHTML = d.svg; else host.textContent = '$' + latex + '$';
-            chip.addEventListener('click', () => { const t = document.createTextNode('$' + latex + '$'); chip.replaceWith(t); caretAt(t, true); textEd && textEd.place(); });
+            chip.addEventListener('click', () => { const t = document.createTextNode('$' + latex + '$'); chip.replaceWith(t); caretAt(t, true); textEd?.refresh(); });
         }
         return chip;
     }
@@ -4416,7 +4748,7 @@
         const chip = makeChip(null, null), after = document.createTextNode(ZW);
         r.insertNode(after); r.insertNode(chip);
         if (!chip.previousSibling || chip.previousSibling.nodeType !== 3) chip.before(document.createTextNode(ZW));
-        textEd.place();
+        textEd.refresh();
         setTimeout(() => chip.__f.host.focus({ preventScroll: true }), 0);
     }
     // содержимое редактора → { text, fx }
@@ -4439,9 +4771,11 @@
                         const latex = tree === n.__initialTree ? n.__initialLatex : n.__f.latex().trim();
                         if (latex) { text += '$' + latex + '$'; fx.push(tree); }
                     } else if (n.__latex) { text += '$' + n.__latex + '$'; fx.push(n.__tree ? JSON.stringify(n.__tree) : ''); }
-                } else if (n.nodeName === 'BR') plain += '\n';
-                else {
-                    if (/^(DIV|P)$/.test(n.nodeName) && (text || plain) && !(plain || text).endsWith('\n')) plain += '\n';
+                } else if (n.nodeName === 'BR') {
+                    // Браузер заполняет пустой абзац единственным <br>.
+                    if (node.childNodes.length > 1) plain += '\n';
+                } else {
+                    if (/^(DIV|P)$/.test(n.nodeName) && n !== node.childNodes[0]) plain += '\n';
                     walk(n);
                 }
             }
@@ -4471,6 +4805,8 @@
         if (!shared || !textEd) return;
         const r = serializeEd(textEd.ed);
         const d = { id: textEd.existing ? textEd.existing.id : 'draft-' + shared.peerId, t: 'text', x: textEd.wx, y: textEd.wy, s: textEd.s, c: textEd.col, w: 0, text: r.text, z: 1e9 };
+        if (textEd.tw) d.tw = textEd.tw;
+        if (textEd.textH) d.textH = textEd.textH;
         if (r.fx.some(Boolean)) d.fx = r.fx;
         if (textEd.existing) d.eid = textEd.existing.id;
         writePeer({ draft: d, pg: curPage });
@@ -4482,62 +4818,112 @@
         const dx = 4 + point.w * .6 + 3 / view.k, dy = -dx - 24 / view.k;
         openText(R2(point.x + dx), R2(point.y + dy), null, { k: 'caption', r: [point.id], dx, dy });
     }
+    // Ручки редактора и выделения меняют одну геометрию: углы задают
+    // ширину, верх/низ — минимальную высоту. Текст всегда помещается целиком.
+    function resizeParagraph(b, f, hid, width, height) {
+        const n = { ...b };
+        if (/[ew]/.test(hid)) n.tw = Math.max(24 / view.k, width);
+        else n.textH = Math.max(0, height);
+        const { w, h } = layoutText(n);
+        const dx = (hid.includes('w') ? -1 : 1) * (w - f.w) / 2;
+        const dy = (hid.includes('n') ? -1 : 1) * (h - f.h) / 2;
+        const center = rotPt(f.cx + dx, f.cy + dy, f.cx, f.cy, f.rot);
+        n.x = center.x - w / 2; n.y = center.y - h / 2;
+        return n;
+    }
     function openText(wx, wy, existing, dep) {
         if (!canEdit() || existing?.lk) return;
         closeText();
-        const ed = document.createElement('div');
+        const ed = document.createElement('div'), frame = document.createElement('div');
         ed.className = 'bd-text'; ed.contentEditable = 'true'; ed.spellcheck = false;
-        let s = existing ? existing.s : (dep ? 20 : 16 + size * 2) / view.k;
-        const frame = document.createElement('div'), grip = document.createElement('button');
+        ed.setAttribute('role', 'textbox'); ed.setAttribute('aria-multiline', 'true');
+        ed.setAttribute('aria-label', 'Текст на доске');
         frame.className = 'bd-text-frame';
-        grip.className = 'bd-text-grip'; grip.type = 'button';
-        grip.title = 'Изменить размер текста';
-        grip.setAttribute('aria-label', grip.title);
-        frame.append(ed, grip);
-        const col = existing ? existing.c : color;
+        frame.append(ed);
         if (existing) fillEd(ed, existing.text, existing.fx);
         const fx = document.createElement('button');
         fx.className = 'bd-fxbtn'; fx.type = 'button';
         fx.innerHTML = '∑'; fx.title = 'Вставить формулу (Ctrl+M или Alt+=)';
-        fx.addEventListener('pointerdown', (e) => e.preventDefault());   // не отнимать фокус у текста
+        fx.addEventListener('pointerdown', e => e.preventDefault());
         fx.addEventListener('click', insertFormula);
-        const place = () => {
-            const { x, y } = toScreen(wx, wy);
+        const limit = Math.max(paragraphLimit(toScreen(wx, wy).x), existing ? layoutText(existing).w : 0);
+        const draft = {
+            ed, frame, dep, fx, wx, wy, s: existing?.s ?? (dep && !textSize ? 20 / view.k : defaultTextSize()),
+            col: existing?.c ?? color, tw: existing?.tw, textH: existing?.textH,
+            existing: existing ? clone(existing) : null, place, refresh
+        };
+        function place() {
+            const { x, y } = toScreen(draft.wx, draft.wy), scale = view.k * uiZ;
+            frame.style.setProperty('--pad', paragraphPad() * uiZ + 'px');
             frame.style.left = x * uiZ + 'px';
             frame.style.top = y * uiZ + 'px';
             frame.style.transform = existing?.rot ? 'rotate(' + existing.rot + 'rad)' : '';
-            fx.style.left = Math.max(0, x * uiZ - 36) + 'px';
-            fx.style.top = (x * uiZ < 36 ? y * uiZ - 36 : y * uiZ) + 'px';
-            ed.style.fontSize = s * view.k * uiZ + 'px';
-            ed.style.color = paint(col === 'contrast' ? 'ink' : col);
-        };
-        const resizeText = value => {
-            s = Math.max(6 / view.k, Math.min(256 / view.k, value));
-            textEd.s = s;
-            place(); sendTextDraft();
-        };
-        let start;
-        grip.onpointerdown = e => {
-            e.preventDefault();
-            grip.setPointerCapture(e.pointerId);
-            start = { x: e.clientX, y: e.clientY, s, w: frame.offsetWidth, h: frame.offsetHeight };
-        };
-        grip.onpointermove = e => {
-            if (!start || !grip.hasPointerCapture(e.pointerId)) return;
-            const { x, y, w, h } = start;
-            const d = rotPt(e.clientX, e.clientY, x, y, -(existing?.rot || 0));
-            resizeText(start.s * (1 + ((d.x-x)*w + (d.y-y)*h) / (w*w+h*h)));
-        };
-        grip.onlostpointercapture = () => { start = null; };
-        grip.onkeydown = e => {
-            e.stopPropagation();
-            if (e.key.startsWith('Arrow')) {
-                e.preventDefault();
-                resizeText(s + (/Up|Right/.test(e.key) ? 1 : -1) / view.k);
+            frame.style.width = draft.tw ? draft.tw * scale + 'px' : 'max-content';
+            frame.style.maxWidth = (draft.tw || limit) * scale + 'px';
+            frame.style.minWidth = draft.tw || existing ? '' : Math.min(42 * uiZ, limit * scale) + 'px';
+            ed.style.minHeight = Math.max(draft.s * 1.25, draft.textH || 0) * scale + 'px';
+            const gap = 44 + paragraphPad();
+            fx.style.left = Math.max(0, (x - gap) * uiZ) + 'px';
+            fx.style.top = (x < gap ? Math.max(0, y - gap) : y) * uiZ + 'px';
+            ed.style.fontSize = draft.s * scale + 'px';
+            ed.style.color = paint(draft.col === 'contrast' ? 'ink' : draft.col);
+        }
+        // Короткое слово не оставляет большую пустую область попадания.
+        // Фиксируем ширину только после переноса или явного растягивания.
+        function refresh() {
+            if (textEd !== draft) return;
+            if (!draft.tw) {
+                const t = serializeEd(ed).text;
+                if (layoutText({ text: t, s: draft.s }).w > limit) draft.tw = limit;
             }
-            if (e.key === 'Escape') ed.focus();
-        };
-        ed.addEventListener('input', () => { place(); sendTextDraft(); });
+            place(); sendTextDraft();
+        }
+        function startBox() {
+            const scale = view.k * uiZ;
+            const rect = getComputedStyle(frame);
+            const w = parseFloat(rect.width) / scale, h = parseFloat(rect.height) / scale;
+            const box = { s: draft.s, tw: draft.tw, textH: draft.textH, text: serializeEd(ed).text };
+            return { box, scale, f: { cx: draft.wx + w / 2, cy: draft.wy + h / 2, w, h, rot: existing?.rot || 0 } };
+        }
+        for (const id of ['nw','n','ne','e','se','s','sw','w']) {
+            const grip = document.createElement('button');
+            grip.className = 'bd-text-grip'; grip.type = 'button'; grip.dataset.handle = id;
+            grip.title = /[ew]/.test(id) ? 'Ширина абзаца' : 'Высота рамки';
+            grip.setAttribute('aria-label', grip.title);
+            const sx = id.includes('e') ? 1 : id.includes('w') ? -1 : 0;
+            const sy = id.includes('s') ? 1 : id.includes('n') ? -1 : 0;
+            grip.style.left = 'calc(' + (sx + 1) * 50 + '% + ' + sx + ' * var(--pad))';
+            grip.style.top = 'calc(' + (sy + 1) * 50 + '% + ' + sy + ' * var(--pad))';
+            grip.style.cursor = (sx * sy > 0 ? 'nwse' : sx * sy < 0 ? 'nesw' : sx ? 'ew' : 'ns') + '-resize';
+            frame.append(grip);
+            let start;
+            function adjust({ box, scale, f }, dx, dy) {
+                const n = resizeParagraph(box, f, id, f.w + dx * sx / scale, f.h + dy * sy / scale);
+                Object.assign(draft, { wx: n.x, wy: n.y, tw: n.tw, textH: n.textH });
+                refresh();
+            }
+            grip.onpointerdown = e => {
+                e.preventDefault();
+                grip.setPointerCapture(e.pointerId);
+                start = { ...startBox(), x: e.clientX, y: e.clientY };
+            };
+            grip.onpointermove = e => {
+                if (!start || !grip.hasPointerCapture(e.pointerId)) return;
+                const d = rotPt(e.clientX - start.x, e.clientY - start.y, 0, 0, -start.f.rot);
+                adjust(start, d.x, d.y);
+            };
+            grip.onlostpointercapture = () => { start = null; };
+            grip.onkeydown = e => {
+                e.stopPropagation();
+                if (e.key.startsWith('Arrow')) {
+                    e.preventDefault();
+                    const step = (e.shiftKey ? 10 : 1) * (/Up|Left/.test(e.key) ? -1 : 1);
+                    adjust(startBox(), step, step);
+                }
+                if (e.key === 'Escape') ed.focus();
+            };
+        }
+        ed.addEventListener('input', refresh);
         ed.addEventListener('paste', (e) => {
             // только простой текст
             e.preventDefault(); e.stopPropagation();
@@ -4555,26 +4941,43 @@
             else if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); closeText(); }
             else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); document.execCommand('insertText', false, '\n'); }
         });
-        // уход фокуса в формулу или на её клавиатуру текст не закрывает
-        frame.addEventListener('focusout', () => setTimeout(() => {
+        // Переход на поле размера, цвет или клавиатуру формул не завершает ввод.
+        const props = $('bdProps');
+        const leave = () => setTimeout(() => {
             const a = document.activeElement;
-            if (!textEd || textEd.ed !== ed || frame.contains(a) || $('bdFx').contains(a)) return;
+            if (textEd !== draft || frame.contains(a) || props.contains(a) || $('bdFx').contains(a)) return;
             closeText();
-        }, 0));
-        ed.addEventListener('focusin', (e) => { if (e.target === ed) hideFxKb(); });
-        textEd = { ed, frame, dep, fx, wx, wy, s, col, place, existing: existing ? clone(existing) : null };
-        if (existing) render();
-        stage.appendChild(frame);
+        }, 0);
+        frame.addEventListener('focusout', leave);
+        props.addEventListener('focusout', leave);
+        draft.detach = () => props.removeEventListener('focusout', leave);
+        let caret;
+        ed.addEventListener('focusout', e => {
+            const selection = getSelection();
+            if (e.target === ed && props.contains(e.relatedTarget) && selection.rangeCount &&
+                ed.contains(selection.anchorNode)) caret = selection.getRangeAt(0).cloneRange();
+        });
+        ed.addEventListener('focusin', e => {
+            if (e.target !== ed) return;
+            hideFxKb();
+            if (caret) {
+                const selection = getSelection();
+                selection.removeAllRanges(); selection.addRange(caret);
+                caret = null;
+            }
+        });
+        textEd = draft;
+        stage.append(frame, fx);
+        place(); render();
         setTimeout(sendTextDraft, 0);
-        stage.appendChild(fx);
-        place();
         ed.focus({ preventScroll: true });
         caretAt(ed.lastChild && ed.lastChild.nodeType === 3 ? ed.lastChild : ed, true);
         if (existing && hasMath(existing.text) && !(window.MathJax && MathJax.tex2svg)) loadMathJax().catch(() => {});
     }
     function closeText() {
         if (!textEd) return;
-        const { ed, frame, dep, fx, wx, wy, s, col, existing } = textEd;
+        const { ed, frame, dep, fx, wx, wy, s, col, existing, tw, textH } = textEd;
+        textEd.detach?.();
         textEd = null;
         if (shared) writePeer({ draft: null });
         hideFxKb();
@@ -4583,18 +4986,32 @@
         (frame || ed).remove(); fx.remove();
         if (hasMath(text)) loadMathJax().then(() => { layoutCache.clear(); render(); }, () => {});
         const data = { text };
-        if (dep) data.dep = dep;
+        if (dep) {
+            const p = PT(dep.r[0]);
+            data.dep = p ? { ...dep, dx: wx - p[0], dy: wy - p[1] } : dep;
+        }
+        if (tw && tw !== existing?.tw) data.tw = tw;
+        if (textH != null && textH !== existing?.textH) data.textH = textH;
+        if (existing?.c != null && col !== existing.c) data.c = col;
         if (existing?.s != null && s !== existing.s) data.s = s;
         if (r.fx.some(Boolean)) data.fx = r.fx;
         if (existing) {
             const current = byId(existing.id);
             // Не восстанавливаем удалённый кем-то объект и не перезаписываем чужие
             // изменения позиции/цвета, если правили только содержание.
-            if (current && (data.s || text !== existing.text || JSON.stringify(data.fx) !== JSON.stringify(existing.fx))) {
+            const changed = text !== existing.text || JSON.stringify(data.fx) !== JSON.stringify(existing.fx);
+            if (current && (data.s || data.c || data.tw || data.textH != null || changed)) {
                 if (!text) commit({ del: [clone(current)] });
                 else {
+                    if (!changed) { delete data.text; delete data.fx; }
                     const n = Object.assign({}, current, data);
-                    if (!data.fx) delete n.fx;
+                    if (data.tw || data.textH != null) {
+                        // Отступ подписи меняется относительно актуальной позиции точки.
+                        const dx = wx - existing.x, dy = wy - existing.y;
+                        n.x += dx; n.y += dy;
+                        if (n.dep?.k === 'caption') n.dep = { ...n.dep, dx: n.dep.dx + dx, dy: n.dep.dy + dy };
+                    }
+                    if (changed && !data.fx) delete n.fx;
                     commit({ mod: [[clone(current), n]] });
                 }
             }
@@ -4615,51 +5032,95 @@
     const sketchBusy = new Set();
     const allowAction = action => canEdit() && (!shared || shared.owner || !(action === 'sketch' ? shared.noSketch : shared.noSolve));
     const SOLVABLE = (it) => it.dep?.k !== 'caption' && (it.t === 'img' || (it.t === 'text' && String(it.text).trim().length > 1)) && !it.sol;
+    const actionPanels = new Map();
+    const actionPaths = {
+        solve:'M4 13l5 5L20 6',
+        similar:'M3 8q4-4 9 0t9 0M3 16q4-4 9 0t9 0',
+        sketch:'M3 20 9 4l12 16z M9 4v16 M9 16h4v4'
+    };
+    function actionPanel(id, actions) {
+        let p = actionPanels.get(id);
+        if (!p) {
+            const box = document.createElement('div');
+            box.className = 'bd-task-actions';
+            box.setAttribute('role','group');
+            box.setAttribute('aria-label','Действия с условием');
+            box.addEventListener('click', e => {
+                const b = e.target.closest('button'), it = byId(id);
+                if (!it || !b || b.disabled || !allowAction(b.dataset.action)) return;
+                if (b.dataset.action === 'sketch') sketchItem(it);
+                else if (b.dataset.action === 'similar') similarItem(it);
+                else solveToggle(it);
+            });
+            stage.append(box);
+            p = { box };
+            actionPanels.set(id,p);
+        }
+        const key = JSON.stringify(actions);
+        if (key !== p.key) {
+            p.key = key;
+            p.box.replaceChildren(...actions.map(([action,title,pending],i) => {
+                const b = document.createElement('button');
+                b.className = 'bd-btn'; b.dataset.action = action;
+                b.style.setProperty('--row',i); b.disabled = pending;
+                b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+actionPaths[action]+'"/></svg>';
+                b.append(title);
+                return b;
+            }));
+        }
+        return p.box;
+    }
     function drawSolveBtns() {
         solveBtns = [];
-        if (cur || drag || textEd) return;
-        ctx.save();
-        ctx.font = '600 12px ' + (css('--font-display') || 'sans-serif');
-        ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
         const show = new Set([...solving.keys(), ...sketchBusy]);
+        const visible = new Set();
         if (tool === 'select' && sel.length === 1) show.add(sel[0]);
+        if (cur || drag || textEd) show.clear();
         for (const it of [...show].map(byId).filter(Boolean)) {
             if (!inView(it) || !SOLVABLE(it)) continue;
             const b = bounds(it), s = toScreen(b.x, b.y), e = toScreen(b.x + b.w, b.y + b.h);
             if (e.x < 0 || e.y < 0 || s.x > W || s.y > H) continue;
             const st = solving.get(it.id), busy = !!st;
             const sols = items.filter((x) => x.sol === it.id), shown = sols.some((x) => !x.hid);
-            const label = !busy ? (!sols.length ? '✓ Решить' : shown ? 'Скрыть решение' : 'Показать решение') : st.total > 1 ? 'Решаю ' + st.done + ' из ' + st.total + '…' : st.total ? 'Решаю…' : 'Распознаю…';
+            const label = !busy ? (!sols.length ? 'Решить' : shown ? 'Скрыть решение' : 'Показать решение') : st.total > 1 ? 'Решаю ' + st.done + ' из ' + st.total + '…' : st.total ? 'Решаю…' : 'Распознаю…';
             const actions = [];
             if (allowAction('solve') && !sketchBusy.has(it.id)) {
-                actions.push(['solve', label, '#218451', busy]);
-                if (!busy) actions.push(['similar', simBusy.has(it.id) ? 'Составляю…' : '+ Похожая', '#276bd4', simBusy.has(it.id)]);
+                actions.push(['solve', label, busy]);
+                if (!busy) actions.push(['similar', simBusy.has(it.id) ? 'Составляю…' : 'Похожая', simBusy.has(it.id)]);
             }
             if (!busy && allowAction('sketch')) {
-                actions.push(['sketch', sketchBusy.has(it.id) ? 'Черчу…' : 'Начертить по условию', '#7150bf', sketchBusy.has(it.id)]);
+                actions.push(['sketch', sketchBusy.has(it.id) ? 'Черчу…' : 'Начертить по условию', sketchBusy.has(it.id)]);
             }
             if (!actions.length) continue;
-            const w = Math.max(...actions.map(a => ctx.measureText(a[1]).width)) + 18, h = 24;
-            // Не перекрываем панель слева и оставляем место для свойств снизу.
-            const left = getComputedStyle($('bdDock')).flexDirection === 'column' ? 60 : 4;
-            const bottom = H - (left === 4 ? 110 : 58) - actions.length * (h + 5);
-            let x = s.x - w - 12, y = s.y;
-            if (x < left) {
-                if (e.x + w + 16 <= W) x = e.x + 12;
-                else { x = Math.max(left, Math.min(s.x, W - w - 4)); y = e.y + 16; }
+            const box = actionPanel(it.id,actions);
+            visible.add(it.id);
+            box.hidden = false;
+            const left = getComputedStyle($('bdDock')).flexDirection === 'column' ? 63 : 6;
+            const w = 195, h = coarse ? 38 : 32;
+            const bottom = H - (left === 6 ? 110 : 58) - actions.length*h - 10;
+            const gap = 14 + (it.t === 'text' ? paragraphPad() : 0);
+            let x = e.x + gap, y = s.y;
+            if (x + w > W-5) {
+                if (s.x-w-gap >= left) x = s.x-w-gap;
+                else {
+                    x = Math.max(left,Math.min(s.x,W-w-5));
+                    y = e.y+gap <= bottom ? e.y+gap : s.y-h*actions.length-gap-54;
+                }
             }
-            y = Math.max(4, Math.min(y, bottom));
-            for (const [action, title, fill, pending] of actions) {
-                ctx.fillStyle = pending ? (css('--text-tertiary') || '#888') : fill;
-                ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 12) : ctx.rect(x, y, w, h); ctx.fill();
-                ctx.fillStyle = '#fff'; ctx.fillText(title, x + 9, y + h / 2 + .5);
-                solveBtns.push({ id: it.id, x, y, w, h, action, pending });
-                y += h + 5;
-            }
+            y = Math.max(5,Math.min(y,bottom));
+            box.style.left = x+'px'; box.style.top = y+'px';
+            box.style.setProperty('--action-h',h+'px');
+            box.style.transformOrigin = x < s.x ? 'right top' : 'left top';
+            actions.forEach(([action,,pending],i) => solveBtns.push({id:it.id, x:x+5, y:y+5+h*i, w:w-10, h, action, pending}));
         }
-        ctx.restore();
+        for (const [id,p] of actionPanels) {
+            if (visible.has(id) || p.box.hidden) continue;
+            p.box.hidden = true;
+            setTimeout(() => {
+                if (p.box.hidden) { p.box.remove(); actionPanels.delete(id); }
+            },210);
+        }
     }
-    const solveBtnAt = (sx, sy) => solveBtns.find((b) => sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h);
 
     async function aiPost(body) {
         deskOffline();
@@ -5177,7 +5638,7 @@
         pageViews[curPage] = Object.assign({}, view);
         boardTransition('page', [], pages.findIndex(p => p.id === id) > pageIdx() ? 1 : -1);
         laserEnd();
-        curPage = id; sel = []; cur = null; consPick = [];
+        cutArea = null; curPage = id; sel = []; cur = null; consPick = [];
         if (pageViews[id]) view = Object.assign({}, pageViews[id]);
         else view = { x: -W / 2, y: -H / 2, k: 1 };
         if (boardEl.classList.contains('present')) fitPage();
@@ -5471,6 +5932,7 @@
 
     // ================= ПРАВА УЧАСТНИКОВ =================
     function modeUi() {
+        calculators?.sync();
         const ro = shared && !canEdit();
         boardEl.classList.toggle('readonly', !!ro);
         const b = $('bdRo'); if (b) b.hidden = !ro;
@@ -5589,16 +6051,18 @@
         const its = selItems(); if (!its.length) return;
         const m = $('bdSelMenu'), grouped = its.some((i) => i.gr);
         m.innerHTML = [
+            its.length === 1 && its[0].t === 'solid' && canEdit() ? ['edit3', 'Редактировать в 3D', ''] : null,
+            its.length === 1 && its[0].t === 'solid' && canEdit() ? ['exact3', 'Точные параметры', ''] : null,
             its.length === 1 && canSection(its[0]) ? ['section', 'Сечение по трём точкам', ''] : null,
             ['top', 'На передний план', 'Ctrl+Shift+]'], ['up', 'Выше', 'Ctrl+]'], ['down', 'Ниже', 'Ctrl+['], ['bottom', 'На задний план', 'Ctrl+Shift+['],
             its.length > 1 ? ['group', 'Сгруппировать', 'Ctrl+G'] : null, grouped ? ['ungroup', 'Разгруппировать', 'Ctrl+Shift+G'] : null,
             ['lock', 'Закрепить', ''], ['cmt', 'Комментарии и реакции', ''], ['dup', 'Дублировать', 'Ctrl+D'],
         ].filter(Boolean).map(([a, n, k]) => `<button class="bd-smi" data-sa="${a}">${n}<small>${k}</small></button>`).join('');
-        const f = its.length > 1 ? groupFrame(its) : frameOf(its[0]), s = toScreen(f.cx + f.w / 2, f.cy - f.h / 2), br = stage.getBoundingClientRect();
+        const s = handles().find(h => h.id === 'more');
+        if (!s) return;
         m.hidden = false;
-        m.style.left = Math.max(6, Math.min(s.x * uiZ + 30, br.width - m.getBoundingClientRect().width - 6)) + 'px';
-        m.style.top = Math.max(6, Math.min(s.y * uiZ + 10, br.height - m.getBoundingClientRect().height - 6)) + 'px';
-        zfix(m);
+        m.style.left = Math.max(6, Math.min(s.x - 18, W-m.offsetWidth-6)) + 'px';
+        m.style.top = Math.max(6, Math.min(s.y + 21, H-m.offsetHeight-6)) + 'px';
     }
     function bindSelMenu() {
         $('bdSelMenu').addEventListener('click', (e) => {
@@ -5606,6 +6070,8 @@
             $('bdSelMenu').hidden = true;
             const a = b.dataset.sa;
             if (a === 'group') setGroup(true); else if (a === 'ungroup') setGroup(false);
+            else if (a === 'edit3') editSolid(selOne());
+            else if (a === 'exact3' && selOne()?.t === 'solid') openSolidOptions(selOne().kind,selOne());
             else if (a === 'section') startSection();
             else if (a === 'lock') setLock(true);
             else if (a === 'cmt') { const one = selItems()[0]; if (one) openCmt(one); }
@@ -6142,10 +6608,14 @@
         }
         if (BOX[n.t]) { n.x = X(b.x); n.y = Y(b.y); n.w = b.w * sx; n.h = b.h * sy; return n; }
         if (n.t === 'rect' || n.t === 'ellipse') { n.x1 = X(b.x1); n.x2 = X(b.x2); n.y1 = Y(b.y1); n.y2 = Y(b.y2); return n; }
-        if (n.t === 'text') { n.s = Math.max(6, b.s * Math.max(sx, sy)); n.x = X(b.x); n.y = Y(b.y); return n; }
+        if (n.t === 'text') {
+            n.tw = Math.max(24 / view.k, layoutText(b).w * sx);
+            if (b.textH) n.textH = b.textH * sy;
+            n.x = X(b.x); n.y = Y(b.y); return n;
+        }
         return applyFrame(b, f0, f1);
     }
-    const KEEP = { img: 1, tex: 1, text: 1, circle: 1 };
+    const KEEP = { img: 1, tex: 1, circle: 1 };
     function applyFrame(b, f0, f1) {
         const n = clone(b);
         if (n.t === 'solid') {
@@ -6163,9 +6633,9 @@
         if (BOX[n.t]) { n.x = f1.cx - f1.w / 2; n.y = f1.cy - f1.h / 2; n.w = f1.w; n.h = f1.h; return n; }
         if (n.t === 'rect' || n.t === 'ellipse') { n.x1 = f1.cx - f1.w / 2; n.x2 = f1.cx + f1.w / 2; n.y1 = f1.cy - f1.h / 2; n.y2 = f1.cy + f1.h / 2; return n; }
         if (n.t === 'text') {
-            const k = Math.max(f1.sx, f1.sy);
-            n.s = Math.max(6, b.s * k);
-            n.x = f1.cx - f0.w * (n.s / b.s) / 2; n.y = f1.cy - f0.h * (n.s / b.s) / 2;
+            n.tw = Math.max(24 / view.k, f1.w);
+            const box = layoutText(n);
+            n.x = f1.cx - box.w / 2; n.y = f1.cy - box.h / 2;
             return n;
         }
         if (n.t === 'circle') {
@@ -6197,6 +6667,7 @@
         stage.setPointerCapture(e.pointerId);
         if (pointers.size === 2) {
             if (sectionDraft) sectionDraft.press = sectionDraft.hover = null;
+            solidEditor?.cancelDrag();
             // второй палец на выделенном объекте — масштаб объекта щипком (без мыши: телефон, доска)
             const one = selOne();
             if (tool === 'select' && one && drag && drag.mode === 'move' && !one.lk && canEdit()) {
@@ -6210,6 +6681,10 @@
             return;
         }
         if (pointers.size > 2) return;
+        if (solidEditor && !spaceDown && e.button !== 1) {
+            if (e.button === 0) solidEditor.down(p,e);
+            return;
+        }
         if (sectionDraft && !spaceDown && e.button !== 1) {
             if (e.button !== 0) return;
             closeMenus();
@@ -6223,17 +6698,6 @@
         if (lblEd) closeLabel(true);
         const cb = !textEd && e.button === 0 && cmtBadges.find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
         if (cb) { pointers.delete(e.pointerId); const it = byId(cb.id); if (it) openCmt(it); return; }
-        const sb = !textEd && e.button === 0 && solveBtnAt(p.x, p.y);
-        if (sb) {
-            pointers.delete(e.pointerId);
-            if (!pointers.size) bgPause(false);
-            const it = byId(sb.id);
-            if (!it || sb.pending || !allowAction(sb.action)) return;
-            if (sb.action === 'sketch') sketchItem(it);
-            else if (sb.action === 'similar') similarItem(it);
-            else solveToggle(it);
-            return;
-        }
         if (textEd) { closeText(); if (tool === 'text') return; }
         closeMenus();
         const w = toWorld(p.x, p.y);
@@ -6265,6 +6729,13 @@
         if (tool === 'select') {
             const h = handleAt(p.x, p.y), one = selOne();
             if (h === 'del') { deleteSelected(); return; }
+            if (cutArea) {
+                if (h || (Math.abs(w.x-cutArea.cx) <= cutArea.w/2 && Math.abs(w.y-cutArea.cy) <= cutArea.h/2)) {
+                    drag = { mode:'area', hid:h, w0:w, f0:cutArea };
+                    return;
+                }
+                cutArea = null;
+            }
             if (h === 'more') { pointers.delete(e.pointerId); setTimeout(openSelMenu, 0); return; }   // после всплытия этого же щелчка (иначе меню сразу закрывалось)
             if (h === 'edit') { editItem(one); return; }
             if (one && h?.startsWith('v3:')) {
@@ -6321,7 +6792,7 @@
                 if (!was) sel = groupExpand([it.id]);
                 startMove(w);
                 if (was && sel.length > 1) drag.only = it.id;   // щелчок без сдвига — выделить только его
-                if (alone && !it.gr) drag.edit = { id: it.id, w };   // щелчок по уже выделенному — правка
+                if (alone && !it.gr && it.t !== 'solid' && it.t !== 'poly') drag.edit = { id: it.id, w };   // щелчок по уже выделенному — правка
             } else {
                 if (!add) sel = [];
                 drag = { mode: 'marquee', x0: w.x, y0: w.y, x1: w.x, y1: w.y, base: sel.slice() };
@@ -6401,6 +6872,7 @@
         return Math.round((prev + (target - prev) * .35) * 100) / 100;
     }
     function dragTo(w, e) {
+        if (drag.mode === 'area') return moveArea(drag,w,e.shiftKey);
         if (drag.mode === 'marquee') {
             drag.x1 = w.x; drag.y1 = w.y;
             if (drag.partial) return;
@@ -6490,9 +6962,9 @@
             return;
         }
         if (drag.mode === 'scale') {
-            const keep = KEEP[b.t] ? !e.shiftKey : e.shiftKey;
+            const keep = b.t !== 'text' && (KEEP[b.t] ? !e.shiftKey : e.shiftKey);
             const f1 = scaleFrame(drag.f0, drag.hid, drag.off ? { x: w.x + drag.off.x, y: w.y + drag.off.y } : w, keep);
-            applyDrag([applyFrame(b, drag.f0, f1)]);
+            applyDrag([b.t === 'text' ? resizeParagraph(b, drag.f0, drag.hid, f1.w, f1.h) : applyFrame(b, drag.f0, f1)]);
         }
     }
     stage.addEventListener('pointermove', (e) => {
@@ -6504,6 +6976,10 @@
         snapAlt = e.altKey;
         if (shared) sendCursor(toWorld(p.x, p.y));
         if (geo) { const q = snap(toWorld(p.x, p.y)); geo.hx = q.x; geo.hy = q.y; renderFast(); }
+        if (solidEditor && !pinch && !panDrag) {
+            solidEditor.move(p,e,e.target === canvas);
+            return;
+        }
         if (sectionDraft && !pinch && !panDrag) {
             const press = sectionDraft.press;
             if (press?.id === e.pointerId) {
@@ -6641,6 +7117,7 @@
             }
             render(); return;
         }
+        if (solidEditor?.up(localPt(e),e)) return;
         if (sectionDraft?.press?.id === e.pointerId) {
             if (e.type === 'pointerup') {
                 sectionHover(localPt(e),e.altKey);
@@ -6653,10 +7130,18 @@
         if (drag) {
             const d = drag;
             drag = null;
+            if (d.mode === 'area') {
+                if (e.type === 'pointerup' && d.f0 === cutArea) {
+                    const p = localPt(e);
+                    moveArea(d,toWorld(p.x,p.y),e.shiftKey);
+                    if (d.preview) applyArea(d.parts,d.preview.pieces);
+                }
+                render(); return;
+            }
             if (d.partial) {
                 if (e.type === 'pointerup') {
                     const p = localPt(e);
-                    editPixels(d, toWorld(p.x, p.y));
+                    selectArea(d, toWorld(p.x, p.y));
                 }
                 render(); return;
             }
@@ -6769,8 +7254,9 @@
         || (document.activeElement && document.activeElement.isContentEditable) || !$('bdMathDlg').hidden;
     let clip = null, pasteN = 0;
     function copySel(e) {
-        const its = selItems();
-        if (busyInput() || !its.length) return false;
+        if (busyInput()) return false;
+        const its = cutArea ? prepareArea(cutArea)?.pieces : selItems();
+        if (!its?.length) return false;
         clip = its.map(clone);
         pasteN = 0;
         try { e.clipboardData.setData('text/plain', 'mf-board:' + JSON.stringify(clip)); e.preventDefault(); } catch (err) {}
@@ -6817,7 +7303,9 @@
             return;
         }
         if (t.trim()) {
-            const c = toWorld(W / 2, H / 2), it = { id: rid(12), z: newZ(), t: 'text', x: c.x, y: c.y, s: Math.round((16 + size * 4) / view.k), c: color, w: 0, text: t.replace(/\s+$/, '').slice(0, 5000) };
+            const c = toWorld(W / 2, H / 2), it = { id: rid(12), z: newZ(), t: 'text', x: c.x, y: c.y, s: defaultTextSize(), c: color, w: 0, text: t.replace(/\s+$/, '').slice(0, 5000) };
+            const limit = paragraphLimit(W / 2);
+            if (layoutText(it).w > limit) it.tw = limit;
             commit({ add: [it] }); setTool('select'); sel = [it.id]; render();
         } else if (clip) pasteItems(clip);
     });
@@ -6878,7 +7366,9 @@
     }
 
     function setTool(t) {
-        if (sectionDraft) endSection();
+        cutArea = null;
+        if (sectionDraft) endSection(false);
+        solidEditor?.close();
         if (t !== 'laser') laserEnd();
         eraserCursor.hidden = true;
         hoverHandle(null);
@@ -6908,6 +7398,7 @@
         render();
     }
     function deleteSelected() {
+        if (cutArea) return applyArea(prepareArea(cutArea));
         const its = selItems();
         if (its.length) { commit({ del: its.map(clone) }); sel = []; render(); }
     }
@@ -6956,10 +7447,91 @@
             ], { id:'bd-press', duration:310, easing:'cubic-bezier(.22,.74,.24,1)' });
         }, true);
     }
+    // Эти панели привязаны к кнопкам, холст вокруг остаётся доступен.
+    // Измеряем внешнюю обёртку: анимация карточки не смещает её якорь.
+    function bindPopovers() {
+        const top = {bdShareDlg:'bdShare', bdBoardsDlg:'bdBoards', bdMathDlg:'bdGraph'};
+        const panels = Object.keys(top).map($);
+        function position(panel) {
+            if (panel.hidden) return;
+            const anchor = $(top[panel.id]);
+            const rect = anchor.getBoundingClientRect();
+            const graph = anchor.id === 'bdGraph', gap = 7;
+            const dock = graph && getComputedStyle($('bdDock')).flexDirection === 'column';
+            const bottom = graph && !dock;
+            const avail = bottom ? $('bdDock').getBoundingClientRect().top-gap :
+                dock ? innerHeight-gap : rect.bottom+gap;
+            const room = bottom || dock ? avail-gap : innerHeight-avail-gap;
+            const anchorX = dock ? $('bdDock').getBoundingClientRect().right+gap : gap;
+            panel.style.setProperty('--room',Math.max(120,room)/uiZ+'px');
+            panel.style.setProperty('--span',(innerWidth-anchorX-gap)/uiZ+'px');
+            const w = panel.offsetWidth, h = panel.offsetHeight;
+            const x = dock ? anchorX : graph ? rect.left+(rect.width-w)/2 :
+                anchor.id === 'bdShare' ? rect.right-w : rect.left;
+            const y = bottom ? avail-h : dock ? rect.top+rect.height/2-h/2 : avail;
+            panel.style.left = Math.max(gap,Math.min(x,innerWidth-w-gap))+'px';
+            panel.style.top = Math.max(gap,Math.min(y,innerHeight-h-gap))+'px';
+            panel.style.setProperty('--pop-at', dock ? '0% 50%' : bottom ? '50% 100%' :
+                anchor.id === 'bdShare' ? '95% 0%' : '12% 0%');
+        }
+        const close = panel => panel.id === 'bdMathDlg' ? closeMath() : (panel.hidden = true);
+        for (const panel of panels) {
+            const anchor = $(top[panel.id]);
+            document.body.appendChild(panel);
+            anchor.setAttribute('aria-haspopup','dialog');
+            new ResizeObserver(() => position(panel)).observe(panel);
+            new MutationObserver(() => {
+                if (panel.hidden) return;
+                for (const other of panels) if (panel !== other && !other.hidden) close(other);
+                closeMenus();
+                position(panel);
+            }).observe(panel,{attributes:true,attributeFilter:['hidden']});
+        }
+        const update = () => panels.forEach(position);
+        window.addEventListener('resize',update);
+        $('bdBar').addEventListener('scroll',update,{passive:true});
+        $('bdDock').addEventListener('scroll',update,{passive:true});
+        document.addEventListener('pointerdown',e => {
+            for (const panel of panels) {
+                if (panel.hidden || panel.contains(e.target) || $(top[panel.id]).contains(e.target)) continue;
+                if (!e.target.closest('[popover],dialog[open]')) close(panel);
+            }
+        },true);
+    }
+    function bindDisclosures() {
+        for (const details of document.querySelectorAll('#bdMoreMenu details, .bd-dlg details')) {
+            const summary = details.querySelector('summary');
+            let animation, opening;
+            summary.addEventListener('click', e => {
+                if (!motionEnabled() || !details.animate) return;
+                e.preventDefault();
+                const from = details.offsetHeight;
+                opening = animation ? !opening : !details.open;
+                animation?.cancel();
+                details.open = true;
+                const to = opening ? details.offsetHeight : summary.offsetHeight +
+                    parseFloat(getComputedStyle(details).paddingTop) + parseFloat(getComputedStyle(details).borderTopWidth);
+                details.style.overflow = 'clip';
+                animation = details.animate([{height:from+'px'},{height:to+'px'}],
+                    { duration:opening ? 315 : 235, easing:'cubic-bezier(.22,.72,.23,1)' });
+                animation.onfinish = () => {
+                    details.open = opening;
+                    details.style.removeProperty('overflow');
+                    if (opening) details.scrollIntoView({block:'nearest',behavior:'smooth'});
+                    animation = null;
+                };
+                if (opening) details.lastElementChild.animate(
+                    [{opacity:0,translate:'0 -6px'},{opacity:1,translate:'0 0'}],
+                    { duration:280, easing:'ease-out' }
+                );
+            });
+        }
+    }
+
     function bindPanelHints() {
         // Состояние кнопки совпадает с меню и при закрытии извне или по Escape.
         const panels = {
-            bdBoards:'bdBoardsDlg', bdSearchBtn:'bdSearch', bdMore:'bdMoreMenu', bdCfg:'bdCfgMenu',
+            bdBoards:'bdBoardsDlg', bdShare:'bdShareDlg', bdSearchBtn:'bdSearch', bdMore:'bdMoreMenu', bdCfg:'bdCfgMenu',
             bdShapesBtn:'bdShapeMenu', bdFig:'bdPresetMenu', bdPenBtn:'bdPenCfg',
             bdLsBtn:'bdLsMenu', bdPageLbl:'bdPageMenu', bdInstr:'bdInstrMenu', bdGraph:'bdMathDlg'
         };
@@ -7030,11 +7602,12 @@
             if (pixelEraser) toast('Ластик стирает пиксели, в том числе на фото. Ctrl+Z отменяет стирание.');
         };
         $('bdPartial').onclick = () => {
+            cutArea = null;
             partialSelect = !partialSelect;
             $('bdPartial').classList.toggle('on', partialSelect);
             $('bdPartial').setAttribute('aria-pressed', String(partialSelect));
             sel = []; render();
-            if (partialSelect) toast('Обведите фрагмент. Разрезанные объекты станут растровыми. Ctrl+Z отменяет разрез.');
+            if (partialSelect) toast('Обведите область и перетащите её. До перемещения объекты останутся целыми.');
         };
         $('bdTools').innerHTML = TOOLS.map(([id, title]) =>
             `<button class="bd-btn" data-tool="${id}" title="${title}" aria-label="${title}">${toolIcon(id)}</button>`).join('');
@@ -7067,7 +7640,8 @@
         const setColor = value => {
             color = value;
             paintSw(color);
-            applyToSel(n => { if (colorable(n)) n.c = color; });
+            if (textEd) { textEd.col = color; textEd.refresh(); }
+            else applyToSel(n => { if (colorable(n)) n.c = color; });
         };
         $('bdColors').addEventListener('click', e => {
             const b = e.target.closest('[data-c]');
@@ -7082,6 +7656,41 @@
             '<label class="bd-range-w"><input type="range" id="bdSizeR" aria-label="Толщина" min="1" max="40" step="1"><b id="bdSizeV"></b></label>' +
             '<button class="bd-btn bd-lsbtn" id="bdLsBtn" title="Вид линии: сплошная, пунктир, точки, штрихпунктир, двойная" aria-label="Вид линии"></button>');
         const panel = $('bdProps');
+        // Кегль хранится в единицах доски: приближение не меняет значение в поле.
+        const font = $('bdFontSize');
+        const setFont = value => {
+            if (!Number.isFinite(value)) return syncProps(true);
+            const s = Math.min(+font.max, Math.max(+font.min, value));
+            if (textEd) {
+                if (!textEd.existing) textSize = s;
+                textEd.s = s;
+                textEd.refresh();
+            } else if (tool === 'text') textSize = s;
+            else applyToSel(n => {
+                if (n.t !== 'text' || n.lk) return;
+                n.s = s;
+                const limit = paragraphLimit(toScreen(n.x, n.y).x);
+                if (!n.tw && layoutText(n).w > limit) n.tw = limit;
+            });
+            syncProps(true);
+        };
+        // Не теряем каретку при нажатии на палитру и кнопки размера.
+        panel.addEventListener('pointerdown', e => {
+            if (textEd && e.target.closest('#bdTextSize button, #bdColors button')) e.preventDefault();
+        });
+        $('bdTextSize').addEventListener('click', e => {
+            const step = e.target.closest('[data-step]')?.dataset.step;
+            if (step) setFont((font.valueAsNumber || defaultTextSize()) + Number(step));
+        });
+        font.addEventListener('change', () => setFont(font.valueAsNumber));
+        font.addEventListener('keydown', e => {
+            e.stopPropagation();
+            if (e.key !== 'Enter' && e.key !== 'Escape') return;
+            e.preventDefault();
+            if (e.key === 'Escape') syncProps(true);
+            if (textEd) textEd.ed.focus({ preventScroll: true });
+            else font.blur();
+        });
         bindSection(panel);
         panel.append($('bdLsBtn'));
         panel.addEventListener('wheel', e => {
@@ -7161,7 +7770,11 @@
             '<label class="bd-lsdl">Длина штриха / расстояние <input type="range" id="bdLsDl" min="40" max="300" step="10"></label>';
         const syncLs = (style = lineStyle.ls, dl = lineStyle.dl) => {
             $('bdLsBtn').innerHTML = lsSvg(style || 'solid');
-            $('bdLsMenu').querySelectorAll('[data-ls]').forEach((b) => b.classList.toggle('on', b.dataset.ls === style));
+            $('bdLsMenu').querySelectorAll('[data-ls]').forEach(b => {
+                const active = b.dataset.ls === (style || 'solid');
+                b.classList.toggle('on',active);
+                b.setAttribute('aria-pressed',String(active));
+            });
             $('bdLsDl').value = Math.round(dl * 100);
         };
         const applyLs = () => applyToSel((n) => { if (STYLED[n.t]) Object.assign(n, styleFor(n.t)); if (STYLED[n.t] && lineStyle.ls === 'solid') { delete n.ls; delete n.dl; } });
@@ -7187,8 +7800,8 @@
             return it.t === 'marker' ? it.w / 4 : it.w;
         };
         syncProps = (force = false) => {
-            if (sectionDraft || !canEdit()) { layout([]); last = ''; return; }
-            const select = tool === 'select', selected = select ? selItems() : [];
+            if (sectionDraft || solidEditor || !canEdit()) { layout([]); last = ''; return; }
+            const select = tool === 'select' && !textEd, selected = select ? selItems() : [];
             const line = selected.length === 1 && selected[0];
             const vector = tool === 'line' || line?.t === 'line' || line?.t === 'arrow';
             const colored = selected.filter(colorable);
@@ -7201,24 +7814,29 @@
             if (select) visible.push('bdPartial');
             if (vector) visible.push('bdVector');
             const draw = !['pan','laser','curtain','extend','eraser','select'].includes(tool);
-            if (draw || colored.length) visible.push('bdColors');
+            const texts = selected.filter(it => it.t === 'text');
+            const hasText = textEd || tool === 'text' || texts.length;
+            if (hasText) visible.push('bdTextSize');
+            if (textEd || draw || colored.length) visible.push('bdColors');
             if ((draw && tool !== 'text') || tool === 'eraser' || sized.length) visible.push('bdSizes');
             const dash = STYLED[tool] || styled.length || tool === 'compass' || tool === 'tri3' ||
                 (tool === 'shape' && !IS_3D[shapeId]) || (tool === 'cons' && !['mid','int'].includes(consKind));
             if (dash) visible.push('bdLsBtn');
             layout(visible);
-            const c = colored.length ? common(colored, it => it.c) : color;
+            const c = textEd?.col ?? (colored.length ? common(colored, it => it.c) : color);
+            const fs = hasText && (textEd?.s ?? (texts.length ? common(texts, it => it.s) : defaultTextSize()));
             const n = sized.length ? common(sized, strokeSize) : size;
             const ls = styled.length ? common(styled, it => it.ls || 'solid') : lineStyle.ls;
             const dl = styled.length ? styled[0].dl || 1 : lineStyle.dl;
             const arrow = select ? line?.t === 'arrow' : vectorMode;
-            const key = [tool, c, n, ls, dl, arrow].join('|');
+            const key = [tool, c, n, ls, dl, arrow, fs].join('|');
             if (!force && key === last) return;
             if (!last.startsWith(tool + '|')) hideSample();
             last = key;
             if (tool !== 'pen') $('bdPenCfg').hidden = true;
             if (!dash) $('bdLsMenu').hidden = true;
             $('bdVector').setAttribute('aria-pressed', String(arrow));
+            if (hasText) font.value = fs == null ? '' : +fs.toFixed(2);
             paintSw(c); syncSize(n); syncLs(ls, dl);
         };
         syncProps();
@@ -7235,8 +7853,11 @@
         $('bdFile').onchange = (e) => { [...e.target.files].forEach((f, i) => addImageFile(f, i ? toWorld(W / 2 + i * 30, H / 2 + i * 30) : null)); e.target.value = ''; };
         $('bdSave').onclick = exportPng;
         $('bdFull').onclick = toggleFull;
-        $('bdShare').onclick = share;
-        $('bdGraph').onclick = () => openMath('g');
+        $('bdShare').onclick = () => { if ($('bdShareDlg').hidden) share(); else $('bdShareDlg').hidden = true; };
+        $('bdGraph').onclick = () => $('bdMathDlg').hidden ? openMath('g') : closeMath();
+        calculators = window.MFBoardCalculators?.({
+            stage, allowed:calcAllowed, canEdit, read:calculatorInput, insert:calculatorResult, toast, closeMenus
+        });
         $('bdLeave').onclick = () => goLocal(lsGet(CUR, ''));
         bindPages();
         $('bdInstrMenu').innerHTML = '<h4>Чертёжные инструменты</h4><div class="bd-mgrid">' +
@@ -7414,7 +8035,7 @@
         openBoards();
     }
     function bindBoards() {
-        $('bdBoards').onclick = openBoards;
+        $('bdBoards').onclick = () => { if ($('bdBoardsDlg').hidden) openBoards(); else $('bdBoardsDlg').hidden = true; };
         $('bdBoardsDlg').addEventListener('click', (e) => {
             if (e.target === $('bdBoardsDlg') || e.target.closest('[data-close]')) { $('bdBoardsDlg').hidden = true; return; }
             const a = e.target.closest('[data-act]'); if (!a) return;
@@ -7685,6 +8306,7 @@
                 session.owner = data.owner === au.user.uid;
                 session.noSolve = !!data.noSolve;
                 session.noSketch = !!data.noSketch;
+                session.noCalc = !!data.noCalc;
                 session.mode = data.mode === 'view' ? 'view' : 'edit';
                 session.lead = data.lead || null;
                 session.name = data.name || 'Общая доска';
@@ -7715,6 +8337,7 @@
             if (session.server.board && session.server.items && !session.pendingBoard && !session.pendingItems && !session.pending) cacheShared();
             if (data && !!data.noSolve !== !!shared.noSolve) { shared.noSolve = !!data.noSolve; syncOwnerCfg(); render(); }
             if (data && !!data.noSketch !== !!shared.noSketch) { shared.noSketch = !!data.noSketch; syncOwnerCfg(); render(); }
+            if (data && !!data.noCalc !== !!shared.noCalc) { shared.noCalc = !!data.noCalc; syncOwnerCfg(); }
             if (firstServer) startPresence();
             refreshPreviewState();
             status();
@@ -7863,8 +8486,9 @@
 
     // ================= КЛАВИАТУРА =================
     document.addEventListener('keydown', (e) => {
-        if (!$('bdMathDlg').hidden) { if (e.key === 'Escape') closeMath(); return; }
-        if (!$('bdBoardsDlg').hidden) { if (e.key === 'Escape') $('bdBoardsDlg').hidden = true; return; }
+        if (!$('bdShareDlg').hidden) { if (e.key === 'Escape') { $('bdShareDlg').hidden = true; $('bdShare').focus(); } return; }
+        if (!$('bdMathDlg').hidden) { if (e.key === 'Escape') { closeMath(); $('bdGraph').focus(); } return; }
+        if (!$('bdBoardsDlg').hidden) { if (e.key === 'Escape') { $('bdBoardsDlg').hidden = true; $('bdBoards').focus(); } return; }
         if (e.key === 'Escape') {
             const menu = boardEl.querySelector('.bd-menu:not([hidden])');
             if (menu) {
@@ -7876,6 +8500,20 @@
         }
         if (textEd || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
         if (sectionDraft && sectionKeys(e)) return;
+        if (cutArea && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            if (e.key === 'Escape') { cutArea = null; if (drag?.mode === 'area') drag = null; render(); return; }
+            if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); return; }
+            if (/^Arrow/.test(e.key)) {
+                e.preventDefault();
+                const st = (e.shiftKey ? 10 : 1)/view.k;
+                const dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0;
+                const dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
+                const parts = prepareArea(cutArea);
+                applyArea(parts,parts?.pieces.map(it => moved(it,dx,dy)));
+                return;
+            }
+        }
+        if (solidEditor && solidEditor.key(e)) return;
         const k = e.key.toLowerCase();
         if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'я')) { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
         if ((e.ctrlKey || e.metaKey) && (k === 'y' || k === 'н')) { e.preventDefault(); doRedo(); return; }
@@ -7943,7 +8581,8 @@
     window.addEventListener('popstate', () => location.reload());
 
     // окна — прямо в <body>: внутри <main> (свой z-index) их перекрывала шапка сайта
-    ['bdMathDlg', 'bdShareDlg', 'bdBoardsDlg'].forEach((id) => document.body.appendChild($(id)));
+    bindPopovers();
+    bindDisclosures();
     const sharedId = (params.get('b') || '').replace(/[^A-Za-z0-9]/g, '');
     (async () => {
     if (!sharedId) await loadLocal(params.get('l')).catch(() => {});

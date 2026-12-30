@@ -1,0 +1,71 @@
+/* Список досок, график и приглашение открываются рядом с вызвавшей их кнопкой. */
+.bd-dlg {
+  position:fixed; inset:auto; padding:0; margin:0; background:none;
+  width:max-content; height:max-content; z-index:10050;
+  --pnl:var(--bd-surface,#fff); --pop-y:-6px;
+}
+.bd-dlg .bd-dlg-card {
+  position:relative; width:min(366px,var(--span,95vw)); max-width:none;
+  max-height:var(--room,80dvh); padding:14px; overflow:auto;
+  color:var(--text-primary); background:var(--pnl);
+  border:1px solid var(--bd-line,var(--border-strong));
+  box-shadow:0 12px 36px -8px #0004,0 2px 6px #0001,inset 0 1px #ffffff08;
+  border-radius:17px; transform-origin:var(--pop-at,50% 0);
+}
+.bd-dlg .bd-dlg-card h2 { font-size:15px; font-weight:650; margin:0 0 10px 2px }
+.bd-dlg .mini-btn,.bd-dlg .bd-link-row input { font:550 12px var(--bd-font); padding:6px 10px }
+.bd-dlg .bd-link-row input { font-weight:400 }
+.bd-dlg .mini-btn { border-color:color-mix(in srgb,var(--accent) 45%,transparent) }
+.bd-dlg .mini-btn.bd-ghost { background:none; border-color:transparent }
+.bd-dlg .bd-dlg-act { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); gap:5px }
+.bd-dlg [data-close] { color:var(--text-secondary); background:none; border-color:var(--border) }
+.bd-dlg .bd-dlg-card p { font:400 12px/1.45 var(--bd-font) }
+.bd-dlg .bd-link-row { margin:7px 0 }
+.bd-dlg .bd-dlg-note { font-size:11.5px!important }
+.bd-dlg .bd-boards-card { width:min(354px,var(--span,95vw)); padding:12px }
+.bd-boards-card .bd-bsec { margin:9px 0 0 }
+.bd-boards-card .bd-bsec + .bd-bsec { padding-top:9px }
+.bd-boards-card .bd-bhead { margin:0 2px 5px; align-items:center; gap:7px }
+.bd-boards-card h3 { font:600 13px var(--bd-font) }
+.bd-boards-card .bd-bhead small { font-size:11px }
+.bd-boards-card .bd-bhead button { margin-left:auto; padding:4px 8px; font-size:11.5px }
+.bd-boards-card .bd-btn { padding:0; min-width:27px; height:27px }
+.bd-boards-card .bd-btn svg { width:15px; height:15px }
+.bd-boards-card .bd-blist { max-height:158px; overflow:auto; gap:3px; scrollbar-width:thin }
+#bdLocalList,#bdCloudList { margin:0 }
+.bd-boards-card .bd-brow { background:var(--bg-sunken); padding:4px; gap:3px; border-radius:12px; flex:none }
+.bd-boards-card .bd-brow.cur { background:var(--accent-soft); border-color:color-mix(in srgb,var(--accent) 45%,transparent) }
+.bd-brow.cur .bd-bopen small { color:var(--accent) }
+.bd-boards-card .bd-bopen { padding:2px 6px }
+.bd-boards-card .bd-bopen b { font-size:12px }
+.bd-boards-card .bd-bopen small { font-size:11px }
+.bd-boards-card .bd-bnote { padding:3px; font-size:11.5px }
+.bd-storage { font-size:11.5px; color:var(--text-tertiary) }
+.bd-storage summary { cursor:pointer; padding:4px; border-radius:7px }
+.bd-storage summary:hover { background:var(--accent-soft); color:var(--accent) }
+#bdMathDlg .bd-math-card { width:min(436px,var(--span,95vw)); padding:13px }
+.bd-dlg .bd-range { display:grid; grid-template-columns:repeat(2,1fr); gap:5px 14px; font-size:12px }
+.bd-range label { display:grid; grid-template-columns:30px minmax(0,1fr); gap:6px; align-items:center }
+.bd-range label input { width:100%; min-width:0; padding:5px 7px }
+.bd-dlg .bd-plot-prev { height:clamp(112px,21dvh,184px) }
+.bd-dlg .bd-fn { font-size:13px }
+.bd-dlg .bd-fn i { width:9px; height:9px }
+.bd-dlg .bd-fn-add { margin-bottom:10px }
+.bd-dlg .bd-qr svg { width:168px; height:168px }
+@supports (corner-shape:squircle) {
+  .bd-dlg .bd-dlg-card { border-radius:25px }
+}
+@media (pointer:coarse) {
+  .bd-boards-card .bd-btn { min-width:34px; height:34px }
+  .bd-dlg .mini-btn { min-height:34px }
+}
+#bdMathDlg .mfld { min-height:46px; font-size:20px; padding:10px 12px; border-radius:12px }
+#bdMathDlg .mfkb-collapsed .mfkb-bar::before {
+  content:"Клавиатура"; margin-right:auto; font:500 12px var(--bd-font); color:var(--text-secondary);
+}
+#bdMathDlg .mfkb-icon { height:29px; width:29px }
+#bdMathDlg .mfkb-bar { gap:3px; padding:4px 6px }
+#bdMathDlg .mfkb-key { height:36px }
+#bdMathDlg .mfkb-pad:not(.mfkb-collapsed .mfkb-pad) { gap:4px }
+#bdMathDlg .mfkb-tab { font-size:14px; padding-inline:7px }
+#bdMathDlg .bd-math-card .bd-dlg-act { position:sticky; bottom:-13px; background:var(--pnl); padding-block:9px }

@@ -689,7 +689,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
     // Электронная доска (/board/?b=&lt;id&gt;, assets/js/board.js): общие доски — только для вошедших.
-    // Создаёт доску владелец (owner = uid); имя, noSolve и noSketch (кнопки у участников) меняет только он, фон — любой участник.
+    // Создаёт доску владелец (owner = uid); имя, noSolve, noSketch и noCalc (кнопки у участников) меняет только он, фон — любой участник.
     // Лимиты (10 досок на пользователя, 5000 объектов / 5 МБ на доску, без лимитов у админов)
     // проверяет клиент; здесь — вход, владелец и размер одного объекта (картинка до ~1 МБ).
     match /boards/{bid} {
@@ -708,7 +708,8 @@ service cloud.firestore {
       allow update: if signedIn() &amp;&amp; (
         (onlyChanged(['bg', 'pages', 'updatedAt']) &amp;&amp; (resource.data.get('mode', 'edit') != 'view' || resource.data.owner == request.auth.uid))
         || onlyChanged(['lead', 'updatedAt'])
-        || (resource.data.owner == request.auth.uid &amp;&amp; onlyChanged(['name', 'noSolve', 'noSketch', 'mode', 'bg', 'pages', 'lead', 'updatedAt'])
+        || (resource.data.owner == request.auth.uid &amp;&amp; onlyChanged(['name', 'noSolve', 'noSketch', 'noCalc', 'mode', 'bg', 'pages', 'lead', 'updatedAt'])
+            &amp;&amp; request.resource.data.get('noCalc', false) is bool
             &amp;&amp; (!('name' in request.resource.data) || request.resource.data.name.size() &lt;= 80)));
       allow delete: if isSuper() || (signedIn() &amp;&amp; resource.data.owner == request.auth.uid);
       match /items/{iid} {

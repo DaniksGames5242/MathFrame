@@ -382,12 +382,23 @@
       var mainEl = el('div', 'calc-main', disp);      // крупная строка
       disp.addEventListener('animationend', function (e) { if (e.target === disp) disp.classList.remove('mf-disp-err'); });
       // Копировать: готовый ответ, а пока он не посчитан — живой предпросмотр.
-      copyButton(disp, function () {
+      function resultValue() {
         if (state.computed) return String(state.resultDisp || '');
         var pv = safeEval(state.raw);
         if (pv === null) return '';
         return isComplexVal(pv) ? fmtComplex(pv) : fmtNum(pv);
-      }, 'Копировать результат');
+      }
+      copyButton(disp, resultValue, 'Копировать результат');
+      // Окно на доске получает точный ответ даже во время анимации дисплея.
+      if (host.hasAttribute('data-board-calc')) host.basic = {
+        result: resultValue,
+        input: function (raw) {
+          if (safeEval(raw) === null) return false;
+          state = { raw:raw, computed:false, resultRaw:null, resultDisp:null };
+          render();
+          return true;
+        }
+      };
 
       // --- сетка кнопок ---
       var padWrap = el('div', 'calc-pad-wrap', p);
@@ -464,6 +475,7 @@
       function isComplexVal(v) { return v !== null && typeof v === 'object'; }
 
       function render() {
+        mainEl.__mfCount = null;
         disp.classList.toggle('calc-mode-inline', mode === 'inline');
         expandBtn.classList.toggle('on', mode === 'inline');
         expandBtn.title = mode === 'inline' ? 'Свернуть поле ввода' : 'Развернуть поле ввода';
@@ -503,8 +515,8 @@
           var row = el('button', 'calc-hist-item mf-hist-in', histList);
           row.style.setProperty('--i', i);
           row.type = 'button';
-          el('span', 'calc-hist-expr', row, it.exprDisp || it.expr);
-          el('span', 'calc-hist-res', row, '= ' + it.result);
+          el('span', 'calc-hist-expr', row).textContent = it.exprDisp || it.expr;
+          el('span', 'calc-hist-res', row).textContent = '= ' + it.result;
           row.addEventListener('click', function () {
             state = { raw: it.expr, computed: true, resultRaw: null, resultDisp: it.result };
             render();
@@ -2248,7 +2260,7 @@
     var ta = el('textarea', 'more-textarea gp-input', box);
     ta.rows = 4;
     ta.placeholder = 'Условие задачи, например: «В параллелограмме ABCD AD = 12 см, AB = 3 см. Биссектрисы углов B и C пересекают сторону AD в точках E и F. Найдите EF.»';
-    try { ta.value = sessionStorage.getItem('mf-geo-problem') || ''; } catch (e) {}
+    if (!c.closest('[data-board-calc]')) try { ta.value = sessionStorage.getItem('mf-geo-problem') || ''; } catch (e) {}
     var row = el('div', 'gp-row', box);
     var solveBtn = el('button', 'mini gp-solve', row, 'Решить');
     solveBtn.type = 'button';
