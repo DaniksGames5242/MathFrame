@@ -350,11 +350,13 @@
     }
     function doUndo() {
         if (sectionDraft) return sectionUndo();
-        if (solidEditor?.undoPending()) return;
+        if (solidEditor?.undoPending()) {
+            historyTransition('undo',selItems()); render(); return;
+        }
         cutArea = null;
         if (textEd) closeText();
         const op = undo.pop(); if (!op) return;
-        boardTransition('undo', historyObjects(op));
+        historyTransition('undo', historyObjects(op));
         apply(op, true); redo.push(op);
         const dep = depsAfter({ mod: (op.mod || []).map((p) => [p[1], p[0]]), add: op.del });
         if (dep.length) putItems(dep.map((x) => x[1]));
@@ -364,7 +366,7 @@
         if (sectionDraft) return sectionUndo(true);
         cutArea = null;
         const op = redo.pop(); if (!op) return;
-        boardTransition('redo', historyObjects(op));
+        historyTransition('redo', historyObjects(op));
         apply(op, false); undo.push(op);
         syncHistory(); render();
     }
@@ -562,7 +564,7 @@
 
     // Объекты, которые поворачиваются целиком (угол it.rot вокруг центра рамки);
     // у остальных (штрихи, отрезки, многоугольники…) поворот и масштаб меняют сами координаты.
-    const ROT = { img: 1, tex: 1, plot: 1, vec: 1, rect: 1, ellipse: 1, text: 1, solid: 1 };
+    const ROT = { img: 1, tex: 1, plot: 1, vec: 1, rect: 1, ellipse: 1, text: 1, solid: 1, curtain: 1 };
     // «Геометрия» — объекты с вершинами, которые склеиваются: отрезок, проведённый от точки
     // к точке, следует за ней при перетаскивании (совпадающие координаты двигаются вместе).
     const GEO = { point: 1, line: 1, arrow: 1, poly: 1, angle: 1, circle: 1 };
@@ -576,13 +578,32 @@
     // штрихов. Порядок обычных объектов и перекрытий на самой доске сохраняется.
     const layerCv = document.createElement('canvas');
     const contrastCv = document.createElement('canvas');
+    const pointRadius = width => 2.5 + width * .6;
+    const solidPointWidth = it => it.pointW ?? Math.max(1, ((it.lw || 2) - 1.5) * 2);
+    // В маску входят не только осевые линии. Учитываем смещённые контуры,
+    // отметки равенства, дуги с градусами и вершины 3D-проекции.
+    function contrastMargin(it) {
+        if (it.t === 'solid') return Math.max(pointRadius(solidPointWidth(it)), it.lb?.some(Boolean) ? 40 : 0);
+        const w = it.w || 0;
+        if (it.t === 'angle') {
+            const font = 12 + w * 1.5;
+            return 22 + w * 2 + (it.nl ? 12 : 18 + font * (it.label?.length || 6) / 2);
+        }
+        let margin = it.mk ? 16 + w * 2 : w / 2;
+        if (it.ls === 'double') {
+            const off = Math.max(1.5, w * .9) * (it.dl || 1);
+            // Для стыка offsetPoly предел длины биссектрисы — sqrt(2 / .1).
+            margin = Math.max(margin, off * (it.t === 'poly' ? Math.sqrt(20) : 1) + w / 4);
+        }
+        return margin;
+    }
     function contrastRect(c, it, box) {
         if (!box && ['line','arrow'].includes(it.t) && (it.ex1 || it.ex2))
             return {x:0,y:0,w:c.canvas.width,h:c.canvas.height};
         const b = box || bounds(it), m = c.getTransform();
         const pts = [[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]]
             .map(([x,y]) => ({x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f}));
-        const pad = Math.max(2, Math.ceil(dpr * 2), Math.ceil((it.w || 0) * Math.hypot(m.a,m.b) / 2));
+        const pad = Math.max(2, Math.ceil(dpr * 2), Math.ceil(contrastMargin(it) * Math.hypot(m.a,m.b)));
         const x = Math.max(0, Math.floor(Math.min(...pts.map(p=>p.x))) - pad);
         const y = Math.max(0, Math.floor(Math.min(...pts.map(p=>p.y))) - pad);
         const right = Math.min(c.canvas.width, Math.ceil(Math.max(...pts.map(p=>p.x))) + pad);
@@ -692,16 +713,23 @@
             c.restore();
             pending = []; rect = null;
         };
-        for (const it of list) {
-            if (!it) continue;
+        const enqueue = it => {
+            if (!it) return;
+            // Размер проекции, правильного многоугольника и его точек может
+            // выходить за прямоугольник между началом жеста и курсором.
+            // Считаем маску и рисуем по одному и тому же набору объектов.
+            if (it.t === 'shapeDraft') {
+                placementItems(it).forEach(enqueue);
+                return;
+            }
             if (it.c !== 'contrast') {
                 flush();
                 drawItem(c, it);
                 if (base) drawItem(base, it);
-                continue;
+                return;
             }
             const r = contrastRect(c, it);
-            if (!r.w || !r.h) continue;
+            if (!r.w || !r.h) return;
             if (!rect) rect = r;
             else {
                 const x = Math.min(rect.x,r.x), y = Math.min(rect.y,r.y);
@@ -715,7 +743,8 @@
                 paintSolidSection(c, it, true);
                 if (base) paintSolidSection(base, it, true);
             }
-        }
+        };
+        for (const it of list) enqueue(it);
         flush(true);
         if (c === cacheCtx) inkBackdrop = backdrop || cacheCv;
     }
@@ -772,7 +801,7 @@
         } else if (it.t === 'text') {
             drawText(c, it);
         } else if (it.t === 'point') {
-            const r = 2.5 + it.w * .6;
+            const r = pointRadius(it.w);
             c.beginPath(); c.arc(it.x, it.y, r, 0, Math.PI * 2); c.fill();
             if (it.label) {
                 c.font = 'italic ' + textFont(14 + it.w * 1.5); c.textBaseline = 'bottom'; c.textAlign = 'left';
@@ -781,7 +810,7 @@
         } else if (it.t === 'circle') {
             const r = Math.hypot(it.x2 - it.x1, it.y2 - it.y1);
             strokeStyled(c, it, (off) => { c.beginPath(); c.arc(it.x1, it.y1, Math.max(.5, r + off), 0, Math.PI * 2); c.stroke(); });
-            if (!it.nc) { c.beginPath(); c.arc(it.x1, it.y1, 1.5 + it.w * .4, 0, Math.PI * 2); c.fill(); }
+            if (!it.nc) { c.beginPath(); c.arc(it.x1, it.y1, pointRadius(it.w), 0, Math.PI * 2); c.fill(); }
             if (it.label) drawLabel(c, it, it.label, it.x1 - 10 - it.w, it.y1 + 12 + it.w);
         } else if (it.t === 'poly') {
             const p0 = it.hx !== undefined ? it.p.concat([it.hx, it.hy]) : it.p;
@@ -813,9 +842,6 @@
             drawArc(c, it);
         } else if (it.t === 'plot') {
             drawPlot(c, it);
-        } else if (it.t === 'shapeDraft') {
-            const f = draftBox(it);
-            if (f) { c.restore(); buildShapeItems(it.sid, f.x, f.y, f.w, f.h, it).forEach((x) => drawItem(c, x)); return; }
         } else if (it.t === 'img') {
             const im = sourceImage || getImg(it);
             if (im.complete && im.naturalWidth) c.drawImage(im, it.x, it.y, it.w, it.h);
@@ -850,6 +876,7 @@
     // контур многоугольника, сдвинутый на off (стыки — «митрой»)
     function offsetPoly(p, cl, off) {
         const n = p.length / 2, out = [];
+        if (n < 2) return p;
         const nrm = (i, j) => { const dx = p[2 * j] - p[2 * i], dy = p[2 * j + 1] - p[2 * i + 1], L = Math.hypot(dx, dy) || 1; return [-dy / L, dx / L]; };
         for (let i = 0; i < n; i++) {
             const hasP = cl || i > 0, hasN = cl || i < n - 1;
@@ -995,17 +1022,20 @@
     function lbounds(it) {
         if (BOX[it.t]) return { x: it.x, y: it.y, w: it.w, h: it.h };
         if (it.t === 'point') {
-            const r = 4 + it.w * .6;
+            const r = pointRadius(it.w) + 1.5;
             return it.label ? { x: it.x - r, y: it.y - 26, w: 30, h: 32 } : { x: it.x-r, y: it.y-r, w: r*2, h: r*2 };
         }
-        if (it.t === 'circle' || it.t === 'arc') {
+        if (it.t === 'arc') return arcBounds(it,it.w/2);
+        if (it.t === 'circle') {
             const r = Math.hypot(it.x2 - it.x1, it.y2 - it.y1) + it.w / 2;
             return { x: it.x1 - r, y: it.y1 - r, w: 2 * r, h: 2 * r };
         }
         if (it.t === 'text') { const L = layoutText(it); return { x: it.x, y: it.y, w: L.w, h: L.h }; }
         let x1, y1, x2, y2;
         if (it.p) {
-            x1 = y1 = Infinity; x2 = y2 = -Infinity;
+            // В ломаной и угле подвижная вершина ещё не входит в массив p.
+            x1 = it.hx ?? Infinity; y1 = it.hy ?? Infinity;
+            x2 = it.hx ?? -Infinity; y2 = it.hy ?? -Infinity;
             for (let i = 0; i < it.p.length; i += 2) {
                 x1 = Math.min(x1, it.p[i]); x2 = Math.max(x2, it.p[i]);
                 y1 = Math.min(y1, it.p[i + 1]); y2 = Math.max(y2, it.p[i + 1]);
@@ -1030,6 +1060,7 @@
     function frameOf(it) {
         let b;
         if (it.t === 'rect' || it.t === 'ellipse') b = { x: Math.min(it.x1, it.x2), y: Math.min(it.y1, it.y2), w: Math.abs(it.x2 - it.x1), h: Math.abs(it.y2 - it.y1) };
+        else if (it.t === 'arc') b = arcBounds(it);
         else if (BOX[it.t] || it.t === 'text') b = lbounds(it);
         else {
             const v = it.t === 'circle' ? [[it.x1 - Math.hypot(it.x2 - it.x1, it.y2 - it.y1), it.y1 - Math.hypot(it.x2 - it.x1, it.y2 - it.y1)],
@@ -1116,7 +1147,7 @@
         // Панель действий остаётся горизонтальной при вращении и доступной у края.
         const actions = [];
         if (one && canEdit() && ['solid','plot','text','tex','point'].includes(one.t)) actions.push('edit');
-        if (one && one.t !== 'point') actions.push('rot');
+        if (one?.t !== 'point') actions.push('rot');
         if (one?.t === 'solid') actions.push('r3');
         actions.push('more','del');
         const step = coarse ? 40 : 30, width = step * actions.length;
@@ -1177,10 +1208,46 @@
         r3: new Path2D('M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10'),
         del: new Path2D('M6 6 18 18 M18 6 6 18')
     };
-    function paintSelection(s, progress, leaving, hover) {
+    let turnCue = null;
+    function startTurn(id,p) {
+        turnCue = {id, p, start:performance.now()};
+        stage.style.cursor = 'none';
+        renderFast();
+    }
+    function endTurn() {
+        if (!turnCue || turnCue.end != null) return;
+        stage.style.cursor = '';
+        turnCue.end = performance.now();
+        hoverHandle(null);
+        renderFast();
+    }
+    // Значок следует за указателем, пока рамка и панель растворяются.
+    // При коротком жесте возвращаемся с уже достигнутой прозрачности.
+    function drawTurnCue(now,motion) {
+        if (!turnCue) return 0;
+        const {id,p,start,end} = turnCue;
+        const t = motion ? Math.min(1,((end ?? now)-start)/155) : 1;
+        const u = end == null ? 0 : motion ? Math.min(1,(now-end)/210) : 1;
+        if (u >= 1) { turnCue = null; return 0; }
+        if (t < 1 || end != null) renderFast();
+        const blend = (1-(1-t)**3)*(1-u)**2;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.globalAlpha = end == null ? 1 : blend;
+        const k = .8+.19*blend;
+        ctx.scale(k,k); ctx.translate(-12,-12);
+        ctx.lineCap=ctx.lineJoin='round';
+        ctx.strokeStyle = css('--bd-surface'); ctx.lineWidth = 5;
+        ctx.stroke(selectionPaths[id]);
+        ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2.2;
+        ctx.stroke(selectionPaths[id]);
+        ctx.restore();
+        return blend;
+    }
+    function paintSelection(s, progress, leaving, hover, opacity = 1) {
         const { frames, group, grip, area } = s;
         const tint = css('--accent'), surface = css('--bd-surface') || '#fff';
-        const ease = 1-(1-progress)**3, alpha = leaving ? 1-progress**1.5 : ease;
+        const ease = 1-(1-progress)**3, alpha = (leaving ? 1-progress**1.5 : ease)*opacity;
         const shift = leaving ? -3*ease : 4*(1-ease);
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -1198,7 +1265,8 @@
         }
         if (group) {
             ctx.globalAlpha *= .4;
-            frames.forEach(f => box(f,true));
+            // У многоугольника с собственными точками достаточно одной рамки.
+            if (frames.length>1) frames.forEach(f => box(f,true));
             ctx.globalAlpha = alpha; box(group,false,s.pad);
         } else if (frames.length) box(frames[0],area,s.pad);
 
@@ -1216,6 +1284,7 @@
             ctx.restore();
         }
         for (const h of grip) {
+            if (turnCue?.id === h.id && turnCue.end == null) continue;
             const focus = leaving ? 0 : h.id === hotHandle ? hover : h.id === lastHotHandle ? 1-hover : 0;
             const size = scale * (1+focus*(drag ? -.08 : .13));
             ctx.save();
@@ -1270,6 +1339,8 @@
                 renderFast();
             } else leavingSelection = null;
         }
+        const turning = drawTurnCue(now,motion);
+        if (turning === 1) { lastSelection = null; return; }
         if (sectionDraft) return drawSectionEditor();
         if (solidEditor) return solidEditor.draw();
         if (!active) return;
@@ -1285,13 +1356,13 @@
         const hover = motion ? Math.min(1,(now-hotAt)/145) : 1;
         if (enter<1 || hover<1) renderFast();
         const skip = its.length === 1 && GEO[its[0].t] && its[0].t !== 'poly';
-        const frames = area ? [area] : skip ? [] : its.map(frameOf);
+        const frames = area ? [area] : skip ? [] : its.filter(it => its.length===1 || it.t!=='point').map(frameOf);
         const group = its.length>1 ? groupFrame(its) : null;
         lastSelection = {
             frames, group, pad:area || skip ? 0 : selectionPad(group ? null : its[0],group || frames[0]),
             grip:handles(), factor:HS(), page:curPage, area:!!area
         };
-        paintSelection(lastSelection,enter,false,hover);
+        paintSelection(lastSelection,enter,false,hover,1-turning);
     }
 
     // ---- Отрисовка: не чаще раза в кадр. Полная (render) перерисовывает фон и все объекты в
@@ -1302,10 +1373,47 @@
     // попадания и история сразу видят итог. Перо не ждёт ни одного перехода.
     const boardEffects = new Set();
     const historyObjects = op => [...(op.add || []), ...(op.del || []), ...(op.mod || []).flat()];
+    // На панели направление видно и при Ctrl+Z, и для операций вне экрана.
+    let historyPulse = [];
+    function historyTransition(kind, list) {
+        boardTransition(kind, list);
+        if (!motionEnabled() || !canvas.animate) return;
+        const undoing = kind === 'undo', sign = undoing ? -1 : 1;
+        const button = $(undoing ? 'bdUndo' : 'bdRedo');
+        const options = {id:'bd-'+kind, duration:390, easing:'cubic-bezier(.27,.64,.34,1)'};
+        historyPulse.forEach(a => a.cancel());
+        historyPulse = [
+            button.animate([{}, { offset:.3, opacity:1, backgroundColor:'var(--accent-soft)', color:'var(--accent)',
+                boxShadow:'inset 0 0 0 1.5px var(--accent)' }, {}], options),
+            button.querySelector('svg').animate([
+                {rotate:'0deg', scale:'1', translate:'0'},
+                {rotate:(-28*sign)+'deg', scale:'1.21', translate:(3*sign)+'px -1px', offset:.38},
+                {rotate:(5*sign)+'deg', scale:'.98', translate:(-sign)+'px', offset:.8},
+                {rotate:'0deg', scale:'1', translate:'0'}
+            ],options)
+        ];
+    }
+    // Блик показывает направление истории. Смена кадров идёт по прозрачности:
+    // при поворотах и переносах контуры остаются целыми по обе стороны блика.
+    function historyEdge(layer, undoing, options) {
+        const edge = document.createElement('div'), light = document.createElement('div');
+        edge.style.cssText = layer.style.cssText;
+        edge.setAttribute('aria-hidden','true');
+        edge.style.overflow = 'hidden';
+        edge.style.maskImage = 'linear-gradient(transparent, black 24%, black 76%, transparent)';
+        light.style.cssText = 'height:100%; background:linear-gradient(to right,transparent calc(50% - 35px),' +
+            'color-mix(in srgb,var(--accent) 23%,transparent) calc(50% - 2px),var(--accent) 50%,' +
+            'color-mix(in srgb,var(--accent) 23%,transparent) calc(50% + 2px),transparent calc(50% + 35px))';
+        edge.append(light); layer.after(edge);
+        light.animate([{translate:undoing ? '50%' : '-50%'},{translate:undoing ? '-50%' : '50%'}],options);
+        edge.animate([{opacity:0},{opacity:.82,offset:.21},{opacity:.63,offset:.73},{opacity:0}],options);
+        return edge;
+    }
     let pendingEffect = null;
     function stopBoardEffects() {
         pendingEffect = null;
         for (const fx of boardEffects) fx.stop();
+        if (!motionEnabled()) historyPulse.forEach(a => a.cancel());
     }
     reducedMotion.addEventListener?.('change', stopBoardEffects);
     function boardTransition(kind, list = [], direction = 0, contact = null) {
@@ -1401,6 +1509,7 @@
         if (!fx || !motionEnabled() || cur?.t === 'pen') return;
         const { kind, list, direction, contact } = fx;
         const brush = kind === 'pixels' && contact;
+        const history = kind === 'undo' || kind === 'redo';
         const page = kind === 'page', full = page || kind === 'present' || kind === 'paper';
         if (!full && key !== cacheKey) return;
         let x = 0, y = 0, w = cacheCv.width, h = cacheCv.height;
@@ -1410,7 +1519,10 @@
             const b = brush ? { x: brush.x0, y: brush.y0, w: brush.x - brush.x0, h: brush.y - brush.y0 } : null;
             const f = b || groupFrame(visible);
             const top = toScreen(b ? b.x : f.cx - f.w/2, b ? b.y : f.cy - f.h/2);
-            const pad = (contact ? 32 : 8) * dpr;
+            // Подписи длин могут выходить за габариты фигуры целой плашкой.
+            const selected = history && sel.length && visible.some(it => sel.includes(it.id));
+            if (selected) selectAt = performance.now();
+            const pad = (contact ? 32 : selected ? (coarse ? 116 : 92) : history ? (bcfg.ms ? 72 : 23) : 8) * dpr;
             x = Math.max(0, Math.floor(top.x*dpr - pad));
             y = Math.max(0, Math.floor(top.y*dpr - pad));
             w = Math.min(w, Math.ceil((top.x + f.w*view.k)*dpr + pad)) - x;
@@ -1448,9 +1560,9 @@
             } else if (kind === 'present') {
                 duration = 300;
                 frames = [{ opacity: .98, transform: 'scale(1)' }, { opacity: 0, transform: direction > 0 ? 'scale(1.05)' : 'scale(.94)' }];
-            } else if (kind === 'undo' || kind === 'redo') {
-                frames = [{ opacity: .85, clipPath: 'inset(0)' },
-                    { opacity: 0, clipPath: kind === 'undo' ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }];
+            } else if (history) {
+                duration = 390;
+                frames = [{opacity:1}, {opacity:.85,offset:.22}, {opacity:.08,offset:.78}, {opacity:0}];
             } else if (kind === 'remove') {
                 duration = 190;
                 frames = [{ opacity: .9, clipPath: 'circle(74%)' }, { opacity: 0, clipPath: 'circle(0%)' }];
@@ -1460,11 +1572,13 @@
         }
         while (boardEffects.size >= 3) boardEffects.values().next().value.stop();
         canvas.after(layer);
-        const animation = layer.animate(frames, { duration, easing: contact ? 'linear' : out });
+        const timing = { duration, easing:contact ? 'linear' : history ? 'cubic-bezier(.34,.08,.23,.96)' : out };
+        const animation = layer.animate(frames, timing);
+        const edge = history && historyEdge(layer, kind === 'undo', timing);
         fx.stop = () => {
             if (fx.raf) cancelAnimationFrame(fx.raf);
             animation.onfinish = animation.oncancel = null;
-            animation.cancel(); layer.remove(); boardEffects.delete(fx);
+            animation.cancel(); layer.remove(); if (edge) edge.remove(); boardEffects.delete(fx);
         };
         animation.onfinish = animation.oncancel = fx.stop;
         boardEffects.add(fx);
@@ -1544,10 +1658,7 @@
             scene.sort((a,b) => (a.z||0)-(b.z||0));
         }
         drawList(c, scene);
-        if (bcfg.ms) {
-            const tags = { used:[], fill:css('--bd-surface') || '#fff', border:css('--border-strong'), ink:css('--accent') };
-            for (const it of scene) drawMeasures(c,it,tags);
-        }
+        sceneMeasures(c, scene);
     }
     // Штрих пера, пока его ведут: на отдельный слой каждый кадр дорисовываются только новые
     // кусочки — время кадра не растёт с длиной линии (после отпускания штрих сглаживается целиком).
@@ -1651,7 +1762,8 @@
         if (shared && bcfg.drafts) for (const p of shared.peers.values()) if (p.draft && fresh(p) && (p.pg || 'p1') === curPage && (!p.draft.eid || p.draft.eid !== textEd?.existing?.id)) extra.push(p.draft);
         if (cur && cur.t === 'pen' && cur.pr) { drawLiveInk(dirty); drawInkTail(); }
         else if (cur && cur.t !== 'erase') extra.push(cur);
-        if (geo) extra.push(geo);
+        if (compass?.drawing && compass.sw) extra.push(compassShape(compass,false));
+        if (geo) extra.push(...previewGeometry(geo));
         if (extra.length) drawList(ctx, extra, inkBackdrop);
         if (cur?.brush) {
             ctx.save();
@@ -1662,6 +1774,7 @@
         }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (textEd) textEd.place();          // редактор текста следует за масштабом и сдвигом
+        if (measureMotion) movingMeasures();
         drawInstruments();
         if (laserLayer || laser.on || peerLaser.size) laserFrame();
         drawCmtBadges();
@@ -1857,41 +1970,112 @@
         if (!n.ex1) delete n.ex1; if (!n.ex2) delete n.ex2;
         commit({ mod: [[clone(ln), n]] }); selectMade([n]);
     }
-    let lastTap = null;
+    let lastTap = null, placementStart = null;
+    // Первый жест определяет способ построения. Перетаскивание растягивает
+    // шаблон. Одиночный щелчок начинает расстановку вершин на холсте.
+    const placing = d => ['shapeDraft','ellipse','circle','curtainDraft','rect'].includes(d?.t);
+    function placementEnd(d,w,shift) {
+        const q = shift || d.t === 'curtainDraft' ? w : snap(w);
+        d.x2 = q.x; d.y2 = q.y;
+        if (d.t === 'shapeDraft' && shapeId === 'box') d.sid = shift ? 'cube' : 'box';
+        if (shift && d.t !== 'circle') {
+            const dx = q.x-d.x1, dy = q.y-d.y1, m = Math.max(Math.abs(dx),Math.abs(dy));
+            d.x2 = d.x1 + Math.sign(dx || 1)*m; d.y2 = d.y1 + Math.sign(dy || 1)*m;
+        }
+    }
+    function placementItems(d) {
+        const w = Math.abs(d.x2-d.x1), h = Math.abs(d.y2-d.y1);
+        if (d.t === 'circle') return Math.hypot(w,h)*view.k >= 3 ? [d] : [];
+        if (d.t === 'shapeDraft') {
+            const f = draftBox(d);
+            return f && Math.min(f.w,f.h)*view.k >= 3 ? buildShapeItems(d.sid,f.x,f.y,f.w,f.h,d) : [];
+        }
+        if (Math.min(w,h)*view.k < (d.t === 'curtainDraft' ? 10 : 3)) return [];
+        if (d.t === 'curtainDraft') return [{t:'curtain', c:'ink', x:Math.min(d.x1,d.x2), y:Math.min(d.y1,d.y2), w,h}];
+        return [d];
+    }
+    function commitPlacement(list) {
+        const z = newZ();
+        const made = list.filter(q => q.t !== 'point' || !items.some(it => it.t === 'point' && inView(it) &&
+            Math.abs(it.x-q.x)<1e-6 && Math.abs(it.y-q.y)<1e-6));
+        made.forEach((it,i) => { it.id=rid(12); it.z=z+(it.t==='curtain' ? 1e6 : i*.001); });
+        if (made.length && commit({add:made}) !== false) selectMade(made);
+    }
+    function beginPlacement(d) {
+        const polygon = POLY_SH.find(sh => sh.id === d.sid);
+        const count = polygon ? polygon.v.length/2 : d.sid === 'inscr' ? 3 : 2;
+        geo = {t:'poly', sid:d.sid, c:d.c, w:d.w, p:[d.x1,d.y1], count, hx:d.x1, hy:d.y1};
+        if (count === 2) geo.draft = d;
+        updateConstructionGuide();
+    }
+    function updateConstructionGuide() {
+        const guide = $('bdBuildGuide');
+        guide.hidden = !geo?.count;
+        if (guide.hidden) return;
+        const n = geo.p.length/2;
+        guide.querySelector('span').textContent = geo.count > 2 ? 'Вершины' : geo.draft.t === 'circle' ? 'Центр и радиус' : 'Углы рамки';
+        guide.querySelector('b').textContent = n+' / '+geo.count;
+        const dots = guide.querySelector('i');
+        if (dots.childElementCount !== geo.count) dots.replaceChildren(...Array.from({length:geo.count},()=>document.createElement('i')));
+        [...dots.children].forEach((el,i) => el.classList.toggle('filled', i<n));
+    }
+    $('bdBuildBack').onclick = () => undoVertex();
+    $('bdBuildCancel').onclick = () => finishGeo(false);
+    function undoVertex() {
+        if (!geo) return;
+        if (geo.p.length <= 2) return finishGeo(false);
+        geo.p.length -= 2;
+        lastTap = null;
+        updateConstructionGuide();
+        renderFast();
+    }
+    function previewGeometry(g) {
+        if (g.t !== 'poly') return [g];
+        if (g.draft) {
+            const d = g.draft;
+            if (Math.hypot(d.x2-d.x1,d.y2-d.y1)*view.k < 3)
+                return [{ t:'point', c:g.c, w:g.w, x:d.x1, y:d.y1 }];
+            return [d];
+        }
+        const p = g.p.slice();
+        if (Math.hypot(g.hx-p.at(-2),g.hy-p.at(-1))*view.k >= 2) p.push(g.hx,g.hy);
+        return polygonItems(p,g,p.length === g.count*2);
+    }
     function geoClick(q, sp) {
         const now = Date.now();
         const dbl = lastTap && now - lastTap.t < 380 && Math.hypot(sp.x - lastTap.x, sp.y - lastTap.y) < 12;
         lastTap = { t: now, x: sp.x, y: sp.y };
         if (!geo) {
-            geo = { t: tool === 'tri3' ? 'poly' : tool, tri: tool === 'tri3', c: color, w: size, p: [q.x, q.y], hx: q.x, hy: q.y };
+            geo = { t:tool, c:color, w:size, p:[q.x,q.y], hx:q.x, hy:q.y };
             render();
             return;
         }
         const n = geo.p.length;
-        if (geo.t === 'poly') {
+        if (geo.t === 'poly' && !geo.count) {
             if (dbl) return finishGeo(true, false);
-            if (n >= 6 && Math.hypot(q.x - geo.p[0], q.y - geo.p[1]) * view.k < 12) return finishGeo(true, true);
+            if (n >= 6 && Math.hypot(q.x-geo.p[0], q.y-geo.p[1])*view.k < 12) return finishGeo(true, true);
         }
-        if (Math.hypot(q.x - geo.p[n - 2], q.y - geo.p[n - 1]) * view.k < 3) return;
+        for (let i=geo.count ? 0 : n-2; i<n; i+=2) {
+            if (Math.hypot(q.x-geo.p[i],q.y-geo.p[i+1])*view.k < 3) return;
+        }
+        if (geo.count===3 && n===4) {
+            const [x,y,u,v] = geo.p;
+            if (Math.abs((u-x)*(q.y-y)-(v-y)*(q.x-x))*view.k < Math.hypot(u-x,v-y)) return;
+        }
+        geo.hx=q.x; geo.hy=q.y;
         geo.p.push(q.x, q.y);
         if (geo.t === 'angle' && geo.p.length === 6) return finishGeo(true);
-        if (geo.tri && geo.p.length === 6) return finishGeo(true, true);
-        render();
+        if (geo.p.length === geo.count*2) return finishGeo(true,true);
+        updateConstructionGuide();
+        renderFast();
     }
     function finishGeo(keep, close) {
         const g = geo;
-        geo = null;
+        geo = lastTap = snapHint = null;
+        updateConstructionGuide();
         if (keep && g && g.p.length >= 4) {
-            const it = Object.assign({ id: rid(12), z: newZ(), t: g.t, c: g.c, w: g.w, p: g.p }, styleFor(g.t));
-            if (close) it.cl = true;
-            const made = [it];
-            if (g.t === 'poly') {
-                // фигура из точек: в вершинах — точки (где их ещё нет)
-                const need = [];
-                for (let i = 0; i < g.p.length; i += 2) if (!items.some((x) => x.t === 'point' && inView(x) && Math.abs(x.x - g.p[i]) < 1e-6 && Math.abs(x.y - g.p[i + 1]) < 1e-6)) need.push(i);
-                need.forEach((i, k) => made.push({ id: rid(12), z: newZ() + (k + 1) * 1e-3, t: 'point', x: g.p[i], y: g.p[i + 1], c: g.c, w: Math.min(g.w, 4) }));
-            }
-            if (commit({ add: made }) !== false) { cur = null; selectMade(made); }
+            if (g.t === 'poly') commitPlacement(polygonItems(g.p,g,close));
+            else commitPlacement([{ t:g.t, c:g.c, w:g.w, p:g.p, ...styleFor(g.t) }]);
         }
         render();
     }
@@ -2472,7 +2656,7 @@
         form.onsubmit = (event) => {
             event.preventDefault();
             if (!canEdit()) return;
-            const data = new FormData(form), next = before ? clone(before) : { id: rid(12), z: newZ(), t: 'solid', kind, c: color, lw: 2 + size*.25, yaw: -.55, pitch: .38 };
+            const data = new FormData(form), next = before ? clone(before) : { id: rid(12), z: newZ(), t: 'solid', kind, c: color, lw: 2 + size*.25, pointW: size, yaw: -.55, pitch: .38 };
             try {
                 if (kind === 'custom') {
                     next.vertices3 = data.get('points').trim(); next.topology3 = data.get('topology').trim();
@@ -2596,10 +2780,25 @@
     }
     function makeSolid(kind, x, y, w, h, o) {
         const d = SOLID_DIM[kind] || [1, 1, 1];
-        const it = { t: 'solid', kind, c: o.c, lw: 2 + o.w * .25, sx: d[0], sy: d[1], sz: d[2], yaw: -.55, pitch: .38, cx: 0, cy: 0, lb: solidModel(kind).lb.map(() => '') };
-        solidFit(it);
-        const k = Math.min(w / it.w, h / it.h);
-        it.sx *= k; it.sz *= k; it.sy *= k;
+        const it = { t: 'solid', kind, c: o.c, lw: 2 + o.w * .25, pointW: o.w, sx: d[0], sy: d[1], sz: d[2], yaw: -.55, pitch: .38, cx: 0, cy: 0, lb: solidModel(kind).lb.map(() => '') };
+        // Считаем по проекции вершин до округления рамки в solidFit.
+        const {m,P} = solidProj(it);
+        const span = a => Math.max(...a)-Math.min(...a);
+        const k = w/span(P.map(p=>p[0]));
+        if (kind === 'cube' || kind === 'sph') {
+            const scale = Math.min(k,h/span(P.map(p=>p[1])));
+            it.sx *= scale; it.sz *= scale; it.sy *= scale;
+        } else {
+            // Сохраняем пропорции основания. Для низкой рамки уменьшаем наклон,
+            // чтобы проекция основания не заняла всю высоту тела.
+            it.sx *= k; it.sz *= k;
+            const depth = ([x,,z]) => -x*it.sx*Math.sin(it.yaw)+z*it.sz*Math.cos(it.yaw);
+            const base = m.v.filter(([,y])=>y===-1).map(depth);
+            const top = m.v.filter(([,y])=>y===1).map(depth);
+            it.pitch = Math.asin(Math.min(Math.sin(it.pitch), h*.55/span(base)));
+            const rise = (Math.max(...base)-Math.min(...top))*Math.sin(it.pitch);
+            it.sy = (h-rise)/(2*Math.cos(it.pitch));
+        }
         it.cx = x + w / 2; it.cy = y + h / 2;
         solidFit(it);
         // выравниваем рамку по центру растянутой области
@@ -2624,11 +2823,12 @@
         c.stroke(vis);
         c.save(); c.setLineDash([7, 6]); c.lineWidth = Math.max(1, (it.lw || 2.5) * .8); c.stroke(hid); c.restore();
         if (it.plane3 && c.canvas !== layerCv) paintSolidSection(c, it);
-        // вершины многогранника — точки
+        // У тела w — ширина проекции, а lw — толщина ребра. Размер
+        // вершины задаёт тот же параметр, что и у отдельной точки.
+        const rr = pointRadius(solidPointWidth(it));
         if (!/^(cyl|cone|sph)$/.test(it.kind) || it.vertices3) {
             const first = /^(cyl|cone|sph)$/.test(it.kind) ? m.fixed : 0;
             const used = Array.from({length:P.length-first}, (_,i)=>i+first);
-            const rr = 2 + (it.lw || 2.5) * .5;
             c.beginPath(); used.forEach((i) => { c.moveTo(X(i) + rr, Y(i)); c.arc(X(i), Y(i), rr, 0, Math.PI * 2); }); c.fill();
         }
         // подписи вершин — наружу от центра проекции, всегда ровные
@@ -2639,9 +2839,9 @@
         lb.forEach((t, i) => {
             if (!t || !P[i]) return;
             const x = X(i), y = Y(i), dx = x - it.cx, dy = y - it.cy, d = Math.hypot(dx, dy);
-            if (d < 1) { c.beginPath(); c.arc(x, y, 2.2, 0, Math.PI * 2); c.fill(); }
+            if (d < 1) { c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
             const q = d < 1 ? { x: x - 12, y: y + 12 } : { x: x + dx / d * 14, y: y + dy / d * 14 };
-            if (it.kind !== 'custom' && m.f.every((fc) => !fc.i.includes(i)) && d >= 1) { c.beginPath(); c.arc(x, y, 2.2, 0, Math.PI * 2); c.fill(); }
+            if (it.kind !== 'custom' && m.f.every((fc) => !fc.i.includes(i)) && d >= 1) { c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
             c.save(); c.translate(q.x, q.y); c.rotate(-(it.rot || 0)); c.fillText(t, 0, 0); c.restore();
         });
         c.restore();
@@ -2825,6 +3025,8 @@
     function sectionUndo(redoStep = false) {
         const s = sectionDraft, from = redoStep ? s.redo : s.undo;
         if (!from.length && (redoStep || !s.points.length)) return;
+        historyTransition(redoStep ? 'redo' : 'undo', s.original ? [s.original] : []);
+        render();
         (redoStep ? s.undo : s.redo).push(s.points);
         s.points = from.pop() || s.points.slice(0,-1);
         s.hover = s.press = null;
@@ -3248,15 +3450,15 @@
         { id: 'ppar', name: 'Параллелограмм', v: [0, 1, .75, 1, 1, 0, .25, 0] },
         { id: 'prhomb', name: 'Ромб', v: [0, .5, .5, 1, 1, .5, .5, 0] },
         { id: 'ptrap', name: 'Трапеция', v: [0, 1, 1, 1, .75, 0, .25, 0] },
-        { id: 'ppent', name: 'Правильный пятиугольник', v: regV(5, -Math.PI / 2), sq: 1 },
-        { id: 'phex', name: 'Правильный шестиугольник', v: regV(6, 0), sq: 1 },
+        { id: 'ppent', name: 'Пятиугольник', v: regV(5, -Math.PI / 2), sq: 1 },
+        { id: 'phex', name: 'Шестиугольник', v: regV(6, 0), sq: 1 },
     ];
     const SHAPES = POLY_SH.concat(SHAPE_DEFS.filter((s) => !['tri', 'rtri', 'sq', 'rect', 'par', 'rhomb', 'trap', 'hex', 'nline', 'ucirc', 'plane'].includes(s.id)));
     // инструменты построения, которые тоже живут в меню «Фигуры»
     const MENU_TOOLS = [['circle', 'Окружность: центр → радиус'], ['ellipse', 'Эллипс'], ['poly', 'Многоугольник по точкам'],
         ['angle', 'Угол: по трём точкам или щелчком внутри готового угла'], ['mark', 'Отметить равные стороны и углы'], ['extend', 'Продлить отрезок до луча или прямой'],
         ['curtain', 'Шторка: закрыть часть доски и открывать постепенно']];
-    const SHAPE_TOOLS = { tri3: 1, shape: 1, circle: 1, ellipse: 1, poly: 1, angle: 1, rect: 1, mark: 1, extend: 1, cons: 1, compass: 1, curtain: 1 };
+    const SHAPE_TOOLS = { shape: 1, circle: 1, ellipse: 1, poly: 1, angle: 1, rect: 1, mark: 1, extend: 1, cons: 1, compass: 1, curtain: 1 };
     const IS_3D = { cube: 1, box: 1, pyr: 1, tpyr: 1, prism: 1, cyl: 1, cone: 1, sph: 1 };
     let shapeId = 'ptri';
     function draftBox(d) {
@@ -3294,8 +3496,7 @@
         d.querySelector('[data-cancel]').onclick = () => d.close();
         d.querySelector('[data-place]').onclick = () => {
             d.close();
-            if (sh.id === 'ptri') { setTool('tri3'); toast('Треугольник: щёлкните три вершины'); }
-            else if (sh.id === 'ellipse' || sh.id === 'circ') setTool(sh.id === 'circ' ? 'circle' : 'ellipse');
+            if (sh.id === 'ellipse' || sh.id === 'circ') setTool(sh.id === 'circ' ? 'circle' : 'ellipse');
             else { shapeId = sh.id; setTool('shape'); }
         };
         d.addEventListener('close', () => d.remove(), {once:true});
@@ -3315,28 +3516,35 @@
     const R2 = (v) => Math.round(v * 100) / 100;
     // фигура из инструмента «Фигуры» → набор объектов: стороны + точки на вершинах
     // (вершины склеены с точками — тянешь точку, тянется фигура)
+    function polygonItems(p,o,closed) {
+        const poly = {t:'poly',c:o.c,w:o.w,p,...styleFor('poly')};
+        if (closed) poly.cl = true;
+        const made = [poly];
+        const point = (x,y) => ({t:'point',x,y,c:o.c,w:o.w});
+        for (let i=0; i<p.length; i+=2) made.push(point(p[i],p[i+1]));
+        if (closed && o.sid === 'inscr' && p.length === 6) {
+            const [x,y,u,v,s,t] = p;
+            const a = Math.hypot(s-u,t-v), b = Math.hypot(x-s,y-t), c = Math.hypot(u-x,v-y);
+            const per = a+b+c, r = Math.abs((u-x)*(t-y)-(v-y)*(s-x))/per;
+            if (r > 0) {
+                const ix = R2((a*x+b*u+c*s)/per), iy = R2((a*y+b*v+c*t)/per);
+                made.push({t:'circle',c:o.c,w:o.w,nc:1,x1:ix,y1:iy,x2:R2(ix+r),y2:iy,...styleFor('circle')},point(ix,iy));
+            }
+        }
+        return made;
+    }
     function buildShapeItems(sid, x, y, w, h, o) {
         const sh = SHAPES.find((s) => s.id === sid) || SHAPES[0];
         if (sid === 'ellipse') return [Object.assign({ t: 'ellipse', c: o.c, w: o.w, x1: x, y1: y, x2: x+w, y2: y+h }, styleFor('ellipse'))];
-        const pw = Math.min(o.w, 4);
-        const pt = (px, py) => ({ t: 'point', x: R2(px), y: R2(py), c: o.c, w: pw });
-        const vertices = p => Array.from({length:p.length / 2}, (_, i) => pt(p[2*i], p[2*i+1]));
-        if (sh.v) {
-            const p = sh.v.map((u, i) => R2(i % 2 ? y + u * h : x + u * w));
-            return [Object.assign({ t: 'poly', c: o.c, w: o.w, cl: true, p }, styleFor('poly'))].concat(vertices(p));
+        if (sh.v || sid === 'inscr') {
+            const v = sh.v || [0,1,1,1,.35,0];
+            const p = v.map((u,i) => R2(i%2 ? y+u*h : x+u*w));
+            return polygonItems(p,{...o,sid},true);
         }
         if (sid === 'circ') {
             const r = Math.min(w, h) / 2, cx = R2(x + w / 2), cy = R2(y + h / 2);
             return [Object.assign({ t: 'circle', c: o.c, w: o.w, nc: 1, x1: cx, y1: cy, x2: R2(cx + r), y2: cy }, styleFor('circle')),
-                { t: 'line', c: o.c, w: Math.max(1, o.w * .7), x1: cx, y1: cy, x2: R2(cx + r), y2: cy }, pt(cx, cy)];
-        }
-        if (sid === 'inscr') {
-            const A = [x, y + h], B = [x + w, y + h], C = [x + w * .35, y];
-            const a = Math.hypot(B[0] - C[0], B[1] - C[1]), b = Math.hypot(A[0] - C[0], A[1] - C[1]), c = Math.hypot(A[0] - B[0], A[1] - B[1]);
-            const per = a + b + c, ix = R2((a * A[0] + b * B[0] + c * C[0]) / per), iy = R2((a * A[1] + b * B[1] + c * C[1]) / per), r = Math.abs(A[1] - iy);
-            const p = [A, B, C].flat().map(R2);
-            return [Object.assign({ t: 'poly', c: o.c, w: o.w, cl: true, p }, styleFor('poly')), { t: 'circle', c: o.c, w: o.w, nc: 1, x1: ix, y1: iy, x2: R2(ix + r), y2: iy }]
-                .concat(vertices(p), [pt(ix, iy)]);
+                { t: 'line', c: o.c, w: Math.max(1, o.w * .7), x1: cx, y1: cy, x2: R2(cx + r), y2: cy }, { t:'point', x:cx, y:cy, c:o.c, w:o.w }];
         }
         return [buildShape(sid, x, y, w, h, o)];
     }
@@ -3705,7 +3913,7 @@
             const pt = [...items].reverse().find((it) => it.t === 'point' && inView(it) && Math.hypot(it.x - w.x, it.y - w.y) < r);
             if (pt) id = pt.id;
             else {   // точки нет — ставим новую там, где щёлкнули
-                const q = snap(w), it = { id: rid(12), z: newZ(), t: 'point', x: R2(q.x), y: R2(q.y), c: color, w: Math.min(size, 4) };
+                const q = snap(w), it = { id: rid(12), z: newZ(), t: 'point', x: R2(q.x), y: R2(q.y), c: color, w: size };
                 if (commit({ add: [it] }) === false) return;
                 id = it.id;
             }
@@ -3720,7 +3928,7 @@
         if (consPick.length < c.slots.length) { consHint(); return; }
         const r0 = consPick.slice(); consPick = [];
         const base = { c: color, w: size };
-        const pt = (k, refs) => Object.assign({ id: rid(12), z: newZ(), t: 'point', x: 0, y: 0, c: color, w: Math.min(size, 4), dep: { k, r: refs } });
+        const pt = (k, refs) => Object.assign({ id: rid(12), z: newZ(), t: 'point', x: 0, y: 0, c: color, w: size, dep: { k, r: refs } });
         const seg = (a, b, extra) => Object.assign({ id: rid(12), z: newZ(), t: 'line', x1: 0, y1: 0, x2: 0, y2: 0, dep: { k: 'seg', r: [a, b] } }, base, styleFor('line'), extra || {});
         let made = [];
         if (consKind === 'mid') made = [pt('mid', r0)];
@@ -3755,6 +3963,60 @@
     // Единица — деление координатной сетки (2 клетки).
     const UNIT = 50;
     const fmtM = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
+    // При переключении размеры считаются один раз. В следующих кадрах
+    // двигаются только подписи, затем они снова попадают в кэш доски.
+    let measured, measureMotion;
+    function measureLevel(now) {
+        const {from,to,start,duration} = measureMotion;
+        const t = Math.min(1, Math.max(0, (now-start)/duration));
+        return t === 1 ? to : from + (to-from)*t;
+    }
+    function drawMeasureTags(c, tags, level) {
+        c.save(); c.setTransform(dpr,0,0,dpr,0,0);
+        c.font = '600 12px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.setLineDash([]); c.lineWidth = 1; c.strokeStyle = tags.border;
+        for (const {cx,cy,w,t} of tags.used) {
+            const p = Math.min(1, level*1.22 - .22*(cx/W + cy/H)/2);
+            if (p <= 0) continue;
+            c.save();
+            if (p < 1) {
+                const ease = 1 - (1-p)**3;
+                const scale = .68 + .32*ease + .08*Math.sin(p*Math.PI);
+                c.globalAlpha = Math.min(1, p*1.9);
+                c.translate(cx,cy + 8*(1-ease)); c.scale(scale,scale);
+            } else c.translate(cx,cy);
+            c.fillStyle = tags.fill;
+            c.beginPath(); c.roundRect(-w/2,-10.5,w,21,7); c.fill(); c.stroke();
+            c.fillStyle = tags.ink; c.fillText(t,0,.5);
+            c.restore();
+        }
+        c.restore();
+    }
+    function sceneMeasures(c, scene) {
+        const on = !!bcfg.ms;
+        if (!motionEnabled()) measureMotion = null;
+        else if (measured !== undefined && on !== measured) {
+            const start = performance.now(), to = Number(on);
+            const from = measureMotion ? measureLevel(start) : Number(measured);
+            measureMotion = { from,to,start,duration:Math.max(1, Math.abs(to-from)*(on ? 345 : 240)) };
+        }
+        measured = on;
+        if (!on && !measureMotion) return;
+        const tags = { used:[], fill:css('--bd-surface') || '#fff', border:css('--border-strong'), ink:css('--accent') };
+        for (const it of scene) drawMeasures(c,it,tags);
+        if (!tags.used.length) { measureMotion = null; return; }
+        if (measureMotion) measureMotion.tags = tags;
+        else drawMeasureTags(c,tags,1);
+    }
+    function movingMeasures() {
+        const level = motionEnabled() ? measureLevel(performance.now()) : measureMotion.to;
+        if (level > 0) drawMeasureTags(ctx,measureMotion.tags,level);
+        if (level !== measureMotion.to) return renderFast();
+        // Фон и объекты уже готовы. Впекаем финальный кадр подписей без
+        // повторного прохода по всем объектам, в том числе по фотографиям.
+        if (measured) drawMeasureTags(cacheCtx,measureMotion.tags,1);
+        measureMotion = null;
+    }
     function drawMeasures(c, it, tags) {
         if (!['line','arrow','circle','poly'].includes(it.t)) return;
         c.save(); c.setLineDash([]); c.globalCompositeOperation = 'source-over';
@@ -3770,10 +4032,7 @@
                 const left = cx-w/2, top = cy-h/2;
                 if (left<2 || top<2 || left+w>W-2 || top+h>H-2) continue;
                 if (tags.used.some(b => Math.abs(b.cx-cx)<(b.w+w)/2+4 && Math.abs(b.cy-cy)<h+4)) continue;
-                tags.used.push({cx,cy,w});
-                c.fillStyle = tags.fill; c.lineWidth = 1; c.strokeStyle = tags.border;
-                c.beginPath(); c.roundRect(left,top,w,h,7); c.fill(); c.stroke();
-                c.fillStyle = tags.ink; c.fillText(t,cx,cy+.5);
+                tags.used.push({cx,cy,w,t});
                 break;
             }
         };
@@ -3839,9 +4098,11 @@
         if (it.t === 'arc') {
             const r = Math.hypot(it.x2 - it.x1, it.y2 - it.y1);
             if (Math.abs(Math.hypot(x - it.x1, y - it.y1) - r) >= tol) return false;
-            const a0 = Math.atan2(it.y2 - it.y1, it.x2 - it.x1); let d = Math.atan2(y - it.y1, x - it.x1) - a0;
-            if (it.sw >= 0) { while (d < 0) d += 2 * Math.PI; return d <= it.sw + .05; }
-            while (d > 0) d -= 2 * Math.PI; return d >= it.sw - .05;
+            const a0=Math.atan2(it.y2-it.y1,it.x2-it.x1), a1=a0+it.sw;
+            const d=(Math.atan2(y-it.y1,x-it.x1)-a0)*Math.sign(it.sw);
+            return (d+2*Math.PI)%(2*Math.PI)<=Math.abs(it.sw) ||
+                Math.hypot(x-it.x2,y-it.y2)<tol ||
+                Math.hypot(x-it.x1-r*Math.cos(a1),y-it.y1-r*Math.sin(a1))<tol;
         }
         if (it.t === 'angle' && it.arc) return Math.hypot(x - it.p[2], y - it.p[3]) < 22 + it.w * 2 + 10 + (it.mk || 0) * 5 + r;
         if (it.t === 'poly' || it.t === 'angle') {
@@ -3881,8 +4142,10 @@
             return pixelProbe.getImageData(0, 0, 1, 1).data[3] > 0;
         }
         if (it.t === 'text' || BOX[it.t]) {
-            const b = bounds(it);
-            return x > b.x - r && x < b.x + b.w + r && y > b.y - r && y < b.y + b.h + r;
+            // Курсор уже переведён в систему координат объекта.
+            const b = lbounds(it);
+            const h = it.t === 'curtain' && it.fold ? Math.min(b.h,26/view.k) : b.h;
+            return x > b.x - r && x < b.x + b.w + r && y > b.y - r && y < b.y + h + r;
         }
         return false;
     }
@@ -4289,7 +4552,7 @@
             ['Фигуры', toolIcon('shapes'),
                 sec('Основные', tools(['circle','ellipse','poly']) + shape(POLY_SH.find(sh => sh.id === 'prect'))) +
                 sec('Многоугольники', POLY_SH.filter(sh => sh.id !== 'prect').map(shape).join('')),
-                'ПКМ задаёт точные размеры. Удерживайте Shift для квадрата или круга.'],
+                'Клики задают вершины, растягивание — шаблон. Shift — квадрат или круг. ПКМ — размеры.'],
             ['Построения', toolIcon('angle'),
                 sec('Разметка', tools(['angle','mark','extend','curtain'])) +
                 sec('По точкам и линиям', Object.keys(CONS).map(k => menuItem(k,CONS[k].name,consIcon(k),`data-cons="${k}"`)).join('') +
@@ -4298,7 +4561,7 @@
             ['3D', shapeIcon(SHAPES.find(sh => sh.id === 'cube')),
                 sec('Объёмные фигуры', solids.map(shape).join('') +
                     menuItem('custom','По координатам','<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v22h23M9 8l4-4 4 4m15 14 4 4-4 4m-19-4L4 36m0-5v5h5"/><path d="M13 12h13v14" stroke-dasharray="2 3"/><circle cx="26" cy="12" r="2" fill="currentColor"/></svg>','data-sid="custom"')) + sectionAction,
-                'Тяните мышью, чтобы задать размер. Для куба удерживайте Shift.']
+                'Потяните мышью или укажите два угла рамки. Shift — куб.']
         ];
         const menu = $('bdShapeMenu'), options = $('bdShapeOptions');
         menu.innerHTML = '<div class="bd-categories" role="group" aria-label="Разделы фигур">' +
@@ -4430,7 +4693,6 @@
             const b = e.target.closest('[data-sid],[data-tool2],[data-cons]'); if (!b) return;
             if (b.dataset.cons) { consKind = b.dataset.cons; setTool('cons'); consHint(); }
             else if (b.dataset.sid === 'custom') { closeMenus(); openSolidOptions('custom'); return; }
-            else if (b.dataset.sid === 'ptri') { setTool('tri3'); toast('Щёлкните три вершины треугольника'); }
             else if (b.dataset.sid) { shapeId = b.dataset.sid; setTool('shape'); }
             else setTool(b.dataset.tool2);
             closeMenus();
@@ -4816,7 +5078,7 @@
         const old = items.find(it => it.dep?.k === 'caption' && it.dep.r[0] === point.id && inView(it));
         sel = [];
         if (old) return openText(old.x, old.y, old);
-        const dx = 4 + point.w * .6 + 3 / view.k, dy = -dx - 24 / view.k;
+        const dx = pointRadius(point.w) + 1.5 + 3 / view.k, dy = -dx - 24 / view.k;
         openText(R2(point.x + dx), R2(point.y + dy), null, { k: 'caption', r: [point.id], dx, dy });
     }
     // Ручки редактора и выделения меняют одну геометрию: углы задают
@@ -6243,17 +6505,52 @@
     }
 
     // ================= ЛИНЕЙКА, ТРАНСПОРТИР, ЦИРКУЛЬ =================
-    // Линейка и транспортир — экранные инструменты (не объекты доски): двигаются за корпус,
-    // поворачиваются за кружок. Перо, отрезок и стрелка у края линейки идут ровно по краю.
-    // Циркуль — инструмент: протяните радиус от центра, затем ведите — рисуется дуга.
+    // Координаты опорных точек — на доске. Корпус и ручки — в экранных пикселях,
+    // поэтому их можно захватить и при 10%, и при 800%. Деления измеряют сам чертёж.
     const inst = {
-        ruler: { on: false, x: -300, y: 60, a: 0, len: 600, wd: 64 },
-        prot: { on: false, x: 0, y: 160, a: 0, r: 170, arm: Math.PI / 3 },   // arm — луч-указатель (угол от основания)
+        ruler: { on:false, x:0, y:0, a:0, len:600, wd:68 },
+        prot: { on:false, x:0, y:0, a:0, r:174, arm:Math.PI/3 }
     };
-    let compass = null;   // { cx, cy, r, phase, a0, sw }
-    // точка в системе инструмента (начало — его опорная точка, ось x — вдоль него)
-    const rLocal = (o, w) => { const q = rotPt(w.x, w.y, o.x, o.y, -o.a); return { x: q.x - o.x, y: q.y - o.y }; };
-    function rulerEdge() { const r = inst.ruler; return [r.x, r.y, r.x + Math.cos(r.a) * r.len, r.y + Math.sin(r.a) * r.len]; }
+    let instFront = 'ruler', compass = null, compassDrag = null;
+    const rLocal = (o,w) => {
+        const q = rotPt(w.x,w.y,o.x,o.y,-o.a);
+        return {x:(q.x-o.x)*view.k,y:(q.y-o.y)*view.k};
+    };
+    const instPoint = (o,x,y) => rotPt(o.x+x/view.k,o.y+y/view.k,o.x,o.y,o.a);
+    const instOrder = () => instFront==='ruler' ? ['ruler','prot'] : ['prot','ruler'];
+    const degrees = a => String(R2(Math.round(a*1800/Math.PI)/10)).replace('.',',')+'°';
+    let instrumentSize='';
+    function fitInstruments() {
+        const key=W+'|'+H+'|'+view.k;
+        if (key===instrumentSize) return;
+        instrumentSize=key;
+        const r = inst.ruler, p = inst.prot;
+        const space = Math.max(140, W-(W>760 ? 158 : 62));
+        const unit = PLOT_UNIT*view.k;
+        r.step = [.125,.25,.5,1,2,5,10].find(d=>d*unit>=36) || 10;
+        const step = r.step*unit;
+        r.len = Math.max(2,Math.floor(Math.min(620,space)/step))*step;
+        p.r = Math.max(78,Math.min(180,(space-16)/2,H*.34));
+        // При изменении масштаба ручки не должны уехать за пределы холста.
+        // Перенос вида без зума по-прежнему сохраняет привязку к чертежу.
+        for (const o of [r,p]) {
+            if (!o.on) continue;
+            const center=toScreen(o.x,o.y);
+            const corners=o===r ? [[-14,0],[-14,r.wd],[r.len+14,0],[r.len+14,r.wd]] :
+                [[-p.r-35,-p.r-35],[p.r+35,-p.r-35],[-p.r-35,36],[p.r+35,36]];
+            const pts=corners.map(([x,y])=>rotPt(x,y,0,0,o.a));
+            const fit=(axis,max)=>{
+                const min=6-Math.min(...pts.map(q=>q[axis])), end=max-6-Math.max(...pts.map(q=>q[axis]));
+                return end<min ? (min+end)/2 : Math.max(min,Math.min(end,center[axis]));
+            };
+            Object.assign(o,toWorld(fit('x',W),fit('y',H)));
+        }
+    }
+    function instKnobs(which) {
+        const {ruler:r,prot:p}=inst;
+        if (which==='ruler') return {rot:[r.len-10,44],close:[10,44]};
+        return {rot:[p.r-23,19],close:[23-p.r,19],arm:[Math.cos(p.arm)*(p.r+23),-Math.sin(p.arm)*(p.r+23)]};
+    }
     function instrumentVisibility(o) {
         if (!o.motion) return Number(o.on);
         const t = motionEnabled() ? (performance.now() - o.motion.start) / 210 : 1;
@@ -6261,126 +6558,316 @@
         renderFast();
         return Number(o.on) + (o.motion.from - Number(o.on)) * (1 - t) ** 3;
     }
-    function drawInstruments() {
-        if (!compass && !inst.ruler.on && !inst.prot.on && !inst.ruler.motion && !inst.prot.motion) return;
-        const acc = css('--accent') || '#f2a25c';
-        ctx.save();
-        ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, -view.x * view.k * dpr, -view.y * view.k * dpr);
-        const ink = inkColor();
-        const ruler = instrumentVisibility(inst.ruler), prot = instrumentVisibility(inst.prot);
-        if (ruler) {
-            const r = inst.ruler;
-            ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(r.a);
-            if (ruler < 1) {
-                ctx.globalAlpha = ruler;
-                ctx.beginPath(); ctx.rect(-2, -2, r.len * ruler + 4, r.wd + 4); ctx.clip();
-            }
-            ctx.fillStyle = isLight() ? 'rgba(255,214,120,.55)' : 'rgba(255,214,120,.25)'; ctx.fillRect(0, 0, r.len, r.wd);
-            ctx.strokeStyle = ink; ctx.lineWidth = 1 / view.k; ctx.strokeRect(0, 0, r.len, r.wd);
-            ctx.fillStyle = ink; ctx.font = textFont(10 / Math.max(.6, view.k)); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-            ctx.beginPath();
-            for (let x = 0, i = 0; x <= r.len; x += 5, i++) {
-                const h = i % 10 === 0 ? 18 : i % 5 === 0 ? 12 : 6;
-                ctx.moveTo(x, 0); ctx.lineTo(x, h);
-                if (i % 10 === 0) ctx.fillText(String(i / 10), x, 20);
-            }
-            ctx.stroke();
-            ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(r.len - 14, r.wd - 14, 8 / view.k + 4, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-        }
-        if (prot) {
-            const p = inst.prot;
-            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
-            if (prot < 1) {
-                ctx.globalAlpha = prot;
-                ctx.beginPath(); ctx.moveTo(0, 0);
-                ctx.arc(0, 0, p.r * 2, 0, -Math.PI * prot, true); ctx.closePath(); ctx.clip();
-            }
-            ctx.fillStyle = isLight() ? 'rgba(120,190,255,.4)' : 'rgba(255,215,155,.16)';
-            ctx.beginPath(); ctx.moveTo(-p.r, 0); ctx.arc(0, 0, p.r, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = ink; ctx.lineWidth = 1 / view.k; ctx.stroke();
-            ctx.fillStyle = ink; ctx.font = textFont(9 / Math.max(.6, view.k)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.beginPath();
-            for (let d = 0; d <= 180; d++) {
-                const a = Math.PI + d * Math.PI / 180, L = d % 10 === 0 ? 16 : d % 5 === 0 ? 10 : 5;
-                ctx.moveTo(Math.cos(a) * p.r, Math.sin(a) * p.r); ctx.lineTo(Math.cos(a) * (p.r - L), Math.sin(a) * (p.r - L));
-                if (d % 10 === 0) ctx.fillText(String(180 - d), Math.cos(a) * (p.r - 26), Math.sin(a) * (p.r - 26));   // 0° — справа, как у луча
-            }
-            ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.moveTo(0, -6); ctx.lineTo(0, 0);
-            ctx.stroke();
-            ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(p.r - 10, -12, 8 / view.k + 4, 0, Math.PI * 2); ctx.fill();
-            // луч-указатель: тяните его конец — показывает угол; отрезок, начатый в центре, пойдёт по нему
-            const L = p.r * 1.35, ax = Math.cos(-p.arm) * L, ay = Math.sin(-p.arm) * L;
-            ctx.strokeStyle = acc; ctx.lineWidth = 2 / view.k; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(ax, ay); ctx.stroke();
-            ctx.beginPath(); ctx.arc(ax, ay, 7 / view.k + 3, 0, Math.PI * 2); ctx.fillStyle = acc; ctx.fill();
-            const deg = Math.round(p.arm * 180 / Math.PI * 10) / 10;
-            ctx.save(); ctx.translate(ax, ay); ctx.rotate(-p.a); ctx.font = '600 ' + textFont(13 / view.k); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-            const tx = String(deg).replace('.', ',') + '°', tw = ctx.measureText(tx).width;
-            ctx.fillStyle = boardFill(); ctx.fillRect(10 / view.k, -9 / view.k, tw + 8 / view.k, 18 / view.k);
-            ctx.fillStyle = acc; ctx.fillText(tx, 14 / view.k, 0); ctx.restore();
-            ctx.restore();
-        }
-        if (compass && compass.r > 0) {
-            // сам циркуль: шарнир над серединой, игла — в центре, грифель — на окружности
-            const pa = compass.lastA !== undefined ? compass.lastA : (compass.a0 !== undefined ? compass.a0 : 0);
-            const px = compass.cx + compass.r * Math.cos(pa), py = compass.cy + compass.r * Math.sin(pa);
-            const mx = (compass.cx + px) / 2, my = (compass.cy + py) / 2, nx = -(py - compass.cy) / compass.r, ny = (px - compass.cx) / compass.r, hgt = compass.r * .55 + 20 / view.k;
-            const hx = mx + (ny > 0 ? -nx : nx) * hgt, hy = my - Math.abs(ny) * hgt - (Math.abs(ny) < .2 ? hgt : 0);
-            ctx.save(); ctx.globalAlpha = .75; ctx.strokeStyle = ink; ctx.lineWidth = 3 / view.k; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(compass.cx, compass.cy); ctx.lineTo(hx, hy); ctx.lineTo(px, py); ctx.stroke();
-            ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(hx, hy, 5 / view.k, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(compass.cx, compass.cy, 7 / view.k, 0, Math.PI * 2); ctx.globalAlpha = .35; ctx.fill();
-            ctx.beginPath(); ctx.arc(px, py, 7 / view.k, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-            compass.px = px; compass.py = py;
-        }
-        if (compass) {
-            ctx.strokeStyle = acc; ctx.lineWidth = 1.5 / view.k; ctx.setLineDash([6 / view.k, 5 / view.k]);
-            ctx.beginPath(); ctx.arc(compass.cx, compass.cy, compass.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-            ctx.beginPath(); ctx.arc(compass.cx, compass.cy, 3 / view.k, 0, Math.PI * 2); ctx.fillStyle = acc; ctx.fill();
-            if (compass.phase === 2 && compass.sw) { ctx.strokeStyle = paint(color === 'contrast' ? 'ink' : color); ctx.lineWidth = size; ctx.beginPath(); ctx.arc(compass.cx, compass.cy, compass.r, compass.a0, compass.a0 + compass.sw, compass.sw < 0); ctx.stroke(); }
-        }
+    function instPalette() {
+        return isLight() ?
+            {ink:'#162e45',edge:'#416789',paper:'#f8fbff',accent:'#aa4708',on:'#fff',shade:'#b8d5efdc',glass:'#e8f4ffd8',wash:'#cb782633'} :
+            {ink:'#e3efff',edge:'#94badd',paper:'#1a2636',accent:'#ffb26b',on:'#261807',shade:'#294664e6',glass:'#172e46dc',wash:'#ffb26b38'};
+    }
+    function instLine(x,y,u,v) { ctx.moveTo(x,y); ctx.lineTo(u,v); }
+    function instDisc(x,y,r,fill,edge,width=1) {
+        ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+        ctx.fillStyle=fill; ctx.fill();
+        if (edge) { ctx.strokeStyle=edge; ctx.lineWidth=width; ctx.stroke(); }
+    }
+    function instBadge(x,y,text,p,angle,solid=false) {
+        ctx.save(); ctx.translate(x,y); ctx.rotate(-angle);
+        ctx.font='600 12px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        const w=Math.max(52,ctx.measureText(text).width+18);
+        ctx.beginPath(); ctx.roundRect(-w/2,-11,w,22,10);
+        ctx.fillStyle=solid?p.accent:p.paper; ctx.fill();
+        ctx.strokeStyle=solid?p.paper:p.edge; ctx.lineWidth=1; ctx.stroke();
+        ctx.fillStyle=solid?p.on:p.ink; ctx.fillText(text,0,.4);
         ctx.restore();
     }
-    // попадание в инструмент: { which, mode: 'move' | 'rot' }
-    function instAt(w) {
-        if (inst.ruler.on) {
-            const r = inst.ruler, q = rLocal(r, w);
-            if (Math.hypot(q.x - (r.len - 14), q.y - (r.wd - 14)) < 14 / view.k + 6) return { which: 'ruler', mode: 'rot' };
-            if (q.x >= 0 && q.x <= r.len && q.y >= 0 && q.y <= r.wd) return { which: 'ruler', mode: 'move' };
+    function drawInstrumentKnob(x,y,mode,p,a) {
+        ctx.save(); ctx.translate(x,y); ctx.rotate(-a);
+        const accent=mode==='arm' || mode==='rot';
+        instDisc(0,0,12,accent?p.accent:p.paper,accent?p.paper:p.edge,1.3);
+        ctx.strokeStyle=accent?p.on:p.ink; ctx.lineCap=ctx.lineJoin='round'; ctx.lineWidth=1.65;
+        ctx.beginPath();
+        if (mode==='rot') {
+            ctx.arc(0,0,5.5,-Math.PI*.78,Math.PI*.97);
+            ctx.moveTo(-5.1,-7); ctx.lineTo(-4.8,-2.7); ctx.lineTo(-.5,-3.3);
+        } else if (mode==='close') {
+            instLine(-3.7,-3.7,3.7,3.7); instLine(3.7,-3.7,-3.7,3.7);
+        } else ctx.arc(0,0,4.4,0,Math.PI*2);
+        ctx.stroke(); ctx.restore();
+    }
+    function drawRuler(r,p) {
+        const g=ctx.createLinearGradient(0,0,0,r.wd);
+        g.addColorStop(0,p.glass); g.addColorStop(.8,p.shade); g.addColorStop(1,p.glass);
+        ctx.beginPath(); ctx.roundRect(-14,0,r.len+28,r.wd,6);
+        ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle=p.edge; ctx.lineWidth=1.3; ctx.stroke();
+        const unit=PLOT_UNIT*view.k*r.step, n=Math.round(r.len/unit);
+        ctx.font='600 11px system-ui'; ctx.fillStyle=p.ink; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.strokeStyle=p.ink; ctx.lineWidth=1; ctx.beginPath();
+        for (let i=0;i<=n*10;i++) {
+            const x=i*unit/10, h=i%10===0?15:i%5===0?10:5;
+            instLine(x,0,x,h); instLine(x,r.wd,x,r.wd-h*.5);
+            if (i%10===0) ctx.fillText(String(i/10*r.step).replace('.',','),x,23);
         }
-        if (inst.prot.on) {
-            const p = inst.prot, q = rLocal(p, w), L = p.r * 1.35;
-            if (Math.hypot(q.x - Math.cos(-p.arm) * L, q.y - Math.sin(-p.arm) * L) < 14 / view.k + 6) return { which: 'prot', mode: 'arm' };
-            if (Math.hypot(q.x - (p.r - 10), q.y + 12) < 14 / view.k + 6) return { which: 'prot', mode: 'rot' };
-            if (q.y <= 0 && Math.hypot(q.x, q.y) <= p.r) return { which: 'prot', mode: 'move' };
+        ctx.stroke();
+        const a=Math.atan2(Math.sin(r.a),Math.cos(r.a));
+        instBadge(r.len/2,44,degrees(-a),p,Math.cos(a)<0?Math.PI:0);
+        if (r.len>190) for (const sign of [-1,1]) {
+            for (let j=-1;j<=1;j++) for (const y of [41,47]) instDisc(r.len/2+sign*43+j*6,y,1.45,p.edge);
+        }
+    }
+    function drawProtractor(o,p) {
+        const R=o.r, ca=Math.cos(o.arm), sa=-Math.sin(o.arm);
+        const g=ctx.createLinearGradient(0,-R,0,35);
+        g.addColorStop(0,p.shade); g.addColorStop(.7,p.glass); g.addColorStop(1,p.shade);
+        ctx.fillStyle=g; ctx.strokeStyle=p.edge; ctx.lineWidth=1.3;
+        ctx.beginPath(); ctx.arc(0,0,R,Math.PI,2*Math.PI);
+        ctx.arcTo(R,36,R-8,36,8); ctx.arcTo(-R,36,-R,28,8); ctx.closePath();
+        ctx.moveTo(R-42,0); ctx.arc(0,0,R-42,0,-Math.PI,true); ctx.closePath();
+        ctx.fill('evenodd'); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R-42,0,-o.arm,true); ctx.closePath();
+        ctx.fillStyle=p.wash; ctx.fill();
+        const labelStep=R>=165?10:R>=135?15:30;
+        ctx.font='600 11px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillStyle=ctx.strokeStyle=p.ink; ctx.lineWidth=1;
+        ctx.beginPath();
+        for (let d=0;d<=180;d+=R<135?2:1) {
+            const a=-d*Math.PI/180, u=Math.cos(a), v=Math.sin(a);
+            const l=d%10===0 || d%labelStep===0 ? 15 : d%5===0 ? 10 : 5;
+            instLine(u*R,v*R,u*(R-l),v*(R-l));
+            if (d===0 || d===180) ctx.fillText(String(d),u*(R-28),-9);
+            else if (d%labelStep===0) {
+                ctx.save(); ctx.translate(u*(R-28),v*(R-28)); ctx.rotate(a+Math.PI/2);
+                ctx.fillText(String(d),0,0); ctx.restore();
+            }
+        }
+        ctx.stroke();
+        ctx.strokeStyle=p.edge; ctx.beginPath(); instLine(-R,0,R,0); instLine(0,-9,0,9); ctx.stroke();
+        ctx.strokeStyle=p.accent; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(0,0,Math.min(38,R-43),0,-o.arm,true);
+        instLine(0,0,ca*(R-42),sa*(R-42)); instLine(ca*(R-16),sa*(R-16),ca*(R+23),sa*(R+23)); ctx.stroke();
+        instDisc(0,0,4.5,p.paper,p.accent,2);
+        instBadge(0,21,degrees(o.arm),p,Math.cos(o.a)<0?Math.PI:0,true);
+    }
+    function drawInstruments() {
+        if ((!compass && !inst.ruler.on && !inst.prot.on && !inst.ruler.motion && !inst.prot.motion) || sectionDraft || solidEditor) return;
+        fitInstruments();
+        const p=instPalette();
+        ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0);
+        for (const which of instOrder().reverse()) {
+            const o=inst[which], opacity=instrumentVisibility(o);
+            if (!opacity) continue;
+            const pos=toScreen(o.x,o.y);
+            ctx.save(); ctx.translate(pos.x,pos.y); ctx.rotate(o.a);
+            ctx.globalAlpha=opacity; ctx.scale(.96+.04*opacity,.96+.04*opacity);
+            if (which==='ruler') drawRuler(o,p); else drawProtractor(o,p);
+            for (const [mode,[x,y]] of Object.entries(instKnobs(which))) drawInstrumentKnob(x,y,mode,p,o.a);
+            ctx.restore();
+        }
+        if (compass) drawCompass(p);
+        ctx.restore();
+    }
+    // Проверяем ручки и корпус в порядке их видимости. Предмет под прозрачным
+    // окном транспортира остаётся доступен, а у кромки приоритет имеет перо.
+    function instAt(w) {
+        if (!inst.ruler.on && !inst.prot.on) return null;
+        fitInstruments();
+        const radius=coarse?18:13.5;
+        for (const which of instOrder()) {
+            const o=inst[which]; if (!o.on) continue;
+            const q=rLocal(o,w), {x,y}=q;
+            for (const [mode,[u,v]] of Object.entries(instKnobs(which))) {
+                if (Math.hypot(x-u,y-v)<=radius) return {which,mode};
+            }
+            const tol=coarse?14:10;
+            const draw=['pen','marker','line','arrow'].includes(tool) && !snapAlt;
+            let body=false, guide;
+            if (which==='ruler') {
+                const edge=y>o.wd/2?o.wd:0;
+                body=x>=-14 && x<=o.len+14 && y>=0 && y<=o.wd;
+                if (draw && x>=-14 && x<=o.len+14 && Math.abs(y-edge)<=tol) {
+                    guide={...instPoint(o,x,edge),a:o.a};
+                }
+            } else {
+                const d=Math.hypot(x,y), u=Math.cos(o.arm), v=-Math.sin(o.arm);
+                body=y<=0 ? d<=o.r && d>=o.r-42 : y<=36 && Math.abs(x)<=o.r;
+                if (draw && d<=tol+3) guide={x:o.x,y:o.y,a:o.a,arm:o.a-o.arm};
+                else if (draw && d<=o.r+12) {
+                    const t=u*x+v*y, ray=Math.abs(x*v-y*u);
+                    if (t>0 && ray<=tol && (ray<Math.abs(y) || Math.abs(y)>tol)) {
+                        guide={...instPoint(o,u*t,v*t),a:o.a-o.arm};
+                    } else if (Math.abs(y)<=tol) guide={...instPoint(o,x,0),a:o.a};
+                }
+            }
+            if (guide) return {which,mode:'draw',guide};
+            if (body) return {which,mode:'move'};
         }
         return null;
     }
-    // транспортир: начало у центра → в центр; конец около луча → на луч (угол ровно по шкале)
-    function protSnap(w, end) {
-        const p = inst.prot; if (!p.on) return null;
-        if (!end) return Math.hypot(w.x - p.x, w.y - p.y) < 16 / view.k ? { x: p.x, y: p.y } : null;
-        const a = p.a - p.arm, ux = Math.cos(a), uy = Math.sin(a), t = (w.x - p.x) * ux + (w.y - p.y) * uy;
-        if (t <= 0) return null;
-        const px = p.x + ux * t, py = p.y + uy * t;
-        return Math.hypot(w.x - px, w.y - py) < 18 / view.k ? { x: px, y: py } : null;
+    function dragInstrument(d,w,e) {
+        const o=inst[d.which], before=d.o0;
+        if (d.im==='move') {
+            const q=snap({x:before.x+w.x-d.w0.x,y:before.y+w.y-d.w0.y});
+            o.x=q.x; o.y=q.y;
+        } else if (d.im==='arm') {
+            const q=rLocal(o,w);
+            let a=q.y>=0 ? (q.x>=0?0:Math.PI) : -Math.atan2(q.y,q.x);
+            if (!e.altKey) {
+                const step=Math.PI/(e.shiftKey?12:180);
+                a=Math.round(a/step)*step;
+            }
+            o.arm=a;
+        } else {
+            let a=before.a+Math.atan2(w.y-before.y,w.x-before.x)-d.a0;
+            const step=Math.PI/12, nearest=Math.round(a/step)*step;
+            if (!e.altKey && (e.shiftKey || Math.abs(a-nearest)<.045)) a=nearest;
+            o.a=Math.atan2(Math.sin(a),Math.cos(a));
+        }
     }
-    // точка у края линейки → на край
-    function rulerSnap(w) {
-        if (!inst.ruler.on) return null;
-        const [x1, y1, x2, y2] = rulerEdge(), dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy;
-        const t = ((w.x - x1) * dx + (w.y - y1) * dy) / l;
-        if (t < -.05 || t > 1.05) return null;
-        const px = x1 + t * dx, py = y1 + t * dy;
-        return Math.hypot(w.x - px, w.y - py) < 22 / view.k ? { x: px, y: py } : null;
+    function guidePoint(guide,w) {
+        // Проецируем на выбранную прямую на протяжении всего жеста, в том числе
+        // если палец ушёл в сторону или за край линейки.
+        const x=w.x-guide.x, y=w.y-guide.y;
+        if (guide.arm!=null) {
+            if (Math.hypot(x,y)*view.k<5) return {x:guide.x,y:guide.y};
+            const dot=a=>x*Math.cos(a)+y*Math.sin(a);
+            if (dot(guide.arm)>Math.abs(dot(guide.a))) guide.a=guide.arm;
+            delete guide.arm;
+        }
+        const u=Math.cos(guide.a), v=Math.sin(guide.a), t=x*u+y*v;
+        return {x:guide.x+t*u,y:guide.y+t*v};
+    }
+    function drawGuided(it,w) {
+        const q=guidePoint(it.rul,w);
+        if (!it.p) { it.x2=q.x; it.y2=q.y; return; }
+        const n=it.p.length;
+        if (Math.hypot(q.x-it.p[n-2],q.y-it.p[n-1])*view.k<.1) return;
+        it.p.push(q.x,q.y);
+        if (it.pr) it.pr.push(it.pr[it.pr.length-1]);
     }
     function instToggle(which) {
-        const o = inst[which];
-        o.motion = motionEnabled() ? { from:instrumentVisibility(o), start:performance.now() } : null;
-        o.on = !o.on;
-        if (o.on) { const c = toWorld(W / 2, H / 2); if (which === 'ruler') { o.x = c.x - o.len / 2; o.y = c.y; o.a = 0; } else { o.x = c.x; o.y = c.y + o.r / 2; o.a = 0; } }
-        instUi(); render();
+        const o=inst[which];
+        o.motion=motionEnabled()?{from:instrumentVisibility(o),start:performance.now()}:null;
+        o.on=!o.on;
+        if (o.on) {
+            fitInstruments();
+            instFront=which;
+            const ruler=which==='ruler', other=inst[ruler?'prot':'ruler'];
+            const y=ruler ? (other.on?H*.69:H/2-34) : (other.on?Math.max(o.r+36,H*.39):H/2+(o.r-20)/2);
+            Object.assign(o,toWorld((W-(ruler?o.len:0))/2,y),{a:0});
+        }
+        stage.style.cursor='';
+        instUi(); renderFast();
+    }
+
+    // Циркуль. При движении вокруг иглы шарнир вращается вместе с ножками,
+    // не меняет сторону и не перескакивает при прохождении вертикали.
+    const compassHint='Ведите грифель по дуге. Нажмите для окружности. Тяните шарнир, чтобы изменить радиус.';
+    function compassGeometry(c) {
+        const angle=c.lastA || 0, u=Math.cos(angle), v=Math.sin(angle), r=c.r*view.k;
+        const h=Math.hypot(.78*r,38);
+        return {r,angle,h,px:r*u,py:r*v,hx:r*u/2+h*v,hy:r*v/2-h*u};
+    }
+    function drawCompass(p) {
+        const c=compass, {r,angle,h,hx,hy}=compassGeometry(c), center=toScreen(c.cx,c.cy);
+        ctx.save(); ctx.translate(center.x,center.y);
+        if (r>0) {
+            ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2);
+            ctx.strokeStyle=p.accent; ctx.lineWidth=1.3; ctx.setLineDash([5,5]); ctx.stroke(); ctx.setLineDash([]);
+            ctx.save(); ctx.rotate(angle);
+            ctx.lineCap=ctx.lineJoin='round';
+            for (const x of [0,r]) {
+                const dx=x-r/2, L=Math.hypot(dx,h);
+                ctx.save(); ctx.translate(r/2,-h); ctx.rotate(Math.atan2(h,dx));
+                ctx.strokeStyle=p.ink; ctx.lineWidth=2; ctx.beginPath(); instLine(0,0,L-1,0); ctx.stroke();
+                ctx.beginPath(); ctx.roundRect(0,-4,L-10,8,2);
+                ctx.fillStyle=x?p.accent:p.shade; ctx.fill();
+                ctx.strokeStyle=p.ink; ctx.lineWidth=1.2; ctx.stroke();
+                ctx.strokeStyle=p.paper; ctx.beginPath(); instLine(6,-2,L-13,-2); ctx.stroke();
+                ctx.restore();
+            }
+            instDisc(r,0,5,p.accent,p.paper,1.5);
+            ctx.restore();
+            instDisc(hx,hy,12,p.paper,p.ink,1.4);
+            instDisc(hx,hy,6,p.accent,p.ink);
+            const label=c.drawing ? degrees(Math.abs(c.sw)) : 'R '+String(R2(c.r/PLOT_UNIT)).replace('.',',');
+            instBadge(hx,hy+(hy+center.y<42?26:-26),label,p,0);
+        }
+        instDisc(0,0,7,p.paper,p.edge,1.6); instDisc(0,0,3,p.ink);
+        ctx.restore();
+    }
+    function compassAt(w,e) {
+        if (!compass) return 'radius';
+        const c=compass, x=(w.x-c.cx)*view.k,y=(w.y-c.cy)*view.k;
+        if (c.phase===1) return 'radius';
+        const {r,hx,hy,px,py}=compassGeometry(c), d=coarse?19:14;
+        if (Math.hypot(x-hx,y-hy)<d) return 'hinge';
+        if (e.shiftKey && Math.hypot(x-px,y-py)<d) return 'radius';
+        if (Math.hypot(x,y)<Math.min(d,r*.45)) return 'move';
+        return 'arc';
+    }
+    function compassDown(w,e) {
+        const mode=compassAt(w,e);
+        compassDrag={id:e.pointerId,mode,w,before:compass && {...compass},moved:false};
+        if (!compass) {
+            const q=snap(w);
+            compass={cx:q.x,cy:q.y,r:0,phase:1};
+        } else if (mode==='arc') {
+            const a=Math.atan2(w.y-compass.cy,w.x-compass.cx);
+            Object.assign(compass,{a0:a,lastA:a,sw:0,drawing:true});
+        }
+        renderFast();
+    }
+    function compassMove(w) {
+        const c=compass, d=compassDrag;
+        if (d && Math.hypot(w.x-d.w.x,w.y-d.w.y)*view.k>=3) d.moved=true;
+        if (d?.mode==='move') {
+            const q=snap({x:d.before.cx+w.x-d.w.x,y:d.before.cy+w.y-d.w.y});
+            c.cx=q.x; c.cy=q.y;
+        } else if (d?.mode==='hinge') {
+            // Обратное преобразование положения шарнира в раствор циркуля.
+            const {hx,hy}=compassGeometry(d.before);
+            const x=hx+(w.x-d.w.x)*view.k, y=hy+(w.y-d.w.y)*view.k;
+            const r=Math.sqrt(Math.max(100,(x*x+y*y-38*38)/(.25+.78*.78)));
+            c.r=r/view.k;
+            c.lastA=Math.atan2(y,x)+Math.atan2(Math.hypot(.78*r,38),r/2);
+        } else if (d?.mode==='radius' || c.phase===1) {
+            const q=snap(w);
+            c.r=Math.hypot(q.x-c.cx,q.y-c.cy);
+            c.lastA=Math.atan2(q.y-c.cy,q.x-c.cx);
+        } else if (c.drawing && Math.hypot(w.x-c.cx,w.y-c.cy)*view.k>4) {
+            const a=Math.atan2(w.y-c.cy,w.x-c.cx), delta=a-c.lastA;
+            c.sw=Math.max(-2*Math.PI,Math.min(2*Math.PI,c.sw+Math.atan2(Math.sin(delta),Math.cos(delta))));
+            c.lastA=a;
+        }
+        renderFast();
+    }
+    function compassShape(c,full) {
+        const t=full?'circle':'arc';
+        const it={t,c:color,w:size,x1:c.cx,y1:c.cy,x2:c.cx+c.r*Math.cos(c.a0),y2:c.cy+c.r*Math.sin(c.a0),...styleFor(t)};
+        if (!full) it.sw=c.sw;
+        return it;
+    }
+    function endCompass(e) {
+        const c=compass,d=compassDrag;
+        if (e.type==='pointerup') {
+            const p=localPt(e);
+            compassMove(toWorld(p.x,p.y));
+        }
+        compassDrag=null;
+        if (e.type!=='pointerup') compass=d.before;
+        else if (d.mode==='radius') {
+            if (c.r*view.k>=6 && (d.before || d.moved)) {
+                if (c.phase===1) toast(compassHint);
+                c.phase=2;
+            } else if (d.before?.phase===2) compass=d.before;
+            else c.r=0;
+        } else if (d.mode==='arc') {
+            const full=!d.moved || Math.abs(c.sw)>Math.PI*2-.005;
+            if (full || Math.abs(c.sw)*c.r*view.k>=1) {
+                commit({add:[{id:rid(12),z:newZ(),...compassShape(c,full)}]});
+            }
+            delete c.drawing; delete c.a0; delete c.sw;
+        }
+        snapHint=null;
+        render();
     }
     function instUi() {
         const m = $('bdInstrMenu'); if (!m) return;
@@ -6390,6 +6877,15 @@
             b.setAttribute('aria-pressed', String(on));
         });
         $('bdInstr').classList.toggle('on', inst.ruler.on || inst.prot.on || tool === 'compass');
+    }
+    function arcBounds(it,pad=0) {
+        const a=Math.atan2(it.y2-it.y1,it.x2-it.x1), b=a+Math.max(-2*Math.PI,Math.min(2*Math.PI,it.sw));
+        const r=Math.hypot(it.x2-it.x1,it.y2-it.y1);
+        const angles=[a,b], step=Math.PI/2;
+        for (let i=Math.ceil(Math.min(a,b)/step);i*step<Math.max(a,b);i++) angles.push(i*step);
+        const xs=angles.map(t=>it.x1+r*Math.cos(t)), ys=angles.map(t=>it.y1+r*Math.sin(t));
+        const x=Math.min(...xs)-pad, y=Math.min(...ys)-pad;
+        return {x,y,w:Math.max(...xs)+pad-x,h:Math.max(...ys)+pad-y};
     }
     function drawArc(c, it) {
         const r = Math.hypot(it.x2 - it.x1, it.y2 - it.y1), a0 = Math.atan2(it.y2 - it.y1, it.x2 - it.x1);
@@ -6522,7 +7018,7 @@
         if (Math.hypot(v[0][0] - v[v.length - 1][0], v[0][1] - v[v.length - 1][1]) < diag * .2) v = v.slice(0, -1);
         if (v.length >= 3 && v.length <= 8 && sd / mr > .1) {
             const p = v.flat().map(R2);
-            return [Object.assign({ t: 'poly', cl: true, p }, o, styleFor('poly'))].concat(v.map((_, i) => ({ t: 'point', x: p[2 * i], y: p[2 * i + 1], c: st.c, w: Math.min(st.w, 4) })));
+            return [Object.assign({ t: 'poly', cl: true, p }, o, styleFor('poly'))].concat(v.map((_, i) => ({ t: 'point', x: p[2 * i], y: p[2 * i + 1], c: st.c, w: st.w })));
         }
         if (sd / mr < .16) {
             if (ar > .8 && ar < 1.25) return [Object.assign({ t: 'circle', nc: 1, x1: R2(cx), y1: R2(cy), x2: R2(cx + mr), y2: R2(cy) }, o, styleFor('circle'))];
@@ -6630,6 +7126,9 @@
         sel = sel.filter(id => byId(id));
     }
     function cancelCurrent() {
+        endTurn();
+        if (compassDrag) { compass=compassDrag.before; compassDrag=null; }
+        if (drag?.mode==='inst') { Object.assign(inst[drag.which],drag.o0); stage.style.cursor=''; }
         if (cur && cur.t === 'erase' && cur.erased.length) putItems(cur.erased);
         restoreDragItems(drag);
         cur = null; drag = null; panDrag = null;
@@ -6723,7 +7222,7 @@
         }
         return applyFrame(b, f0, f1);
     }
-    const KEEP = { img: 1, tex: 1, circle: 1 };
+    const KEEP = { img: 1, tex: 1, circle: 1, arc: 1 };
     function applyFrame(b, f0, f1) {
         const n = clone(b);
         if (n.t === 'solid') {
@@ -6746,6 +7245,10 @@
             n.x = f1.cx - box.w / 2; n.y = f1.cy - box.h / 2;
             return n;
         }
+        if (n.t === 'arc') {
+            const k=Math.abs(f1.sx-1)>Math.abs(f1.sy-1)?f1.sx:f1.sy;
+            return mapPts(b,(x,y)=>({x:f1.cx+(x-f0.cx)*k,y:f1.cy+(y-f0.cy)*k}));
+        }
         if (n.t === 'circle') {
             const k = Math.max(f1.sx, f1.sy);
             const c = { x: f1.cx + (b.x1 - f0.cx) * f1.sx, y: f1.cy + (b.y1 - f0.cy) * f1.sy };
@@ -6764,6 +7267,7 @@
         viewTouched = true;
         if (e.target !== canvas) return;
         if (pendingEffect || boardEffects.size) stopBoardEffects();
+        if (measureMotion) { measureMotion = null; render(); }
         inst.ruler.motion = inst.prot.motion = null;
         coarse = e.pointerType === 'touch';
         // обратный конец стилуса интерактивной доски (кнопка 5) — временный ластик
@@ -6818,22 +7322,21 @@
         // ползунок параметра графика
         const sl = sliderAt(w);
         if (sl && canEdit()) { drag = { mode: 'param', before: clone(sl.it), name: sl.s.n, glue: [], tgts: new Map() }; dragTo(w, e); render(); return; }
-        // линейка / транспортир
-        const ia = instAt(w);
-        if (ia && !((tool === 'pen' || tool === 'line' || tool === 'arrow') && ia.mode === 'move' && (rulerSnap(w) || protSnap(w)))) {
-            const o = inst[ia.which];
-            drag = { mode: 'inst', which: ia.which, im: ia.mode, w0: w, o0: Object.assign({}, o), a0: Math.atan2(w.y - o.y, w.x - o.x), glue: [], tgts: new Map() };
+        // Ручки доступны любым инструментом. Направляющая закрепляется до конца штриха.
+        const ia=instAt(w);
+        if (ia && ia.mode!=='draw' && (tool!=='compass' || ia.mode!=='move')) {
+            if (ia.mode==='close') { instToggle(ia.which); return; }
+            instFront=ia.which;
+            const o=inst[ia.which];
+            drag={mode:'inst',which:ia.which,im:ia.mode,w0:w,o0:{...o},a0:Math.atan2(w.y-o.y,w.x-o.x),glue:[],tgts:new Map()};
+            stage.style.cursor='grabbing';
+            renderFast(); return;
+        }
+        if (tool==='compass' && canEdit()) { compassDown(w,e); return; }
+        if (geo?.count && canEdit()) {
+            geo.press = e.pointerId;
             return;
         }
-        if (tool === 'compass' && canEdit()) {
-            const q = snap(w);
-            if (!compass || compass.phase === 0) compass = { cx: q.x, cy: q.y, r: 0, phase: 1 };
-            else if (compass.phase === 2 && Math.hypot(w.x - compass.cx, w.y - compass.cy) < 12 / view.k) compass.moveC = { dx: compass.cx - w.x, dy: compass.cy - w.y };   // переставить иглу
-            else if (compass.phase === 2 && compass.px !== undefined && Math.hypot(w.x - compass.px, w.y - compass.py) < 12 / view.k && e.shiftKey) compass.moveR = true;   // Shift + грифель — сменить раствор
-            else if (compass.phase === 2) { compass.a0 = Math.atan2(w.y - compass.cy, w.x - compass.cx); compass.sw = 0; compass.lastA = compass.a0; compass.drawing = true; }
-            render(); return;
-        }
-        if (tool === 'curtain' && canEdit()) { cur = { t: 'curtainDraft', x1: w.x, y1: w.y, x2: w.x, y2: w.y }; render(); return; }
         if (tool === 'select') {
             const h = handleAt(p.x, p.y), one = selOne();
             if (h === 'del') { deleteSelected(); return; }
@@ -6852,6 +7355,14 @@
                 openSolidVertex(one,+h.slice(3));
                 return;
             }
+            if (h === 'rot') {
+                const its = selItems(), f0 = one ? frameOf(one) : groupFrame(its);
+                const g = buildGlue(its, new Set(sel));
+                drag = { mode:'rotate', befores:its.map(clone), f0, p0:p,
+                    a0:Math.atan2(w.y-f0.cy,w.x-f0.cx), glue:g.glue, tgts:g.tgts };
+                startTurn(h,p);
+                return;
+            }
             if (h && !one && sel.length > 1 && /^(nw|ne|se|sw|n|s|e|w)$/.test(h)) {
                 // изменение размера всей выделенной группы
                 const its = selItems(), f0 = groupFrame(its);
@@ -6864,9 +7375,7 @@
                 const f0 = frameOf(one);
                 if (h === 'r3') {
                     drag = { mode: 'rot3', before: clone(one), p0: p, glue: [], tgts: new Map() };
-                } else if (h === 'rot') {
-                    const g = buildGlue([one], new Set([one.id]));
-                    drag = { mode: 'rotate', before: clone(one), f0, a0: Math.atan2(w.y - f0.cy, w.x - f0.cx), glue: g.glue, tgts: g.tgts };
+                    startTurn(h,p);
                 } else if (h[0] === 'v') {
                     const i = +h.slice(1), v = getV(one)[i];
                     const g = buildGlue([one], new Set([one.id]));
@@ -6940,33 +7449,35 @@
             const sa = sideAngleAt(w);
             if (sa) { const it = { id: rid(12), z: newZ(), t: 'angle', arc: 1, c: color, w: size, p: sa }; if (commit({ add: [it] }) !== false) selectMade([it]); return; }
         }
-        if (tool === 'poly' || tool === 'angle' || tool === 'tri3') { geoClick(snap(w), p); return; }
+        if (tool === 'poly' || tool === 'angle') { geoClick(snap(w), p); return; }
         if (tool === 'mark') { markAt(w); return; }
         if (tool === 'cons') { consClick(w); return; }
         if (tool === 'extend') { extendAt(w); return; }
-        if (tool === 'shape') {
-            const q = snap(w);
-            cur = { t: 'shapeDraft', sid: shapeId, c: color, w: size, x1: q.x, y1: q.y, x2: q.x, y2: q.y };
-            render();
+        if (['shape','circle','ellipse','rect','curtain'].includes(tool)) {
+            const q = tool === 'curtain' ? w : snap(w);
+            const t = tool === 'shape' ? 'shapeDraft' : tool === 'curtain' ? 'curtainDraft' : tool;
+            placementStart = p;
+            cur = { t, c:color, w:size, x1:q.x, y1:q.y, x2:q.x, y2:q.y, ...styleFor(t) };
+            if (t === 'shapeDraft') cur.sid = shapeId;
+            renderFast();
             return;
         }
-        if (tool === 'circle' || tool === 'line' || tool === 'arrow') {
-            const pq = tool !== 'circle' && protSnap(w);
-            const rq = tool !== 'circle' && !pq && rulerSnap(w);
-            const q = pq || rq || snap(w);
+        if (tool === 'line' || tool === 'arrow') {
+            const q = ia?.guide || snap(w);
             cur = { ...styleFor(tool), t: tool === 'line' && vectorMode ? 'arrow' : tool, c: color, w: size, x1: q.x, y1: q.y, x2: q.x, y2: q.y };
-            if (rq) cur.rul = rq;
-            if (pq) cur.prot = 1;
+            if (ia?.guide) cur.rul = ia.guide;
             render();
             return;
         }
         if (tool === 'pen') {
             if (hand.on) handHold();
-            const rq = rulerSnap(w);
+            const rq = ia?.guide;
             cur = { t: 'pen', v: e.pointerType === 'pen' ? 3 : 2, c: color, w: size, th: penCfg.th, tp: penCfg.tp, p: rq ? [rq.x, rq.y] : [w.x, w.y], pr: [penPr(e, .5)], raw: w, lt: e.timeStamp };
             if (rq) { cur.rul = rq; cur.tp = 0; cur.th = 0; }
         } else if (tool === 'marker') {
-            cur = { t: tool, c: color, w: size * 4, p: [w.x, w.y] };
+            const q = ia?.guide || w;
+            cur = { t: tool, c: color, w: size * 4, p: [q.x, q.y] };
+            if (ia?.guide) cur.rul = ia.guide;
         } else {
             cur = { ...styleFor(tool), t: tool, c: color, w: size, x1: w.x, y1: w.y, x2: w.x, y2: w.y };
         }
@@ -7028,18 +7539,8 @@
             applyDrag([n]);
             return;
         }
-        if (drag.mode === 'inst') {
-            const o = inst[drag.which], o0 = drag.o0;
-            if (drag.im === 'move') { o.x = o0.x + w.x - drag.w0.x; o.y = o0.y + w.y - drag.w0.y; }
-            else if (drag.im === 'arm') {
-                const q = rLocal(o, w); let a = -Math.atan2(q.y, q.x);
-                if (a < 0) a = q.x >= 0 ? 0 : Math.PI;
-                if (!e.altKey) a = Math.round(a * 180 / Math.PI) * Math.PI / 180;   // по целым градусам
-                o.arm = a;
-            }
-            else { let a = o0.a + Math.atan2(w.y - o0.y, w.x - o0.x) - drag.a0; if (!e.altKey) { const st = Math.PI / 12, ra = Math.round(a / st) * st; if (Math.abs(a - ra) < .05) a = ra; } o.a = a; }
-            return;
-        }
+        if (drag.mode === 'inst') return dragInstrument(drag,w,e);
+        if (turnCue && turnCue.end == null) turnCue.p = toScreen(w.x,w.y);
         if (drag.mode === 'rot3') {
             // вращение тела в пространстве: влево-вправо — вокруг вертикали, вверх-вниз — наклон
             const s = toScreen(w.x, w.y), n = clone(b);
@@ -7053,15 +7554,16 @@
             const f = drag.f0;
             let a = Math.atan2(w.y - f.cy, w.x - f.cx) - drag.a0;
             if (e.shiftKey) a = Math.round(a / (Math.PI / 12)) * (Math.PI / 12);
-            let n;
-            if (ROT[b.t]) {
-                n = clone(b);
-                let r = (b.rot || 0) + a;
-                r = Math.atan2(Math.sin(r), Math.cos(r));
-                if (Math.abs(r) < .02) r = 0;              // притягиваем к «ровно»
-                n.rot = r;
-            } else n = mapPts(b, (x, y) => rotPt(x, y, f.cx, f.cy, a));
-            applyDrag([n]);
+            const rotate = (x,y) => rotPt(x,y,f.cx,f.cy,a);
+            applyDrag(drag.befores.map(item => {
+                if (!ROT[item.t]) return mapPts(item,rotate);
+                const center = frameOf(item), next = rotate(center.cx,center.cy);
+                const n = moved(item,next.x-center.cx,next.y-center.cy);
+                const r = (item.rot || 0) + a;
+                n.rot = Math.atan2(Math.sin(r),Math.cos(r));
+                if (drag.befores.length === 1 && Math.abs(n.rot)<.02) n.rot=0;
+                return n;
+            }));
             return;
         }
         if (drag.mode === 'gscale') {
@@ -7083,7 +7585,12 @@
         }
         snapAlt = e.altKey;
         if (shared) sendCursor(toWorld(p.x, p.y));
-        if (geo) { const q = snap(toWorld(p.x, p.y)); geo.hx = q.x; geo.hy = q.y; renderFast(); }
+        if (geo && !panDrag && !pinch && (e.target === canvas || geo.press === e.pointerId)) {
+            const w = toWorld(p.x,p.y);
+            if (geo.draft) placementEnd(geo.draft,w,e.shiftKey);
+            else { const q = snap(w); geo.hx = q.x; geo.hy = q.y; }
+            renderFast();
+        }
         if (solidEditor && !pinch && !panDrag) {
             solidEditor.move(p,e,e.target === canvas);
             return;
@@ -7098,6 +7605,16 @@
             return;
         }
         if (!pointers.has(e.pointerId)) {
+            if (e.target===canvas && (inst.ruler.on || inst.prot.on || compass)) {
+                const w=toWorld(p.x,p.y), ia=instAt(w);
+                if (compass?.phase===1) compassMove(w);
+                const action=compass ? compassAt(w,e) : ia?.mode;
+                if (action) {
+                    stage.style.cursor=action==='close'?'pointer':['draw','arc','radius'].includes(action)?'crosshair':'grab';
+                    return;
+                }
+                stage.style.cursor='';
+            }
             if (tool === 'select') {
                 const h = handleAt(p.x, p.y), w = toWorld(p.x, p.y);
                 hoverHandle(h);
@@ -7135,17 +7652,13 @@
             return;
         }
         if (drag) { dragTo(toWorld(p.x, p.y), e); (drag.mode === 'inst' || drag.mode === 'marquee') ? renderFast() : render(); return; }
-        if (compass && tool === 'compass') {
-            const w = toWorld(p.x, p.y);
-            if (compass.moveC) { const q = snap({ x: w.x + compass.moveC.dx, y: w.y + compass.moveC.dy }); compass.cx = q.x; compass.cy = q.y; }
-            else if (compass.moveR) { const q = snap(w); compass.r = Math.hypot(q.x - compass.cx, q.y - compass.cy); compass.lastA = Math.atan2(q.y - compass.cy, q.x - compass.cx); }
-            else if (compass.phase === 1) { const q = snap(w); compass.r = Math.hypot(q.x - compass.cx, q.y - compass.cy); compass.rx = q.x; compass.ry = q.y; compass.lastA = Math.atan2(q.y - compass.cy, q.x - compass.cx); }
-            else if (compass.phase === 2 && compass.drawing) {
-                const a = Math.atan2(w.y - compass.cy, w.x - compass.cx); let d = a - compass.lastA;
-                while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-                compass.sw = Math.max(-2 * Math.PI, Math.min(2 * Math.PI, compass.sw + d)); compass.lastA = a;
+        if (compassDrag?.id===e.pointerId) {
+            const samples=e.getCoalescedEvents?.();
+            for (const sample of samples?.length ? samples : [e]) {
+                const q=localPt(sample);
+                compassMove(toWorld(q.x,q.y));
             }
-            renderFast(); return;
+            return;
         }
         if (laser.on) { laserAdd(toWorld(p.x, p.y)); return; }
         if (!cur) return;
@@ -7159,11 +7672,8 @@
         for (const ev of evs.length ? evs : [e]) {
             const lp = localPt(ev), w = toWorld(lp.x, lp.y);
             if (cur.t === 'erase') eraseAt(w.x, w.y);
-            else if (cur.t === 'pen' && cur.rul) {
-                // по линейке: точка на краю
-                const q = rulerSnap(w) || cur.rul;
-                cur.p.push(q.x, q.y); cur.pr.push(cur.pr[cur.pr.length - 1]);
-            } else if (cur.t === 'pen') {
+            else if (cur.rul) drawGuided(cur,w);
+            else if (cur.t === 'pen') {
                 // стабилизатор: точка «догоняет» курсор, сглаживая дрожание руки
                 const n = cur.p.length, lx = cur.p[n - 2], ly = cur.p[n - 1];
                 // чем быстрее ведут, тем слабее сглаживание — линия не отстаёт от пера
@@ -7183,23 +7693,17 @@
             } else if (cur.p) {
                 const n = cur.p.length;
                 if (Math.hypot(w.x - cur.p[n - 2], w.y - cur.p[n - 1]) * view.k > 1.2) cur.p.push(w.x, w.y);
+            } else if (placing(cur)) {
+                placementEnd(cur,w,e.shiftKey);
             } else {
                 let x = w.x, y = w.y;
-                if (cur.t === 'shapeDraft' && shapeId === 'box') cur.sid = e.shiftKey ? 'cube' : 'box';
                 if (e.shiftKey) {
-                    if (cur.t === 'rect' || cur.t === 'ellipse' || cur.t === 'shapeDraft') {
-                        const m = Math.max(Math.abs(x - cur.x1), Math.abs(y - cur.y1));
-                        x = cur.x1 + Math.sign(x - cur.x1 || 1) * m; y = cur.y1 + Math.sign(y - cur.y1 || 1) * m;
-                    } else {
-                        // шаг 15°
-                        const a = Math.round(Math.atan2(y - cur.y1, x - cur.x1) / (Math.PI / 12)) * (Math.PI / 12);
-                        const L = Math.hypot(x - cur.x1, y - cur.y1);
-                        x = cur.x1 + L * Math.cos(a); y = cur.y1 + L * Math.sin(a);
-                    }
+                    const a = Math.round(Math.atan2(y - cur.y1, x - cur.x1) / (Math.PI / 12)) * (Math.PI / 12);
+                    const L = Math.hypot(x - cur.x1, y - cur.y1);
+                    x = cur.x1 + L * Math.cos(a); y = cur.y1 + L * Math.sin(a);
+                } else if (cur.t === 'line' || cur.t === 'arrow') {
+                    const q = snap(w); x = q.x; y = q.y;
                 }
-                if (!e.shiftKey && (cur.t === 'line' || cur.t === 'arrow' || cur.t === 'circle' || cur.t === 'rect' || cur.t === 'ellipse' || cur.t === 'shapeDraft')) { const q = snap({ x, y }); x = q.x; y = q.y; }
-                if ((cur.t === 'line' || cur.t === 'arrow') && cur.rul) { const q = rulerSnap({ x, y }); if (q) { x = q.x; y = q.y; } }
-                if ((cur.t === 'line' || cur.t === 'arrow') && cur.prot) { const q = protSnap({ x, y }, true); if (q) { x = q.x; y = q.y; } }
                 cur.x2 = x; cur.y2 = y;
             }
         }
@@ -7211,19 +7715,11 @@
         if (!pointers.size) bgPause(false);
         snapHint = null;
         if (laser.on) { laserEnd(); return; }
-        if (compass && tool === 'compass') {
-            if (compass.moveC || compass.moveR) { compass.moveC = compass.moveR = null; render(); return; }
-            if (compass.phase === 1) {
-                if (compass.r * view.k < 5) { compass = null; render(); return; }
-                compass.phase = 2; toast('Циркуль: ведите вокруг иглы — дуга; щелчок — окружность. Иглу можно перетащить, Shift + грифель — сменить раствор, Esc — заново');
-            } else if (compass.phase === 2 && compass.drawing) {
-                const sw = Math.abs(compass.sw) < .05 ? 2 * Math.PI : compass.sw;
-                const it = Object.assign({ id: rid(12), z: newZ(), t: 'arc', c: color, w: size, x1: R2(compass.cx), y1: R2(compass.cy), x2: R2(compass.cx + compass.r * Math.cos(compass.a0)), y2: R2(compass.cy + compass.r * Math.sin(compass.a0)), sw }, styleFor('circle'));
-                if (!it.ls) delete it.ls;
-                commit({ add: [it] });
-                compass = { cx: compass.cx, cy: compass.cy, r: compass.r, phase: 2, lastA: compass.lastA };   // тем же раствором — ещё дуги; Esc — новый центр
-            }
-            render(); return;
+        if (compassDrag?.id===e.pointerId) { endCompass(e); return; }
+        if (cur?.rul && e.type!=='pointerup') { cancelCurrent(); renderFast(); return; }
+        if (cur?.rul) {
+            const p=localPt(e);
+            drawGuided(cur,toWorld(p.x,p.y));
         }
         if (solidEditor?.up(localPt(e),e)) return;
         if (sectionDraft?.press?.id === e.pointerId) {
@@ -7237,6 +7733,12 @@
         if (panDrag) { panDrag = null; stage.classList.remove('drag'); saveView(); return; }
         if (drag) {
             const d = drag;
+            if (d.mode === 'rotate' || d.mode === 'rot3') {
+                if (e.type !== 'pointerup') { cancelCurrent(); render(); return; }
+                const p = localPt(e);
+                if (d.moved || Math.hypot(p.x-d.p0.x,p.y-d.p0.y)>1) dragTo(toWorld(p.x,p.y),e);
+                endTurn();
+            }
             drag = null;
             if (d.mode === 'area') {
                 if (e.type === 'pointerup' && d.f0 === cutArea) {
@@ -7253,7 +7755,14 @@
                 }
                 render(); return;
             }
-            if (d.mode === 'inst') { render(); return; }
+            if (d.mode === 'inst') {
+                if (e.type==='pointerup') {
+                    const p=localPt(e);
+                    dragInstrument(d,toWorld(p.x,p.y),e);
+                } else Object.assign(inst[d.which],d.o0);
+                stage.style.cursor='';
+                snapHint=null; renderFast(); return;
+            }
             if (!d.moved && d.remoteItems) restoreDragItems(d);
             if (d.only && !d.moved) sel = [d.only];
             if (d.edit && !d.moved) { const it = byId(d.edit.id); render(); if (it) editItem(it, it.t === 'text' || it.t === 'plot' || it.t === 'tex' ? null : d.edit.w); return; }
@@ -7268,6 +7777,18 @@
             render();
             return;
         }
+        if (geo?.press === e.pointerId) {
+            delete geo.press;
+            if (e.type !== 'pointerup' || !canEdit()) return;
+            const p = localPt(e), w = toWorld(p.x,p.y);
+            if (geo.draft) {
+                placementEnd(geo.draft,w,e.shiftKey);
+                const made = placementItems(geo.draft);
+                if (made.length) { finishGeo(false); commitPlacement(made); }
+            } else geoClick(snap(w),p);
+            snapHint = null;
+            return;
+        }
         if (!cur) return;
         if (cur.t === 'erase') {
             if (e.pointerType === 'touch' || e.type !== 'pointerup') eraserCursor.hidden = true;
@@ -7277,14 +7798,18 @@
                 eraseAt(w.x, w.y);
                 editPixels(cur.brush);
             } else if (cur.erased.length) record({ del: cur.erased });
-        } else if (cur.t === 'curtainDraft') {
-            const x = Math.min(cur.x1, cur.x2), y = Math.min(cur.y1, cur.y2), w = Math.abs(cur.x2 - cur.x1), h = Math.abs(cur.y2 - cur.y1);
-            if (w * view.k > 10 && h * view.k > 10) { const it = { id: rid(12), z: newZ() + 1e6, t: 'curtain', x, y, w, h, c: 'ink' }; if (commit({ add: [it] }) !== false) selectMade([it]); }
-        } else if (cur.t === 'shapeDraft') {
-            let f = draftBox(cur);
-            if (!f) { const sh = SHAPES.find((s) => s.id === cur.sid), k = 1 / view.k; f = { x: cur.x1 - 80 * k, y: cur.y1 - 65 * k, w: 160 * k, h: 130 * k }; if (sh && sh.v === undefined && sh.g) { const g = sh.g(); f.h = f.w * g.bh / g.bw; } }
-            const made = buildShapeItems(cur.sid, f.x, f.y, f.w, f.h, cur).map((x, i) => Object.assign(x, { id: rid(12), z: newZ() + i * 1e-3 }));
-            if (commit({ add: made }) !== false) selectMade(made);
+        } else if (placing(cur)) {
+            if (e.type === 'pointerup' && canEdit()) {
+                const p = localPt(e);
+                if (Math.hypot(p.x-placementStart.x,p.y-placementStart.y) < (coarse ? 8 : 4)) {
+                    cur.x2 = cur.x1; cur.y2 = cur.y1;
+                    beginPlacement(cur);
+                } else {
+                    placementEnd(cur,toWorld(p.x,p.y),e.shiftKey);
+                    commitPlacement(placementItems(cur));
+                }
+            }
+            placementStart = snapHint = null;
         } else {
             if (cur.t === 'pen') {
                 // Последние координаты стилуса могут прийти только с pointerup.
@@ -7299,7 +7824,7 @@
                 cur.p = cur.p.map((v) => Math.round(v * 100) / 100);
             }
             const tiny = !cur.p && Math.hypot(cur.x2 - cur.x1, cur.y2 - cur.y1) * view.k < 3;
-            delete cur.rul; delete cur.prot;
+            delete cur.rul;
             const rec = !tiny && cur.t === 'pen' && bcfg.sr && recogShape(cur);
             if (rec) {
                 const made = rec.map((x, i) => Object.assign(x, { id: rid(12), z: newZ() + i * 1e-3 }));
@@ -7484,7 +8009,7 @@
         if (lblEd) closeLabel(true);
         if (geo) finishGeo(false);
         consPick = [];
-        if (t !== 'compass') compass = null;
+        if (t !== 'compass') compass = compassDrag = null;
         tool = t;
         instUi();
         const sb = $('bdShapesBtn');
@@ -7856,6 +8381,7 @@
         };
         // толщина: и для новых линий, и для выделенных объектов
         const applySize = () => applyToSel((n) => {
+            if (n.t === 'solid') n.pointW = size;
             if (n.t === 'vec' || n.t === 'solid') n.lw = 1.5 + size * .5;
             else if (n.t === 'marker') n.w = size * 4;
             else if (STYLED[n.t] || n.t === 'pen' || n.t === 'point' || n.t === 'angle') n.w = size;
@@ -7904,7 +8430,8 @@
             return list.every(it => read(it) === first) ? first : null;
         };
         const strokeSize = it => {
-            if (it.t === 'solid' || it.t === 'vec') return Math.max(1, ((it.lw || 2) - 1.5) * 2);
+            if (it.t === 'solid') return solidPointWidth(it);
+            if (it.t === 'vec') return Math.max(1, ((it.lw || 2) - 1.5) * 2);
             return it.t === 'marker' ? it.w / 4 : it.w;
         };
         syncProps = (force = false) => {
@@ -7927,7 +8454,7 @@
             if (hasText) visible.push('bdTextSize');
             if (textEd || draw || colored.length) visible.push('bdColors');
             if ((draw && tool !== 'text') || tool === 'eraser' || sized.length) visible.push('bdSizes');
-            const dash = STYLED[tool] || styled.length || tool === 'compass' || tool === 'tri3' ||
+            const dash = STYLED[tool] || styled.length || tool === 'compass' ||
                 (tool === 'shape' && !IS_3D[shapeId]) || (tool === 'cons' && !['mid','int'].includes(consKind));
             if (dash) visible.push('bdLsBtn');
             layout(visible);
@@ -7964,7 +8491,7 @@
         $('bdShare').onclick = () => { if ($('bdShareDlg').hidden) share(); else $('bdShareDlg').hidden = true; };
         $('bdGraph').onclick = () => $('bdMathDlg').hidden ? openMath('g') : closeMath();
         calculators = window.MFBoardCalculators?.({
-            stage, allowed:calcAllowed, canEdit, read:calculatorInput, insert:calculatorResult, toast, closeMenus
+            stage, allowed:calcAllowed, canEdit, motionEnabled, read:calculatorInput, insert:calculatorResult, toast, closeMenus
         });
         $('bdLeave').onclick = () => goLocal(lsGet(CUR, ''));
         bindPages();
@@ -7972,11 +8499,14 @@
             menuItem('ruler', 'Линейка', toolIcon('ruler'), 'data-inst="ruler"') +
             menuItem('prot', 'Транспортир', toolIcon('prot'), 'data-inst="prot"') +
             menuItem('compass', 'Циркуль', toolIcon('compass'), 'data-inst="compass"') + '</div>' +
-            '<p class="bd-mnote">Перетаскивайте за корпус, поворачивайте за ручку. Удерживайте Alt для поворота без привязки.</p>';
+            '<p class="bd-mnote">Перемещайте за корпус, поворачивайте за ручку. Рисуйте вдоль обеих кромок линейки и луча транспортира. Alt отключает привязку.</p>';
         $('bdInstrMenu').addEventListener('click', (e) => {
             const b = e.target.closest('[data-inst]'); if (!b) return;
-            if (b.dataset.inst === 'compass') { setTool(tool === 'compass' ? 'select' : 'compass'); if (tool === 'compass') { closeMenus(); toast('Задайте радиус от центра, затем проведите дугу. Esc выбирает новый центр.'); } }
-            else instToggle(b.dataset.inst);
+            closeMenus();
+            if (b.dataset.inst === 'compass') {
+                setTool(tool === 'compass' ? 'select' : 'compass');
+                if (tool === 'compass') toast('Задайте радиус перетаскиванием или двумя нажатиями.');
+            } else instToggle(b.dataset.inst);
             instUi();
         });
         $('bdMore').onclick = () => toggleMenu('bdMoreMenu', $('bdMore'));
@@ -8621,6 +9151,7 @@
                 return;
             }
         }
+        if (geo && e.key === 'Backspace') { e.preventDefault(); undoVertex(); return; }
         if (solidEditor && solidEditor.key(e)) return;
         const k = e.key.toLowerCase();
         if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'я')) { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
@@ -8655,16 +9186,17 @@
         if (e.code === 'Space') { spaceDown = true; stage.classList.add('t-pan'); e.preventDefault(); return; }
         if (e.code === 'KeyF') { toggleFull(); return; }
         if (e.code === 'KeyI') { $('bdFile').click(); return; }
-        if (geo && e.key === 'Enter') { e.preventDefault(); finishGeo(true, false); return; }
+        if (geo && e.key === 'Enter') { e.preventDefault(); if (!geo.count) finishGeo(true,false); return; }
         if (boardEl.classList.contains('present')) {
             const i = pageIdx();
             if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); if (i < pages.length - 1) goPage(pages[i + 1].id); return; }
             if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); if (i > 0) goPage(pages[i - 1].id); return; }
             if (e.key === 'Escape') { present(false); return; }
         }
-        if (e.key === 'Escape' && compass) { compass = null; render(); return; }
+        if (e.key === 'Escape' && compass) { compass = compassDrag = snapHint = null; stage.style.cursor=''; renderFast(); return; }
         if (e.key === 'Escape') {
             if (!$('bdMathDlg').hidden) { closeMath(); return; }
+            if (drag?.mode === 'rotate' || drag?.mode === 'rot3' || placing(cur)) { cancelCurrent(); render(); return; }
             if (geo) { finishGeo(false); return; }
             if (!$('bdShareDlg').hidden) { $('bdShareDlg').hidden = true; return; }
             if (sel.length) { sel = []; render(); return; }

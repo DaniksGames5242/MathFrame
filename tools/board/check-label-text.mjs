@@ -29,7 +29,7 @@ const env = {
     ZW: '\u200b',
 };
 const api = runInNewContext([
-    'buildShapeItems', 'pointLabelHit', 'serializeEd',
+    'polygonItems', 'buildShapeItems', 'pointLabelHit', 'serializeEd',
 ].map(source).join('\n') + '\n({buildShapeItems,pointLabelHit,serializeEd})', env);
 for (const id of ['prect','inscr','circ']) {
     const made = api.buildShapeItems(id, 0, 0, 60, 60, {w: 3,c:'ink'});

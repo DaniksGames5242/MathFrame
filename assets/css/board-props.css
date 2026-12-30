@@ -20,8 +20,12 @@
 #bdProps :is(#bdPartial,#bdPixelEraser,#bdVector) {
   width:auto; padding-inline:8px; gap:6px; font-size:12px; font-weight:550;
 }
-#bdProps .bd-btn:is([aria-pressed=true],.on) {
-  background:var(--accent-soft); border-color:transparent; color:var(--accent);
+/* Включённый режим отличается от наведения и после щелчка. */
+#bdProps .bd-btn:is([aria-pressed=true],.on),
+.bd :is(#bdInstr,#bdSr,#bdHand,#bdLead,#bdFull,#bdPresent).bd-btn:is(.on,[aria-pressed=true]) {
+  --bd-shine:white;
+  background:var(--accent); color:var(--bd-on-accent,#fff); border-color:transparent;
+  box-shadow:inset 0 1px rgb(255 255 255 / .25),0 2px 6px var(--accent-glow);
 }
 #bdProps .bd-grp { border:0; gap:2px; padding:0 }
 #bdProps .bd-grp:not([hidden]) ~ .bd-grp::before {
@@ -38,7 +42,7 @@
 #bdProps .bd-range-w b { width:2.1em; font:550 12px var(--bd-font); font-variant-numeric:tabular-nums }
 #bdProps input[type=range] { width:80px; cursor:pointer; touch-action:none; margin:0 }
 @media (hover:hover) {
-  #bdProps .bd-btn:hover { color:var(--accent); background:var(--accent-soft) }
+  #bdProps .bd-btn:not([aria-pressed=true],.on):hover { color:var(--accent); background:var(--accent-soft) }
   #bdProps .bd-sw:hover { transform:scale(1.11) }
 }
 #bdProps .bd-sw:active { transform:scale(.91) }

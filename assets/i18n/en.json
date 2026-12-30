@@ -1531,5 +1531,19 @@
 "Подпись вершины": "Vertex label",
 "Похожая": "Similar problem",
 "Сечение": "Section",
-"Варианты": "Options"
+"Варианты": "Options",
+"Вершины": "Vertices",
+"Центр и радиус": "Center and radius",
+"Углы рамки": "Opposite corners",
+"Убрать последнюю точку (Backspace)": "Remove the last point (Backspace)",
+"Убрать последнюю точку": "Remove the last point",
+"Отменить построение (Esc)": "Cancel construction (Esc)",
+"Отменить построение": "Cancel construction",
+"Клики задают вершины, растягивание — шаблон. Shift — квадрат или круг. ПКМ — размеры.": "Click to place vertices or drag a template. Hold Shift for a square or circle. Right-click for dimensions.",
+"Потяните мышью или укажите два угла рамки. Shift — куб.": "Drag or click two opposite corners. Hold Shift for a cube.",
+"Пятиугольник": "Pentagon",
+"Шестиугольник": "Hexagon",
+"Задайте радиус перетаскиванием или двумя нажатиями.": "Drag or click twice to set the radius.",
+"Ведите грифель по дуге. Нажмите для окружности. Тяните шарнир, чтобы изменить радиус.": "Drag the pencil to draw an arc. Click for a circle. Drag the hinge to adjust the radius.",
+"Перемещайте за корпус, поворачивайте за ручку. Рисуйте вдоль обеих кромок линейки и луча транспортира. Alt отключает привязку.": "Drag the body to move or the handle to rotate. Draw along either ruler edge or the protractor arm. Hold Alt to disable snapping."
 }

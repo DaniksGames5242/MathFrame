@@ -19,13 +19,13 @@
   font:550 12px var(--bd-font);
 }
 #bdSolidEditor .bd-btn svg { width:18px; height:18px }
-#bdSolidEditor [aria-pressed=true] { color:var(--accent); background:var(--accent-soft) }
+#bdSolidEditor [aria-pressed=true] { color:var(--bd-on-accent,#fff); background:var(--accent); --bd-shine:white }
 #bdSolidEditor .bd-btn:disabled { opacity:.4 }
 #bdSolidEditor [data-3d=done] {
   background:var(--accent); color:var(--bd-on-accent,#fff); padding:0 11px; margin-left:3px;
   font-weight:600;
 }
-#bdSolidEditor [data-3d=remove][aria-pressed=true] { color:#e5484d; background:#e5484d22 }
+#bdSolidEditor [data-3d=remove][aria-pressed=true] { color:#fff; background:#c3313a }
 .bd3-tools, .bd3-work, .bd3-planes, .bd3-depth { display:flex; align-items:center; justify-content:center; gap:3px }
 .bd3-tools { flex-wrap:wrap }
 .bd3-work { padding-top:6px; border-top:1px solid var(--bd-line,var(--border-strong)) }

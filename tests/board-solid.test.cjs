@@ -103,3 +103,15 @@ test('one isolated point can define a section together with two cube vertices', 
   assert.equal(section.length,4);
   assert.throws(()=>lib.sectionPlaneThrough({...it,vertices3:''},anchors));
 });
+
+test('dragged projections use both dimensions of wide and tall frames', () => {
+  for (const kind of ['box','pyr','tpyr','prism','cyl','cone']) {
+    for (const [w,h] of [[420,60],[64,230],[180,165]]) {
+      const s = lib.makeSolid(kind,40,25,w,h,{c:'ink',w:2});
+      near(s.w,w); near(s.h,h);
+      near(s.x,40); near(s.y,25);
+      assert.ok(s.sy > 0);
+      if (['cyl','cone'].includes(kind)) near(s.sx,s.sz);
+    }
+  }
+});

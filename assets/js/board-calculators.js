@@ -56,7 +56,7 @@
         return { text:[...root.querySelectorAll('.out,.matrix-out')].map(outputText).join('\n').trim() };
     }
 
-    window.MFBoardCalculators = ({ stage, read, insert, toast, closeMenus, allowed, canEdit }) => {
+    window.MFBoardCalculators = ({ stage, read, insert, toast, closeMenus, allowed, canEdit, motionEnabled }) => {
         const launcher = document.getElementById('bdCalculators'), windows = new Map();
         const list = launcher.querySelector('.bd-calc-list');
         function theme() {
@@ -69,11 +69,17 @@
         function sync() {
             launcher.hidden = !allowed();
             for (const win of windows.values()) {
-                if (launcher.hidden) win.close();
+                if (launcher.hidden) win.close(true);
                 else win.send.disabled = !canEdit();
             }
         }
-        window.addEventListener('mf-board-theme', theme);
+        function honorMotion() {
+            if (motionEnabled()) return;
+            for (const box of stage.querySelectorAll('.bd-calc-window'))
+                for (const a of box.getAnimations()) if (a.id.startsWith('bd-calc-')) a.finish();
+        }
+        window.addEventListener('mf-board-theme', () => { theme(); honorMotion(); });
+        matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', honorMotion);
         new ResizeObserver(() => windows.forEach(win => win.place())).observe(stage);
         for (const def of services) {
             const [id, glyph, title] = def;
@@ -120,14 +126,49 @@
             function raise() {
                 for (const win of windows.values()) win.box.classList.toggle('front', win.box === box);
             }
+            // Обрезаем целиком отрисованный документ — без пересчёта
+            // вёрстки калькулятора и потери прокрутки на каждом кадре.
+            let folded, folding;
             function collapse(on) {
-                box.classList.toggle('folded', on);
+                if (folded === on) return;
+                const animate = folded != null && motionEnabled() && box.animate;
+                const start = folding && getComputedStyle(box).clipPath;
+                folding?.cancel();
+                folded = on;
                 fold.innerHTML = svg(on ? 'M5 5h14v14H5Z' : 'M5 12h14');
                 fold.title = on ? 'Развернуть' : 'Свернуть';
                 fold.setAttribute('aria-label',fold.title);
+                fold.setAttribute('aria-expanded',String(!on));
+                frame.inert = find('footer').inert = on;
+                const finish = () => {
+                    folding = null;
+                    box.classList.toggle('folded', on);
+                    place();
+                };
+                if (!animate) return finish();
+                const y = box.offsetTop;
+                box.classList.remove('folded');
                 place();
+                const short = 'inset(0 0 '+Math.max(0,box.offsetHeight-40)+'px 0 round 17px)';
+                const full = 'inset(0 0 0 0 round 17px)';
+                folding = box.animate([
+                    { clipPath:start || (on ? full : short), translate:'0 '+(y-box.offsetTop)+'px' },
+                    { clipPath:on ? short : full, translate:'0 0' }
+                ],{id:'bd-calc-fold',duration:on ? 245 : 305,easing:'cubic-bezier(.27,.75,.19,1)'});
+                folding.onfinish = finish;
             }
-            function close() { windows.delete(id); box.remove(); }
+            function close(immediate = false) {
+                windows.delete(id);
+                box.inert = true;
+                if (immediate === true || !motionEnabled() || !box.animate) return box.remove();
+                if (folding) { box.style.clipPath = getComputedStyle(box).clipPath; folding.cancel(); }
+                const exit = box.animate([
+                    { opacity:1, scale:'1', translate:'0 0' },
+                    { opacity:.84, scale:'.98', translate:'0 -3px', offset:.29 },
+                    { opacity:0, scale:'.83', translate:'8px -15px' }
+                ],{id:'bd-calc-close',duration:225,easing:'cubic-bezier(.44,.03,.52,.99)',fill:'forwards'});
+                exit.onfinish = exit.oncancel = () => box.remove();
+            }
             function restore() { raise(); collapse(false); frame.focus(); }
             function handle(grip, edge) {
                 const geometry = () => ({x:box.offsetLeft,y:box.offsetTop,width:box.offsetWidth,height:box.offsetHeight});
@@ -173,8 +214,8 @@
                 handle(zone, edge);
                 box.append(zone);
             }
-            fold.onclick = () => collapse(!box.classList.contains('folded'));
-            find('[data-close]').onclick = close;
+            fold.onclick = () => collapse(!folded);
+            find('[data-close]').onclick = () => close();
             box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); });
             box.addEventListener('pointerdown', raise);
             box.addEventListener('focusin', raise);

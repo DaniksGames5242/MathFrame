@@ -401,6 +401,11 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
       <button class="mini-btn bd-ghost" id="bdPenReset">Сбросить</button>
     </div>
     <div class="bd-stage t-draw" id="bdStage">
+      <div id="bdBuildGuide" hidden>
+        <span></span><i aria-hidden="true"></i><b aria-live="polite"></b>
+        <button type="button" class="bd-btn" id="bdBuildBack" title="Убрать последнюю точку (Backspace)" aria-label="Убрать последнюю точку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg></button>
+        <button type="button" class="bd-btn" id="bdBuildCancel" title="Отменить построение (Esc)" aria-label="Отменить построение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
       <canvas id="bdCanvas"></canvas>
       <div class="bd-dock" id="bdDock" aria-label="Инструменты">
         <div class="bd-grp" id="bdTools" role="toolbar" aria-label="Инструменты"></div>

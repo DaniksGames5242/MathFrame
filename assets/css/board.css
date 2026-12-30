@@ -560,3 +560,29 @@ html:is(.mf-no-motion,.mf-perf) .bd *::after {
 @supports (corner-shape:squircle) {
   .bd-task-actions, #bdStrokePreview { corner-shape:squircle; border-radius:21px }
 }
+
+/* Сколько точек осталось указать для построения. */
+#bdBuildGuide {
+  position:absolute; z-index:5; left:50%; top:13px; transform:translateX(-50%);
+  display:flex; align-items:center; gap:9px; white-space:nowrap; padding:4px 5px 4px 13px;
+  color:var(--text-primary); font:550 12px var(--bd-font);
+  background:var(--pnl); border:1px solid var(--bd-line); border-radius:14px; box-shadow:var(--pnl-sh);
+  transition:opacity .16s,translate .19s var(--bd-ease),display .2s allow-discrete;
+}
+#bdBuildGuide[hidden] { display:none; opacity:0; translate:0 -6px; pointer-events:none }
+@starting-style {
+  #bdBuildGuide:not([hidden]) { opacity:0; translate:0 -6px }
+}
+#bdBuildGuide b { font:inherit; font-variant-numeric:tabular-nums; color:var(--accent) }
+#bdBuildGuide > i { display:flex; gap:4px; align-items:center }
+#bdBuildGuide i i {
+  border-radius:50%; width:6px; height:6px; background:var(--text-secondary);
+  opacity:.45; scale:.76; transition:scale .22s var(--bd-ease),background .18s,opacity .16s
+}
+#bdBuildGuide i .filled { background:var(--accent); opacity:1; scale:1 }
+#bdBuildGuide button { height:30px; width:30px }
+#bdBuildGuide button + button { margin-left:-6px }
+#bdBuildGuide svg { height:17px; width:17px }
+@media (max-width:480px) {
+  #bdBuildGuide > i { display:none }
+}

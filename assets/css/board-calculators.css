@@ -24,7 +24,7 @@
 }
 .bd-calc-move:active { cursor:grabbing }
 .bd-calc-window iframe { border:0; width:100%; min-height:0; flex:1; touch-action:auto }
-.bd-calc-window.adjusting iframe { pointer-events:none }
+.bd-calc-window.adjusting iframe,.bd-calc-window[inert] { pointer-events:none }
 .bd-calc-window:not(.folded) [data-edge] { position:absolute; z-index:1; display:block }
 .bd-calc-window [data-edge=w],.bd-calc-window [data-edge=e] { inset-block:12px; width:6px; cursor:ew-resize }
 .bd-calc-window [data-edge=n],.bd-calc-window [data-edge=s] { inset-inline:12px; height:5px; cursor:ns-resize }
