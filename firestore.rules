@@ -74,7 +74,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
     // Электронная доска (/board/?b=<id>, assets/js/board.js): общие доски — только для вошедших.
-    // Создаёт доску владелец (owner = uid); имя и noSolve (кнопка «Решить» у участников) меняет только он, фон — любой участник.
+    // Создаёт доску владелец (owner = uid); имя, noSolve и noSketch (кнопки у участников) меняет только он, фон — любой участник.
     // Лимиты (10 досок на пользователя, 5000 объектов / 5 МБ на доску, без лимитов у админов)
     // проверяет клиент; здесь — вход, владелец и размер одного объекта (картинка до ~1 МБ).
     match /boards/{bid} {
@@ -89,11 +89,11 @@ service cloud.firestore {
         && request.resource.data.owner == request.auth.uid
         && request.resource.data.keys().hasOnly(['bg', 'name', 'createdAt', 'updatedAt', 'owner'])
         && (!('name' in request.resource.data) || request.resource.data.name.size() <= 80);
-      // участники: фон, листы, ведущий урока; владелец — ещё название, «Решить» у участников и режим
+      // участники: фон, листы, ведущий урока; владелец — ещё название, кнопки у участников и режим
       allow update: if signedIn() && (
         (onlyChanged(['bg', 'pages', 'updatedAt']) && (resource.data.get('mode', 'edit') != 'view' || resource.data.owner == request.auth.uid))
         || onlyChanged(['lead', 'updatedAt'])
-        || (resource.data.owner == request.auth.uid && onlyChanged(['name', 'noSolve', 'mode', 'bg', 'pages', 'lead', 'updatedAt'])
+        || (resource.data.owner == request.auth.uid && onlyChanged(['name', 'noSolve', 'noSketch', 'mode', 'bg', 'pages', 'lead', 'updatedAt'])
             && (!('name' in request.resource.data) || request.resource.data.name.size() <= 80)));
       allow delete: if isSuper() || (signedIn() && resource.data.owner == request.auth.uid);
       match /items/{iid} {

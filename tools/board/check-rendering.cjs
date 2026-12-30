@@ -59,21 +59,73 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.reload(); await page.waitForFunction(()=>window.__boardTest?.view().W>100);
   assert.equal(await page.evaluate(()=>{const v=window.__boardTest.view();return v.x+v.W/2/v.k;}),3050);
   await page.locator('#bdShapesBtn').click();
-  await page.locator('[data-sid=psq]').click();
+  assert.equal(await page.locator('[data-sid=psq],[data-sid=cube],[data-tool=arrow]').count(),0);
+  await page.locator('[data-sid=prect]').click({button:'right'});
+  await page.locator('[data-precise=prect]').click();
   await page.locator('#bdFlatOptions [name=a]').fill('36');
+  await page.locator('#bdFlatOptions [name=b]').fill('72');
   await page.locator('#bdFlatOptions button[type=submit]').click();
   assert.equal(await page.locator('#bdFlatOptions').count(),0);
   assert.deepEqual(await page.evaluate(()=>{
     const p=window.__boardTest.items().find(i=>i.t==='poly').p;
     return [Math.abs(p[2]-p[0]),Math.abs(p[5]-p[3])];
-  }),[36,36]);
+  }),[36,72]);
   await page.locator('#bdShapesBtn').click();
-  await page.locator('[data-sid=cube]').click();
+  await page.locator('[data-sid=box]').click({button:'right'});
+  await page.locator('[data-precise=cube]').click();
   await page.locator('#bdSolidOptions input[type=number]').fill('4');
   await page.locator('#bdSolidOptions button[type=submit]').click();
   assert.equal(await page.locator('#bdSolidOptions').count(),0);
   assert.equal(await page.evaluate(()=>window.__boardTest.items().some(i=>i.t==='solid'&&i.kind==='cube'&&i.exact3)),true);
-  console.log('Board reload and numeric shape dialogs passed');
+  const clickStage = async (x,y) => {
+    const stage = await page.locator('#bdStage').boundingBox();
+    await page.mouse.click(stage.x+x,stage.y+y);
+  };
+  const drag = async (x,y,dx,dy) => {
+    const stage = await page.locator('#bdStage').boundingBox();
+    await page.mouse.move(stage.x+x,stage.y+y);
+    await page.mouse.down();
+    await page.mouse.move(stage.x+x+dx,stage.y+y+dy,{steps:5});
+    await page.mouse.up();
+  };
+  const make = async id => {
+    await page.locator('#bdShapesBtn').click();
+    await page.locator('[data-sid='+id+']').click();
+    assert.equal(await page.locator('#bdFlatOptions,#bdSolidOptions').count(),0);
+  };
+  await make('prect');
+  await page.keyboard.down('Shift');
+  await drag(160,115,100,60);
+  await page.keyboard.up('Shift');
+  assert.equal(await page.evaluate(()=>{
+    const p=window.__boardTest.items().filter(i=>i.t==='poly').at(-1).p;
+    return Math.abs(p[2]-p[0])===Math.abs(p[5]-p[3]) && Math.abs(p[2]-p[0])>50;
+  }),true);
+  await make('box');
+  await page.keyboard.down('Shift');
+  await drag(350,120,125,75);
+  await page.keyboard.up('Shift');
+  assert.equal(await page.evaluate(()=>window.__boardTest.items().some(i=>i.t==='solid'&&i.kind==='cube'&&!i.exact3)),true);
+  await make('ptri');
+  for(const [x,y] of [[250,300],[300,240],[350,300]]) await clickStage(x,y);
+  await page.locator('[data-tool=point]').click();
+  await clickStage(400,200);
+  assert.deepEqual(await page.evaluate(()=>{
+    const items = window.__boardTest.items();
+    return [items.filter(i=>i.t==='point').length,items.some(i=>i.label||i.lb?.some(Boolean)),items.filter(i=>i.t==='poly').at(-1).p.length];
+  }),[12,false,6]);
+  await page.locator('[data-tool=line]').click();
+  await page.locator('#bdVector').click();
+  await drag(500,140,130,0);
+  assert.equal(await page.evaluate(()=>window.__boardTest.items().at(-1).t),'arrow');
+  await page.locator('[data-tool=select]').click();
+  await clickStage(550,140);
+  await page.locator('#bdVector').click();
+  assert.equal(await page.evaluate(()=>window.__boardTest.items().at(-1).t),'line');
+  await page.locator('#bdUndo').click();
+  assert.equal(await page.evaluate(()=>window.__boardTest.items().at(-1).t),'arrow');
+  assert.deepEqual(errors.filter(e=>e!=='firebase is not defined'),[]);
+  console.log('Board reload, direct drawing, numeric shape dialogs, blank vertices and vector mode passed');
  }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

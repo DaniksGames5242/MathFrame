@@ -21,18 +21,21 @@ const items = [
 const env = {
     items,
     inView: (it) => !it.hid && (it.pg || 'p1') === 'p1',
-    LABEL_NEAR: 192,
+    SHAPES: [{id: 'prect', v: [0,1,1,1,1,0,0,0]}, {id:'inscr'}, {id:'circ'}],
+    R2: n => n, styleFor: () => ({}),
     view: { k: 1 },
     ctx: { save() {}, restore() {}, measureText: () => ({ width: 12 }) },
     textFont: (size) => size + 'px serif',
     ZW: '\u200b',
 };
 const api = runInNewContext([
-    'pointBounds', 'freeLabels', 'pointLabelHit', 'serializeEd',
-].map(source).join('\n') + '\n({pointBounds,freeLabels,pointLabelHit,serializeEd})', env);
-assert.deepEqual([...api.freeLabels(3, api.pointBounds([10, 10, 60, 60]))], ['B', 'C', 'D']);
-assert.deepEqual([...api.freeLabels(3, api.pointBounds([1000, 400, 1100, 500]))], ['A', 'B', 'C']);
-assert.deepEqual([...api.freeLabels(4)], ['A', 'B', 'C', 'D']);
+    'buildShapeItems', 'pointLabelHit', 'serializeEd',
+].map(source).join('\n') + '\n({buildShapeItems,pointLabelHit,serializeEd})', env);
+for (const id of ['prect','inscr','circ']) {
+    const made = api.buildShapeItems(id, 0, 0, 60, 60, {w: 3,c:'ink'});
+    assert.equal(made.filter(it => it.t === 'point').length, id === 'circ' ? 1 : 4);
+    assert.ok(made.every(it => !it.lb && !it.label));
+}
 assert.equal(api.pointLabelHit(22, 0).id, 'near');
 assert.equal(api.pointLabelHit(22, 30), null);
 
@@ -75,4 +78,4 @@ assert.equal(close({ existing, current: null, edited: 'mine' }).length, 0);
 const [[before, after]] = close({ existing, current, edited: 'mine' })[0].mod;
 assert.deepEqual(JSON.parse(JSON.stringify(before)), current);
 assert.deepEqual(JSON.parse(JSON.stringify(after)), { ...current, text: 'mine' });
-console.log('Board checks passed: local lettering, label hit, mixed formulas and edit conflicts.');
+console.log('Board checks passed: unlabelled figures, legacy label hit, mixed formulas and edit conflicts.');

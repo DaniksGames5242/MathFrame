@@ -7,7 +7,7 @@ async function t(name, p, expectOk) {
   catch (e) { fail++; console.log('FAIL', name, '—', String(e.message).split('\n')[0].slice(0, 120)); }
 }
 (async () => {
-  const env = await initializeTestEnvironment({ projectId: 'demo-mf', firestore: { rules: fs.readFileSync(__dirname + '/../../firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } });
+  const env = await initializeTestEnvironment({ projectId: 'demo-mf', firestore: { rules: fs.readFileSync(__dirname + '/../../firestore.rules', 'utf8') } });
   const anon = env.unauthenticatedContext().firestore();
   const alice = env.authenticatedContext('alice', { email: 'alice@x.ru', email_verified: true }).firestore();
   const bob = env.authenticatedContext('bob', { email: 'bob@x.ru', email_verified: true }).firestore();
@@ -87,6 +87,8 @@ async function t(name, p, expectOk) {
   await t('доска: участник меняет фон', updateDoc(doc(bob, 'boards/' + B), { bg: 'grid', updatedAt: 2 }), true);
   await t('доска: участник не меняет имя', updateDoc(doc(bob, 'boards/' + B), { name: 'hack' }), false);
   await t('доска: участник не включает «только просмотр»', updateDoc(doc(bob, 'boards/' + B), { mode: 'view' }), false);
+  await t('доска: владелец отключает чертёж по условию', updateDoc(doc(alice, 'boards/' + B), { noSketch: true, updatedAt: 3 }), true);
+  await t('доска: участник не включает чертёж обратно', updateDoc(doc(bob, 'boards/' + B), { noSketch: false }), false);
   await t('доска: владелец включает режим просмотра', updateDoc(doc(alice, 'boards/' + B), { mode: 'view', updatedAt: 3 }), true);
   await t('доска «только просмотр»: участник не меняет фон', updateDoc(doc(bob, 'boards/' + V), { bg: 'grid', updatedAt: 2 }), false);
   await t('доска: участник рисует (режим edit)', setDoc(doc(carl, 'boards/n1234567890123456/items/i9'), { x: 1 }), true);

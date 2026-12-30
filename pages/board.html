@@ -79,7 +79,7 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-stage.t-text{cursor:text}
 .bd-stage.t-draw{cursor:crosshair}
 .bd-text{
-  position:absolute;z-index:12;min-width:4ch;padding:0;margin:0;border:1px dashed var(--accent);outline:none;
+  min-width:2ch;padding:0;margin:0;border:0;outline:none;
   background:transparent;resize:none;overflow:hidden;white-space:pre;line-height:1.25;
   font-family:var(--font-display, sans-serif)
 }
@@ -241,7 +241,10 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-fx[hidden]{display:none}
 .bd-fx-row{display:flex;gap:.4rem;align-items:center;margin-bottom:.5rem}
 .bd-fx{pointer-events:auto}
-.bd-text{min-height:1.25em;line-height:1.35;white-space:pre;cursor:text}
+.bd-text{min-height:1.25em;cursor:text}
+.bd-text-frame{position:absolute;z-index:12;width:max-content;outline:1.5px solid var(--accent);outline-offset:3px}
+.bd-text-grip{position:absolute;right:-11px;bottom:-11px;width:15px;height:15px;padding:0;border:2px solid var(--bg-primary,#fff);border-radius:4px;background:var(--accent);cursor:nwse-resize;touch-action:none}
+.bd-text-grip::after{content:"";position:absolute;inset:-6px}
 .bd-chip{display:inline-block;vertical-align:middle;margin:0 .05em}
 .bd-chip .mfld{display:inline-block!important;font-size:1em!important;min-height:0!important;padding:.05em .15em!important;border:1px dashed transparent!important;background:transparent!important;border-radius:4px;overflow:visible!important;color:inherit!important;line-height:1!important;vertical-align:middle}
 .bd-chip .mfld:hover{border-color:var(--accent)!important}
@@ -325,6 +328,10 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-sep{height:1px;background:var(--border);margin:.2rem .2rem}
 .bd-props{position:absolute;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:.35rem;
   padding:.5rem .65rem;border-radius:999px;border:1px solid var(--border);background:var(--pnl);box-shadow:var(--pnl-sh);max-width:calc(100% - 200px);overflow-x:auto;scrollbar-width:none}
+#bdVector{width:auto;flex:none;padding:0 .65rem;font-size:.82rem;white-space:nowrap}
+#bdVector[aria-pressed=true]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+#bdShapeOptions{width:auto;max-width:16rem}
+#bdShapeOptions .bd-mi{display:block;width:100%;padding:.6rem;text-align:left}
 .bd-props::-webkit-scrollbar{display:none}
 .bd-props .bd-grp{border-right:1px solid var(--border);padding-right:.35rem;margin:0;gap:.2rem;flex:none}
 .bd-props .bd-grp:last-child{border-right:0;padding-right:0}
@@ -342,6 +349,8 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-bar .bd-lead,.bd-bar .bd-leave{font-size:0;min-width:34px;padding:0}
 .bd-bar .bd-lead svg,.bd-bar .bd-leave svg{width:19px;height:19px}
 .bd-props .bd-btn{min-width:28px;height:28px}
+#bdPixelEraser,#bdPartial{width:auto;flex:none;gap:.3rem;font-size:.8rem;white-space:nowrap;padding:0 .55rem}
+@media(max-width:680px){#bdPartial span{display:none}}
 .bd-props .bd-range-w input{width:70px}
 .bd-pages{left:auto!important;right:10px;transform:none!important}
 .bd-moremenu{width:min(280px,calc(100% - 8px))}
@@ -525,6 +534,7 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
       <div id="bdDlApp"><h4>Скачать приложение</h4>
       <div class="bd-mrow" title="Доска как программа для компьютера: работает без интернета, один пользователь"><a class="bd-btn bd-wide" data-os="linux" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-linux.AppImage" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Linux (AppImage)</span></a><a class="bd-btn bd-wide" data-os="linux" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-linux.deb" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Linux (.deb)</span></a><a class="bd-btn bd-wide" data-os="windows" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-windows-setup.exe" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Windows (установщик)</span></a><a class="bd-btn bd-wide" data-os="windows" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-windows-portable.exe" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Windows (portable)</span></a><a class="bd-btn bd-wide" data-os="android" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-android.apk" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Android (APK)</span></a></div></div>
     </div>
+    <div class="bd-menu" id="bdShapeOptions" hidden></div>
     <div class="bd-menu" id="bdShapeMenu" hidden></div>
     <div class="bd-menu" id="bdPresetMenu" hidden></div>
     <div class="bd-menu bd-lsmenu" id="bdLsMenu" hidden></div>
@@ -554,6 +564,11 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
         </div>
       </div>
       <div class="bd-props" id="bdProps">
+        <button type="button" class="bd-btn" id="bdPixelEraser" aria-pressed="false" hidden>По пикселям</button>
+        <button type="button" class="bd-btn" id="bdPartial" aria-pressed="false" aria-label="Частичное выделение" title="Частичное выделение — обведите фрагмент для вырезания в растр" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-dasharray="3 2" d="M3 3h13v13H3z"/><path d="M10 10h11v11H10z" fill="currentColor" fill-opacity=".2"/></svg><span>Частичное выделение</span>
+        </button>
+        <button type="button" class="bd-btn" id="bdVector" aria-pressed="false" hidden>Вектор ↗</button>
         <div class="bd-grp" id="bdColors" aria-label="Цвет"></div>
         <div class="bd-grp" id="bdSizes" aria-label="Толщина"></div>
       </div>
