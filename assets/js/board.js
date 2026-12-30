@@ -43,6 +43,9 @@
         cons: '<path d="M4 20 12 4l8 16z"/><path d="M12 4v16" stroke-dasharray="2 2"/><circle cx="12" cy="20" r="1.5" fill="currentColor"/>',
         ruler: '<rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 7v4M10 7v2.5M14 7v4M18 7v2.5"/>',
         prot: '<path d="M2 17a10 10 0 0 1 20 0ZM7 17a5 5 0 0 1 10 0M12 7v2M5 10l1.5 1.5M19 10l-1.5 1.5M12 15v2"/>',
+        sectionBack: '<path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/>',
+        sectionDelete: '<path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/>',
+        sectionClose: '<path d="m6 6 12 12M6 18 18 6"/>',
         shapes: '<path d="m12 2 5 8H7z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.6"/>',
         compass: '<circle cx="12" cy="6.5" r="2.5"/><path d="M12 2v2M10.6 8.6 5 22M13.4 8.6 19 22M3 13.5a12 12 0 0 0 18 0"/>',
         curtain: '<rect x="3" y="3" width="18" height="4" rx="1"/><path d="M5 7v10h14V7M12 17v4M10 21h4"/>',
@@ -74,6 +77,7 @@
     let vectorMode = false;
     let tool = 'pen', color = 'contrast', size = 4;
     let undo = [], redo = [];
+    let sectionDraft = null;
     let cur = null;                             // объект, который рисуется сейчас
     let drag = null;                            // перемещение/масштаб в режиме «Выбор»
     let sel = [];                               // id выбранных объектов
@@ -269,6 +273,7 @@
         if (!canEdit()) { toast('Владелец доски включил режим «только просмотр»'); render(); return false; }
         if (overLimit(op)) { render(); return false; }
         for (const it of op.add || []) { if (!it.pg && curPage !== 'p1') it.pg = curPage; }
+        if (cur?.brush) boardTransition('pixels', [...(op.del || []), ...(op.mod || []).map(([before]) => before)], 0, cur.brush);
         apply(op, false);
         // зависимые построения (середина, перпендикуляр, …) пересчитываются вслед за опорными точками
         const dep = depsAfter(op);
@@ -285,8 +290,8 @@
             }
         }
         record(op);
-        if (cur?.brush) boardTransition('pixels', [], 0, cur.brush);
-        else if (op.del?.length) boardTransition('remove', op.del);
+        if (cur?.brush) return;
+        if (op.del?.length) boardTransition('remove', op.del);
         else if (op.add?.length && !cur?.p) boardTransition('reveal', op.add);
         else if (op.mod?.length && !cur) boardTransition('change', op.mod.flat());
     }
@@ -297,10 +302,11 @@
         syncHistory();
     }
     function syncHistory() {
-        $('bdUndo').disabled = !undo.length;
-        $('bdRedo').disabled = !redo.length;
+        $('bdUndo').disabled = sectionDraft ? !sectionDraft.undo.length && !sectionDraft.points.length : !undo.length;
+        $('bdRedo').disabled = !(sectionDraft ? sectionDraft.redo : redo).length;
     }
     function doUndo() {
+        if (sectionDraft) return sectionUndo();
         if (textEd) closeText();
         const op = undo.pop(); if (!op) return;
         boardTransition('undo', historyObjects(op));
@@ -310,6 +316,7 @@
         syncHistory(); render();
     }
     function doRedo() {
+        if (sectionDraft) return sectionUndo(true);
         const op = redo.pop(); if (!op) return;
         boardTransition('redo', historyObjects(op));
         apply(op, false); undo.push(op);
@@ -655,11 +662,18 @@
                 rect = {x,y,w:Math.max(rect.x+rect.w,r.x+r.w)-x,h:Math.max(rect.y+rect.h,r.y+r.h)-y};
             }
             pending.push(it);
+            // Цвет контура и заливки сохраняем и у контрастных тел. Маска
+            // штрихов не должна превращать сечение в чёрно-белый силуэт.
+            if (it.t === 'solid' && it.plane3) {
+                flush();
+                paintSolidSection(c, it, true);
+                if (base) paintSolidSection(base, it, true);
+            }
         }
         flush(true);
         if (c === cacheCtx) inkBackdrop = backdrop || cacheCv;
     }
-    function drawItem(c, it) {
+    function drawItem(c, it, sourceImage) {
         c.save();
         if (it.rot && ROT[it.t]) {
             const f = frameOf(it);
@@ -757,7 +771,7 @@
             const f = draftBox(it);
             if (f) { c.restore(); buildShapeItems(it.sid, f.x, f.y, f.w, f.h, it).forEach((x) => drawItem(c, x)); return; }
         } else if (it.t === 'img') {
-            const im = getImg(it);
+            const im = sourceImage || getImg(it);
             if (im.complete && im.naturalWidth) c.drawImage(im, it.x, it.y, it.w, it.h);
             else { c.globalAlpha = .4; c.strokeStyle = inkColor(); c.lineWidth = 1; c.setLineDash([6, 6]); c.strokeRect(it.x, it.y, it.w, it.h); }
         }
@@ -1095,6 +1109,7 @@
     }
     function drawSelection() {
         syncProps();
+        if (sectionDraft) return drawSectionEditor();
         if (tool !== 'select') { selectedKey = ''; return; }
         const acc = css('--accent') || '#f2a25c';
         ctx.save();
@@ -1191,20 +1206,99 @@
         for (const fx of boardEffects) fx.stop();
     }
     reducedMotion.addEventListener?.('change', stopBoardEffects);
-    function boardTransition(kind, list = [], direction = 0, brush = null) {
+    function boardTransition(kind, list = [], direction = 0, contact = null) {
         if (!cacheKey || !motionEnabled() || !canvas.animate) return;
-        if (kind === 'erase' && pendingEffect?.kind === kind) {
-            pendingEffect.list.push(...list); // несколько событий одного кадра
-            return;
+        const merge = kind === 'erase' && pendingEffect?.kind === kind;
+        if (!merge) {
+            if (kind !== 'erase') stopBoardEffects();
+            pendingEffect = { kind, list: [], direction, contact };
         }
-        if (kind !== 'erase') stopBoardEffects();
-        pendingEffect = { kind, list: list.slice(), direction, brush };
+        // После удаления оригинал исчезает из кэша до следующего кадра.
+        for (const it of list) {
+            if (contact && it.t === 'img') (pendingEffect.images ||= new Map()).set(it.id, getImg(it));
+            pendingEffect.list.push(it);
+        }
+    }
+    // Снимок ограничен альфой удаляемых объектов. Волна разбирает их от места
+    // касания к дальнему краю, оставляя на мгновение крошки по ходу движения.
+    function eraseWave(c, fx, x, y, w, h) {
+        const W = c.canvas.width, H = c.canvas.height, unit = dpr * W / w;
+        const ink = document.createElement('canvas');
+        ink.width = W; ink.height = H;
+        const g = ink.getContext('2d');
+        const { contact, images, list } = fx;
+        const origin = contact.start || contact, s = toScreen(origin.x, origin.y);
+        const cx = (s.x*dpr - x)*W/w, cy = (s.y*dpr - y)*H/h;
+        g.setTransform(view.k*dpr*W/w, 0, 0, view.k*dpr*H/h,
+            (-view.x*view.k*dpr-x)*W/w, (-view.y*view.k*dpr-y)*H/h);
+        for (const it of list) drawItem(g, it, images?.get(it.id));
+        if (contact.path) {
+            g.globalCompositeOperation = 'destination-in';
+            strokeBrush(g, contact);
+        }
+        g.resetTransform();
+        // Берём точки только из реального следа. Ограничиваем чтение небольшой
+        // копией маски, без чтения цветов фотографий и без обхода холста в кадре.
+        const probe = document.createElement('canvas');
+        probe.width = Math.min(W, 128); probe.height = Math.min(H, 128);
+        const p = probe.getContext('2d', { willReadFrequently: true });
+        p.drawImage(ink, 0, 0, probe.width, probe.height);
+        let alpha;
+        try { alpha = p.getImageData(0, 0, probe.width, probe.height).data; }
+        catch { return; } // Запрет чтения внешней картинки не должен прерывать основную отрисовку.
+        const dots = [];
+        let count = 0, reach = 0;
+        for (let i = 3; i < alpha.length; i += 4) {
+            if (!alpha[i]) continue;
+            const j = (i-3)/4, px = (j%probe.width+.5)*W/probe.width;
+            const py = (Math.floor(j/probe.width)+.5)*H/probe.height;
+            const distance = Math.hypot(px-cx, py-cy);
+            reach = Math.max(reach, distance);
+            // Равномерная выборка без выделения массива для каждого пикселя.
+            const index = count < 26 ? count : Math.floor(Math.random() * (count+1));
+            count++;
+            if (index >= 26) continue;
+            const a = Math.random()*Math.PI*2;
+            dots[index] = { px, py, distance, dx: Math.cos(a)*11*unit, dy: (Math.sin(a)*8-11)*unit,
+                r: (1 + Math.random()*1.5)*unit };
+        }
+        if (!count) return;
+        g.globalCompositeOperation = 'source-in';
+        g.drawImage(cacheCv, x, y, w, h, 0, 0, W, H);
+        const accent = css('--accent') || '#f2a25c';
+        const band = Math.max(4*unit, Math.min(20*unit, reach*.18));
+        return t => {
+            const front = (reach + band) * (1 - (1 - Math.min(1, t/.83)) ** 1.45);
+            c.globalCompositeOperation = 'copy';
+            c.drawImage(ink, 0, 0);
+            // Мягкая подсветка видна только на краю исчезающих чернил.
+            const rim = c.createRadialGradient(cx, cy, Math.max(0, front-band), cx, cy, front+band);
+            rim.addColorStop(0, accent); rim.addColorStop(.52, accent); rim.addColorStop(1, 'transparent');
+            c.globalCompositeOperation = 'source-atop';
+            c.globalAlpha = .85; c.fillStyle = rim; c.fillRect(0, 0, W, H);
+            const fade = c.createRadialGradient(cx, cy, Math.max(0, front-band*.6), cx, cy, front+band*.35);
+            fade.addColorStop(0, '#000'); fade.addColorStop(1, 'transparent');
+            c.globalCompositeOperation = 'destination-out';
+            c.globalAlpha = 1; c.fillStyle = fade; c.fillRect(0, 0, W, H);
+            c.globalCompositeOperation = 'source-over';
+            c.fillStyle = accent;
+            for (const d of dots) {
+                const u = (t - .83*(1 - (1-d.distance/(reach+band)) ** (1/1.45))) / .39;
+                if (u < 0 || u >= 1) continue;
+                c.globalAlpha = .82*(1-u*u);
+                c.beginPath();
+                c.arc(d.px+d.dx*u, d.py+d.dy*u, d.r*(1-u), 0, 2*Math.PI);
+                c.fill();
+            }
+            c.globalAlpha = 1;
+        };
     }
     function playBoardEffect(key) {
         const fx = pendingEffect;
         pendingEffect = null;
         if (!fx || !motionEnabled() || cur?.t === 'pen') return;
-        const { kind, list, direction, brush } = fx;
+        const { kind, list, direction, contact } = fx;
+        const brush = kind === 'pixels' && contact;
         const page = kind === 'page', full = page || kind === 'present' || kind === 'paper';
         if (!full && key !== cacheKey) return;
         let x = 0, y = 0, w = cacheCv.width, h = cacheCv.height;
@@ -1214,7 +1308,7 @@
             const b = brush ? { x: brush.x0, y: brush.y0, w: brush.x - brush.x0, h: brush.y - brush.y0 } : null;
             const f = b || groupFrame(visible);
             const top = toScreen(b ? b.x : f.cx - f.w/2, b ? b.y : f.cy - f.h/2);
-            const pad = 8 * dpr;
+            const pad = (contact ? 32 : 8) * dpr;
             x = Math.max(0, Math.floor(top.x*dpr - pad));
             y = Math.max(0, Math.floor(top.y*dpr - pad));
             w = Math.min(w, Math.ceil((top.x + f.w*view.k)*dpr + pad)) - x;
@@ -1227,18 +1321,18 @@
         layer.style.cssText = 'pointer-events:none;position:absolute;inset:auto;left:' + x/cacheCv.width*100 +
             '%;top:' + y/cacheCv.height*100 + '%;width:' + w/cacheCv.width*100 + '%;height:' + h/cacheCv.height*100 + '%';
         // Уменьшаем только временный снимок на больших экранах.
-        const scale = Math.min(1, Math.sqrt(2e6/(w*h)));
+        const scale = Math.min(1, Math.sqrt((contact ? 8e5 : 2e6)/(w*h)));
         layer.width = Math.ceil(w*scale); layer.height = Math.ceil(h*scale);
         const c = layer.getContext('2d');
         if (!c) return;
         const out = 'cubic-bezier(.19,.82,.22,1)';
         let duration = 180, frames;
-        if (brush) {
-            // Лёгкий след исчезает с самой линии ластика, не возвращая стёртые пиксели.
-            const k = dpr * view.k * scale;
-            c.setTransform(k, 0, 0, k, -view.x*k-x*scale, -view.y*k-y*scale);
-            c.strokeStyle = css('--accent'); strokeBrush(c, brush);
-            frames = [{ opacity: .16 }, { opacity: 0 }];
+        if (contact) {
+            duration = brush ? 345 : 395;
+            fx.paint = eraseWave(c, fx, x, y, w, h);
+            if (!fx.paint) return;
+            fx.paint(0);
+            frames = [{ opacity: 1 }, { opacity: 1, offset: .65 }, { opacity: 0 }];
         } else {
             c.drawImage(cacheCv, x, y, w, h, 0, 0, layer.width, layer.height);
             if (page) {
@@ -1255,8 +1349,8 @@
             } else if (kind === 'undo' || kind === 'redo') {
                 frames = [{ opacity: .85, clipPath: 'inset(0)' },
                     { opacity: 0, clipPath: kind === 'undo' ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }];
-            } else if (kind === 'remove' || kind === 'erase') {
-                duration = kind === 'erase' ? 135 : 190;
+            } else if (kind === 'remove') {
+                duration = 190;
                 frames = [{ opacity: .9, clipPath: 'circle(74%)' }, { opacity: 0, clipPath: 'circle(0%)' }];
             } else {
                 frames = [{ opacity: kind === 'reveal' ? .64 : .93 }, { opacity: 0 }];
@@ -1264,13 +1358,22 @@
         }
         while (boardEffects.size >= 3) boardEffects.values().next().value.stop();
         canvas.after(layer);
-        const animation = layer.animate(frames, { duration, easing: out });
+        const animation = layer.animate(frames, { duration, easing: contact ? 'linear' : out });
         fx.stop = () => {
+            if (fx.raf) cancelAnimationFrame(fx.raf);
             animation.onfinish = animation.oncancel = null;
             animation.cancel(); layer.remove(); boardEffects.delete(fx);
         };
         animation.onfinish = animation.oncancel = fx.stop;
         boardEffects.add(fx);
+        if (fx.paint) {
+            const tick = () => {
+                if (!motionEnabled()) return fx.stop();
+                fx.paint(Math.min(1, animation.currentTime / duration));
+                fx.raf = requestAnimationFrame(tick);
+            };
+            fx.raf = requestAnimationFrame(tick);
+        }
     }
     let rafId = 0, needFull = true, cacheKey = '';
     function render() { needFull = true; if (!rafId) rafId = requestAnimationFrame(frame); }
@@ -1322,7 +1425,12 @@
             if (p.draft?.eid && (p.pg || 'p1') === curPage && fresh(p)) editing.add(p.draft.eid);
         }
         const x1=view.x+W/view.k, y1=view.y+H/view.k;
-        drawList(c, items.filter((i) => inView(i) && !editing.has(i.id) && strokeOnScreen(i, view.x, view.y, x1, y1)));
+        const visible = items.filter(i => inView(i) && !editing.has(i.id) && strokeOnScreen(i, view.x, view.y, x1, y1));
+        if (sectionDraft?.original?.plane3) {
+            const i = visible.findIndex(it => it.id === sectionDraft.original.id);
+            if (i >= 0) visible[i] = {...visible[i], plane3:null};
+        }
+        drawList(c, visible);
         if (bcfg.ms) for (const it of items) drawMeasures(c, it);
     }
     // Штрих пера, пока его ведут: на отдельный слой каждый кадр дорисовываются только новые
@@ -1439,7 +1547,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (textEd) textEd.place();          // редактор текста следует за масштабом и сдвигом
         drawInstruments();
-        drawLasers();
+        if (laserLayer || laser.on || peerLaser.size) laserFrame();
         drawCmtBadges();
         drawSolveBtns();
         drawConsPick();
@@ -2025,6 +2133,52 @@
         }
         return out;
     }
+    // Точки задаём долями рёбер модели. Поворот и масштаб изображения, в том
+    // числе поворот в плоскости доски, не меняют само сечение.
+    const onEdge = (vertices, {a,b,t}) => vertices[a].map((x,i) => x + (vertices[b][i]-x)*t);
+    function sectionPlaneThrough(it, anchors) {
+        const m = modelFor(it);
+        const points = anchors.map(edge => {
+            const {a,b,t} = edge;
+            if (!m.v[a] || !m.v[b] || !(t>=0 && t<=1) || (a !== b &&
+                !m.edges.some(e => (e.a===a && e.b===b) || (e.a===b && e.b===a)) &&
+                !m.inner.some(([i,j]) => (i===a && j===b) || (i===b && j===a)))) {
+                throw new Error('Ребро изменилось. Выберите точки сечения заново.');
+            }
+            const [x,y,z] = onEdge(m.v, edge);
+            return [x*it.sx, y*it.sy, z*it.sz];
+        });
+        return parseSectionPlane('@ 1 2 3', points);
+    }
+    // Замыкаем только настоящие контуры в 3D. Сортировка проекций по углу
+    // склеила бы вогнутые грани, перекрывающиеся и раздельные части.
+    function sectionLoops(pairs) {
+        if (pairs.length < 3) return [];
+        const graph = new Map(), loops = [];
+        const scale = 1e-8 * Math.max(1,...pairs.map(([p]) => Math.hypot(...p)));
+        function node(p) {
+            const key = p.map(x => Math.round(x / scale)).join(',');
+            if (!graph.has(key)) graph.set(key, {p, links:[]});
+            return graph.get(key);
+        }
+        for (const [a,b] of pairs) {
+            const x = node(a), y = node(b);
+            x.links.push(y); y.links.push(x);
+        }
+        for (const start of graph.values()) {
+            if (start.seen || start.links.length !== 2) continue;
+            const path = [];
+            let prev, cur = start;
+            while (!cur.seen && cur.links.length === 2) {
+                cur.seen = true;
+                path.push(cur.p);
+                const next = cur.links[0] === prev ? cur.links[1] : cur.links[0];
+                prev = cur; cur = next;
+            }
+            if (cur === start && path.length > 2) loops.push(path);
+        }
+        return loops;
+    }
     const solidProjectionCache = new WeakMap();
     function solidProj(it) {
         const m = modelFor(it);
@@ -2051,7 +2205,9 @@
             if (nx * gx + ny * gy + nz * gz < 0) nz = -nz;
             return nz > 1e-9;
         });
-        const value = { m, P, front, section: sectionSegments(m, xyz, it.plane3).map((pair) => pair.map(project)) };
+        const segments = sectionSegments(m, xyz, it.plane3);
+        const value = { m, P, front, section: segments.map(pair => pair.map(project)),
+            loops: sectionLoops(segments).map(path => path.map(project)) };
         solidProjectionCache.set(it, { state, value });
         return value;
     }
@@ -2172,10 +2328,11 @@
                 next.exact3 = true;
                 const section = data.get('section').trim();
                 const model = modelFor(next);
-                const plane = parseSectionPlane(section, model.v.map(([x,y,z]) => [x*next.sx,y*next.sy,z*next.sz]));
+                if (section !== before?.plane3text) delete next.section3;
+                const plane = next.section3 ? sectionPlaneThrough(next, next.section3) : parseSectionPlane(section, model.v.map(([x,y,z]) => [x*next.sx,y*next.sy,z*next.sz]));
                 if (plane) {
                     if (!model.f.length) throw new Error('Для сечения нужны грани. Одних точек и рёбер недостаточно.');
-                    next.plane3 = plane; next.plane3text = section;
+                    next.plane3 = plane; next.plane3text = next.section3 ? plane.join(' ') : section;
                 } else { delete next.plane3; delete next.plane3text; }
                 const center = before ? {x:before.cx,y:before.cy} : toWorld(W/2,H/2);
                 next.cx = center.x; next.cy = center.y;
@@ -2206,7 +2363,10 @@
         next.vertices3 = current.v.map((p,i) => (i === index ? coords : p).join(' ')).join('\n');
         const m = customSolidModel(next.vertices3,next.topology3);
         next.lb = m.lb.map((l,i) => i === index ? label : before.lb?.[i] ?? l);
-        if (next.plane3text) next.plane3 = parseSectionPlane(next.plane3text,m.v);
+        if (next.section3) {
+            next.plane3 = sectionPlaneThrough(next, next.section3);
+            next.plane3text = next.plane3.join(' ');
+        } else if (next.plane3text) next.plane3 = parseSectionPlane(next.plane3text,m.v);
         return solidFit(next);
     }
     function openSolidVertex(before, startIndex) {
@@ -2271,10 +2431,9 @@
         return solidFit(it);
     }
     function drawSolid(c, it) {
-        const { m, P, front, section } = solidProj(it);
+        const { m, P, front } = solidProj(it);
         if (!P.length) return;
         const z = it.scale3 || 1;
-        const viewP = (p) => [it.cx + p[0]*z, it.cy - p[1]*z];
         const X = (i) => it.cx + P[i][0]*z, Y = (i) => it.cy - P[i][1]*z;
         c.lineWidth = it.lw || 2.5;
         const vis = new Path2D(), hid = new Path2D();
@@ -2288,10 +2447,7 @@
         for (const [a, b] of m.inner) { hid.moveTo(X(a), Y(a)); hid.lineTo(X(b), Y(b)); }
         c.stroke(vis);
         c.save(); c.setLineDash([7, 6]); c.lineWidth = Math.max(1, (it.lw || 2.5) * .8); c.stroke(hid); c.restore();
-        if (section.length) {
-            c.save(); c.strokeStyle = '#e07817'; c.lineWidth = (it.lw || 2.5)*1.55;
-            c.beginPath(); for (const [a,b] of section) { c.moveTo(...viewP(a)); c.lineTo(...viewP(b)); } c.stroke(); c.restore();
-        }
+        if (it.plane3 && c.canvas !== layerCv) paintSolidSection(c, it);
         // вершины многогранника — точки
         if (!/^(cyl|cone|sph)$/.test(it.kind)) {
             const used = new Set(it.kind === 'custom' ? P.map((_, i) => i) : []); m.f.forEach((fc) => fc.i.forEach((i) => used.add(i)));
@@ -2312,6 +2468,326 @@
             c.save(); c.translate(q.x, q.y); c.rotate(-(it.rot || 0)); c.fillText(t, 0, 0); c.restore();
         });
         c.restore();
+    }
+
+    // Сечение: до «Готово» меняется только локальный черновик.
+    function paintSolidSection(c, it, rotate = false) {
+        const {section, loops} = solidProj(it), scale = it.scale3 || 1;
+        if (!section.length) return;
+        c.save();
+        if (rotate && it.rot) {
+            const f = frameOf(it);
+            c.translate(f.cx, f.cy); c.rotate(it.rot); c.translate(-f.cx, -f.cy);
+        }
+        c.translate(it.cx, it.cy);
+        const point = p => [p[0] * scale, -p[1] * scale];
+        c.fillStyle = c.strokeStyle = isLight() ? '#bb5508' : '#ffae45';
+        c.beginPath();
+        for (const loop of loops) {
+            c.moveTo(...point(loop[0]));
+            for (let i=1; i<loop.length; i++) c.lineTo(...point(loop[i]));
+            c.closePath();
+        }
+        c.globalAlpha *= .21;
+        c.fill('evenodd');
+        c.globalAlpha /= .21;
+        c.lineCap = c.lineJoin = 'round';
+        c.lineWidth = (it.lw || 2.5)*1.35;
+        c.beginPath();
+        for (const [a,b] of section) { c.moveTo(...point(a)); c.lineTo(...point(b)); }
+        c.stroke(); c.restore();
+    }
+
+    const sectionIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10V6l8-4 8 4v4M4 14v4l8 4 8-4v-4M4 6l8 4 8-4M12 10v12"/><path d="M2 14l5-4h15l-5 4Z" fill="currentColor" fill-opacity=".4"/></svg>';
+    function bindSection(panel) {
+        panel.insertAdjacentHTML('afterbegin','<button id="bdSection" class="bd-btn" hidden title="Сечение по трём точкам" aria-label="Сечение по трём точкам">' + sectionIcon + '<span>Сечение</span></button>');
+        $('bdSection').onclick = () => startSection();
+        stage.insertAdjacentHTML('beforeend', `<div id="bdSectionBar" hidden tabindex="0" role="group" aria-label="Сечение по трём точкам" aria-describedby="bdSectionHelp">
+            <div class="bd-section-info">
+                <strong>Сечение <span id="bdSectionCount"></span></strong>
+                <span id="bdSectionStatus" role="status"></span>
+                <span id="bdSectionHelp">Влево и вправо — выбор ребра, вверх и вниз — положение точки. Enter — поставить точку или подтвердить. Esc — отменить.</span>
+            </div>
+            <div class="bd-section-actions">
+                <button id="bdSectionBack" class="bd-btn" title="Отменить выбор точки (Ctrl+Z)" aria-label="Отменить выбор точки">${toolIcon('sectionBack')}</button>
+                <button id="bdSectionDelete" class="bd-btn" title="Удалить сечение" aria-label="Удалить сечение">${toolIcon('sectionDelete')}</button>
+                <button id="bdSectionApply" class="bd-btn">Готово</button>
+                <button id="bdSectionCancel" class="bd-btn" title="Отменить (Esc)" aria-label="Отменить сечение">${toolIcon('sectionClose')}</button>
+            </div>
+        </div>`);
+        $('bdSectionCancel').onclick = () => endSection();
+        $('bdSectionBack').onclick = () => sectionUndo();
+        $('bdSectionDelete').onclick = () => saveSection(true);
+        $('bdSectionApply').onclick = () => saveSection(false);
+    }
+    const canSection = it => it?.t === 'solid' && inView(it) && !it.lk && modelFor(it).f.length > 0;
+    function startSection(target = selOne()) {
+        if (!canEdit()) return toast('Владелец доски включил режим «только просмотр»');
+        closeMenus();
+        if (target?.t === 'solid' && !canSection(target)) return toast('Для сечения нужны грани и незакреплённое тело');
+        if (!items.some(canSection)) return toast('Сначала постройте объёмную фигуру с гранями');
+        setTool('select');
+        stopBoardEffects();
+        sel = [];
+        sectionDraft = { page:curPage, localId, shared, points:[], undo:[], redo:[] };
+        if (canSection(target)) chooseSectionBody(target);
+        $('bdSectionBar').hidden = false;
+        $('bdSectionBar').focus({preventScroll:true});
+        stage.style.cursor = 'crosshair';
+        updateSection();
+        render();
+    }
+    function chooseSectionBody(it) {
+        const s = sectionDraft;
+        s.original = it;
+        sel = [it.id];
+        const {m,front} = solidProj(it);
+        s.edges = m.edges.filter(e => e.hard || front[e.f[0]] !== front[e.f[1]])
+            .concat(m.inner.map(([a,b]) => ({a,b})));
+        if (it.section3?.length === 3) {
+            try {
+                sectionPlaneThrough(it, it.section3);
+                s.points = clone(it.section3);
+            } catch { /* Устаревшие привязки можно задать заново. */ }
+        }
+        const pos = toScreen(it.x + it.w/2, it.y + it.h/2);
+        $('bdSectionBar').classList.toggle('bd-section-low', pos.y < H*.35);
+        s.hover = null;
+    }
+    function sectionValid() {
+        const s = sectionDraft;
+        if (!s || s.page !== curPage || s.localId !== localId || s.shared !== shared || !canEdit()) return false;
+        if (!s.original) return true;
+        const it = byId(s.original.id);
+        // Пользователь мог сменить страницу, а соавтор — изменить модель
+        // во время выбора точек. Не восстанавливаем старую версию поверх неё.
+        return canSection(it) && selOne() === it && it.kind === s.original.kind &&
+            it.vertices3 === s.original.vertices3 && it.topology3 === s.original.topology3 &&
+            String(it.plane3) === String(s.original.plane3);
+    }
+    function endSection() {
+        if (!sectionDraft) return;
+        sectionDraft = null;
+        const bar = $('bdSectionBar'), focused = bar.contains(document.activeElement);
+        bar.hidden = true;
+        bar.classList.remove('bd-section-low');
+        stage.style.cursor = '';
+        syncHistory(); render();
+        if (focused) requestAnimationFrame(() => { if (!sectionDraft && !$('bdSection').hidden) $('bdSection').focus({preventScroll:true}); });
+    }
+    function saveSection(remove) {
+        if (!sectionValid()) return endSection();
+        const s = sectionDraft;
+        if (!s.original || (!remove && s.points.length !== 3)) return;
+        const it = byId(s.original.id), next = clone(it);
+        if (remove) {
+            delete next.section3; delete next.plane3; delete next.plane3text;
+        } else {
+            try { next.plane3 = sectionPlaneThrough(it, s.points); }
+            catch (err) { return updateSection(err.message); }
+            next.plane3text = next.plane3.join(' ');
+            next.section3 = s.points;
+            if (!solidProj(next).section.length) return updateSection('Плоскость не пересекает грани');
+        }
+        if (remove || JSON.stringify(s.points) !== JSON.stringify(it.section3)) {
+            if (commit({mod:[[clone(it),next]]}) === false) return;
+        }
+        endSection();
+    }
+    function updateSection(error = '') {
+        const s = sectionDraft;
+        const n = s.points.length;
+        const text = !s.original ? 'Выберите объёмную фигуру' : n === 3 ? 'Перетяните точку или подтвердите' :
+            'Укажите ' + ['первую','вторую','третью'][n] + ' точку на ребре или вершине';
+        $('bdSectionStatus').textContent = error || text;
+        $('bdSectionStatus').classList.toggle('is-error', !!error);
+        $('bdSectionCount').textContent = s.original ? n + ' / 3' : '';
+        $('bdSectionDelete').hidden = !s.original?.plane3;
+        $('bdSectionBack').disabled = !s.undo.length && !n;
+        $('bdSectionApply').disabled = n < 3;
+        syncHistory();
+        renderFast();
+    }
+    function sectionUndo(redoStep = false) {
+        const s = sectionDraft, from = redoStep ? s.redo : s.undo;
+        if (!from.length && (redoStep || !s.points.length)) return;
+        (redoStep ? s.undo : s.redo).push(s.points);
+        s.points = from.pop() || s.points.slice(0,-1);
+        s.hover = s.press = null;
+        updateSection();
+    }
+    function sectionScreen(it) {
+        const f = frameOf(it), scale = it.scale3 || 1;
+        return solidProj(it).P.map(([x,y,z]) => {
+            const w = rotPt(it.cx + x*scale, it.cy - y*scale, f.cx, f.cy, f.rot);
+            const p = toScreen(w.x,w.y);
+            return [p.x,p.y,z];
+        });
+    }
+    // Курсор переводим в параметр проекции ребра. У ортогональной
+    // проекции параметр тот же и в пространстве.
+    function sectionHit(s, screen, p, alt) {
+        const radius = coarse ? 18 : 10;
+        let best, dist = radius, depth = -Infinity;
+        for (const {a,b} of s.edges) {
+            const [x,y,z] = screen[a], [u,v,w] = screen[b];
+            const dx = u-x, dy = v-y, length = Math.hypot(dx,dy);
+            let t = length < .001 ? +(w>z) : Math.max(0,Math.min(1, ((p.x-x)*dx + (p.y-y)*dy)/(length*length)));
+            const d = Math.hypot(p.x-x-dx*t,p.y-y-dy*t), dz = z+(w-z)*t;
+            if (d > dist+.25 || (Math.abs(d-dist)<.25 && dz <= depth)) continue;
+            dist = d; depth = dz;
+            if (!alt) {
+                const tol = Math.min(radius*.75, length*.2);
+                if (t*length < tol) t = 0;
+                else if ((1-t)*length < tol) t = 1;
+                else if (Math.abs(t-.5)*length < tol) t = .5;
+            }
+            best = {a,b,t};
+        }
+        return best;
+    }
+    function sectionHover(p, alt) {
+        const s = sectionDraft;
+        if (!sectionValid()) return endSection();
+        if (!s.original) {
+            const w = toWorld(p.x,p.y);
+            s.body = [...items].reverse().find(it => canSection(it) && hit(it, w.x, w.y, hitTol(), true));
+            stage.style.cursor = s.body ? 'pointer' : 'crosshair';
+        } else {
+            const screen = sectionScreen(selOne());
+            const i = s.points.findIndex(edge => {
+                const [x,y] = onEdge(screen, edge);
+                return Math.hypot(p.x-x,p.y-y) < (coarse ? 16 : 9);
+            });
+            s.over = i;
+            s.hover = i >= 0 && !(s.press?.index >= 0) ? null : sectionHit(s, screen, p, alt);
+            s.keyEdge = null;
+            stage.style.cursor = i >= 0 ? 'grab' : 'crosshair';
+        }
+        renderFast();
+    }
+    function sectionCandidate(s) {
+        const next = s.points.slice();
+        if (s.hover) {
+            if (s.press?.index >= 0) next[s.press.index] = s.hover;
+            else if (next.length < 3) next.push(s.hover);
+        }
+        return next;
+    }
+    function sectionPick() {
+        const s = sectionDraft;
+        if (!sectionValid()) return endSection();
+        if (!s.original) {
+            if (!s.body || !canSection(s.body)) return updateSection('Нажмите на незакреплённое тело с гранями');
+            chooseSectionBody(s.body);
+            updateSection(); render(); return;
+        }
+        const points = sectionCandidate(s);
+        const pressed = s.press;
+        s.press = s.hover = null;
+        if (pressed?.index >= 0 && !pressed.moved) points.splice(pressed.index,1);
+        else if (JSON.stringify(points) === JSON.stringify(s.points)) return updateSection(
+            points.length === 3 ? 'Перетяните одну из выбранных точек' : 'Укажите точку ближе к ребру');
+        const it = selOne(), {m} = solidProj(it);
+        const xyz = points.map(anchor => onEdge(m.v,anchor));
+        if (xyz.some((p,i) => xyz.slice(0,i).some(q => Math.hypot(...q.map((x,k) => x-p[k])) < 1e-10))) {
+            return updateSection('Выберите другую точку');
+        }
+        if (points.length === 3) {
+            try {
+                const plane3 = sectionPlaneThrough(it, points);
+                if (!solidProj({...it,plane3}).section.length) return updateSection('Плоскость не пересекает грани');
+            } catch (err) { return updateSection(err.message); }
+        }
+        s.undo.push(s.points);
+        s.redo.length = 0;
+        s.points = points;
+        updateSection();
+    }
+    function sectionKeys(e) {
+        const s = sectionDraft;
+        if (e.key === 'Escape') { e.preventDefault(); endSection(); return true; }
+        if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab') return false;
+        if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); sectionUndo(); return true; }
+        if (e.key === 'Enter' || e.key === ' ') {
+            if (e.target.closest?.('button')) return true;
+            e.preventDefault();
+            if (s.points.length === 3) saveSection(false);
+            else sectionPick();
+            return true;
+        }
+        if (!e.key.startsWith('Arrow')) return false;
+        e.preventDefault();
+        const forward = e.key === 'ArrowRight' || e.key === 'ArrowUp';
+        const step = forward ? 1 : -1;
+        if (!s.original) {
+            const list = items.filter(canSection);
+            if (!list.length) return true;
+            s.body = list[(list.indexOf(s.body)+step+list.length)%list.length];
+            $('bdSectionStatus').textContent = 'Фигура ' + (list.indexOf(s.body)+1) + ' из ' + list.length;
+        } else if (s.points.length < 3 && s.edges.length) {
+            const along = e.key === 'ArrowUp' || e.key === 'ArrowDown';
+            const current = s.hover || s.keyEdge;
+            const i = s.edges.findIndex(edge => edge.a === current?.a && edge.b === current?.b);
+            const j = i < 0 ? 0 : (i + (along ? 0 : step) + s.edges.length)%s.edges.length;
+            const {a,b} = s.edges[j];
+            const t = along ? Math.min(1,Math.max(0,R2((current?.t ?? .5) + step*(e.shiftKey ? .01 : .1)))) : .5;
+            s.over = -1;
+            s.keyEdge = s.hover = {a,b,t};
+            $('bdSectionStatus').textContent = 'Ребро ' + (a+1) + '–' + (b+1) + ', ' + Math.round(t*100) + ' % · Enter';
+        }
+        renderFast();
+        return true;
+    }
+    function drawSectionEditor() {
+        if (!sectionValid()) return endSection();
+        const s = sectionDraft, it = selOne() || s.body;
+        if (!it) return;
+        const screen = sectionScreen(it), accent = isLight() ? '#a64c00' : '#ffba5d';
+        ctx.save();
+        ctx.lineCap = ctx.lineJoin = 'round';
+        ctx.strokeStyle = ctx.fillStyle = accent;
+        if (!s.original) {
+            const b = bounds(it), q = toScreen(b.x,b.y);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(q.x-4,q.y-4,b.w*view.k+8,b.h*view.k+8);
+            ctx.restore(); return;
+        }
+        const points = sectionCandidate(s);
+        if (points.length === 3) {
+            let plane3;
+            try { plane3 = sectionPlaneThrough(it,points); }
+            catch { /* Три точки на одной прямой не определяют плоскость. */ }
+            if (plane3) {
+                ctx.save();
+                ctx.scale(view.k,view.k); ctx.translate(-view.x,-view.y);
+                paintSolidSection(ctx, {...it, plane3, lw:Math.max(it.lw || 2.5, 2/view.k)}, true);
+                ctx.restore();
+            }
+        }
+        if (s.hover && (s.points.length < 3 || s.press?.index >= 0)) {
+            const {a,b,t} = s.hover;
+            const [x,y] = onEdge(screen,s.hover);
+            ctx.lineWidth = 4;
+            ctx.globalAlpha = .65;
+            ctx.beginPath(); ctx.moveTo(screen[a][0],screen[a][1]); ctx.lineTo(screen[b][0],screen[b][1]); ctx.stroke();
+            ctx.globalAlpha = 1;
+            const label = t === 0 || t === 1 ? 'Вершина' : t === .5 ? 'Середина' : Math.round(t*100) + ' %';
+            ctx.font = '600 12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const w = ctx.measureText(label).width+16;
+            const tx = Math.max(w/2+2,Math.min(W-w/2-2,x)), ty = y>45 ? y-29 : y+29;
+            ctx.fillStyle = boardFill(); ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.roundRect(tx-w/2,ty-11,w,22,7); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = accent; ctx.fillText(label,tx,ty);
+        }
+        for (let i=0; i<points.length; i++) {
+            const [x,y] = onEdge(screen,points[i]), hot = i===s.over || i===s.press?.index || i===s.points.length;
+            ctx.lineWidth = 2; ctx.strokeStyle = boardFill(); ctx.fillStyle = accent;
+            ctx.beginPath(); ctx.arc(x,y,hot ? 10 : 8.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+            ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = boardFill(); ctx.fillText(String(i+1),x,y+.5);
+        }
+        ctx.restore();
     }
 
     // ---- векторные шаблоны
@@ -3102,7 +3578,7 @@
         return Math.hypot(px - ax - t * dx, py - ay - t * dy);
     }
     // inside — считать попаданием и внутренность замкнутой фигуры (для выделения, не для ластика)
-    function hit(it, x, y, r, inside) {
+    function hit(it, x, y, r, inside, sweep) {
         if (!inView(it)) return false;                  // другой лист или скрытое решение
         if (it.lk && !hitLocked) return false;           // закреплённое — не выделяется и не стирается
         if (it.rot && ROT[it.t]) { const f = frameOf(it), q = rotPt(x, y, f.cx, f.cy, -it.rot); x = q.x; y = q.y; }
@@ -3148,6 +3624,7 @@
             return Math.abs(d - 1) * Math.min(rx, ry) < tol;
         }
         if (it.t === 'img' && it.raster && /^data:image\/(png|webp);base64,/.test(it.src)) {
+            if (sweep) return rasterSweep(it, x, y, r, sweep);
             if (x < it.x || y < it.y || x >= it.x + it.w || y >= it.y + it.h) return false;
             const im = getImg(it);
             if (!im.naturalWidth) return false;
@@ -3168,6 +3645,46 @@
     // фон, сетку, закреплённые объекты и пустые участки между штрихами.
     const pixelProbe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     pixelProbe.canvas.width = pixelProbe.canvas.height = 1;
+    // Проверяем всю полосу под круглым ластиком, включая путь между
+    // событиями. Разворачиваем её вдоль оси X, чтобы считывать только узкую
+    // часть растра даже при быстром диагональном движении.
+    const sweepProbe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    function rasterSweep(it, x, y, radius, sweep) {
+        const a = it.rot ? rotPt(sweep.x, sweep.y, it.x+it.w/2, it.y+it.h/2, -it.rot) : sweep;
+        if (Math.max(a.x,x)+radius < it.x || Math.min(a.x,x)-radius >= it.x+it.w ||
+            Math.max(a.y,y)+radius < it.y || Math.min(a.y,y)-radius >= it.y+it.h) return false;
+        const im = getImg(it);
+        if (!im.naturalWidth || !(it.w > 0 && it.h > 0)) return false;
+        const d = Math.hypot(x-a.x,y-a.y), ux = d ? (x-a.x)/d : 1, uy = d ? (y-a.y)/d : 0;
+        const k = Math.min(120/radius, 4094/(d+2*radius),
+            2*Math.max(im.naturalWidth/it.w, im.naturalHeight/it.h));
+        const r = Math.ceil(radius*k), n = Math.ceil(d*k);
+        const w = n+2*r+1, h = 2*r+1, g = sweepProbe;
+        if (g.canvas.width < w) g.canvas.width = w;
+        if (g.canvas.height < h) g.canvas.height = h;
+        g.resetTransform(); g.clearRect(0,0,w,h);
+        g.imageSmoothingEnabled = false;
+        g.setTransform(k*ux, -k*uy, k*uy, k*ux, r+.5, r+.5);
+        g.drawImage(im, it.x-a.x, it.y-a.y, it.w, it.h);
+        const pixels = g.getImageData(0,0,w,h).data;
+        // Касание внешней границей выреза не должно удалять остаток рисунка.
+        let first = Infinity;
+        for (let j=-r+1; j<r; j++) {
+            const span = (radius*k)**2 - j*j;
+            if (span <= 0) continue;
+            const margin = Math.ceil(Math.sqrt(span)) - 1;
+            const base = (j+r)*w + r;
+            for (let i=-margin; i<=n+margin && i-margin<first; i++) {
+                if (!pixels[4*(base+i)+3]) continue;
+                first = i-margin;
+                if (first <= 0) { sweep.t = 0; return true; }
+                break;
+            }
+        }
+        if (!Number.isFinite(first)) return false;
+        sweep.t = Math.min(sweep.t,first/n);
+        return true;
+    }
     function rasterLayer(it, b, k, previous) {
         const cv = document.createElement('canvas');
         cv.width = Math.ceil(b.w * k); cv.height = Math.ceil(b.h * k);
@@ -3351,10 +3868,13 @@
             return;
         }
         const r = (size * 2 + 4) / view.k;
-        // картинки ластиком не стираются — их удаляют крестиком при выделении или клавишей Del
-        const gone = items.filter((it) => it.t !== 'img' && hit(it, x, y, r));
+        // Фотографии защищены, но разрезанные фрагменты уже часть рисунка.
+        const sweep = cur.previous || { x, y, t: 1 };
+        cur.previous = { x, y, t: 1 };
+        const gone = items.filter(it => (it.t !== 'img' || it.raster) && hit(it, x, y, r, false, sweep));
         if (!gone.length) return;
-        boardTransition('erase', gone);
+        const contact = { x: sweep.x + (x-sweep.x)*sweep.t, y: sweep.y + (y-sweep.y)*sweep.t };
+        boardTransition('erase', gone, 0, contact);
         cur.erased.push(...gone.map(clone));
         dropItems(gone.map((i) => i.id));
         render();
@@ -3456,11 +3976,16 @@
             .map(([t,n]) => menuItem(t,n,toolIcon(t),`data-tool2="${t}"`)).join('');
         const shape = sh => menuItem(sh.id,sh.name,shapeIcon(sh),`data-sid="${sh.id}"`);
         const solids = SHAPES.filter(sh => IS_3D[sh.id] && sh.id !== 'cube');
+        const sectionAction = `<button id="bdSectionBtn" class="bd-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2 3 6.5v11L12 22l9-4.5v-11zM3 6.5l9 4.5 9-4.5M12 11v11"/>
+                <path d="m3 14 9-7 9 2-9 7z" fill="currentColor" fill-opacity=".26"/>
+            </svg>Построить сечение</button>`;
         const groups = [
             ['Фигуры', toolIcon('shapes'),
                 sec('Основные', tools(['circle','ellipse','poly']) + shape(POLY_SH.find(sh => sh.id === 'prect'))) +
                 sec('Многоугольники', POLY_SH.filter(sh => sh.id !== 'prect').map(shape).join('')),
-                'ПКМ по фигуре открывает точные размеры. С Shift можно построить квадрат или круг.'],
+                'ПКМ задаёт точные размеры. Удерживайте Shift для квадрата или круга.'],
             ['Построения', toolIcon('angle'),
                 sec('Разметка', tools(['angle','mark','extend','curtain'])) +
                 sec('По точкам и линиям', Object.keys(CONS).map(k => menuItem(k,CONS[k].name,consIcon(k),`data-cons="${k}"`)).join('') +
@@ -3468,8 +3993,8 @@
                 'Зависимые построения меняются вместе с опорными точками.'],
             ['3D', shapeIcon(SHAPES.find(sh => sh.id === 'cube')),
                 sec('Объёмные фигуры', solids.map(shape).join('') +
-                    menuItem('custom','По координатам','<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v22h23M9 8l4-4 4 4m15 14 4 4-4 4m-19-4L4 36m0-5v5h5"/><path d="M13 12h13v14" stroke-dasharray="2 3"/><circle cx="26" cy="12" r="2" fill="currentColor"/></svg>','data-sid="custom"')),
-                'Тяните мышью, чтобы задать размер. Удерживайте Shift при создании параллелепипеда для построения куба.']
+                    menuItem('custom','По координатам','<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v22h23M9 8l4-4 4 4m15 14 4 4-4 4m-19-4L4 36m0-5v5h5"/><path d="M13 12h13v14" stroke-dasharray="2 3"/><circle cx="26" cy="12" r="2" fill="currentColor"/></svg>','data-sid="custom"')) + sectionAction,
+                'Тяните мышью, чтобы задать размер. Для куба удерживайте Shift.']
         ];
         const menu = $('bdShapeMenu'), options = $('bdShapeOptions');
         menu.innerHTML = '<div class="bd-categories" role="group" aria-label="Разделы фигур">' +
@@ -3478,25 +4003,75 @@
                 `<section class="bd-shelf" id="bdGroup${i}" aria-label="${title}">${content}</section>`).join('') +
             '</div><p class="bd-mnote"></p>';
         const shelves = menu.querySelector('.bd-shelves'), note = menu.querySelector('.bd-mnote');
-        const tabs = [...menu.querySelectorAll('.bd-categories button')];
-        let current = 0;
-        function selectGroup(i) {
+        const sections = [...shelves.children];
+        const categories = menu.querySelector('.bd-categories');
+        const tabs = [...categories.children];
+        let current = 0, shelfWidth = 0;
+        function showNote(text) {
+            if (note.textContent === text) return;
+            note.textContent = text;
+            if (!menu.hidden && motionEnabled() && note.animate) {
+                note.animate([{ opacity:.42, translate:'0 3px' }, { opacity:1, translate:'0 0' }],
+                    { duration:190, easing:'ease-out' });
+            }
+        }
+        function selectGroup(i, fromSwipe = false) {
+            const direction = Math.sign(i - current);
             current = i;
-            tabs.forEach((b,j) => b.setAttribute('aria-pressed', String(i === j)));
-            note.textContent = groups[i][3];
+            // Запоминаем выбор сразу. После display:none и изменения масштаба
+            // scrollLeft может быть сброшен или соответствовать прежней ширине.
+            shelfWidth = shelves.clientWidth;
+            if (!fromSwipe && shelfWidth) {
+                shelves.scrollTo({ left:i * shelfWidth, behavior:'instant' });
+            }
+            if (direction) categories.dataset.direction = direction > 0 ? 'next' : 'prev';
+            tabs.forEach((b,j) => {
+                b.setAttribute('aria-pressed', String(i === j));
+                b.tabIndex = i === j ? 0 : -1;
+                sections[j].querySelectorAll('button').forEach(button => { button.tabIndex = b.tabIndex; });
+            });
+            showNote(groups[i][3]);
+            if (!direction || !motionEnabled() || !shelves.animate) return;
+            // При жесте страницу уже переместил палец. При клике новый раздел
+            // раскрывается от выбранной стороны, а ряды мягко догоняют его.
+            const page = sections[i];
+            for (const a of shelves.getAnimations({subtree:true})) {
+                if (a.id === 'bd-category') a.cancel();
+            }
+            // Сама страница остаётся неподвижной для scroll-snap, а граница
+            // прокрутки обрезает въезжающие элементы даже при изменении zoom.
+            page.querySelectorAll('.bd-mi, h4, #bdSectionBtn').forEach((el,j) => {
+                const offset = (fromSwipe ? 6 : 26) * direction;
+                el.animate([
+                    { translate:offset+'px 0', opacity:fromSwipe ? .86 : .14 },
+                    { translate:(-direction * 1.2)+'px 0', opacity:1, offset:.76 },
+                    { translate:'0 0', opacity:1 }
+                ], { id:'bd-category', duration:255, delay:Math.floor(j/2)*10,
+                    easing:'cubic-bezier(.2,.8,.24,1)', fill:'backwards' });
+            });
         }
         selectGroup(0);
-        tabs.forEach((b,i) => b.addEventListener('click', () => {
-            shelves.scrollTo({ left:i * shelves.clientWidth, behavior:motionEnabled() ? 'smooth' : 'instant' });
-        }));
+        tabs.forEach((b,i) => b.addEventListener('click', () => selectGroup(i)));
+        categories.addEventListener('keydown', e => {
+            const len = tabs.length;
+            const target = { ArrowLeft:(current+len-1)%len, ArrowRight:(current+1)%len, Home:0, End:len-1 }[e.key];
+            if (target === undefined) return;
+            e.preventDefault(); e.stopPropagation();
+            selectGroup(target);
+            tabs[target].focus({preventScroll:true});
+        });
         shelves.addEventListener('scroll', () => {
-            if (!shelves.clientWidth) return;
-            const i = Math.max(0, Math.min(groups.length-1, Math.round(shelves.scrollLeft / shelves.clientWidth)));
-            if (i !== current) selectGroup(i);
+            if (menu.hidden || !shelfWidth || shelfWidth !== shelves.clientWidth) return;
+            const i = Math.max(0, Math.min(groups.length-1, Math.round(shelves.scrollLeft / shelfWidth)));
+            if (i !== current) selectGroup(i, true);
         }, { passive:true });
+        new ResizeObserver(() => {
+            if (!menu.hidden && shelves.clientWidth && shelves.clientWidth !== shelfWidth) selectGroup(current);
+        }).observe(shelves);
+        $('bdSectionBtn').onclick = () => { closeMenus(); startSection(); };
         function describe(e) {
-            const item = e.target.closest('.bd-mi');
-            note.textContent = item?.dataset.hint || groups[current][3];
+            const item = e.target.closest('.bd-mi, #bdSectionBtn');
+            showNote(item?.id === 'bdSectionBtn' ? 'Выберите тело и укажите три точки на его рёбрах или вершинах.' : item?.dataset.hint || groups[current][3]);
         }
         for (const b of shelves.querySelectorAll('.bd-mi')) {
             if (b.title !== b.textContent) {
@@ -3507,7 +4082,7 @@
         }
         shelves.addEventListener('pointerover', describe);
         shelves.addEventListener('focusin', describe);
-        shelves.addEventListener('pointerleave', () => { note.textContent = groups[current][3]; });
+        shelves.addEventListener('pointerleave', () => showNote(groups[current][3]));
         menu.addEventListener('contextmenu', e => {
             const b = e.target.closest('[data-sid], [data-tool2="circle"], [data-tool2="ellipse"]');
             if (!b) return;
@@ -3544,7 +4119,10 @@
             const b = e.target.closest('[data-pr]'); if (!b) return;
             closeMenus(); insertPreset(PRESETS.find((p) => p.id === b.dataset.pr));
         });
-        $('bdShapesBtn').onclick = () => toggleMenu('bdShapeMenu', $('bdShapesBtn'));
+        $('bdShapesBtn').onclick = () => {
+            toggleMenu('bdShapeMenu', $('bdShapesBtn'));
+            if (!menu.hidden) selectGroup(current);
+        };
         $('bdFig').onclick = () => toggleMenu('bdPresetMenu', $('bdFig'));
         // настройки доски
         const chk = (k,t,sub) => `<label class="bd-chk${sub ? ' bd-sub' : ''}"><span>${t}</span><input type="checkbox" data-cfg="${k}"></label>`;
@@ -3751,6 +4329,7 @@
         return null;
     }
     stage.addEventListener('dblclick', (e) => {
+        if (sectionDraft) return;
         if (tool === 'poly' && geo) { finishGeo(true, false); return; }
         if (tool !== 'select' || (e.target !== canvas && e.target !== stage) || !canEdit()) return;
         const p = localPt(e), w = toWorld(p.x, p.y);
@@ -4597,6 +5176,7 @@
         if (geo) finishGeo(false);
         pageViews[curPage] = Object.assign({}, view);
         boardTransition('page', [], pages.findIndex(p => p.id === id) > pageIdx() ? 1 : -1);
+        laserEnd();
         curPage = id; sel = []; cur = null; consPick = [];
         if (pageViews[id]) view = Object.assign({}, pageViews[id]);
         else view = { x: -W / 2, y: -H / 2, k: 1 };
@@ -4700,46 +5280,147 @@
         pageBar();
     }
     // ================= УКАЗКА =================
-    // Лазерная указка: светящийся след гаснет за ~1 с, участникам общей доски он виден так же.
-    const laser = { pts: [], on: false };
-    const peerLaser = new Map();   // peerId → { pts:[x,y,…], t: время получения }
-    let laserRaf = 0;
-    function laserLoop() {
-        cancelAnimationFrame(laserRaf);
-        const now = Date.now();
-        const alive = laser.on || laser.pts.some((p) => now - p.t < 1200) || [...peerLaser.values()].some((l) => now - l.t < 1400);
-        renderFast();
-        if (alive) laserRaf = requestAnimationFrame(laserLoop);
+    // Указка рисуется на отдельном прозрачном слое без перерисовки доски.
+    // Держим исходные координаты пера. Один кадр обслуживает всех участников.
+    const LASER_MS = 850;
+    const laser = { pts: [], on: false }, peerLaser = new Map();
+    const laserRects = [];
+    let laserLayer, laserRaf = 0, laserWake = 0, laserBeat = 0;
+    function laserFrame() {
+        if (!laserRaf) laserRaf = requestAnimationFrame(drawLasers);
     }
-    function drawLaserTrail(pts, col) {
-        if (pts.length < 1) return;
-        const now = Date.now();
-        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        for (let i = 1; i < pts.length; i++) {
-            const a = pts[i - 1], b = pts[i], age = (now - b.t) / 1100;
-            if (age >= 1) continue;
-            const s1 = toScreen(a.x, a.y), s2 = toScreen(b.x, b.y);
-            ctx.globalAlpha = (1 - age) * .9; ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 12; ctx.lineWidth = 5 * (1 - age * .6);
-            ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+    function drawLaserTrail(g, l, now, motion) {
+        const pts = l.pts, h = pts[pts.length - 1], { x, y } = toScreen(h.x, h.y);
+        const age = Math.max(0, now - l.start);
+        const fade = l.on ? 1 : Math.max(0, 1 - (now - l.end) / LASER_MS);
+        const power = motion ? fade * fade * (3 - 2 * fade) : 1;
+        const col = l.color;
+        let x0 = x, y0 = y, x1 = x, y1 = y;
+        g.lineCap = 'butt'; g.lineJoin = 'round';
+        // Небольшое число слоёв света даже при вводе стилусом в 240 Гц.
+        // Соседние отрезки одного возраста рисуем одним путём без shadowBlur.
+        if (motion) for (let i = pts.length - 1; i > 0;) {
+            const elapsed = now - pts[i].t;
+            if (elapsed >= LASER_MS) break;
+            const strength = 1 - elapsed / LASER_MS;
+            const p = toScreen(pts[i].x, pts[i].y);
+            g.beginPath(); g.moveTo(p.x, p.y);
+            do {
+                const q = pts[--i];
+                const sx = (q.x - view.x) * view.k, sy = (q.y - view.y) * view.k;
+                x0 = Math.min(x0, sx); x1 = Math.max(x1, sx);
+                y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+                g.lineTo(sx, sy);
+            } while (i > 0 && now - pts[i].t < elapsed + 55);
+            g.strokeStyle = col;
+            g.globalAlpha = .13 * strength * power; g.lineWidth = 3 + strength * 8; g.stroke();
+            g.globalAlpha = .95 * strength * power; g.lineWidth = .55 + strength * 3.9; g.stroke();
+            g.strokeStyle = '#fff';
+            g.globalAlpha = .72 * strength * strength * power; g.lineWidth = 1.4 * strength; g.stroke();
         }
-        const h = pts[pts.length - 1];
-        if (now - h.t < 1100) { const s = toScreen(h.x, h.y); ctx.globalAlpha = 1 - (now - h.t) / 1100; ctx.fillStyle = '#fff'; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(s.x, s.y, 4.5, 0, Math.PI * 2); ctx.fill(); }
-        ctx.restore();
+        const ring = Math.min(1, age / 360);
+        const r = 5.3 * (.45 + .55 * power) + (motion ? 1.6 * (1 - ring) ** 3 : 0);
+        const circle = radius => { g.beginPath(); g.arc(x, y, radius, 0, Math.PI * 2); };
+        if (motion) {
+            const glow = g.createRadialGradient(x, y, r * .4, x, y, r * 4);
+            glow.addColorStop(0, col); glow.addColorStop(1, col + '00');
+            g.globalAlpha = .48 * power; g.fillStyle = glow; circle(r * 4); g.fill();
+            if (ring < 1) {
+                g.strokeStyle = col; g.lineWidth = 1.8 - ring; g.globalAlpha = .85 * (1 - ring);
+                circle(7 + 16 * (1 - (1 - ring) ** 2)); g.stroke();
+            }
+        }
+        g.globalAlpha = power; g.fillStyle = col; circle(r); g.fill();
+        g.fillStyle = '#fff'; circle(r * .53); g.fill();
+        laserRects.push([x0 - 32, y0 - 32, x1 - x0 + 64, y1 - y0 + 64]);
     }
     function drawLasers() {
-        drawLaserTrail(laser.pts, '#ff2d55');
-        if (shared) for (const [id, l] of peerLaser) {
-            const p = shared.peers.get(id); if (!p || (p.pg || 'p1') !== curPage) continue;
-            const pts = []; for (let i = 0; i < l.pts.length; i += 2) pts.push({ x: l.pts[i], y: l.pts[i + 1], t: l.t - (l.pts.length - i) * 8 });
-            drawLaserTrail(pts, p.color || '#ff2d55');
+        laserRaf = 0;
+        clearTimeout(laserWake);
+        const now = performance.now(), motion = motionEnabled();
+        let animate = false, wake = Infinity, visible = false;
+        function draw(l) {
+            if (!l.pts.length) return;
+            if (l.on && l !== laser && now >= l.until) { l.on = false; l.end = l.until; }
+            const until = l.on ? l.until : l.end + (motion ? LASER_MS : 200);
+            if (now >= until) { l.pts.length = 0; return; }
+            wake = Math.min(wake, until);
+            if (l.page !== curPage) return;
+            visible = true;
+            const head = l.pts[l.pts.length-1];
+            if (motion && (!l.on || now - l.start < 360 || (l.pts.length > 1 && now - head.t < LASER_MS))) animate = true;
+            if (!laserLayer) {
+                laserLayer = document.createElement('canvas');
+                laserLayer.id = 'bdLaser';
+                laserLayer.style.pointerEvents = 'none';
+                laserLayer.setAttribute('aria-hidden', 'true');
+                canvas.after(laserLayer);
+            }
+            const k = Math.min(dpr, Math.sqrt(3e6 / Math.max(1, W * H)));
+            if (laserLayer.width !== Math.ceil(W * k)) laserLayer.width = Math.ceil(W * k);
+            if (laserLayer.height !== Math.ceil(H * k)) laserLayer.height = Math.ceil(H * k);
+            const g = laserLayer.getContext('2d');
+            g.setTransform(k, 0, 0, k, 0, 0);
+            drawLaserTrail(g, l, now, motion);
         }
+        if (laserLayer) {
+            const g = laserLayer.getContext('2d');
+            for (const rect of laserRects) g.clearRect(...rect);
+            laserRects.length = 0;
+        }
+        for (const [id, l] of peerLaser) {
+            draw(l);
+            if (!l.pts.length) peerLaser.delete(id);
+        }
+        draw(laser);
+        if (!visible && laserLayer) { laserLayer.remove(); laserLayer = null; }
+        if (animate) laserFrame();
+        else if (Number.isFinite(wake)) laserWake = setTimeout(laserFrame, Math.ceil(wake - now));
     }
     function laserAdd(w) {
-        const now = Date.now();
-        laser.pts.push({ x: w.x, y: w.y, t: now });
-        laser.pts = laser.pts.filter((p) => now - p.t < 1200);
-        if (shared) writePeer({ ls: laser.pts.slice(-40).flatMap((p) => [Math.round(p.x), Math.round(p.y)]), lsT: now });
-        laserLoop();
+        const now = performance.now(), pts = laser.pts;
+        if (!laser.on) {
+            Object.assign(laser, { on:true, page:curPage, start:now, until:Infinity, color:'#ff2d55' });
+            pts.length = 0;
+            if (shared) laserBeat = setInterval(() => writePeer({ lsT:Date.now() }), 1100);
+        }
+        const last = pts[pts.length - 1];
+        if (last && (now - last.t > LASER_MS || (pts.length > 1 && now - pts[pts.length-2].t < 5))) pts.pop();
+        pts.push({ x:w.x, y:w.y, t:now });
+        while (pts.length > 160 || now - pts[0].t > LASER_MS) pts.shift();
+        laserFrame();
+        if (shared) writePeer({ lsT:Date.now(), pg:curPage });
+    }
+    function laserEnd() {
+        if (!laser.on) return;
+        clearInterval(laserBeat);
+        laser.on = false; laser.end = performance.now();
+        laserFrame();
+        if (shared) writePeer({ lsT:Date.now() });
+    }
+    window.addEventListener('blur', laserEnd);
+    // Координаты остаются понятны прежним клиентам. Возраст точек вместо
+    // абсолютного времени не требует синхронных часов на устройствах.
+    function laserPacket() {
+        const now = performance.now(), ls = [], lsAge = [];
+        for (const p of laser.pts.slice(-40)) {
+            ls.push(+p.x.toFixed(2), +p.y.toFixed(2)); lsAge.push(Math.round(now - p.t));
+        }
+        return { ls, lsAge, lsOn:laser.on, lsPage:laser.page, lsElapsed:Math.round(now - laser.start) };
+    }
+    function receiveLaser(id, d) {
+        const now = performance.now(), pts = [];
+        if (!Array.isArray(d.ls) || d.ls.length > 80 || d.ls.length % 2) return;
+        if (!d.ls.length) { peerLaser.delete(id); laserFrame(); return; }
+        for (let i = 0; i < d.ls.length; i += 2) {
+            const x = d.ls[i], y = d.ls[i + 1], age = d.lsAge?.[i/2];
+            if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+            pts.push({x, y, t:now - (Number.isFinite(age) ? Math.max(0, age) : (d.ls.length - i - 2) * 8)});
+        }
+        const color = typeof d.color === 'string' && /^#[\da-f]{6}$/i.test(d.color) ? d.color : '#ff2d55';
+        peerLaser.set(id, { pts, color, on:d.lsOn === true, until:now + 2600, end:now,
+            page:d.lsPage || d.pg || 'p1', start:now - (Number.isFinite(d.lsElapsed) ? Math.max(0, d.lsElapsed) : 360) });
+        laserFrame();
     }
 
     // ================= ВЕДУЩИЙ =================
@@ -4908,6 +5589,7 @@
         const its = selItems(); if (!its.length) return;
         const m = $('bdSelMenu'), grouped = its.some((i) => i.gr);
         m.innerHTML = [
+            its.length === 1 && canSection(its[0]) ? ['section', 'Сечение по трём точкам', ''] : null,
             ['top', 'На передний план', 'Ctrl+Shift+]'], ['up', 'Выше', 'Ctrl+]'], ['down', 'Ниже', 'Ctrl+['], ['bottom', 'На задний план', 'Ctrl+Shift+['],
             its.length > 1 ? ['group', 'Сгруппировать', 'Ctrl+G'] : null, grouped ? ['ungroup', 'Разгруппировать', 'Ctrl+Shift+G'] : null,
             ['lock', 'Закрепить', ''], ['cmt', 'Комментарии и реакции', ''], ['dup', 'Дублировать', 'Ctrl+D'],
@@ -4924,6 +5606,7 @@
             $('bdSelMenu').hidden = true;
             const a = b.dataset.sa;
             if (a === 'group') setGroup(true); else if (a === 'ungroup') setGroup(false);
+            else if (a === 'section') startSection();
             else if (a === 'lock') setLock(true);
             else if (a === 'cmt') { const one = selItems()[0]; if (one) openCmt(one); }
             else if (a === 'dup') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', code: 'KeyD', ctrlKey: true }));
@@ -5513,6 +6196,7 @@
         pointers.set(e.pointerId, p);
         stage.setPointerCapture(e.pointerId);
         if (pointers.size === 2) {
+            if (sectionDraft) sectionDraft.press = sectionDraft.hover = null;
             // второй палец на выделенном объекте — масштаб объекта щипком (без мыши: телефон, доска)
             const one = selOne();
             if (tool === 'select' && one && drag && drag.mode === 'move' && !one.lk && canEdit()) {
@@ -5526,6 +6210,16 @@
             return;
         }
         if (pointers.size > 2) return;
+        if (sectionDraft && !spaceDown && e.button !== 1) {
+            if (e.button !== 0) return;
+            closeMenus();
+            sectionHover(p, e.altKey);
+            if (sectionDraft) {
+                sectionDraft.press = {id:e.pointerId, index:sectionDraft.over ?? -1, p};
+                $('bdSectionBar').focus({preventScroll:true});
+            }
+            return;
+        }
         if (lblEd) closeLabel(true);
         const cb = !textEd && e.button === 0 && cmtBadges.find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
         if (cb) { pointers.delete(e.pointerId); const it = byId(cb.id); if (it) openCmt(it); return; }
@@ -5643,7 +6337,7 @@
             e.preventDefault();
             return;
         }
-        if (tool === 'laser') { laser.on = true; laser.pts = []; laserAdd(w); return; }
+        if (tool === 'laser') { laserAdd(w); return; }
         if (!canEdit() && tool !== 'select') { toast('Владелец доски включил режим «только просмотр»'); return; }
         if (tool === 'eraser') {
             showEraser(p, true);
@@ -5651,7 +6345,7 @@
             if (pixelEraser) {
                 const path = new Path2D();
                 path.moveTo(w.x,w.y);
-                cur.brush = { path, radius: (size*2+4)/view.k, x0:w.x, y0:w.y, x:w.x, y:w.y };
+                cur.brush = { path, start: w, radius: (size*2+4)/view.k, x0:w.x, y0:w.y, x:w.x, y:w.y };
             }
             eraseAt(w.x, w.y);
             return;
@@ -5810,6 +6504,15 @@
         snapAlt = e.altKey;
         if (shared) sendCursor(toWorld(p.x, p.y));
         if (geo) { const q = snap(toWorld(p.x, p.y)); geo.hx = q.x; geo.hy = q.y; renderFast(); }
+        if (sectionDraft && !pinch && !panDrag) {
+            const press = sectionDraft.press;
+            if (press?.id === e.pointerId) {
+                if (Math.hypot(p.x-press.p.x,p.y-press.p.y) > 4) press.moved = true;
+                sectionHover(p, e.altKey);
+            } else if (e.target === canvas && !press) sectionHover(p,e.altKey);
+            else if (sectionDraft.hover) { sectionDraft.hover = null; renderFast(); }
+            return;
+        }
         if (!pointers.has(e.pointerId)) {
             if (tool === 'select') {
                 const h = handleAt(p.x, p.y), w = toWorld(p.x, p.y);
@@ -5923,7 +6626,7 @@
         pointers.delete(e.pointerId);
         if (!pointers.size) bgPause(false);
         snapHint = null;
-        if (laser.on) { laser.on = false; laserLoop(); return; }
+        if (laser.on) { laserEnd(); return; }
         if (compass && tool === 'compass') {
             if (compass.moveC || compass.moveR) { compass.moveC = compass.moveR = null; render(); return; }
             if (compass.phase === 1) {
@@ -5937,6 +6640,13 @@
                 compass = { cx: compass.cx, cy: compass.cy, r: compass.r, phase: 2, lastA: compass.lastA };   // тем же раствором — ещё дуги; Esc — новый центр
             }
             render(); return;
+        }
+        if (sectionDraft?.press?.id === e.pointerId) {
+            if (e.type === 'pointerup') {
+                sectionHover(localPt(e),e.altKey);
+                if (sectionDraft) sectionPick();
+            } else { sectionDraft.press = sectionDraft.hover = null; renderFast(); }
+            return;
         }
         if (pinch) { if (pointers.size < 2) pinch = null; saveView(); return; }
         if (panDrag) { panDrag = null; stage.classList.remove('drag'); saveView(); return; }
@@ -6168,6 +6878,8 @@
     }
 
     function setTool(t) {
+        if (sectionDraft) endSection();
+        if (t !== 'laser') laserEnd();
         eraserCursor.hidden = true;
         hoverHandle(null);
         if (textEd) closeText();
@@ -6198,6 +6910,51 @@
     function deleteSelected() {
         const its = selItems();
         if (its.length) { commit({ del: its.map(clone) }); sel = []; render(); }
+    }
+    // Указатель отслеживается только на кнопке. У холста с пером нет
+    // дополнительного обработчика перемещения и чтения геометрии.
+    function bindButtonMotion() {
+        const control = e => e.target.closest?.(':is(.bd,.bd-dlg,.bd-solid-options) :is(.bd-btn,.bd-mi,.bd-smi,.bd-wide,.bd-rxb,.bd-bopen,.mini-btn):not(:disabled)');
+        function position(b, e) {
+            const r = b.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const axis = n => Math.max(-1, Math.min(1, n*2-1)).toFixed(2);
+            b.style.setProperty('--bd-x', axis((e.clientX-r.left)/r.width));
+            b.style.setProperty('--bd-y', axis((e.clientY-r.top)/r.height));
+        }
+        document.addEventListener('pointerover', e => {
+            if (e.pointerType === 'touch' || e.buttons || !motionEnabled()) return;
+            const b = control(e);
+            if (!b || b.contains(e.relatedTarget)) return;
+            let frame = 0, last;
+            function move(e) {
+                last = e;
+                if (!frame) frame = requestAnimationFrame(() => {
+                    frame = 0;
+                    if (motionEnabled()) position(b, last);
+                });
+            }
+            position(b,e);
+            b.addEventListener('pointermove', move, {passive:true});
+            b.addEventListener('pointerleave', () => {
+                b.removeEventListener('pointermove', move);
+                cancelAnimationFrame(frame);
+            }, {once:true});
+        });
+        document.addEventListener('click', e => {
+            const b = control(e);
+            if (!b || !motionEnabled() || !b.animate) return;
+            const wide = b.offsetWidth > 65;
+            // Даже короткий щелчок успевает продавить кнопку. Точка возврата
+            // совпадает с контактом, с клавиатуры движение симметрично.
+            if (e.detail) position(b, e);
+            const origin = e.detail ? 'var(--bd-contact)' : 'center';
+            b.animate([
+                { scale:wide ? '.975 .93' : '.90', transformOrigin:origin },
+                { scale:wide ? '1.009 1.035' : '1.055', offset:.49, transformOrigin:origin },
+                { scale:'1', transformOrigin:origin }
+            ], { id:'bd-press', duration:310, easing:'cubic-bezier(.22,.74,.24,1)' });
+        }, true);
     }
     function bindPanelHints() {
         // Состояние кнопки совпадает с меню и при закрытии извне или по Escape.
@@ -6305,6 +7062,7 @@
             const custom = !!value && !COLORS.includes(value);
             $('bdPick').parentElement.classList.toggle('on', custom);
             if (custom) $('bdPick').value = value;
+            sample.style.color = tool === 'eraser' || !value || value === 'contrast' ? 'var(--text-primary)' : paint(value);
         };
         const setColor = value => {
             color = value;
@@ -6321,9 +7079,10 @@
         $('bdSizes').innerHTML = SIZES.map((s) =>
             `<button class="bd-btn bd-size" data-s="${s}" title="Толщина ${s}" aria-label="Толщина ${s}"><i style="width:${Math.min(4 + s, 18)}px;height:${Math.min(4 + s, 18)}px"></i></button>`).join('');
         $('bdSizes').insertAdjacentHTML('beforeend',
-            '<label class="bd-range-w" title="Толщина линии"><input type="range" id="bdSizeR" aria-label="Толщина" min="1" max="40" step="1"><b id="bdSizeV"></b></label>' +
+            '<label class="bd-range-w"><input type="range" id="bdSizeR" aria-label="Толщина" min="1" max="40" step="1"><b id="bdSizeV"></b></label>' +
             '<button class="bd-btn bd-lsbtn" id="bdLsBtn" title="Вид линии: сплошная, пунктир, точки, штрихпунктир, двойная" aria-label="Вид линии"></button>');
         const panel = $('bdProps');
+        bindSection(panel);
         panel.append($('bdLsBtn'));
         panel.addEventListener('wheel', e => {
             if (e.ctrlKey || e.metaKey || e.deltaX || panel.scrollWidth <= panel.clientWidth) return;
@@ -6331,9 +7090,52 @@
             panel.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? panel.clientWidth : 1);
         }, { passive: false });
         const layout = propsLayout(panel);
+        const range = $('bdSizeR'), sample = document.createElement('div');
+        sample.id = 'bdStrokePreview';
+        sample.setAttribute('aria-hidden', 'true');
+        sample.innerHTML = '<svg viewBox="0 0 104 60" fill="none"><path d="M25 35C50 35 48 25 79 25" stroke="currentColor" stroke-linecap="round"/></svg>';
+        panel.after(sample);
+        const sampleStroke = sample.querySelector('path');
+        const ratio = () => (range.valueAsNumber - 1) / 39;
+        let sampleTimer, sampleRaf, holding = false;
+        function hideSample() {
+            clearTimeout(sampleTimer); cancelAnimationFrame(sampleRaf); sampleRaf = 0;
+            sample.classList.remove('show'); range.classList.remove('preview');
+        }
+        function showSample() {
+            clearTimeout(sampleTimer);
+            if (!holding) sampleTimer = setTimeout(hideSample, 750);
+            if (sampleRaf) return;
+            sampleRaf = requestAnimationFrame(() => {
+                sampleRaf = 0;
+                const r = range.getBoundingClientRect(), box = stage.getBoundingClientRect();
+                const bar = panel.getBoundingClientRect();
+                if (!r.width || r.right <= bar.left || r.left >= bar.right) return hideSample();
+                const thumb = r.left + 7 * uiZ + (r.width - 14 * uiZ) * ratio();
+                const x = Math.max(58, Math.min((box.width / uiZ) - 58, (thumb - box.left) / uiZ));
+                sample.style.left = x + 'px';
+                sample.style.bottom = ((box.bottom - bar.top) / uiZ + 9) + 'px';
+                sampleStroke.setAttribute('stroke-width', range.value);
+                sample.classList.add('show'); range.classList.add('preview');
+            });
+        }
+        panel.addEventListener('scroll', hideSample);
+        window.addEventListener('resize', hideSample);
+        range.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
+            range.setPointerCapture(e.pointerId);
+            holding = true; showSample();
+        });
+        range.addEventListener('lostpointercapture', () => { holding = false; showSample(); });
         const syncSize = (value = size) => {
-            $('bdSizeR').value = value ?? size; $('bdSizeV').textContent = value == null ? '—' : +value.toFixed(1);
-            document.querySelectorAll('#bdSizes .bd-size').forEach((x) => x.classList.toggle('on', +x.dataset.s === value));
+            range.value = value ?? size;
+            range.style.setProperty('--progress', (ratio() * 100) + '%');
+            $('bdSizeV').textContent = value == null ? '—' : +value.toFixed(1);
+            for (const x of $('bdSizes').querySelectorAll('.bd-size')) {
+                const on = +x.dataset.s === value;
+                x.classList.toggle('on', on);
+                x.setAttribute('aria-pressed', String(on));
+            }
         };
         // толщина: и для новых линий, и для выделенных объектов
         const applySize = () => applyToSel((n) => {
@@ -6343,10 +7145,10 @@
         });
         $('bdSizes').addEventListener('click', (e) => {
             const b = e.target.closest('[data-s]'); if (!b) return;
-            size = +b.dataset.s; syncSize(); applySize();
+            size = +b.dataset.s; syncSize(); showSample(); applySize();
         });
-        $('bdSizeR').addEventListener('input', () => { size = +$('bdSizeR').value; syncSize(); });
-        $('bdSizeR').addEventListener('change', applySize);
+        range.addEventListener('input', () => { size = range.valueAsNumber; syncSize(); showSample(); });
+        range.addEventListener('change', applySize);
         syncSize();
         // вид линии
         const LS = [['solid', 'Сплошная'], ['dash', 'Пунктир'], ['long', 'Длинный штрих'], ['dot', 'Точки'], ['dashdot', 'Штрихпунктир'], ['double', 'Двойная']];
@@ -6385,7 +7187,7 @@
             return it.t === 'marker' ? it.w / 4 : it.w;
         };
         syncProps = (force = false) => {
-            if (!canEdit()) { layout([]); last = ''; return; }
+            if (sectionDraft || !canEdit()) { layout([]); last = ''; return; }
             const select = tool === 'select', selected = select ? selItems() : [];
             const line = selected.length === 1 && selected[0];
             const vector = tool === 'line' || line?.t === 'line' || line?.t === 'arrow';
@@ -6395,6 +7197,7 @@
             const visible = [];
             if (tool === 'pen') visible.push('bdPenBtn');
             if (tool === 'eraser') visible.push('bdPixelEraser');
+            if (canSection(line)) visible.push('bdSection');
             if (select) visible.push('bdPartial');
             if (vector) visible.push('bdVector');
             const draw = !['pan','laser','curtain','extend','eraser','select'].includes(tool);
@@ -6411,6 +7214,7 @@
             const arrow = select ? line?.t === 'arrow' : vectorMode;
             const key = [tool, c, n, ls, dl, arrow].join('|');
             if (!force && key === last) return;
+            if (!last.startsWith(tool + '|')) hideSample();
             last = key;
             if (tool !== 'pen') $('bdPenCfg').hidden = true;
             if (!dash) $('bdLsMenu').hidden = true;
@@ -6460,6 +7264,7 @@
         bindSelMenu();
         bindBoards();
         bindPanelHints();
+        bindButtonMotion();
     }
 
     function toggleFull() {
@@ -6955,7 +7760,7 @@
                 if (d.draft) d.draft.__d = 1;
                 updateCursorMotion(session, ch.doc.id, d, old);
                 shared.peers.set(ch.doc.id, d);
-                if (d.ls && (!old || old.lsT !== d.lsT)) { peerLaser.set(ch.doc.id, { pts: d.ls, t: Date.now() }); laserLoop(); }
+                if (d.ls && (old ? old.lsT !== d.lsT : Date.now() - d.lsT < 1200)) receiveLaser(ch.doc.id, d);
                 if (shared.lead && shared.lead.peer === ch.doc.id && d.vw && (!old || JSON.stringify(old.vw) !== JSON.stringify(d.vw))) leadApply(d);
             });
             redrawPresence();
@@ -6987,6 +7792,7 @@
             if (shared !== session || session.peerClosed) return;
             peerLast = Date.now(); session.peerInFlight = true;
             const data = Object.assign({ t: peerLast }, peerPending);
+            if (data.lsT) Object.assign(data, laserPacket(), { lsT:peerLast });
             peerPending = null;
             session.peerRef.set(data, { merge: true }).catch(() => {}).finally(() => {
                 session.peerInFlight = false;
@@ -7038,7 +7844,7 @@
         const now = performance.now();
         let moving = false;
         for (const [id, p] of shared.peers) {
-            if (!fresh(p) || p.x == null || (p.pg || 'p1') !== curPage) continue;
+            if (!fresh(p) || p.x == null || (p.pg || 'p1') !== curPage || peerLaser.get(id)?.on) continue;
             const m = shared.cursorMotion.get(id), pos = m ? cursorAt(m, now) : p;
             if (pos.moving) moving = true;
             else if (m) shared.cursorMotion.delete(id);
@@ -7069,6 +7875,7 @@
             }
         }
         if (textEd || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
+        if (sectionDraft && sectionKeys(e)) return;
         const k = e.key.toLowerCase();
         if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'я')) { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
         if ((e.ctrlKey || e.metaKey) && (k === 'y' || k === 'н')) { e.preventDefault(); doRedo(); return; }

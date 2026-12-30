@@ -21,6 +21,11 @@ const fs = require('node:fs'), path = require('node:path');
                 new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => {
                     if (n.dataset?.boardEffect) fxLog.push([n.dataset.boardEffect, n.style.pointerEvents,
                         n.getAnimations()[0]?.effect.getTiming().duration]);
+                    if (n.dataset?.boardEffect === 'erase') {
+                        const wave = n.getAnimations()[0];
+                        wave.pause();
+                        wave.currentTime = 113;
+                    }
                 }))).observe(stage, {childList:true});
                 window.motionTest = {
                     ready: () => W > 100 && !previewPending && cacheKey,
@@ -63,20 +68,40 @@ const fs = require('node:fs'), path = require('node:path');
         await page.keyboard.press('Control+z');
         await waitForEffect('undo');
         await clickTool('eraser');
-        await page.mouse.move(x, y);
+        await page.mouse.move(x-86, y);
         await page.mouse.down();
-        assert.deepEqual(await page.evaluate(() => motionTest.eraserPos()), [x, y]);
+        assert.deepEqual(await page.evaluate(() => motionTest.eraserPos()), [x-86, y]);
         await page.mouse.up();
         await waitForEffect('erase');
         assert.deepEqual((await status()).types, []);
+        // На промежуточном кадре волна уже прошла ближний конец, но не дальний.
+        // Не должно быть прямоугольника из скопированного фона вокруг отрезка.
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const samples = await page.locator('[data-board-effect=erase]').evaluate((layer, [x, y]) => {
+            const r = layer.getBoundingClientRect(), g = layer.getContext('2d');
+            const alpha = (dx, dy) => g.getImageData(Math.round((x+dx-r.x)*layer.width/r.width),
+                Math.round((y+dy-r.y)*layer.height/r.height), 1, 1).data[3];
+            return [alpha(-86,0), alpha(95,0), alpha(95,15)];
+        }, [x,y]);
+        assert.ok(samples[0] < 220 && samples[1] > 220 && samples[2] === 0, String(samples));
         await page.keyboard.press('Control+z');
         await waitForEffect('undo');
+        assert.equal(await page.locator('[data-board-effect=erase]').count(), 0);
         await page.locator('#bdPixelEraser').click();
         await drag(x,y-20,x,y+20);
         await waitForEffect('pixels');
         assert.deepEqual((await status()).types, ['img']);
         await page.keyboard.press('Control+z');
         await waitForEffect('undo');
+        await page.evaluate(() => document.documentElement.classList.add('mf-perf'));
+        const beforePerf = (await status()).fxLog;
+        await page.locator('#bdPixelEraser').click();
+        await page.mouse.click(x,y);
+        assert.deepEqual((await status()).types, []);
+        await page.keyboard.press('Control+z');
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.deepEqual((await status()).fxLog, beforePerf);
+        await page.evaluate(() => document.documentElement.classList.remove('mf-perf'));
         await page.locator('#bdPageAdd').click();
         await waitForEffect('page');
         assert.notEqual((await status()).curPage, 'p1');

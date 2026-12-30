@@ -56,6 +56,20 @@ const { chromium } = require('playwright');
             return s.outlineStyle==='solid' && s.outlineColor !== 'rgba(0, 0, 0, 0)' &&
                 parseFloat(s.borderRadius) > 0 && (!CSS.supports('corner-shape:squircle') || ['squircle','superellipse(2)'].includes(s.cornerShape));
         }));
+        const r = await marker.boundingBox();
+        for (const sign of [-1,1]) {
+            await page.mouse.move(r.x+r.width*(.5+sign*.3), r.y+r.height/2);
+            await stable();
+            assert.ok(await marker.evaluate((b, sign) => {
+                const spot = getComputedStyle(b,'::before');
+                return Number(b.style.getPropertyValue('--bd-x'))*sign > .4 &&
+                    spot.pointerEvents === 'none' && spot.backgroundImage.includes('radial-gradient');
+            }, sign));
+        }
+        assert.ok(await marker.evaluate(b => {
+            b.click();
+            return b.getAnimations().some(a => a.id === 'bd-press');
+        }));
         await tool('line');
         await page.waitForFunction(() => !document.getElementById('bdLsBtn').hidden);
         assert.ok(await el('#bdVector').isVisible());
@@ -77,6 +91,44 @@ const { chromium } = require('playwright');
         await click('[data-cons=mid]');
         await el('#bdShapeMenu').waitFor({ state:'hidden' });
         await tool('pen');
+        const checkTab = async index => {
+            const active = await page.evaluate(() => {
+                const tab = bdShapeMenu.querySelector('[aria-pressed=true]');
+                const section = document.getElementById(tab.getAttribute('aria-controls'));
+                return [section.id, tab.tabIndex, Math.abs(section.getBoundingClientRect().left -
+                    section.parentNode.getBoundingClientRect().left) < 2,
+                    [...bdShapeMenu.querySelectorAll('.bd-shelf button')].every(b => b.tabIndex === (section.contains(b) ? 0 : -1))];
+            });
+            assert.deepEqual(active,['bdGroup'+index,0,true,true]);
+        };
+        await click('#bdShapesBtn');
+        await checkTab(1);
+        assert.ok((await box('#bdShapeMenu')).width <= 390);
+        // Close before the transition completes. Reopening also has to restore the viewport.
+        await page.evaluate(() => {
+            for (const i of [2,0,2]) document.querySelector('[aria-controls=bdGroup'+i+']').click();
+            bdShapesBtn.click();
+        });
+        await el('#bdShapeMenu').waitFor({state:'hidden'});
+        await click('#bdShapesBtn');
+        await checkTab(2);
+        await el('[aria-controls=bdGroup2]').press('ArrowLeft');
+        await checkTab(1);
+        await page.keyboard.press('Home');
+        await checkTab(0);
+        await page.keyboard.press('End');
+        await checkTab(2);
+        await page.keyboard.press('Escape');
+        await click('#bdCfg');
+        const toggle = el('[data-cfg=ms]');
+        const knob = () => toggle.evaluate(input => getComputedStyle(input,'::before').left);
+        const off = await knob();
+        await toggle.check();
+        await toggle.evaluate(input => Promise.all(input.getAnimations({subtree:true}).map(a => a.finished)));
+        assert.ok(parseFloat(await knob()) > parseFloat(off));
+        await toggle.press('Space');
+        assert.ok(!await toggle.isChecked());
+        await page.keyboard.press('Escape');
         for (const id of ['bdFig','bdInstr','bdCfg','bdMore','bdPageLbl','bdPenBtn']) {
             await click('#'+id);
             const selector = '#' + await el('#'+id).getAttribute('aria-controls');
@@ -97,9 +149,11 @@ const { chromium } = require('playwright');
             const state = await page.evaluate(() => {
                 bdZoomIn.click();
                 bdCfg.click();
-                return [bdZoom.textContent, getComputedStyle(bdCfgMenu).animationName, getComputedStyle(bdTools,'::before').transitionDuration];
+                return [bdZoom.textContent, getComputedStyle(bdCfgMenu).animationName, getComputedStyle(bdTools,'::before').transitionDuration,
+                    getComputedStyle(document.querySelector('[data-cfg=ms]'),'::before').transitionDuration,
+                    bdZoomIn.getAnimations().some(a => a.id === 'bd-press')];
             });
-            assert.deepEqual(state,['125%','none','0s']);
+            assert.deepEqual(state,['125%','none','0s','0s',false]);
             await page.evaluate(mode => { bdZoom.click(); bdCfg.click(); document.documentElement.classList.remove(mode); },mode);
         }
         await page.emulateMedia({ reducedMotion:'reduce' });

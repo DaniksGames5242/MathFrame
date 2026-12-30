@@ -7,6 +7,7 @@ const fs = require('node:fs'), path = require('node:path');
     const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true });
     try {
         const page = await browser.newPage({ viewport: { width: 1100, height: 850 } });
+        await page.addInitScript(() => localStorage.setItem('mf-consent', 'no'));
         const errors = [];
         page.on('pageerror', e => { if (e.message !== 'firebase is not defined') errors.push(e.message); });
         await page.route('**/*', route => {
@@ -106,7 +107,54 @@ const fs = require('node:fs'), path = require('node:path');
         }), [true, true, false, false, true, true]);
         await page.keyboard.press('Control+z');
         assert.deepEqual(await page.evaluate(() => rasterTest.all()), original);
+        // Обычный ластик не удаляет исходное фото, но удаляет по непрозрачным
+        // пикселям фигуру, ставшую растром после прохода пиксельного ластика.
+        await page.locator('#bdPixelEraser').click();
+        await loaded();
+        const tap = async (x,y) => page.mouse.click(...await page.evaluate(([x,y]) => rasterTest.xy(x,y),[x,y]));
+        await tap(310, 95);
+        assert.deepEqual(await page.evaluate(() => rasterTest.all()), original);
+        await page.locator('#bdPixelEraser').click();
+        await drag(305, 95, 305, 140);
+        await loaded();
+        const erased = await page.evaluate(() => rasterTest.all());
+        await page.locator('#bdPixelEraser').click();
+        await tap(305,120);
+        assert.deepEqual(await page.evaluate(() => rasterTest.all()), erased, 'попадание в пустой вырез');
+        await tap(360,120);
+        assert.deepEqual(await page.evaluate(() => rasterTest.all().map(i => i.id)), ['text','locked','other']);
+        await page.keyboard.press('Control+z');
+        assert.deepEqual(await page.evaluate(() => rasterTest.all()), erased);
+        await page.keyboard.press('Control+Shift+z');
+        assert.deepEqual(await page.evaluate(() => rasterTest.all().map(i => i.id)), ['text','locked','other']);
+        await page.keyboard.press('Control+z');
+        await page.keyboard.press('Control+z');
+        assert.deepEqual(await page.evaluate(() => rasterTest.all()), original);
+        const thin = await page.evaluate(() => {
+            const cv = document.createElement('canvas');
+            cv.width = 120; cv.height = 80;
+            const g = cv.getContext('2d');
+            g.fillRect(0,40,120,1);
+            const raster = { t:'img', raster:true, id:'thin', z:1, x:245, y:80,
+                w:120, h:80, rot:Math.PI/2, src:cv.toDataURL() };
+            rasterTest.init([raster]);
+            return raster;
+        });
+        await loaded();
+        await drag(277,105,279,145);
+        assert.deepEqual(await page.evaluate(() => rasterTest.all()), [thin]);
+        await tap(300,120); // центр не на линии, край ластика задевает её
+        assert.deepEqual(await page.evaluate(() => rasterTest.all()), []);
+        await page.keyboard.press('Control+z');
+        await loaded();
+        await page.mouse.move(...await page.evaluate(() => rasterTest.xy(272,120)));
+        await page.mouse.down();
+        await page.mouse.move(...await page.evaluate(() => rasterTest.xy(340,120)));
+        await page.mouse.up();
+        assert.deepEqual(await page.evaluate(() => rasterTest.all()), []);
+        await page.keyboard.press('Control+z');
+        assert.deepEqual(await page.evaluate(() => rasterTest.all()), [thin]);
         assert.deepEqual(errors, []);
-        console.log('Raster selection: photo, line, text, movement, deletion, undo/redo, normal selection and pixel erasing passed.');
+        console.log('Raster selection, undo/redo, photo protection, pixel erasing and fast raster erasing passed.');
     } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });

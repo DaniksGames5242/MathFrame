@@ -62,3 +62,64 @@
 @media (max-width:640px) {
   #bdProps { --props-left:6px; --props-right:100px; height:42px; padding:4px; gap:3px }
 }
+
+/* Сохраняем нативное управление ползунком для касаний и клавиатуры. */
+#bdProps #bdSizeR {
+  appearance:none; height:32px; border:0; padding:0; cursor:ew-resize;
+  background:linear-gradient(to right, var(--accent) var(--progress), var(--border-strong) var(--progress))
+    center / calc(100% - 10px) 4px no-repeat;
+  --thumb:var(--pnl);
+  --halo:0 0 0 2px var(--pnl),0 1px 5px rgb(0 0 0 / .25);
+}
+#bdSizeR::-webkit-slider-thumb {
+  appearance:none; width:14px; height:14px; border-radius:50%;
+  border:4px solid var(--accent); background:var(--thumb); box-shadow:var(--halo);
+  transform:scale(var(--thumb-scale,1)); transition:var(--thumb-transition,none);
+}
+#bdSizeR::-moz-range-thumb {
+  box-sizing:border-box; width:14px; height:14px; border-radius:50%;
+  border:4px solid var(--accent); background:var(--thumb); box-shadow:var(--halo);
+  transform:scale(var(--thumb-scale,1)); transition:var(--thumb-transition,none);
+}
+#bdProps #bdSizeR:is(:hover,:focus-visible,.preview) {
+  --thumb-scale:1.13;
+  --halo:0 0 0 4px var(--accent-soft);
+}
+#bdProps #bdSizeR:active { --thumb-scale:1.24; --thumb:var(--accent) }
+#bdSizeR.preview + #bdSizeV { color:var(--accent) }
+#bdStrokePreview {
+  position:absolute; zoom:var(--bdz,1); z-index:12; pointer-events:none; visibility:hidden;
+  width:104px; height:60px; border-radius:17px; background:var(--pnl); box-shadow:var(--pnl-sh);
+  border:1px solid var(--bd-line,var(--border-strong)); translate:-50% 0; transform-origin:50% 100%;
+}
+#bdStrokePreview svg { display:block; width:100%; height:100%; filter:drop-shadow(0 1px 1px rgb(125 125 125 / .5)) }
+#bdStrokePreview.show { visibility:visible }
+@keyframes bdSample {
+  from { opacity:0; transform:translateY(7px) scale(.8) }
+  to { opacity:1; transform:none }
+}
+@keyframes bdPickSize {
+  from { transform:scale(.6) }
+  60% { transform:scale(1.2) }
+}
+@keyframes bdPickColor {
+  from { outline-offset:-3px; scale:.9 }
+  50% { outline-offset:3px; scale:1.07 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.mf-perf,.mf-no-motion) {
+    & #bdProps #bdSizeR { --thumb-transition:transform .23s var(--bd-release),box-shadow .16s,background .16s }
+    & #bdStrokePreview {
+      opacity:0; transform:translateY(4px) scale(.96);
+      transition:opacity .15s,transform .15s,visibility 0s .15s;
+    }
+    & #bdStrokePreview.show {
+      opacity:1; transform:none; transition:none;
+      animation:bdSample .23s var(--bd-release);
+    }
+    & #bdProps .bd-size.on i { animation:bdPickSize .29s var(--bd-ease) }
+    & #bdProps .bd-sw.on { animation:bdPickColor .33s var(--bd-ease) }
+    & #bdProps #bdSizeV { transition:color .14s,scale .25s var(--bd-release) }
+    & #bdProps #bdSizeR.preview + #bdSizeV { scale:1.1 }
+  }
+}

@@ -115,8 +115,8 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
   background:var(--pnl); border-radius:16px; border:1px solid var(--bd-line,var(--border-strong));
   box-shadow:0 14px 36px -8px rgb(0 0 0 / .32),0 3px 10px rgb(0 0 0 / .08);
 }
-.bd-menu { padding:12px; max-height:min(70dvh,580px,calc(100% - 12px)) }
-#bdShapeMenu,#bdPresetMenu,#bdInstrMenu { max-height:min(70dvh,580px,max(190px,calc(100% - 130px))) }
+.bd-menu { padding:9px; max-height:min(68dvh,480px,calc(100% - 12px)) }
+#bdShapeMenu,#bdPresetMenu,#bdInstrMenu { max-height:min(68dvh,440px,max(180px,calc(100% - 130px))) }
 .bd-selmenu { max-height:calc(100% - 12px); overflow:auto }
 .bd-menu,.bd-dlg-card,.bd-selmenu { scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent }
 .bd-menu h4 { font:600 12px/1.35 var(--bd-font); letter-spacing:.015em; text-transform:none; margin:4px 3px 8px; color:var(--text-secondary) }
@@ -125,9 +125,9 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
 .bd-mi { border-radius:10px; font-size:12px; min-width:0; overflow-wrap:anywhere; gap:6px; padding:10px 4px }
 .bd-mi svg { color:var(--text-secondary) }
 .bd-mi:is(:hover,.on) svg { color:inherit }
-.bd-menu .bd-wide,.bd-smi,.bd-cfgmenu label,.bd-pencfg label { font-size:13px }
-.bd-menu .bd-wide { padding:0 8px; gap:8px }
-.bd-cfgmenu label,.bd-pencfg label { padding:4px; cursor:pointer; border-radius:8px }
+.bd-menu .bd-wide,.bd-smi,.bd-cfgmenu label,.bd-pencfg label { font-size:12px }
+.bd-menu .bd-wide { padding:0 7px; gap:7px }
+.bd-cfgmenu label,.bd-pencfg label { padding:3px; cursor:pointer; border-radius:8px }
 .bd-menu input[type=checkbox] { width:15px; height:15px; flex:none; cursor:pointer }
 .bd-dlg { background:rgb(0 0 0 / .48); backdrop-filter:blur(4px) }
 .bd-dlg-card { border:1px solid var(--bd-line,var(--border-strong)); border-radius:20px; box-shadow:0 22px 65px rgb(0 0 0 / .3) }
@@ -179,7 +179,41 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
   transition:background-color .16s, color .16s, outline-color .16s, border-color .16s,
              box-shadow .22s, scale .26s var(--bd-release), opacity .17s;
 }
-:is(.bd,.bd-dlg) :is(.bd-btn,.bd-mi,.bd-shape) svg { transition:transform .28s var(--bd-release),color .16s }
+:is(.bd,.bd-dlg) :is(.bd-btn,.bd-mi,.bd-shape) svg {
+  transition:transform .28s var(--bd-release),translate .28s var(--bd-release),color .16s
+}
+/* Блик внутри кнопки и яркий участок канта следуют одной точке контакта.
+   Сдвигается только рисунок, граница попадания остаётся на месте. */
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.mf-perf,.mf-no-motion) :is(.bd,.bd-dlg,.bd-solid-options)
+      :is(.bd-btn,.bd-mi,.bd-smi,.bd-wide,.bd-rxb,.bd-bopen,.mini-btn) {
+    --bd-contact:calc(50% + var(--bd-x,0) * 50%) calc(50% + var(--bd-y,0) * 50%);
+    --bd-shine:var(--accent); position:relative; isolation:isolate;
+  }
+  html:not(.mf-perf,.mf-no-motion) :is(.bd,.bd-dlg,.bd-solid-options)
+      :is(.bd-btn,.bd-mi,.bd-smi,.bd-wide,.bd-rxb,.bd-bopen,.mini-btn)::before {
+    content:""; position:absolute; inset:-1px; border-radius:inherit; corner-shape:inherit;
+    pointer-events:none; z-index:-1; transform-origin:var(--bd-contact);
+    background:radial-gradient(circle 48px at var(--bd-contact),color-mix(in srgb,var(--bd-shine) 24%,transparent),transparent);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bd-shine) 72%,transparent);
+    mask-image:radial-gradient(circle 52px at var(--bd-contact),black 10%,transparent);
+    opacity:0; scale:.76; transition:opacity .2s,scale .33s var(--bd-ease);
+  }
+  html:not(.mf-perf,.mf-no-motion) .bd :is(#bdTools .on,#bdShare,#bdSectionApply) { --bd-shine:white }
+  @media (hover:hover) {
+    html:not(.mf-perf,.mf-no-motion) :is(.bd,.bd-dlg,.bd-solid-options)
+        :is(.bd-btn,.bd-mi,.bd-smi,.bd-wide,.bd-rxb,.bd-bopen,.mini-btn):not(:disabled):hover::before {
+      opacity:1; scale:1; transition-duration:.11s,.26s
+    }
+    html:not(.mf-perf,.mf-no-motion) .bd :is(.bd-btn,.bd-mi):enabled:hover svg {
+      translate:calc(var(--bd-x,0) * 2.4px) calc(var(--bd-y,0) * 2px);
+      transition-duration:.28s,.115s,.16s;
+    }
+  }
+  html:not(.mf-perf,.mf-no-motion) .bd :is(.bd-btn,.bd-mi):enabled:active svg {
+    translate:0 0; transform:scale(.88); transition-duration:.08s
+  }
+}
 :is(.bd,.bd-dlg,.bd-solid-options) :is(button,a,select,input,textarea):focus-visible {
   outline:2px solid var(--accent) !important; outline-offset:1px !important;
 }
@@ -193,7 +227,7 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
 #bdCfg[aria-expanded=true] svg { transform:rotate(45deg) }
 @media (hover:hover) {
   :is(.bd,.bd-dlg,.bd-solid-options) :is(button,a.bd-btn,.bd-sel,.bd-cfgmenu label,.bd-pencfg label):not(:disabled,.bd-sw):hover {
-    outline-color:color-mix(in srgb,var(--accent) 68%,transparent)
+    outline-color:color-mix(in srgb,var(--accent) 48%,transparent)
   }
   :is(.bd,.bd-dlg) :is(.bd-btn,.bd-shape,.bd-mi,.bd-smi,.bd-sr,.bd-bopen,.bd-rxb,.bd-cfgmenu label,.bd-pencfg label):not(:disabled,.on,.bd-share):hover {
     background-color:var(--accent-soft); color:var(--accent)
@@ -273,11 +307,12 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
   .bd-dock { --entry-y:9px; --entry-x:0 }
 }
 html:is(.mf-no-motion,.mf-perf) :is(.bd *,.bd-dlg,.bd-dlg *,.bd-solid-options,.bd-tooltip),
-html:is(.mf-no-motion,.mf-perf) #bdTools::before {
+html:is(.mf-no-motion,.mf-perf) .bd *::before,
+html:is(.mf-no-motion,.mf-perf) .bd *::after {
   animation:none!important; transition:none!important; filter:none
 }
 @media (prefers-reduced-motion:reduce) {
-  :is(.bd *,.bd-dlg,.bd-dlg *,.bd-solid-options,.bd-tooltip),#bdTools::before { animation:none!important; transition:none!important }
+  :is(.bd *,.bd-dlg,.bd-dlg *,.bd-solid-options,.bd-tooltip),.bd *::before,.bd *::after { animation:none!important; transition:none!important }
 }
 
 /* Непрерывная кривизна в углах. Круглыми остаются образцы цвета и аватары. */
@@ -295,25 +330,34 @@ html:is(.mf-no-motion,.mf-perf) #bdTools::before {
 }
 
 /* Палитра построений. Каждый раздел прокручивается независимо. */
-#bdShapeMenu:not([hidden]) { display:flex; flex-direction:column; gap:9px; overflow:hidden }
-#bdShapeMenu,#bdPresetMenu { width:min(462px,calc(100% - 12px)) }
+#bdShapeMenu:not([hidden]) { display:flex; flex-direction:column; gap:6px; overflow:hidden }
+#bdShapeMenu,#bdPresetMenu { width:min(384px,calc(100% - 12px)) }
+/* Ведущий край приходит к новой вкладке раньше заднего. */
 .bd-categories {
+  --rail:calc((100% - 6px) / 3.25);
   position:relative; isolation:isolate; display:grid; grid-template-columns:1fr 1.25fr 1fr;
-  padding:4px; background:var(--bg-sunken); border-radius:14px; flex:none;
+  padding:3px; background:var(--bg-sunken); border-radius:13px; flex:none;
 }
 .bd-categories::before {
-  content:""; position:absolute; inset:4px auto 4px 4px; z-index:-1;
+  content:""; position:absolute; inset:3px calc(3px + 2.25 * var(--rail)) 3px 3px; z-index:-1;
   background:var(--pnl); border:1px solid var(--border-strong); border-radius:10px;
-  box-shadow:0 2px 6px rgb(0 0 0 / .15); box-sizing:border-box;
-  width:calc((100% - 8px) / 3.25); transition:width .23s var(--bd-ease),left .23s var(--bd-ease);
+  box-shadow:0 2px 6px rgb(0 0 0 / .15),inset 0 1px rgb(255 255 255 / .04);
+  transition:left .29s var(--bd-ease),right .29s var(--bd-ease);
 }
+.bd-categories[data-direction=next]::before { transition-delay:.065s,0s }
+.bd-categories[data-direction=prev]::before { transition-delay:0s,.065s }
 .bd-categories:has(:nth-child(2)[aria-pressed=true])::before {
-  left:calc(4px + (100% - 8px) / 3.25); width:calc((100% - 8px) * 1.25 / 3.25)
+  left:calc(3px + var(--rail)); right:calc(3px + var(--rail))
 }
-.bd-categories:has(:nth-child(3)[aria-pressed=true])::before { left:calc(100% - 4px - (100% - 8px) / 3.25) }
-.bd-categories .bd-btn { gap:7px; font-size:13px; font-weight:550; padding:0 4px }
+.bd-categories:has(:nth-child(3)[aria-pressed=true])::before { left:calc(3px + 2.25 * var(--rail)); right:3px }
+.bd-categories .bd-btn { height:28px; gap:6px; font-size:12px; font-weight:550; padding:0 4px }
 .bd-categories .bd-btn[aria-pressed=true] { color:var(--accent) }
-.bd-categories .bd-btn svg { width:17px; height:17px }
+.bd-categories .bd-btn svg { width:16px; height:16px }
+.bd-categories .bd-btn[aria-pressed=true] svg { animation:bdTabMark .34s var(--bd-ease) }
+@keyframes bdTabMark {
+  from { opacity:.4; scale:.76; rotate:-12deg }
+  65% { opacity:1; scale:1.13; rotate:3deg }
+}
 .bd-shelves {
   display:flex; min-height:0; overflow:auto hidden; scroll-snap-type:x mandatory;
   overscroll-behavior:contain; scrollbar-width:none;
@@ -323,36 +367,40 @@ html:is(.mf-no-motion,.mf-perf) #bdTools::before {
   /* Горизонтальный свайп должен доходить до обёртки с разделами. */
   scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent; overscroll-behavior:auto contain;
 }
-:is(#bdShapeMenu,#bdPresetMenu) .bd-mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px 6px; margin-bottom:0 }
-.bd-msec + .bd-msec { margin-top:12px; border-top:1px solid var(--border); padding-top:10px }
+:is(#bdShapeMenu,#bdPresetMenu) .bd-mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 4px; margin-bottom:0 }
+.bd-msec + .bd-msec { margin-top:7px; border-top:1px solid var(--border); padding-top:5px }
 .bd-msec h4,.bd-cfgmenu h4,.bd-moremenu h4,.bd-instrmenu h4 {
   font-size:11px; color:var(--text-tertiary); font-weight:650; letter-spacing:.065em; text-transform:uppercase;
-  margin:4px 8px 7px;
+  margin:3px 6px 4px;
 }
 :is(.bd-msec,.bd-instrmenu) .bd-mi {
-  flex-direction:row; min-height:44px; align-items:center; text-align:left; justify-content:flex-start;
-  padding:5px 8px; gap:11px; font-size:13px; font-weight:450; line-height:1.28;
+  flex-direction:row; min-height:33px; align-items:center; text-align:left; justify-content:flex-start;
+  padding:4px 6px; gap:8px; font-size:12px; font-weight:450; line-height:1.24;
   background:transparent; color:var(--text-primary); border-color:transparent;
 }
 :is(.bd-msec,.bd-instrmenu) .bd-mi :is(svg,i) {
-  flex:none; width:24px; height:24px; display:grid; place-items:center; color:var(--text-secondary);
+  flex:none; width:20px; height:20px; display:grid; place-items:center; color:var(--text-secondary);
 }
-.bd-msec .bd-mi i { font:italic 600 14px var(--font-display); color:var(--accent); white-space:nowrap; width:27px }
+.bd-msec .bd-mi i { font:italic 600 13px var(--font-display); color:var(--accent); white-space:nowrap; width:22px }
 .bd-msec .bd-mi svg[viewBox="0 0 40 40"] { stroke-width:2.1 }
-#bdGroup2 .bd-mi { min-height:72px; gap:12px }
-#bdGroup2 .bd-mi svg { width:42px; height:42px; stroke-width:1.55 }
-#bdGroup2 .bd-mi[data-sid=custom] svg { width:32px; height:32px; margin-inline:5px }
+#bdGroup2 .bd-mi { min-height:43px; gap:8px }
+#bdGroup2 .bd-mi svg { width:29px; height:29px; stroke-width:1.85 }
+#bdSectionBtn {
+  width:100%; margin-top:10px; height:34px; gap:7px; font-size:12px; font-weight:550;
+  color:var(--accent); background:var(--accent-soft);
+}
 .bd-categories .bd-btn[aria-controls=bdGroup2] svg { stroke-width:2.6 }
 .bd-shelf .bd-mi span { overflow-wrap:normal }
 .bd-msec .bd-mi svg[viewBox="0 0 24 24"] { stroke-width:1.65 }
 .bd-msec .bd-mi:is(:hover,:focus-visible) svg { color:var(--accent) }
 .bd-mnote {
-  margin:0; padding:10px 9px 2px; font-size:12px; line-height:1.4; color:var(--text-tertiary);
+  margin:0; padding:7px 6px 1px; font-size:11.5px; line-height:1.35; color:var(--text-tertiary);
   border-top:1px solid var(--border); flex:none;
 }
-#bdShapeMenu .bd-mnote { min-height:46px }
+#bdShapeMenu .bd-mnote { min-height:40px }
+.bd-instrmenu,.bd-pencfg,.bd-pagemenu { width:min(286px,calc(100% - 12px)) }
 .bd-instrmenu .bd-mgrid { grid-template-columns:1fr; gap:3px; margin-bottom:8px }
-#bdInstrMenu .bd-mi { min-height:42px }
+#bdInstrMenu .bd-mi { min-height:35px }
 #bdInstrMenu .bd-mi.on { border-color:transparent }
 .bd-instrmenu .bd-mi.on svg { color:var(--accent) }
 .bd-instrmenu .bd-mi::after { content:""; margin-left:auto; width:8px; height:8px; border-radius:50% }
@@ -360,8 +408,8 @@ html:is(.mf-no-motion,.mf-perf) #bdTools::before {
 .bd-ls .bd-lsi { font-size:11.5px; background:transparent }
 .bd-ls .bd-lsi.on { background:var(--accent-soft); border-color:transparent }
 .bd-ls .bd-lsi.on svg { color:var(--accent) }
-.bd-cfgmenu { width:min(358px,calc(100% - 12px)) }
-.bd-cfgmenu label { margin:2px 0; padding:6px 8px; justify-content:space-between; min-height:32px }
+.bd-cfgmenu { width:min(310px,calc(100% - 12px)) }
+.bd-cfgmenu label { margin:1px 0; padding:4px 6px; justify-content:space-between; min-height:30px }
 .bd-cfgmenu .bd-chk input { order:1 }
 .bd-cfgmenu small,.bd-pencfg small { display:block; font-size:11.5px; line-height:1.35; margin-top:3px }
 .bd-cfgmenu select,.bd-menu .bd-sel {
@@ -371,20 +419,41 @@ html:is(.mf-no-motion,.mf-perf) #bdTools::before {
 .bd-cfgmenu select option,.bd-menu .bd-sel option { background:var(--pnl) }
 .bd-cfgmenu input[type=range] { min-width:0 }
 .bd-cfgmenu h4:not(:first-child),.bd-moremenu h4:not(:first-child),#bdDlApp {
-  margin-top:10px; padding-top:12px; border-top:1px solid var(--border);
+  margin-top:7px; padding-top:8px; border-top:1px solid var(--border);
 }
 .bd-cfgmenu .bd-sub { margin-left:12px; font-size:12px; color:var(--text-secondary) }
 
-.bd-cfgmenu .bd-chk input[type=checkbox],.bd-pencfg .bd-chk input[type=checkbox] {
-  appearance:none; width:29px; height:17px; border-radius:10px; padding:3px; background:var(--border-strong);
-  border:none; display:block; transition:background .18s;
+/* Ведущий край бегунка опережает задний. При смене направления в середине
+   движения переход начинается с текущего положения обоих краёв. */
+.bd-menu .bd-chk input[type=checkbox] {
+  appearance:none; width:32px; height:18px; border-radius:10px; padding:0; flex:none;
+  background:linear-gradient(var(--accent),var(--accent)) left center / 0% 100% no-repeat var(--border-strong);
+  border:none; display:block; position:relative; cursor:inherit;
+  transition:background-size .28s var(--bd-ease),box-shadow .22s,scale .25s var(--bd-release);
 }
 .bd-menu .bd-chk input[type=checkbox]::before {
-  content:""; display:block; width:11px; height:11px; border-radius:50%; background:#fff;
-  box-shadow:0 1px 3px rgb(0 0 0 / .22); transition:transform .23s var(--bd-ease),background .18s;
+  content:""; position:absolute; inset:3px 17px 3px 3px; border-radius:8px; background:#fff;
+  box-shadow:0 1px 3px rgb(0 0 0 / .22);
+  transition:left .27s var(--bd-release),right .25s var(--bd-release) 55ms,background-color .19s;
 }
-.bd-menu .bd-chk input[type=checkbox]:checked { background:var(--accent) }
-.bd-menu .bd-chk input[type=checkbox]:checked::before { transform:translateX(12px); background:var(--bd-on-accent,#fff) }
+.bd-menu .bd-chk input[type=checkbox]::after {
+  content:""; position:absolute; top:5px; left:7px; width:4px; height:7px; box-sizing:border-box;
+  border:solid var(--bd-on-accent,#fff); border-width:0 1.6px 1.6px 0;
+  rotate:10deg; scale:0; transition:scale .12s,rotate .12s;
+}
+.bd-menu .bd-chk input[type=checkbox]:checked { background-size:100% 100% }
+.bd-menu .bd-chk input[type=checkbox]:checked::before {
+  left:17px; right:3px; background:var(--bd-on-accent,#fff); transition-delay:55ms,0s,0s
+}
+.bd-menu .bd-chk input[type=checkbox]:checked::after {
+  rotate:45deg; scale:1; transition:scale .2s .115s var(--bd-release),rotate .24s .1s var(--bd-release);
+}
+.bd-menu .bd-chk:active input:enabled { scale:.93; transition-duration:.08s }
+.bd-menu .bd-chk:has(:disabled) { cursor:default; pointer-events:none }
+@media (forced-colors:active) {
+  .bd-menu .bd-chk input[type=checkbox] { appearance:auto }
+  .bd-menu .bd-chk input[type=checkbox]::before,.bd-menu .bd-chk input[type=checkbox]::after { content:none }
+}
 .bd-pencfg label.bd-chk { flex-direction:row; align-items:center }
 .bd-cfgmenu .mini-btn,.bd-pencfg .mini-btn,.bd-pagemenu .mini-btn { width:100%; margin-top:9px }
 #bdMoreMenu summary {
@@ -411,22 +480,21 @@ html:is(.mf-no-motion,.mf-perf) #bdTools::before {
 #bdLocalList,#bdCloudList { margin:10px 0 }
 .bd-dlg-act { flex-wrap:wrap }
 .bd [data-mf-consent-slot] #mf-consent { position:absolute; z-index:4; background:var(--pnl); font:12px/1.5 var(--bd-font) }
-@media (max-width:480px) {
-  .bd-categories .bd-btn { font-size:12px }
-  .bd-categories .bd-btn svg { display:none }
-  .bd-msec .bd-mi { font-size:12px; padding-inline:4px; gap:6px }
-  .bd-msec .bd-mi svg { width:19px; height:19px }
-  #bdGroup2 .bd-mi { gap:8px }
-  #bdGroup2 .bd-mi svg { width:30px; height:30px }
-  #bdGroup2 .bd-mi[data-sid=custom] svg { width:24px; height:24px; margin-inline:3px }
-  #bdShapeMenu .bd-mnote { min-height:62px }
+@media (pointer:coarse) {
+  .bd-categories .bd-btn { height:34px }
+  :is(.bd-msec,.bd-instrmenu) .bd-mi,.bd-cfgmenu label { min-height:40px }
+  .bd-cfgmenu { width:min(342px,calc(100% - 12px)) }
+  #bdShapeMenu,#bdPresetMenu { width:min(406px,calc(100% - 12px)) }
 }
 #bdShapeMenu,#bdPresetMenu { container-type:inline-size }
-@container (max-width:395px) {
-  #bdGroup2 .bd-mi { gap:6px; padding-inline:4px; font-size:12px }
-  #bdGroup2 .bd-mi svg { width:30px; height:30px }
+@container (max-width:350px) {
+  .bd-categories .bd-btn svg { display:none }
+  .bd-msec .bd-mi { gap:6px; padding-inline:4px }
+  .bd-msec .bd-mi svg { width:18px; height:18px }
+  #bdGroup2 .bd-mi { gap:6px }
+  #bdGroup2 .bd-mi svg { width:24px; height:24px }
 }
-@container (max-width:355px) {
+@container (max-width:320px) {
   :is(#bdShapeMenu,#bdPresetMenu) .bd-mgrid { grid-template-columns:1fr }
   #bdGroup2 .bd-mi { min-height:48px }
 }
