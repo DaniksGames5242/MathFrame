@@ -68,3 +68,73 @@
 #bdMathDlg .mfkb-pad:not(.mfkb-collapsed .mfkb-pad) { gap:4px }
 #bdMathDlg .mfkb-tab { font-size:14px; padding-inline:7px }
 #bdMathDlg .bd-math-card .bd-dlg-act { position:sticky; bottom:-13px; background:var(--pnl); padding-block:9px }
+
+/* Поиск остаётся одной строкой, пока пользователь рассматривает найденный объект. */
+.bd-search {
+  position:absolute; z-index:9; top:8px; right:8px; width:min(338px,calc(100% - 16px)); padding:6px;
+  max-height:calc(100% - 16px); display:flex; flex-direction:column; cursor:default;
+  container-type:inline-size;
+}
+.bd-search[hidden],.bd-find-fit[hidden] { display:none }
+.bd-search svg {
+  flex:none; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.75;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.bd-find-bar {
+  display:flex; align-items:center; gap:2px; min-height:36px; padding:2px 3px 2px 9px;
+  border:1px solid var(--border); border-radius:11px; background:var(--bg-sunken);
+  transition:border-color .18s,box-shadow .22s;
+}
+.bd-find-bar:focus-within { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft) }
+.bd-find-bar > svg { color:var(--text-tertiary); margin-right:4px; transition:color .18s,transform .28s var(--bd-release) }
+.bd-find-bar:focus-within > svg { color:var(--accent); transform:rotate(-10deg) }
+#bdSearchIn,#bdSearchIn:focus-visible {
+  outline:0!important; flex:1; min-width:0; border:0; box-shadow:none; padding:0; background:none;
+  color:var(--text-primary); caret-color:var(--accent); font:450 13px/1.5 var(--bd-font);
+}
+#bdSearchIn::placeholder { color:var(--text-tertiary) }
+#bdSearchCount { font-size:11.5px; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--text-secondary) }
+#bdSearchCount:not(:empty) { padding-inline:4px }
+.bd-find-bar .bd-btn { min-width:27px; height:27px; padding:0; border-radius:8px }
+.bd-find-body {
+  display:grid; grid-template-rows:1fr; min-height:0;
+  transition:grid-template-rows .26s var(--bd-ease),opacity .17s,translate .24s var(--bd-ease);
+}
+.bd-find-body > div { display:flex; flex-direction:column; min-height:0; overflow:hidden }
+.bd-find-body[inert] { grid-template-rows:0fr; opacity:0; translate:0 -4px; pointer-events:none }
+.bd-find-fit { display:flex; gap:4px; padding:6px 1px 1px }
+.bd-find-fit button,.bd-sr {
+  flex:1; display:flex; align-items:center; gap:7px; padding:7px 8px; text-align:left; font:500 12px/1.4 var(--bd-font);
+  color:var(--text-secondary); background:none; border:none; border-radius:9px; cursor:pointer;
+}
+.bd-find-fit button { background:var(--bg-sunken) }
+.bd-find-fit button:disabled { opacity:.5; cursor:default }
+.bd-find-fit button:enabled:hover { background:var(--accent-soft); color:var(--accent) }
+.bd-find-fit kbd {
+  padding:1px 4px; margin-left:auto; border:1px solid var(--border-strong); border-radius:5px;
+  font:500 10px var(--bd-font); white-space:nowrap; color:var(--text-secondary);
+}
+#bdSearchRes { overflow:auto; max-height:310px; scrollbar-width:thin }
+#bdSearchRes:not(:empty) { margin-top:5px; padding:1px; --entry-y:4px; animation:bdArrive .18s var(--bd-ease) }
+#bdSearchRes .bd-bnote { padding:9px; font-size:12px; text-align:center }
+.bd-sr { width:100%; gap:10px; outline-offset:-1px; min-height:46px; position:relative }
+.bd-sr > span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.bd-sr small { display:block; font-size:11px; font-weight:400; color:var(--text-tertiary) }
+.bd-sr mark { background:var(--accent-soft); color:var(--accent); border-radius:3px; font-weight:600 }
+.bd-sr[aria-selected=true] { background:var(--accent-soft); color:var(--text-primary) }
+.bd-sr[aria-selected=true] svg { color:var(--accent); transform:scale(1.09) }
+.bd-sr[aria-selected=true]::after {
+  content:""; position:absolute; inset:12px 0 12px auto; width:3px; border-radius:3px;
+  background:var(--accent); animation:bdFindCursor .25s var(--bd-release);
+}
+@keyframes bdFindCursor { from { transform:scaleY(.28); opacity:.2 } }
+@media (pointer:coarse) {
+  .bd-find-bar .bd-btn { min-width:32px; height:34px }
+  .bd-find-fit button { min-height:40px }
+  .bd-find-fit kbd { display:none }
+  #bdSearchIn,#bdSearchIn:focus-visible { font-size:16px }
+}
+@container (max-width:290px) {
+  .bd-find-fit kbd,.bd-find-bar:has(#bdSearchCount:not(:empty)) > svg { display:none }
+  .bd-find-fit button { gap:4px; padding-inline:5px }
+}

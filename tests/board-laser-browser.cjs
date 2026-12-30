@@ -57,11 +57,16 @@ const { chromium } = require('playwright');
         await page.mouse.move(canvas.x+500,canvas.y+300,{steps:5});
         const layer = el('#bdLaser');
         const pixel = x=>layer.evaluate((c,x)=>[...c.getContext('2d').getImageData(x,300,1,1).data],x);
-        await layer.waitFor();
-        await page.waitForFunction(()=>bdLaser.getContext('2d').getImageData(500,300,1,1).data[3]>200);
-        assert.equal(await layer.evaluate(c=>c.style.pointerEvents),'none');
-        assert.ok((await pixel(400))[3]>0,'live trail');
-        const packet = await page.evaluate(()=>testLaser.packet());
+        // Read both pixels from one frame before the trail fades on slower runners.
+        const frame=await page.waitForFunction(()=>{
+            const layer=document.getElementById('bdLaser');
+            const ctx=layer?.getContext('2d');
+            if (!(ctx?.getImageData(500,300,1,1).data[3]>200)) return false;
+            return {trail:ctx.getImageData(400,300,1,1).data[3],events:layer.style.pointerEvents,packet:testLaser.packet()};
+        });
+        const {trail,events,packet}=await frame.jsonValue();
+        assert.equal(events,'none');
+        assert.ok(trail>0,'live trail');
         const [points,coords] = await page.evaluate(()=>testLaser.stress());
         assert.ok(points<=160 && coords<=80);
         await page.waitForFunction(()=>testLaser.idle());

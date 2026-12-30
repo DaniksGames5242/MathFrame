@@ -295,7 +295,7 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
 .bd-dlg:not([hidden]) .bd-dlg-card,.bd-solid-options[open] {
   --pop-y:16px; animation:bdOpen .3s var(--bd-ease)
 }
-.bd-menu:not([hidden]) :is(.bd-mgrid,.bd-mrow,.bd-brow),.bd-sr,.bd-cm,.bd-dlg:not([hidden]) .bd-bsec {
+.bd-menu:not([hidden]) :is(.bd-mgrid,.bd-mrow,.bd-brow),.bd-cm,.bd-dlg:not([hidden]) .bd-bsec {
   --entry-y:5px; animation:bdArrive .24s 35ms var(--bd-ease) backwards
 }
 .bd-menu .bd-msec:nth-child(2) .bd-mgrid,.bd-dlg:not([hidden]) .bd-bsec:nth-of-type(2) { animation-delay:65ms }
@@ -410,7 +410,57 @@ html:is(.mf-no-motion,.mf-perf) .bd *::after {
   border-top:1px solid var(--border); flex:none;
 }
 #bdShapeMenu .bd-mnote { min-height:40px }
-.bd-instrmenu,.bd-pencfg,.bd-pagemenu { width:min(286px,calc(100% - 12px)) }
+.bd-instrmenu,.bd-pencfg { width:min(286px,calc(100% - 12px)) }
+.bd-pagemenu {
+  container-type:inline-size; width:min(328px,calc(100% - 12px));
+  max-height:min(480px,calc(100% - var(--page-bottom,70px) - 6px));
+  --pop-y:9px; flex-direction:column; overflow:hidden;
+}
+.bd-pagemenu:not([hidden]) { display:flex }
+.bd-pagemenu .bd-blist {
+  position:relative; margin:0; gap:4px; padding:2px; overflow:auto;
+  scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent; overscroll-behavior:contain;
+}
+.bd-pagemenu .bd-brow {
+  flex:none; gap:1px; border-color:transparent; background:var(--bg-sunken); padding:3px;
+}
+.bd-pagemenu .bd-brow.cur { background:var(--accent-soft); border-color:var(--accent) }
+.bd-pagemenu .bd-bopen { flex-direction:row; align-items:center; gap:9px; padding:3px 6px 3px 3px }
+.bd-pagemenu .bd-page-name { display:grid; min-width:0; gap:2px }
+.bd-pagemenu .bd-page-name b { font-size:12.5px; line-height:1.35 }
+.bd-pagemenu .cur b { color:var(--accent) }
+.bd-pagemenu .bd-page-name small {
+  display:flex; align-items:center; gap:4px; white-space:nowrap; font-size:11px; font-variant-numeric:tabular-nums;
+}
+.bd-pagemenu .bd-btn { flex:none; min-width:0; width:29px; height:32px; padding:0; color:var(--text-secondary) }
+.bd-pagemenu .bd-btn svg { width:16px; height:16px }
+.bd-pagemenu .bd-thumb {
+  flex:none; display:block; position:relative; width:64px; aspect-ratio:8/5;
+  border-radius:7px; background:var(--bg-body); outline:1px solid var(--border-strong); outline-offset:-1px;
+}
+.bd-pagemenu .bd-thumb canvas { display:block; width:100%; height:100%; border-radius:inherit }
+.bd-pagemenu .cur .bd-thumb::after {
+  content:""; position:absolute; bottom:-2px; right:-3px; width:15px; height:15px; border-radius:50%;
+  background:var(--accent); box-shadow:0 0 0 1.5px var(--bg-sunken);
+}
+.bd-pagemenu .cur .bd-thumb::before {
+  content:""; position:absolute; z-index:1; right:1px; bottom:4px; width:7px; height:4px;
+  border:solid var(--bd-on-accent,#fff); border-width:0 0 1.6px 1.6px; transform:rotate(-45deg);
+}
+.bd-pagemenu:not([hidden]) .bd-thumb canvas { --entry-y:3px; animation:bdArrive .22s var(--bd-ease) backwards }
+.bd-pagemenu:not([hidden]) .bd-brow:not(.cur) { animation:none }
+.bd-pagemenu:not([hidden]) .bd-blist { --entry-y:6px; animation:bdArrive .24s var(--bd-ease) backwards }
+@media (pointer:coarse) {
+  .bd-pagemenu .bd-btn { width:35px; height:40px }
+}
+@container (max-width:275px) {
+  .bd-pagemenu .bd-thumb { width:48px }
+  .bd-pagemenu .bd-bopen { gap:6px; padding:4px }
+}
+@container (max-width:240px) {
+  .bd-pagemenu .bd-brow { flex-wrap:wrap; justify-content:space-evenly }
+  .bd-pagemenu .bd-bopen { flex-basis:100% }
+}
 .bd-instrmenu .bd-mgrid { grid-template-columns:1fr; gap:3px; margin-bottom:8px }
 #bdInstrMenu .bd-mi { min-height:35px }
 

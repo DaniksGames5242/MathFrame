@@ -61,14 +61,24 @@ const ray=(p,r,a)=>point(p,r*Math.cos(a),r*Math.sin(a));
                 }
             };
             const click=p=>mobile?page.touchscreen.tap(...p):page.mouse.click(...p);
-            const btn=sel=>mobile?page.locator(sel).tap():page.locator(sel).click();
+            const btn=async sel=>{
+                const button=page.locator(sel);
+                if (!mobile) return button.click();
+                // На телефоне отрезок и линейка находятся на разных концах
+                // прокручиваемой панели. Проверяем стабильность уже после прокрутки.
+                await button.scrollIntoViewIfNeeded();
+                await button.tap();
+            };
             const tool=async name=>{
                 await btn('[data-tool="'+name+'"]');
                 await page.waitForFunction(t=>window.instrumentState().tool===t,name);
             };
             const toggle=async name=>{
-                await btn('#bdInstr'); await btn('[data-inst="'+name+'"]');
-                await page.locator('#bdInstrMenu').waitFor({state:'hidden'});
+                const menu=page.locator('#bdInstrMenu');
+                await btn('#bdInstr');
+                await menu.waitFor({state:'visible'});
+                await btn('[data-inst="'+name+'"]');
+                await menu.waitFor({state:'hidden'});
             };
             await tool('pen');
             await toggle('ruler');
