@@ -351,12 +351,12 @@
     function doUndo() {
         if (sectionDraft) return sectionUndo();
         if (solidEditor?.undoPending()) {
-            historyTransition('undo',selItems()); render(); return;
+            historyTransition('undo'); render(); return;
         }
         cutArea = null;
         if (textEd) closeText();
         const op = undo.pop(); if (!op) return;
-        historyTransition('undo', historyObjects(op));
+        historyTransition('undo', op);
         apply(op, true); redo.push(op);
         const dep = depsAfter({ mod: (op.mod || []).map((p) => [p[1], p[0]]), add: op.del });
         if (dep.length) putItems(dep.map((x) => x[1]));
@@ -366,7 +366,7 @@
         if (sectionDraft) return sectionUndo(true);
         cutArea = null;
         const op = redo.pop(); if (!op) return;
-        historyTransition('redo', historyObjects(op));
+        historyTransition('redo', op);
         apply(op, false); undo.push(op);
         syncHistory(); render();
     }
@@ -678,6 +678,82 @@
         p.globalCompositeOperation = 'source-over';
         c.drawImage(contrastCv, x, y);
     }
+    const tracedCurve = Symbol('tracedCurve');
+    function pressureSamples(it) {
+        let pts = [];
+        for (let i = 0; i < it.p.length; i += 2) pts.push([it.p[i], it.p[i + 1], it.pr[i / 2] === undefined ? .5 : it.pr[i / 2]]);
+        // сглаживание Чайкина (концы сохраняем)
+        // Стилус передаёт точную ломаную. Второе сглаживание срезало углы после отпускания.
+        for (let k = 0; it.v !== 3 && k < 2 && pts.length > 2; k++) {
+            const o = [pts[0]];
+            for (let i = 0; i < pts.length - 1; i++) {
+                const a = pts[i], b = pts[i + 1];
+                o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25, a[2] * .75 + b[2] * .25]);
+                o.push([a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75, a[2] * .25 + b[2] * .75]);
+            }
+            o.push(pts[pts.length - 1]);
+            pts = o;
+        }
+        return pts;
+    }
+    // Один раз измеряем видимую кривую, затем для каждого кадра отрезаем
+    // её по пройденному пути. Частота событий пера не влияет на скорость.
+    function historyStroke(it) {
+        if (!it || (it.t !== 'pen' && it.t !== 'marker') || !Array.isArray(it.p) ||
+            it.p.length < 4 || it.p.length > 4096 || it.p.length % 2 || !it.p.every(Number.isFinite)) return null;
+        const pressure = it.t === 'pen' && Array.isArray(it.pr);
+        let p = it.p, pr;
+        if (pressure) {
+            if (it.v !== 3 && p.length > 2048) return null;
+            // Сглаживаем до обрезки, точно как при рисовании чернилами.
+            const samples = pressureSamples(it);
+            p = []; pr = [];
+            for (const [x,y,z] of samples) {
+                if (!Number.isFinite(z)) return null;
+                p.push(x,y); pr.push(z);
+            }
+        } else if (p.length > 4) {
+            // Маркер и старое перо проходят через середины звеньев.
+            // Разбиваем квадратичные дуги с погрешностью хорды до 1/8.
+            const path = p.slice(0,2);
+            for (let i=2; i<p.length-2; i+=2) {
+                const ax=path.at(-2), ay=path.at(-1), bx=p[i], by=p[i+1];
+                const cx=(bx+p[i+2])/2, cy=(by+p[i+3])/2;
+                const count=Math.max(1, Math.ceil(Math.sqrt(2*Math.hypot(ax-2*bx+cx, ay-2*by+cy))));
+                if (path.length + count*2 > 8190) return null;
+                for (let j=1; j<=count; j++) {
+                    const t=j/count, u=1-t;
+                    path.push(u*u*ax+2*t*u*bx+t*t*cx, u*u*ay+2*t*u*by+t*t*cy);
+                }
+            }
+            p = path.concat(p.slice(-2));
+        }
+        const lengths = [0];
+        for (let i=2; i<p.length; i+=2)
+            lengths.push(lengths.at(-1) + Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]));
+        const total = lengths.at(-1);
+        if (!Number.isFinite(total) || total < Math.max(4,(it.w || 0)/2)) return null;
+        return fraction => {
+            if (!(fraction > 0)) return null;
+            if (fraction >= 1) return it;
+            const target = total*fraction;
+            let lo=0, hi=lengths.length-1;
+            while (hi-lo > 1) {
+                const mid = (lo+hi) >> 1;
+                if (lengths[mid] <= target) lo=mid; else hi=mid;
+            }
+            const t=(target-lengths[lo])/(lengths[hi]-lengths[lo]);
+            const mix=(a,b) => a+(b-a)*t;
+            const item = {...it, p:p.slice(0,2*hi)};
+            if (t) item.p.push(mix(p[2*lo],p[2*hi]), mix(p[2*lo+1],p[2*hi+1]));
+            if (pressure) {
+                item.v = 3; // уже сглажено
+                item.pr = pr.slice(0,hi);
+                if (t) item.pr.push(mix(pr[lo],pr[hi]));
+            } else item[tracedCurve] = true;
+            return item;
+        };
+    }
     const underInk = document.createElement('canvas');
     let inkBackdrop;
     function drawList(c, list, backdrop) {
@@ -765,8 +841,9 @@
             c.beginPath();
             c.moveTo(p[0], p[1]);
             if (p.length === 2) c.lineTo(p[0] + .01, p[1]);
-            // сглаживание: квадратичные кривые через середины отрезков
+            // При отмене маркера массив уже содержит образцы кривой.
             for (let i = 2; i < p.length - 2; i += 2) {
+                if (it[tracedCurve]) { c.lineTo(p[i],p[i+1]); continue; }
                 c.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
             }
             if (p.length > 2) c.lineTo(p[p.length - 2], p[p.length - 1]);
@@ -953,20 +1030,7 @@
             return cached.path;
         // чужой недорисованный штрих (без id): объект меняется только с новым снимком — путь считаем один раз
         if (!key && it.__d && draftInk.has(it)) return draftInk.get(it);
-        let pts = [];
-        for (let i = 0; i < it.p.length; i += 2) pts.push([it.p[i], it.p[i + 1], it.pr[i / 2] === undefined ? .5 : it.pr[i / 2]]);
-        // сглаживание Чайкина (концы сохраняем)
-        // Стилус передаёт точную ломаную. Второе сглаживание срезало углы после отпускания.
-        for (let k = 0; it.v !== 3 && k < 2 && pts.length > 2; k++) {
-            const o = [pts[0]];
-            for (let i = 0; i < pts.length - 1; i++) {
-                const a = pts[i], b = pts[i + 1];
-                o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25, a[2] * .75 + b[2] * .25]);
-                o.push([a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75, a[2] * .25 + b[2] * .75]);
-            }
-            o.push(pts[pts.length - 1]);
-            pts = o;
-        }
+        let pts = pressureSamples(it);
         // После сглаживания соседние точки почти совпадают. Убираем только те,
         // что отклоняются от отрезка менее чем на 0.025 единицы, учитывая нажим.
         // Это сокращает число перекрывающихся окружностей при заливке Path2D.
@@ -989,10 +1053,23 @@
             }
             pts=pts.filter((_,i)=>keep[i]);
         }
-        const n = pts.length, dist = [0];
-        for (let i = 1; i < n; i++) dist.push(dist[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-        const L = dist[n - 1], th = it.th === undefined ? .5 : it.th, tp = it.tp === undefined ? .4 : it.tp;
+        const dist = [0];
+        for (let i = 1; i < pts.length; i++) dist.push(dist[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        const L = dist.at(-1), th = it.th === undefined ? .5 : it.th, tp = it.tp === undefined ? .4 : it.tp;
         const tl = tp * Math.min(L * .45, it.w * 10 + 8);
+        // После упрощения прямая нередко состоит только из двух концов.
+        // Сохраняем полную толщину между ними, в том числе у части штриха.
+        if (tl > 0) {
+            let i=1;
+            for (const d of [tl*.25,tl,L-tl,L-tl*.25]) {
+                while (i<dist.length && dist[i]<d) i++;
+                if (i===dist.length || Math.min(d-dist[i-1],dist[i]-d)<.025) continue;
+                const f=(d-dist[i-1])/(dist[i]-dist[i-1]);
+                pts.splice(i,0,pts[i-1].map((v,j)=>v+(pts[i][j]-v)*f));
+                dist.splice(i,0,d);
+            }
+        }
+        const n = pts.length;
         const rad = pts.map((q, i) => {
             const pf = (1 - th) + th * (.25 + 1.25 * q[2]);
             let tf = 1;
@@ -1333,7 +1410,7 @@
             selectedKey = key; selectAt = now; lastSelection = null;
         }
         if (leavingSelection) {
-            const t = (now-leavingSelection.at)/190;
+            const t = (now-leavingSelection.at)/(leavingSelection.duration || 190);
             if (motion && t<1 && leavingSelection.page === curPage) {
                 paintSelection(leavingSelection,t,true,0);
                 renderFast();
@@ -1343,7 +1420,7 @@
         if (turning === 1) { lastSelection = null; return; }
         if (sectionDraft) return drawSectionEditor();
         if (solidEditor) return solidEditor.draw();
-        if (!active) return;
+        if (!active || (historyMotion && sel.some(id=>historyMotion.plan.ids.has(id)))) return;
         if (drag?.mode === 'marquee') {
             const a = toScreen(Math.min(drag.x0, drag.x1), Math.min(drag.y0, drag.y1));
             const w = Math.abs(drag.x1-drag.x0)*view.k, h = Math.abs(drag.y1-drag.y0)*view.k;
@@ -1369,51 +1446,230 @@
     // кэш-холст; быстрая (renderFast — пока рисуется штрих, двигается указка, курсоры) только
     // копирует кэш и дорисовывает то, что меняется. Так перо не тормозит даже на большой доске.
     const cacheCv = document.createElement('canvas'), cacheCtx = cacheCv.getContext('2d');
-    // Переходы рисуются поверх холста со снимка *до* изменения. Данные, экспорт,
-    // попадания и история сразу видят итог. Перо не ждёт ни одного перехода.
+
+    // История хранит два снимка без информации о жесте. У полигонов, пера
+    // и отрезков поворот записан прямо в координатах, у рамок — в rot.
+    function historyMorph(from,to) {
+        if (!from.length || from.length!==to.length) return null;
+        const shortest = a => Math.atan2(Math.sin(a),Math.cos(a));
+        const plans=[], starts=[], ends=[];
+        let changed=false, angle=0;
+        function rigidTurn(a,b) {
+            // Относительно первой вершины найдём наиболее длинный вектор
+            // и проверим, что один и тот же поворот объясняет все остальные.
+            let k=0, len=0;
+            for (let i=2;i<a.length;i+=2) {
+                const d=(a[i]-a[0])**2+(a[i+1]-a[1])**2;
+                if (d>len) { len=d; k=i; }
+            }
+            if (!len) return 0;
+            const x=a[k]-a[0], y=a[k+1]-a[1], u=b[k]-b[0], v=b[k+1]-b[1];
+            const turn=Math.atan2(x*v-y*u,x*u+y*v), c=Math.cos(turn), s=Math.sin(turn);
+            if (Math.abs(turn)<1e-8) return 0;
+            for (let i=2;i<a.length;i+=2) {
+                const dx=a[i]-a[0], dy=a[i+1]-a[1];
+                if (Math.abs(c*dx-s*dy-b[i]+b[0])>.015 || Math.abs(s*dx+c*dy-b[i+1]+b[1])>.015) return 0;
+            }
+            return turn;
+        }
+        for (let i=0;i<from.length;i++) {
+            const a=from[i], b=to[i];
+            if (!a || !b || a.id!==b.id || a.t!==b.t) return null;
+            const dims=['img','tex','plot','vec','curtain','solid'].includes(a.t);
+            const fields=[], pairs=a.p ? [] : 'x1' in a ? ['x1','y1','x2','y2'] :
+                a.t==='solid' ? ['cx','cy'] : ['x','y'];
+            for (const key of new Set([...Object.keys(a),...Object.keys(b)])) {
+                if (key==='_sz' || key==='p' || pairs.includes(key) || a[key]===b[key]) continue;
+                if (a.t==='solid' && ['x','y','w','h'].includes(key)) continue; // solidFit
+                if (key==='dep' && a.dep?.k==='caption' && b.dep?.k==='caption' &&
+                    JSON.stringify(a.dep.r)===JSON.stringify(b.dep.r)) continue;
+                const turn=key==='rot' || key==='yaw';
+                if (!turn && !(dims && (key==='w'||key==='h')) &&
+                    !(a.t==='text' && (key==='tw'||key==='textH')) &&
+                    !(a.t==='solid' && ['sx','sy','sz','pitch','scale3'].includes(key))) {
+                    if (JSON.stringify(a[key])!==JSON.stringify(b[key])) return null;
+                    continue;
+                }
+                const value = it => it[key] ?? (key==='scale3' ? 1 : key==='tw' ? layoutText(it).w : 0);
+                const start=value(a), end=value(b);
+                if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+                const delta=turn ? shortest(end-start) : end-start;
+                if (Math.abs(delta)<1e-10) continue;
+                if (key==='rot') angle=delta;
+                fields.push([key,start,delta]);
+                changed=true;
+            }
+            const p=a.p || pairs.map(k=>a[k]), q=b.p || pairs.map(k=>b[k]);
+            if (!Array.isArray(p) || !Array.isArray(q) || !p.length || p.length!==q.length || p.length%2 ||
+                !p.every(Number.isFinite) || !q.every(Number.isFinite)) return null;
+            const moves=p.some((x,j)=>x!==q[j]);
+            if (moves) {
+                changed=true;
+                if (!angle && p.length>2) angle=rigidTurn(p,q);
+            }
+            if (a.t==='point') { starts.push(...p); ends.push(...q); }
+            plans.push({a,p,q,pairs,fields,moves});
+        }
+        if (!changed) return null;
+        if (!angle) angle=rigidTurn(starts,ends);
+        return t => {
+            if (t<=0) return from;
+            if (t>=1) return to;
+            // При общем вращении все хорды проходят одну и ту же долю дуги.
+            // Это сохраняет длины даже при развороте на 180° и не требует
+            // восстанавливать центр из почти параллельных направлений.
+            const half=angle/2, ratio=angle ? Math.sin(t*half)/Math.sin(half) : t;
+            const u=ratio*Math.cos((t-1)*half), v=ratio*Math.sin((t-1)*half);
+            return plans.map(({a,p,q,pairs,fields,moves})=>{
+                const n={...a};
+                for (const [k,start,delta] of fields) n[k]=start+t*delta;
+                if (moves) {
+                    const xy=a.p ? (n.p=new Array(p.length)) : n;
+                    for (let j=0;j<p.length;j+=2) {
+                        const dx=q[j]-p[j], dy=q[j+1]-p[j+1];
+                        xy[pairs[j] ?? j]=p[j]+u*dx-v*dy;
+                        xy[pairs[j+1] ?? j+1]=p[j+1]+u*dy+v*dx;
+                    }
+                }
+                return n.t==='solid' ? solidFit(n) : n;
+            });
+        };
+    }
     const boardEffects = new Set();
     const historyObjects = op => [...(op.add || []), ...(op.del || []), ...(op.mod || []).flat()];
-    // На панели направление видно и при Ctrl+Z, и для операций вне экрана.
-    let historyPulse = [];
-    function historyTransition(kind, list) {
-        boardTransition(kind, list);
+    // Операция применяется сразу. Анимация меняет только видимый кадр.
+    let historyMotion = null, historyPulse;
+    function pulseHistory(kind) {
+        historyPulse?.cancel();
         if (!motionEnabled() || !canvas.animate) return;
         const undoing = kind === 'undo', sign = undoing ? -1 : 1;
-        const button = $(undoing ? 'bdUndo' : 'bdRedo');
-        const options = {id:'bd-'+kind, duration:390, easing:'cubic-bezier(.27,.64,.34,1)'};
-        historyPulse.forEach(a => a.cancel());
-        historyPulse = [
-            button.animate([{}, { offset:.3, opacity:1, backgroundColor:'var(--accent-soft)', color:'var(--accent)',
-                boxShadow:'inset 0 0 0 1.5px var(--accent)' }, {}], options),
-            button.querySelector('svg').animate([
-                {rotate:'0deg', scale:'1', translate:'0'},
-                {rotate:(-28*sign)+'deg', scale:'1.21', translate:(3*sign)+'px -1px', offset:.38},
-                {rotate:(5*sign)+'deg', scale:'.98', translate:(-sign)+'px', offset:.8},
-                {rotate:'0deg', scale:'1', translate:'0'}
-            ],options)
-        ];
+        const icon = $(undoing ? 'bdUndo' : 'bdRedo').querySelector('svg');
+        historyPulse = icon.animate([
+            {translate:'0', rotate:'0deg'},
+            {translate:sign*2.7+'px -1px', rotate:sign*10+'deg', color:'var(--accent)', offset:.32},
+            {translate:-sign*.6+'px 0', rotate:-sign*2+'deg', offset:.73},
+            {translate:'0', rotate:'0deg'}
+        ],{id:'bd-'+kind,duration:255,easing:'cubic-bezier(.27,.64,.34,1)'});
     }
-    // Блик показывает направление истории. Смена кадров идёт по прозрачности:
-    // при поворотах и переносах контуры остаются целыми по обе стороны блика.
-    function historyEdge(layer, undoing, options) {
-        const edge = document.createElement('div'), light = document.createElement('div');
-        edge.style.cssText = layer.style.cssText;
-        edge.setAttribute('aria-hidden','true');
-        edge.style.overflow = 'hidden';
-        edge.style.maskImage = 'linear-gradient(transparent, black 24%, black 76%, transparent)';
-        light.style.cssText = 'height:100%; background:linear-gradient(to right,transparent calc(50% - 35px),' +
-            'color-mix(in srgb,var(--accent) 23%,transparent) calc(50% - 2px),var(--accent) 50%,' +
-            'color-mix(in srgb,var(--accent) 23%,transparent) calc(50% + 2px),transparent calc(50% + 35px))';
-        edge.append(light); layer.after(edge);
-        light.animate([{translate:undoing ? '50%' : '-50%'},{translate:undoing ? '-50%' : '50%'}],options);
-        edge.animate([{opacity:0},{opacity:.82,offset:.21},{opacity:.63,offset:.73},{opacity:0}],options);
-        return edge;
+    // Вершины остаются на месте до тех пор, пока конец линии не пройдёт
+    // через каждую из них. Длительность ребра пропорциональна его длине.
+    function historyPolygon(poly, points) {
+        const p = poly.cl ? poly.p.concat(poly.p.slice(0,2)) : poly.p;
+        const lengths = [0];
+        for (let i=2;i<p.length;i+=2)
+            lengths.push(lengths.at(-1)+Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]));
+        const at = points.map(pt => lengths.findIndex((_,i)=>p[2*i]===pt.x && p[2*i+1]===pt.y));
+        if (at.includes(-1) || !lengths.at(-1)) return null;
+        return f => {
+            if (f<=0) return [];
+            const d = f*lengths.at(-1), i = lengths.findIndex(n=>n>d);
+            if (i<1) return [poly,...points];
+            const q = p.slice(0,2*i), t = (d-lengths[i-1])/(lengths[i]-lengths[i-1]);
+            q.push(q.at(-2)+(p[2*i]-q.at(-2))*t,q.at(-1)+(p[2*i+1]-q.at(-1))*t);
+            return [{...poly,cl:false,p:q}, ...points.filter((_,k)=>at[k]<i)];
+        };
     }
+    function historyTrace(list) {
+        const it = list[0];
+        if (it.t === 'poly' && !it.mk && !it.lb && list.slice(1).every(p=>p.t==='point'))
+            return historyPolygon(it,list.slice(1));
+        if (list.length !== 1) return null;
+        const stroke = historyStroke(it);
+        if (stroke) return f => {
+            const part = stroke(f);
+            return part ? [part] : [];
+        };
+        if ((it.t==='line' || it.t==='arrow') && !it.ex1 && !it.ex2 && !it.label && !it.mk)
+            return f => f<=0 ? [] : [{...it, x2:it.x1+(it.x2-it.x1)*f, y2:it.y1+(it.y2-it.y1)*f}];
+        if (it.t==='arc' || (it.t==='circle' && !it.label)) return f => {
+            if (f<=0) return [];
+            if (f>=1) return [it];
+            const arc = {...it,t:'arc',sw:f*(it.sw ?? Math.PI*2)};
+            return it.t==='circle' && !it.nc
+                ? [arc,{t:'point',x:it.x1,y:it.y1,w:it.w,c:it.c,z:it.z}] : [arc];
+        };
+        return null;
+    }
+    function historyPlan(op) {
+        const added = op.add || [], removed = op.del || [], pairs = op.mod || [];
+        if ([added,removed,pairs].filter(a=>a.length).length!==1) return null;
+        const list = pairs.length ? pairs.map(([a])=>a) : added.length ? added : removed;
+        if (list.length>120 || !list.every(inView) || list.some(it=>it.p?.length>4096)) return null;
+        const ids = new Set(list.map(it=>it.id));
+        const firstZ = Math.min(...list.map(it=>it.z || 0));
+        // Обычно последний штрих лежит сверху. В этом случае фон рисуем
+        // один раз. Под фотографией или шторкой сохраняем порядок слоёв.
+        const top = !bcfg.ms && !measureMotion &&
+            !items.some(it => inView(it) && (it.z || 0)>=firstZ && !ids.has(it.id));
+        if (pairs.length) {
+            const at = historyMorph(list,pairs.map(([,b])=>b));
+            return at && {at,ids,top,duration:265};
+        }
+        const at = historyTrace(list);
+        const box = groupFrame(list), span = Math.hypot(box.w,box.h)*view.k;
+        if (at) return {at,ids,top,duration:Math.min(315,160+span*.29)};
+        if (!top || list.some(it=>it.t==='img')) return null;
+        return {at:()=>list,ids,top,box,duration:200};
+    }
+    function historyTransition(kind,op) {
+        const last = historyMotion;
+        stopBoardEffects();
+        pulseHistory(kind);
+        if (!op || !cacheKey || !motionEnabled() || cur || drag || solidEditor || sectionDraft) return;
+        const plan = last?.op===op ? last.plan : historyPlan(op);
+        if (!plan) {
+            // Смена текста, изображения или цвета не задаёт путь в пространстве.
+            boardTransition('change',historyObjects(op));
+            return;
+        }
+        // При повторном Ctrl+Z / Ctrl+Y разворачиваем уже начатое движение.
+        const restoring = op.del?.length ? kind==='undo' : kind==='redo';
+        const to = restoring ? 1 : 0;
+        const from = last?.op===op ? last.position : 1-to;
+        if (from===to) return;
+        const duration = plan.duration*Math.sqrt(Math.abs(to-from));
+        historyMotion = {op,plan,kind,from,to,duration,position:from,start:null};
+        if (sel.some(id=>plan.ids.has(id))) {
+            if (lastSelection) leavingSelection = {...lastSelection, at:performance.now(), duration:110};
+            lastSelection = null;
+            hoverHandle(null);
+        }
+    }
+    function advanceHistory(key,now) {
+        const m = historyMotion;
+        if (!m) return;
+        m.start ??= now;
+        const u = Math.min(1,(now-m.start)/m.duration);
+        if (u>=1 || !motionEnabled() || key!==cacheKey || cur || drag) {
+            historyMotion = null;
+            if (sel.some(id=>m.plan.ids.has(id))) selectAt=now;
+            needFull = true;
+            return;
+        }
+        m.position = m.from+(m.to-m.from)*u*u*(3-2*u);
+        m.current = m.plan.at(m.position);
+        if (!m.plan.top) needFull = true;
+        renderFast();
+    }
+    function drawHistory(m) {
+        ctx.save();
+        if (m.plan.box) {
+            const {cx,cy,w,h} = m.plan.box, p = m.position;
+            const depth = Math.min(.38,15/Math.max(1,w*view.k,h*view.k));
+            const k = 1-depth*(1-p)**2 + Math.min(.014,depth*.11)*Math.sin(Math.PI*p);
+            ctx.translate(cx,cy); ctx.scale(k,k); ctx.translate(-cx,-cy);
+            ctx.globalAlpha = p;
+        }
+        drawList(ctx,m.current,inkBackdrop);
+        ctx.restore();
+    }
+    // Для остальных переходов берём снимок до перерисовки основного холста.
     let pendingEffect = null;
     function stopBoardEffects() {
         pendingEffect = null;
         for (const fx of boardEffects) fx.stop();
-        if (!motionEnabled()) historyPulse.forEach(a => a.cancel());
+        if (historyMotion) { historyMotion = null; render(); }
+        if (!motionEnabled()) historyPulse?.cancel();
     }
     reducedMotion.addEventListener?.('change', stopBoardEffects);
     function boardTransition(kind, list = [], direction = 0, contact = null) {
@@ -1509,7 +1765,6 @@
         if (!fx || !motionEnabled() || cur?.t === 'pen') return;
         const { kind, list, direction, contact } = fx;
         const brush = kind === 'pixels' && contact;
-        const history = kind === 'undo' || kind === 'redo';
         const page = kind === 'page', full = page || kind === 'present' || kind === 'paper';
         if (!full && key !== cacheKey) return;
         let x = 0, y = 0, w = cacheCv.width, h = cacheCv.height;
@@ -1520,9 +1775,7 @@
             const f = b || groupFrame(visible);
             const top = toScreen(b ? b.x : f.cx - f.w/2, b ? b.y : f.cy - f.h/2);
             // Подписи длин могут выходить за габариты фигуры целой плашкой.
-            const selected = history && sel.length && visible.some(it => sel.includes(it.id));
-            if (selected) selectAt = performance.now();
-            const pad = (contact ? 32 : selected ? (coarse ? 116 : 92) : history ? (bcfg.ms ? 72 : 23) : 8) * dpr;
+            const pad = (contact ? 32 : kind==='change' && bcfg.ms ? 72 : 8) * dpr;
             x = Math.max(0, Math.floor(top.x*dpr - pad));
             y = Math.max(0, Math.floor(top.y*dpr - pad));
             w = Math.min(w, Math.ceil((top.x + f.w*view.k)*dpr + pad)) - x;
@@ -1560,9 +1813,6 @@
             } else if (kind === 'present') {
                 duration = 300;
                 frames = [{ opacity: .98, transform: 'scale(1)' }, { opacity: 0, transform: direction > 0 ? 'scale(1.05)' : 'scale(.94)' }];
-            } else if (history) {
-                duration = 390;
-                frames = [{opacity:1}, {opacity:.85,offset:.22}, {opacity:.08,offset:.78}, {opacity:0}];
             } else if (kind === 'remove') {
                 duration = 190;
                 frames = [{ opacity: .9, clipPath: 'circle(74%)' }, { opacity: 0, clipPath: 'circle(0%)' }];
@@ -1572,13 +1822,12 @@
         }
         while (boardEffects.size >= 3) boardEffects.values().next().value.stop();
         canvas.after(layer);
-        const timing = { duration, easing:contact ? 'linear' : history ? 'cubic-bezier(.34,.08,.23,.96)' : out };
+        const timing = { duration, easing:contact ? 'linear' : out };
         const animation = layer.animate(frames, timing);
-        const edge = history && historyEdge(layer, kind === 'undo', timing);
         fx.stop = () => {
             if (fx.raf) cancelAnimationFrame(fx.raf);
             animation.onfinish = animation.oncancel = null;
-            animation.cancel(); layer.remove(); if (edge) edge.remove(); boardEffects.delete(fx);
+            animation.cancel(); layer.remove(); boardEffects.delete(fx);
         };
         animation.onfinish = animation.oncancel = fx.stop;
         boardEffects.add(fx);
@@ -1598,6 +1847,7 @@
         rafId = 0;
         if (zoomMotion) stepZoom(false);
         const key = [view.x, view.y, view.k, W, H, dpr, curPage].join('|');
+        advanceHistory(key,performance.now());
         const full = needFull || key !== cacheKey;
         if (full) {
             if (pendingEffect) playBoardEffect(key);
@@ -1656,6 +1906,14 @@
             scene = items.filter(inView).map(it => updates.get(it.id) || it);
             for (const it of pieces) if (!byId(it.id)) scene.push(it);
             scene.sort((a,b) => (a.z||0)-(b.z||0));
+        }
+        if (historyMotion) {
+            const {plan,current} = historyMotion;
+            scene = scene.filter(it=>!plan.ids.has(it.id));
+            if (!plan.top) {
+                scene.push(...current);
+                scene.sort((a,b)=>(a.z || 0)-(b.z || 0));
+            }
         }
         drawList(c, scene);
         sceneMeasures(c, scene);
@@ -1758,6 +2016,7 @@
         else ctx.drawImage(cacheCv, 0, 0);
         ctx.globalCompositeOperation = 'source-over';
         ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, -view.x * view.k * dpr, -view.y * view.k * dpr);
+        if (historyMotion?.plan.top) drawHistory(historyMotion);
         const extra = [];
         if (shared && bcfg.drafts) for (const p of shared.peers.values()) if (p.draft && fresh(p) && (p.pg || 'p1') === curPage && (!p.draft.eid || p.draft.eid !== textEd?.existing?.id)) extra.push(p.draft);
         if (cur && cur.t === 'pen' && cur.pr) { drawLiveInk(dirty); drawInkTail(); }
@@ -3025,7 +3284,7 @@
     function sectionUndo(redoStep = false) {
         const s = sectionDraft, from = redoStep ? s.redo : s.undo;
         if (!from.length && (redoStep || !s.points.length)) return;
-        historyTransition(redoStep ? 'redo' : 'undo', s.original ? [s.original] : []);
+        historyTransition(redoStep ? 'redo' : 'undo');
         render();
         (redoStep ? s.undo : s.redo).push(s.points);
         s.points = from.pop() || s.points.slice(0,-1);
@@ -5444,7 +5703,7 @@
         solveBtns = [];
         const show = new Set([...solving.keys(), ...sketchBusy]);
         const visible = new Set();
-        if (tool === 'select' && sel.length === 1) show.add(sel[0]);
+        if (tool === 'select' && sel.length === 1 && !historyMotion?.plan.ids.has(sel[0])) show.add(sel[0]);
         if (cur || drag || textEd) show.clear();
         for (const it of [...show].map(byId).filter(Boolean)) {
             if (!inView(it) || !SOLVABLE(it)) continue;
@@ -7266,7 +7525,7 @@
         stopZoom();
         viewTouched = true;
         if (e.target !== canvas) return;
-        if (pendingEffect || boardEffects.size) stopBoardEffects();
+        if (historyMotion || pendingEffect || boardEffects.size) stopBoardEffects();
         if (measureMotion) { measureMotion = null; render(); }
         inst.ruler.motion = inst.prot.motion = null;
         coarse = e.pointerType === 'touch';

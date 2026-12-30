@@ -17,7 +17,14 @@ const fs = require('node:fs'), path = require('node:path');
             if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return route.fulfill({ status: 404 });
             if (u.pathname !== '/assets/js/board.js') return route.fulfill({ path: file });
             const body = fs.readFileSync(file, 'utf8').replace('    const sharedId = (params.get', `
-                const fxLog = [];
+                const fxLog = [], historyKeys = [];
+                for (const [id,kind] of [['bdUndo','undo'],['bdRedo','redo']]) {
+                    const icon = document.querySelector('#'+id+' svg'), animate = icon.animate.bind(icon);
+                    icon.animate = (frames,options) => {
+                        if (options.id==='bd-'+kind) historyKeys.push(kind);
+                        return animate(frames,options);
+                    };
+                }
                 new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => {
                     if (n.dataset?.boardEffect) fxLog.push([n.dataset.boardEffect, n.style.pointerEvents,
                         n.getAnimations()[0]?.effect.getTiming().duration]);
@@ -33,7 +40,7 @@ const fs = require('node:fs'), path = require('node:path');
                         sel = []; drawSelection();
                         return !!leavingSelection && handles().length === 0;
                     },
-                    status: () => ({ leaving:!!leavingSelection, types:items.map(i=>i.t), hotHandle, selectedKey, fxLog, curPage }),
+                    status: () => ({ leaving:!!leavingSelection, types:items.map(i=>i.t), hotHandle, selectedKey, fxLog, historyKeys, curPage }),
                     eraserPos: () => { const r = eraserCursor.getBoundingClientRect();
                         return [Math.round(r.left+r.width/2), Math.round(r.top+r.height/2)]; },
                     vertex: () => { const p = handles().find(h=>h.id==='v0'), r = canvas.getBoundingClientRect();
@@ -48,7 +55,12 @@ const fs = require('node:fs'), path = require('node:path');
         const x = Math.round(rect.x+rect.width/2), y = Math.round(rect.y+rect.height/2);
         const status = () => page.evaluate(() => motionTest.status());
         const clickTool = id => page.locator('[data-tool=' + id + ']').click();
-        const waitForEffect = name => page.waitForFunction(name => motionTest.status().fxLog.at(-1)?.[0] === name, name, { timeout: 3000 });
+        let keys = 0;
+        const waitForEffect = name => {
+            if (name==='undo' || name==='redo') return page.waitForFunction(
+                ([k,expected]) => motionTest.status().historyKeys[k] === expected, [keys++,name], {timeout:3000});
+            return page.waitForFunction(name => motionTest.status().fxLog.at(-1)?.[0] === name, name, { timeout: 3000 });
+        };
         const drag = async (x1, y1, x2, y2) => {
             await page.mouse.move(x1, y1); await page.mouse.down();
             await page.mouse.move(x2, y2, { steps: 4 }); await page.mouse.up();
@@ -109,6 +121,7 @@ const fs = require('node:fs'), path = require('node:path');
         await page.keyboard.press('Control+z');
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         assert.deepEqual((await status()).fxLog, beforePerf);
+        assert.equal((await status()).historyKeys.length,keys);
         await page.evaluate(() => document.documentElement.classList.remove('mf-perf'));
         await page.locator('#bdPageAdd').click();
         await waitForEffect('page');
