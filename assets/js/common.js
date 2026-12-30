@@ -1,5 +1,14 @@
 // common.js – шапка, подвал, тема, аутентификация и настройки
 
+// С 15 декабря по 14 января включительно, по местной дате посетителя.
+(function () {
+    const today = new Date();
+    const month = today.getMonth() + 1, day = today.getDate();
+    if ((month === 12 && day >= 15) || (month === 1 && day <= 14)) {
+        document.documentElement.classList.add('mf-new-year');
+    }
+})();
+
 // ===== АДМИН / FIRESTORE (пользователи, посещения, доступ к панели) =====
 // Владельцы сайта — те, кто может назначать администраторов. Тот же список, что в правилах Firestore (isSuper()) и в api/chat.js.
 const MF_SUPER_ADMIN_EMAILS = ['iagniukovd@gmail.com', 'daniksgames5242@gmail.com', 'mathframe.ru@gmail.com', 'danil.iagniukov@gmail.com'];

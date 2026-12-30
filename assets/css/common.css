@@ -373,6 +373,33 @@ h1, h2, h3, h4, h5, h6 {
 }
 #app-header .logo-container:hover { transform: translateY(-1px); background: var(--accent-soft); }
 #app-header .logo-icon { height: 40px; width: auto; }
+
+/* Колпак рисуется поверх края эмблемы и не меняет размеры ссылки. */
+.mf-new-year #app-header .logo-container { position:relative }
+.mf-new-year #app-header .logo-container::before {
+  content:""; position:absolute; pointer-events:none; z-index:1;
+  background:url(../img/winter-cap.svg) center/contain no-repeat;
+  width:29px; height:22px; left:calc(.3rem - 7px); top:calc(.3rem - 10px);
+  transform-origin:68% 80%;
+}
+@media (max-width:768px) {
+  .mf-new-year #app-header .logo-container::before {
+    width:26px; height:19px; top:calc(.3rem - 7px);
+  }
+}
+.mf-new-year body[data-page="board"] #app-header .logo-container::before {
+  width:24px; height:18px; top:calc(.3rem - 8px); left:calc(.3rem - 6px);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mf-new-year:not(.mf-no-motion,.mf-perf) #app-header .logo-container:is(:hover,:focus-visible)::before {
+    animation:mfHatTip .55s ease-in-out;
+  }
+}
+@keyframes mfHatTip {
+  32% { transform:translateY(-2px) rotate(-13deg) }
+  68% { transform:rotate(5deg) }
+}
+
 /* Текстовый логотип-подпись рядом с картинкой (если добавлен в разметку) */
 .logo-wordmark {
   font-family: var(--font-display); font-weight: 700; font-size: 1.16rem;

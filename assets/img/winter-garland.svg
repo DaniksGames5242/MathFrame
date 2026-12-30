@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 88" fill="none">
+  <defs>
+    <radialGradient id="berry" cx=".28" cy=".2" r=".86">
+      <stop stop-color="#ff8d79"/><stop offset=".5" stop-color="#ed4554"/><stop offset="1" stop-color="#ac1941"/>
+    </radialGradient>
+    <radialGradient id="ice" cx=".3" cy=".23" r=".85">
+      <stop stop-color="#94dcff"/><stop offset=".5" stop-color="#498af0"/><stop offset="1" stop-color="#2350ad"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fffbe0"/><stop offset=".19" stop-color="#ffdb83"/><stop offset=".28" stop-color="#ffb950" stop-opacity=".5"/><stop offset="1" stop-color="#ffaf46" stop-opacity="0"/>
+    </radialGradient>
+    <circle id="bulb" r="15" fill="url(#light)"/>
+    <path id="star" d="M0-12 2.9-4 11-3.5 4.7 2 7 10 0 5.3-7 10-4.7 2-11-3.5-2.9-4Z" fill="#ffcd69" stroke="#dc983d"/>
+  </defs>
+  <g stroke="#c99855" stroke-width="1.25">
+    <path d="M6 17Q108 61 203 13"/>
+    <path d="M57 33v15m47-10v12m51-19v9"/>
+  </g>
+  <g fill="#e9b559">
+    <circle cx="6" cy="17" r="2.6"/><circle cx="203" cy="13" r="2.6"/>
+    <rect x="53" y="46" width="8" height="6" rx="1.5"/><rect x="150" y="38" width="10" height="6" rx="2"/>
+  </g>
+  <use href="#bulb" x="30" y="26"/><use href="#bulb" x="80" y="36"/>
+  <use href="#bulb" x="130" y="35"/><use href="#bulb" x="181" y="23"/>
+  <use href="#star" x="104" y="62"/>
+  <circle cx="57" cy="63" r="13.5" fill="url(#ice)"/>
+  <circle cx="155" cy="60" r="17.5" fill="url(#berry)"/>
+  <g stroke="#fff9ee" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M57 55v16m-7-12 14 8m-14 0 14-8m-9-2 2 2 2-2m-4 12 2-2 2 2" stroke-width="1.65"/>
+    <path d="M147.5 55.8q1-2 4-2H163m-10 0q0 8-3 13m9-13c-.9 11-3.8 15 3 12" stroke-width="2.9"/>
+    <path d="M144 53q2-4 6-5m-102 11 3-4" stroke-width="2.2" opacity=".6"/>
+  </g>
+</svg>

@@ -144,6 +144,40 @@
     border-radius:var(--r-xl);box-shadow:var(--shadow);
   }
   .hero-lesson .mf-label{color:var(--text-secondary)}
+  .mf-new-year :is(.hero-intro,.hero-lesson){position:relative}
+  .mf-new-year:is(.mf-no-motion,.mf-perf) .mf-tracers-canvas{display:none}
+  @media(prefers-reduced-motion:reduce){
+    .mf-new-year .mf-tracers-canvas{display:none}
+  }
+  @media(min-width:901px){
+    .mf-new-year .hero-intro::before{
+      content:"";position:absolute;pointer-events:none;z-index:1;
+      top:-16px;left:-11px;width:47px;height:36px;
+      background:url(/assets/img/winter-cap.svg) center/contain no-repeat;
+    }
+  }
+  .mf-new-year .hero-lesson::before{
+    content:"";position:absolute;pointer-events:none;
+    width:clamp(128px,14vw,194px);aspect-ratio:210/88;
+    top:0;right:4%;transform:translateY(-19%);
+    background:url(/assets/img/winter-garland.svg) center/contain no-repeat;
+  }
+  @media(max-width:640px){
+    .mf-new-year .hero-lesson::before{
+      width:min(34%,115px);right:3%;transform:translateY(-19%);
+    }
+  }
+  @media(max-width:420px){
+    .mf-new-year .hero-lesson::before{width:min(29%,96px);right:2%;transform:translateY(-28%)}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .mf-new-year:not(.mf-no-motion,.mf-perf) .hero-lesson::before{
+      animation:mfGarlandIn .85s var(--e-spring) both;
+      transform-origin:50% 19%;
+    }
+  }
+  @keyframes mfGarlandIn{from{opacity:0;scale:1 .6}to{opacity:1;scale:1}}
+
   .hero-lesson h2{margin:.5rem 0;font-size:clamp(1.55rem,2.5vw,2.2rem)}
   .hero-lesson p{color:var(--text-secondary);line-height:1.5}
   .lesson-preview{

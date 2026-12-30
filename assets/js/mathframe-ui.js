@@ -799,14 +799,57 @@
       p.max = 90 + Math.random() * 190;
       p.w = 0.7 + Math.random() * 0.6;
     }
-    updateBounds();
-    for (var i = 0; i < N; i++) { var p = {}; spawn(p); p.life = Math.random() * p.max; P.push(p); }
-
     function resize() {
       var w = Math.max(1, Math.floor(host.clientWidth * dpr));
       var h = Math.max(1, Math.floor(host.clientHeight * dpr));
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     }
+
+    // В праздники используем тот же холст и цикл, что и у частиц на главной.
+    // Две глубины снежинок, лёгкий боковой снос и редкие шестилучевые кристаллы.
+    if (document.documentElement.classList.contains('mf-new-year')) {
+      var flakes = Array.from({ length: lite ? 28 : MOBILE ? 36 : 86 }, function () {
+        return { x: Math.random(), y: Math.random(), phase: Math.random() * 2 * Math.PI, size: .7 + Math.random() * .6 };
+      });
+      return {
+        resize: resize,
+        clear: function () { ctx.clearRect(0, 0, cv.width, cv.height); },
+        draw: function (time, I, dt) {
+          updateBounds();
+          if (!B.vis) return;
+          resize();
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          ctx.fillStyle = ctx.strokeStyle = palette.dark > .5 ? '#d5ebff' : '#5287c8';
+          ctx.lineWidth = dpr;
+          var w = cv.width, h = cv.height;
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            var speed = f.size * (i % 3 ? 12 : 22);
+            f.y = (f.y + Math.min(dt, .08) * speed * dpr / (h + 16)) % 1;
+            var x = f.x * w + Math.sin(time * .45 + f.phase) * 17 * dpr;
+            var y = f.y * (h + 16) - 8;
+            ctx.globalAlpha = (i % 3 ? .28 : .58) * (I.fade == null ? 1 : I.fade);
+            ctx.beginPath();
+            if (i % 11 === 0) {
+              for (var j = 0; j < 3; j++) {
+                var a = j * Math.PI / 3 + f.phase + time * .12;
+                var dx = Math.cos(a) * 4 * dpr, dy = Math.sin(a) * 4 * dpr;
+                ctx.moveTo(x - dx, y - dy);
+                ctx.lineTo(x + dx, y + dy);
+              }
+              ctx.stroke();
+            } else {
+              ctx.arc(x, y, f.size * dpr * (i % 3 ? 1 : 1.65), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+      };
+    }
+
+    updateBounds();
+    for (var i = 0; i < N; i++) { var p = {}; spawn(p); p.life = Math.random() * p.max; P.push(p); }
 
     var fv = [0, 0], vv = [0, 0, 0], rgb = [0, 0, 0];
     return {
