@@ -37,6 +37,8 @@ const { chromium } = require('playwright');
         await click('#mf-consent [data-v=no]');
         assert.ok((await box('#bdRedo')).x < (await box('#bdBoards')).x);
         assert.equal(await el('#bdBar #bdLeave').count(),0);
+        assert.ok((await box('#bdBar')).height <= 44);
+        assert.ok((await box('#bdUndo')).height >= 28);
         assert.ok(Math.abs((await box('#bdZoom')).x + (await box('#bdZoom')).width/2 - 640) < 1);
         assert.ok(await el('#bdDock').evaluate(d => d.scrollHeight === d.clientHeight));
         const sample = () => el('#bdCanvas').evaluate(c => {
@@ -177,10 +179,18 @@ const { chromium } = require('playwright');
         await el('#bdMathDlg').waitFor({state:'hidden'});
         for (const id of ['bdDlApp','bdAbout']) {
             const details = el('#'+id);
+            const summary = details.locator('summary');
+            await summary.hover();
+            await summary.evaluate(s=>Promise.allSettled(s.getAnimations().map(a=>a.finished)));
             for (const open of [true,false]) {
                 assert.ok(await details.evaluate(d => {
-                    d.querySelector('summary').click();
-                    return d.getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.height));
+                    const row=d.querySelector('summary');
+                    row.click();
+                    const anim=d.getAnimations().find(a=>a.effect.getKeyframes().some(k=>k.height));
+                    if (!anim) return false;
+                    anim.currentTime=anim.effect.getTiming().duration/2;
+                    // During height clipping, an outer outline leaves only the corners.
+                    return getComputedStyle(row).boxShadow.includes('inset');
                 }));
                 await details.evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished)));
                 assert.equal(await details.evaluate(d=>d.open),open);

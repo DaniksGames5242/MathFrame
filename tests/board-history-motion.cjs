@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
                     '    window.motionCheck = {ready:()=>cacheKey && !previewPending,',
                     "        init() {view={x:-400,y:-300,k:1};bg='none';render();},",
                     "        ink(x,y) {return ctx.getImageData((x+400)*dpr,(y+300)*dpr,1,1).data[0]>150;},",
-                    '        motion:()=>historyMotion,',
+                    '        motion:()=>historyMotion, getImg,',
                     '        commit, doUndo, doRedo, setTool, tagsLog,moving:()=>!!measureMotion,items:()=>items};',
                     '    const sharedId = (params.get'
                 ].join('\n'));
@@ -32,6 +32,53 @@ const { chromium } = require('playwright');
         });
         await page.goto('https://mathframe.test/pages/board.html');
         await page.waitForFunction(()=>window.motionCheck?.ready());
+        // Raster content must keep its decoded source through a reversal. Large
+        // groups with measurements also animate in place, without a screen overlay.
+        const objects = await page.evaluate(async () => {
+            const {init,ink,commit,doUndo,doRedo,getImg,motion}=motionCheck;
+            const tick=()=>new Promise(requestAnimationFrame);
+            const seek=async t=>{
+                const m=motion();
+                window.historyNow=m.start+t*m.duration;
+                await tick();
+            };
+            window.historyNow=0;
+            init(); await tick();
+            const tile=document.createElement('canvas'), c=tile.getContext('2d');
+            c.fillStyle='white'; c.fillRect(0,0,tile.width,tile.height);
+            const photo={id:'photo',t:'img',x:-120,y:-60,w:240,h:120,z:1,src:tile.toDataURL()};
+            const im=getImg(photo);
+            await im.decode();
+            commit({add:[photo]}); await tick();
+            doUndo(); await tick(); await seek(.5);
+            const half=[ink(0,0),ink(110,50)];
+            doRedo(); await tick(); await seek(1.1);
+            const restored=[ink(0,0),ink(110,50),getImg(photo)===im];
+            doUndo(); await tick(); await seek(1.1);
+            // Contrast follows the animated photo, not just the board behind it.
+            const stroke={id:'over',t:'line',z:2,c:'contrast',w:5,x1:-200,y1:0,x2:200,y2:0};
+            await getImg(photo).decode();
+            commit({add:[photo,stroke]}); await tick();
+            doUndo(); await tick(); await seek(.5);
+            const contrast=[ink(-45,0),ink(-45,10),ink(-120,0),ink(120,0)];
+            await seek(1.1);
+            document.querySelector('[data-cfg=ms]').click();
+            const many=Array.from({length:150},(_,i)=>({id:'s'+i,t:'line',z:i+1,c:'ink',w:2,
+                x1:-180,y1:i*3-240,x2:180,y2:i*3-240}));
+            commit({add:many}); await tick();
+            doUndo(); await tick(); await seek(.5);
+            const group=[motion().current.length,motion().plan.top,motion().current[50].x2,
+                document.querySelectorAll('[data-board-effect]').length];
+            await seek(1.1);
+            document.querySelector('[data-cfg=ms]').click();
+            delete window.historyNow;
+            return {half,restored,contrast,group};
+        });
+        assert.deepEqual(objects.half,[true,false]);
+        assert.deepEqual(objects.restored,[true,true,true]);
+        assert.deepEqual(objects.contrast,[false,true,true,false]);
+        assert.deepEqual(objects.group,[150,false,0,0]);
+        await page.waitForFunction(()=>!motionCheck.moving());
         // Freeze only the board history clock. CSS, layout and the actual canvas frame still run.
         const frames = await page.evaluate(async () => {
             const {init,ink,commit,doUndo,doRedo,items,motion} = motionCheck;
@@ -76,11 +123,30 @@ const { chromium } = require('playwright');
             out.dots = motion().current.slice(1).map(it=>it.id);
             await seek(1.1);
             out.done = !motion();
-            // A colour-only change has no path. Check its local dissolve and interruption.
+            // Long strokes used to switch to a stale rectangular snapshot.
+            const p=[], pr=[];
+            for (let i=0;i<=6000;i++) {p.push(-200+i/15,110); pr.push(.6);}
+            const long={...pen,id:'long',v:2,p,pr};
+            commit({add:[long]}); await tick();
+            doUndo(); await tick(); await seek(.5);
+            out.long=[...sample([-125,110],[135,110],[0,0]),motion().current[0].p.at(-2)];
+            out.longLayers=document.querySelectorAll('[data-board-effect]').length;
+            doRedo(); await tick(); await seek(.5);
+            out.reversedStroke=sample([90,110],[190,110]);
+            await seek(1.1);
+            commit({del:[long]}); await tick(); await seek(.5);
+            out.deletion=[motion().kind,...sample([-120,110],[130,110])];
+            await seek(1.1);
+            const wide = {...line,id:'wide',x1:-60000,x2:30000,y1:130,y2:130};
+            commit({add:[wide]}); await tick();
+            doUndo(); await tick(); await seek(.5);
+            out.wide=sample([-195,130],[460,130]);
+            await seek(1.1);
+            // Change the ink on the object, without capturing the underlying board.
             commit({mod:[[line,{...line,c:'#abcd12'}]]}); await tick();
             doUndo(); await tick();
-            const layer = document.querySelector('[data-board-effect=change]');
-            out.change = [layer?.style.pointerEvents,layer?.getAnimations()[0].effect.getKeyframes().at(-1).opacity];
+            await seek(.5);
+            out.change = [motion().current.length,document.querySelectorAll('[data-board-effect]').length];
             doUndo(); await tick(); doRedo(); await tick();
             out.pending = !!motion();
             delete window.historyNow;
@@ -100,7 +166,13 @@ const { chromium } = require('playwright');
         assert.deepEqual(frames.dots,['v0','v1','v2']);
         assert.equal(frames.done,true);
         assert.equal(frames.pending,false);
-        assert.deepEqual(frames.change,['none','0']);
+        assert.deepEqual(frames.change,[2,0]);
+        assert.deepEqual(frames.long.slice(0,3),[true,false,true]);
+        assert.ok(Math.abs(frames.long[3])<.001);
+        assert.equal(frames.longLayers,0);
+        assert.deepEqual(frames.reversedStroke,[true,false]);
+        assert.deepEqual(frames.deletion,['remove',true,false]);
+        assert.deepEqual(frames.wide,[true,false]);
         // A foreground item must still hide a moving line halfway through undo.
         const layerPixels = await page.evaluate(async () => {
             const {ink,commit,doUndo,motion,items,setTool} = motionCheck;

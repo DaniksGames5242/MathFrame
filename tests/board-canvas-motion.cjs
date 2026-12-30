@@ -40,7 +40,7 @@ const fs = require('node:fs'), path = require('node:path');
                         sel = []; drawSelection();
                         return !!leavingSelection && handles().length === 0;
                     },
-                    status: () => ({ leaving:!!leavingSelection, types:items.map(i=>i.t), hotHandle, selectedKey, fxLog, historyKeys, curPage }),
+                    status: () => ({ history:historyMotion?.kind, leaving:!!leavingSelection, types:items.map(i=>i.t), hotHandle, selectedKey, fxLog, historyKeys, curPage }),
                     eraserPos: () => { const r = eraserCursor.getBoundingClientRect();
                         return [Math.round(r.left+r.width/2), Math.round(r.top+r.height/2)]; },
                     vertex: () => { const p = handles().find(h=>h.id==='v0'), r = canvas.getBoundingClientRect();
@@ -51,6 +51,11 @@ const fs = require('node:fs'), path = require('node:path');
         });
         await page.goto('http://mathframe.test/pages/board.html');
         await page.waitForFunction(() => window.motionTest?.ready());
+        await page.locator('#bdCanvas').evaluate(async canvas => {
+            const animations=[];
+            for (let node=canvas;node;node=node.parentElement) animations.push(...node.getAnimations());
+            await Promise.allSettled(animations.filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished));
+        });
         const rect = await page.locator('#bdCanvas').boundingBox();
         const x = Math.round(rect.x+rect.width/2), y = Math.round(rect.y+rect.height/2);
         const status = () => page.evaluate(() => motionTest.status());
@@ -78,7 +83,8 @@ const fs = require('node:fs'), path = require('node:path');
         await page.mouse.move(...await page.evaluate(() => motionTest.vertex()));
         assert.equal((await status()).hotHandle, 'v0');
         await page.keyboard.press('Delete');
-        await waitForEffect('remove');
+        await page.waitForFunction(()=>motionTest.status().history==='remove');
+        assert.equal(await page.locator('[data-board-effect]').count(),0);
         assert.deepEqual((await status()).types, []);
         await page.keyboard.press('Control+z');
         await waitForEffect('undo');

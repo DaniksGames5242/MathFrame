@@ -317,6 +317,7 @@
         if (overLimit(op)) { render(); return false; }
         for (const it of op.add || []) { if (!it.pg && curPage !== 'p1') it.pg = curPage; }
         if (cur?.brush) boardTransition('pixels', [...(op.del || []), ...(op.mod || []).map(([before]) => before)], 0, cur.brush);
+        else if (op.del?.length) historyTransition('remove',op);
         apply(op, false);
         // зависимые построения (середина, перпендикуляр, …) пересчитываются вслед за опорными точками
         const dep = depsAfter(op);
@@ -333,9 +334,8 @@
             }
         }
         record(op);
-        if (cur?.brush) return;
-        if (op.del?.length) boardTransition('remove', op.del);
-        else if (op.add?.length && !cur?.p) boardTransition('reveal', op.add);
+        if (cur?.brush || op.del?.length) return;
+        if (op.add?.length && !cur?.p) boardTransition('reveal', op.add);
         else if (op.mod?.length && !cur) boardTransition('change', op.mod.flat());
     }
     function record(op) {
@@ -679,80 +679,130 @@
         c.drawImage(contrastCv, x, y);
     }
     const tracedCurve = Symbol('tracedCurve');
-    function pressureSamples(it) {
-        let pts = [];
-        for (let i = 0; i < it.p.length; i += 2) pts.push([it.p[i], it.p[i + 1], it.pr[i / 2] === undefined ? .5 : it.pr[i / 2]]);
-        // сглаживание Чайкина (концы сохраняем)
-        // Стилус передаёт точную ломаную. Второе сглаживание срезало углы после отпускания.
-        for (let k = 0; it.v !== 3 && k < 2 && pts.length > 2; k++) {
-            const o = [pts[0]];
-            for (let i = 0; i < pts.length - 1; i++) {
-                const a = pts[i], b = pts[i + 1];
-                o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25, a[2] * .75 + b[2] * .25]);
-                o.push([a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75, a[2] * .25 + b[2] * .75]);
+    // Два прохода Чайкина за один обход каждого канала. Из первого
+    // прохода достаточно хранить предыдущую и две новые точки.
+    function pressureSamples(it, flat = false) {
+        let p=it.p, pr=it.pr;
+        const n=p.length/2;
+        if (it.v !== 3 && n>2) {
+            function smooth(src, dst, start, step) {
+                let j=start, x=src[start] ?? .5, prev=x;
+                dst[j]=x;
+                for (let i=start+step; i<n*step; i+=step) {
+                    const y=src[i] ?? .5, a=x*.75+y*.25, b=x*.25+y*.75;
+                    dst[j+=step]=prev*.75+a*.25;
+                    dst[j+=step]=prev*.25+a*.75;
+                    dst[j+=step]=a*.75+b*.25;
+                    dst[j+=step]=a*.25+b*.75;
+                    x=y; prev=b;
+                }
+                dst[j+=step]=prev*.75+x*.25;
+                dst[j+=step]=prev*.25+x*.75;
+                dst[j+step]=x;
             }
-            o.push(pts[pts.length - 1]);
-            pts = o;
+            p=new Float64Array(8*n);
+            pr=new Float64Array(4*n);
+            smooth(it.p,p,0,2); smooth(it.p,p,1,2); smooth(it.pr,pr,0,1);
+        } else if (flat) {
+            pr=new Float64Array(n);
+            for (let i=0; i<n; i++) pr[i]=it.pr[i] ?? .5;
         }
+        if (flat) return {p,pr};
+        const pts=[];
+        for (let i=0; i<p.length; i+=2) pts.push([p[i],p[i+1],pr[i/2] ?? .5]);
         return pts;
     }
-    // Один раз измеряем видимую кривую, затем для каждого кадра отрезаем
-    // её по пройденному пути. Частота событий пера не влияет на скорость.
+    // Для уже пройденной части оставляем в каждом окне самый заметный
+    // поворот и изменение нажима. Расстояния и кончик измеряем по полной
+    // кривой. Обход линейный, в том числе на частом зигзаге.
+    function historySamples(p, pr, lengths) {
+        const last=lengths.length-1, steps=Math.ceil(last/(pr ? 680 : 1024));
+        const indices=[0];
+        for (let a=0; a<last; a+=steps) {
+            const b=Math.min(a+steps,last), span=lengths[b]-lengths[a];
+            const x=p[2*a], y=p[2*a+1], dx=p[2*b]-x, dy=p[2*b+1]-y;
+            let turn=0, peak=0, maxD=0, maxP=0;
+            for (let i=a+1; i<b; i++) {
+                const f=span ? (lengths[i]-lengths[a])/span : (i-a)/(b-a);
+                const ex=p[2*i]-x-f*dx, ey=p[2*i+1]-y-f*dy, d=ex*ex+ey*ey;
+                if (d>maxD) { turn=i; maxD=d; }
+                if (pr) {
+                    const e=pr[i]-pr[a]-f*(pr[b]-pr[a]);
+                    if (e*e>maxP) { peak=i; maxP=e*e; }
+                }
+            }
+            if (peak && peak<turn) indices.push(peak);
+            if (turn) indices.push(turn);
+            if (peak>turn) indices.push(peak);
+            indices.push(b);
+        }
+        return indices;
+    }
     function historyStroke(it) {
         if (!it || (it.t !== 'pen' && it.t !== 'marker') || !Array.isArray(it.p) ||
-            it.p.length < 4 || it.p.length > 4096 || it.p.length % 2 || !it.p.every(Number.isFinite)) return null;
+            it.p.length < 4 || it.p.length % 2 || !it.p.every(Number.isFinite)) return null;
         const pressure = it.t === 'pen' && Array.isArray(it.pr);
         let p = it.p, pr;
         if (pressure) {
-            if (it.v !== 3 && p.length > 2048) return null;
-            // Сглаживаем до обрезки, точно как при рисовании чернилами.
-            const samples = pressureSamples(it);
-            p = []; pr = [];
-            for (const [x,y,z] of samples) {
-                if (!Number.isFinite(z)) return null;
-                p.push(x,y); pr.push(z);
-            }
+            ({p,pr}=pressureSamples(it,true));
+            if (!pr.every(Number.isFinite)) return null;
         } else if (p.length > 4) {
             // Маркер и старое перо проходят через середины звеньев.
-            // Разбиваем квадратичные дуги с погрешностью хорды до 1/8.
+            // Распределяем дополнительные отсчёты дуг по числу исходных
+            // звеньев, чтобы даже очень длинный штрих проходить за O(n).
             const path = p.slice(0,2);
+            const maxSteps = Math.max(4, Math.floor(400000/p.length));
             for (let i=2; i<p.length-2; i+=2) {
                 const ax=path.at(-2), ay=path.at(-1), bx=p[i], by=p[i+1];
                 const cx=(bx+p[i+2])/2, cy=(by+p[i+3])/2;
-                const count=Math.max(1, Math.ceil(Math.sqrt(2*Math.hypot(ax-2*bx+cx, ay-2*by+cy))));
-                if (path.length + count*2 > 8190) return null;
+                const count=Math.min(maxSteps,Math.max(1,Math.ceil(Math.sqrt(2*Math.hypot(ax-2*bx+cx, ay-2*by+cy)))));
                 for (let j=1; j<=count; j++) {
                     const t=j/count, u=1-t;
                     path.push(u*u*ax+2*t*u*bx+t*t*cx, u*u*ay+2*t*u*by+t*t*cy);
                 }
             }
-            p = path.concat(p.slice(-2));
+            path.push(p.at(-2),p.at(-1));
+            p = path;
         }
-        const lengths = [0];
-        for (let i=2; i<p.length; i+=2)
-            lengths.push(lengths.at(-1) + Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]));
+        const lengths = new Float64Array(p.length/2);
+        for (let i=1; i<lengths.length; i++)
+            lengths[i] = lengths[i-1] + Math.hypot(p[2*i]-p[2*i-2],p[2*i+1]-p[2*i-1]);
         const total = lengths.at(-1);
-        if (!Number.isFinite(total) || total < Math.max(4,(it.w || 0)/2)) return null;
-        return fraction => {
-            if (!(fraction > 0)) return null;
-            if (fraction >= 1) return it;
-            const target = total*fraction;
-            let lo=0, hi=lengths.length-1;
-            while (hi-lo > 1) {
-                const mid = (lo+hi) >> 1;
-                if (lengths[mid] <= target) lo=mid; else hi=mid;
+        if (!Number.isFinite(total) || total <= 0) return null;
+        const indices = lengths.length > 2048 ? historySamples(p,pr,lengths) : null;
+        const points = [], pressures = [];
+        for (let j=0; j<(indices?.length ?? lengths.length); j++) {
+            const i=indices ? indices[j] : j;
+            points.push(p[2*i],p[2*i+1]);
+            if (pr) pressures.push(pr[i]);
+        }
+        function lowerBound(values, target) {
+            let lo=0, hi=values.length-1;
+            while (hi-lo>1) {
+                const mid=(lo+hi)>>1;
+                if (values[mid]<target) lo=mid; else hi=mid;
             }
+            return hi;
+        }
+        const at = fraction => {
+            if (!(fraction>0)) return null;
+            if (fraction>=1) return it;
+            const target=total*fraction;
+            const hi=lowerBound(lengths,target), lo=hi-1;
+            const end=indices ? lowerBound(indices,hi) : hi;
             const t=(target-lengths[lo])/(lengths[hi]-lengths[lo]);
             const mix=(a,b) => a+(b-a)*t;
-            const item = {...it, p:p.slice(0,2*hi)};
-            if (t) item.p.push(mix(p[2*lo],p[2*hi]), mix(p[2*lo+1],p[2*hi+1]));
+            const item={...it, p:points.slice(0,2*end)};
+            item.p.push(mix(p[2*lo],p[2*hi]), mix(p[2*lo+1],p[2*hi+1]));
             if (pressure) {
                 item.v = 3; // уже сглажено
-                item.pr = pr.slice(0,hi);
-                if (t) item.pr.push(mix(pr[lo],pr[hi]));
+                item.pr = pressures.slice(0,end);
+                item.pr.push(mix(pr[lo],pr[hi]));
             } else item[tracedCurve] = true;
             return item;
         };
+        at.lengthWorld=total;
+        return at;
     }
     const underInk = document.createElement('canvas');
     let inkBackdrop;
@@ -824,12 +874,40 @@
         flush(true);
         if (c === cacheCtx) inkBackdrop = backdrop || cacheCv;
     }
-    function drawItem(c, it, sourceImage) {
-        c.save();
+    // Состояние перехода существует только у временных объектов. Все
+    // преобразования действуют и на цветные контуры, и на маску контраста.
+    function itemTransform(c,it) {
+        const clip = it[changeClip];
+        if (clip) {
+            c.beginPath(); c.rect(clip[0],view.y,clip[1]-clip[0],H/view.k); c.clip();
+        }
         if (it.rot && ROT[it.t]) {
             const f = frameOf(it);
             c.translate(f.cx, f.cy); c.rotate(it.rot); c.translate(-f.cx, -f.cy);
         }
+        const t=it[progressOf];
+        if (t==null || it.t==='ellipse' || it.t==='rect') return;
+        const b=lbounds(it);
+        if (it.t==='img' || it.t==='curtain' || it.t==='tex' || it.t==='plot') {
+            // Фото раскрывается от центра, шторка — от верхней кромки,
+            // а формула и график следуют направлению чтения.
+            const photo=it.t==='img', curtain=it.t==='curtain';
+            const w=b.w*(curtain ? 1 : photo ? Math.sqrt(t) : t);
+            const h=b.h*(curtain || photo ? t : 1);
+            const r=curtain ? 0 : Math.min(w/2,h/2,18/view.k*Math.sin(t*Math.PI));
+            c.beginPath();
+            c.roundRect(b.x+(photo ? (b.w-w)/2 : 0), b.y+(photo ? (b.h-h)/2 : 0), w,h,r);
+            c.clip();
+        } else {
+            const x=it.t==='point' ? it.x : it.t==='angle' ? it.p[2] : b.x+b.w/2;
+            const y=it.t==='point' ? it.y : it.t==='angle' ? it.p[3] : b.y+b.h/2;
+            const k=t+(it.t==='point' ? .19 : .06)*Math.sin(t*Math.PI);
+            c.translate(x,y); c.scale(k,k); c.translate(-x,-y);
+        }
+    }
+    function drawItem(c, it, sourceImage) {
+        c.save();
+        itemTransform(c,it);
         c.lineCap = 'round'; c.lineJoin = 'round';
         c.strokeStyle = c.fillStyle = paint(it.c);
         c.lineWidth = it.w;
@@ -868,11 +946,22 @@
                 drawLabel(c, it, it.label, (it.x1 + it.x2) / 2 + Math.sin(a) * off, (it.y1 + it.y2) / 2 - Math.cos(a) * off);
             }
         } else if (it.t === 'rect') {
-            strokeStyled(c, it, (off) => c.strokeRect(Math.min(it.x1, it.x2) - off, Math.min(it.y1, it.y2) - off, Math.abs(it.x2 - it.x1) + 2 * off, Math.abs(it.y2 - it.y1) + 2 * off));
+            strokeStyled(c, it, (off) => {
+                const x=Math.min(it.x1,it.x2)-off, y=Math.min(it.y1,it.y2)-off;
+                const w=Math.abs(it.x2-it.x1)+2*off, h=Math.abs(it.y2-it.y1)+2*off;
+                if (it[progressOf]==null) return c.strokeRect(x,y,w,h);
+                let d=it[progressOf]*2*(w+h);
+                c.beginPath(); c.moveTo(x,y);
+                c.lineTo(x+Math.min(d,w),y);
+                if ((d-=w)>0) c.lineTo(x+w,y+Math.min(d,h));
+                if ((d-=h)>0) c.lineTo(x+w-Math.min(d,w),y+h);
+                if ((d-=w)>0) c.lineTo(x,y+h-d);
+                c.stroke();
+            });
         } else if (it.t === 'ellipse') {
             strokeStyled(c, it, (off) => {
                 c.beginPath();
-                c.ellipse((it.x1 + it.x2) / 2, (it.y1 + it.y2) / 2, Math.max(.5, Math.abs(it.x2 - it.x1) / 2 + off), Math.max(.5, Math.abs(it.y2 - it.y1) / 2 + off), 0, 0, Math.PI * 2);
+                c.ellipse((it.x1 + it.x2) / 2, (it.y1 + it.y2) / 2, Math.max(.5, Math.abs(it.x2 - it.x1) / 2 + off), Math.max(.5, Math.abs(it.y2 - it.y1) / 2 + off), 0, 0, Math.PI * 2 * (it[progressOf] ?? 1));
                 c.stroke();
             });
         } else if (it.t === 'text') {
@@ -920,9 +1009,9 @@
         } else if (it.t === 'plot') {
             drawPlot(c, it);
         } else if (it.t === 'img') {
-            const im = sourceImage || getImg(it);
+            const im = sourceImage || historyMotion?.plan.images.get(it.src) || getImg(it);
             if (im.complete && im.naturalWidth) c.drawImage(im, it.x, it.y, it.w, it.h);
-            else { c.globalAlpha = .4; c.strokeStyle = inkColor(); c.lineWidth = 1; c.setLineDash([6, 6]); c.strokeRect(it.x, it.y, it.w, it.h); }
+            else if (!historyMotion?.plan.images.has(it.src)) { c.globalAlpha = .4; c.strokeStyle = inkColor(); c.lineWidth = 1; c.setLineDash([6, 6]); c.strokeRect(it.x, it.y, it.w, it.h); }
         }
         c.restore();
     }
@@ -1536,7 +1625,6 @@
         };
     }
     const boardEffects = new Set();
-    const historyObjects = op => [...(op.add || []), ...(op.del || []), ...(op.mod || []).flat()];
     // Операция применяется сразу. Анимация меняет только видимый кадр.
     let historyMotion = null, historyPulse;
     function pulseHistory(kind) {
@@ -1558,8 +1646,11 @@
         const lengths = [0];
         for (let i=2;i<p.length;i+=2)
             lengths.push(lengths.at(-1)+Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]));
-        const at = points.map(pt => lengths.findIndex((_,i)=>p[2*i]===pt.x && p[2*i+1]===pt.y));
-        if (at.includes(-1) || !lengths.at(-1)) return null;
+        const vertices = new Map();
+        if (points.length) for (let i=poly.p.length-2;i>=0;i-=2)
+            vertices.set(p[i]+','+p[i+1],i/2);
+        const at = points.map(pt=>vertices.get(pt.x+','+pt.y));
+        if (at.includes(undefined) || !lengths.at(-1)) return null;
         return f => {
             if (f<=0) return [];
             const d = f*lengths.at(-1), i = lengths.findIndex(n=>n>d);
@@ -1569,66 +1660,144 @@
             return [{...poly,cl:false,p:q}, ...points.filter((_,k)=>at[k]<i)];
         };
     }
-    function historyTrace(list) {
-        const it = list[0];
-        if (it.t === 'poly' && !it.mk && !it.lb && list.slice(1).every(p=>p.t==='point'))
-            return historyPolygon(it,list.slice(1));
-        if (list.length !== 1) return null;
-        const stroke = historyStroke(it);
-        if (stroke) return f => {
-            const part = stroke(f);
-            return part ? [part] : [];
+    // Для лучей и длинных отрезков отдаём всё время перехода видимой части.
+    // Начало штриховки остаётся в исходной точке, даже если она вне кадра.
+    function historyLine(it) {
+        const dx=it.x2-it.x1, dy=it.y2-it.y1, len=Math.hypot(dx,dy);
+        if (!len) return null;
+        const far=1e5/len, start=it.ex1 ? -far : 0, end=it.ex2 ? 1+far : 1;
+        let lo=start, hi=end;
+        const pad=it.w*4+10/view.k;
+        for (const [a,d,left,size] of [[it.x1,dx,view.x,W],[it.y1,dy,view.y,H]]) {
+            if (!d) continue;
+            const s=(left-pad-a)/d, t=(left+size/view.k+pad-a)/d;
+            lo=Math.max(lo,Math.min(s,t)); hi=Math.min(hi,Math.max(s,t));
+        }
+        if (hi<=lo) return null;
+        return f => {
+            const t=lo+(hi-lo)*f;
+            return [{...it,ex2:false,x2:it.x1+dx*t,y2:it.y1+dy*t,
+                ex1:false,x1:it.x1+dx*start,y1:it.y1+dy*start,
+                mk:0,label:'',t:it.t==='arrow' && (end>hi || t-start<.001) ? 'line' : it.t}];
         };
-        if ((it.t==='line' || it.t==='arrow') && !it.ex1 && !it.ex2 && !it.label && !it.mk)
-            return f => f<=0 ? [] : [{...it, x2:it.x1+(it.x2-it.x1)*f, y2:it.y1+(it.y2-it.y1)*f}];
-        if (it.t==='arc' || (it.t==='circle' && !it.label)) return f => {
-            if (f<=0) return [];
-            if (f>=1) return [it];
+    }
+    const progressOf = Symbol('drawing progress'), changeClip = Symbol('change clip');
+    function historyTrace(it) {
+        if (it.t==='text') return historyText(it);
+        if (it.t==='poly') return historyPolygon(it,[]);
+        if (it.t==='line' || it.t==='arrow') return historyLine(it);
+        const stroke = historyStroke(it);
+        if (stroke) {
+            const trace = f => {
+                const part=stroke(f);
+                return part ? [part] : [];
+            };
+            trace.lengthWorld=stroke.lengthWorld;
+            return trace;
+        }
+        if (it.t==='arc' || it.t==='circle') return f => {
             const arc = {...it,t:'arc',sw:f*(it.sw ?? Math.PI*2)};
             return it.t==='circle' && !it.nc
                 ? [arc,{t:'point',x:it.x1,y:it.y1,w:it.w,c:it.c,z:it.z}] : [arc];
         };
         return null;
     }
-    function historyPlan(op) {
-        const added = op.add || [], removed = op.del || [], pairs = op.mod || [];
-        if ([added,removed,pairs].filter(a=>a.length).length!==1) return null;
-        const list = pairs.length ? pairs.map(([a])=>a) : added.length ? added : removed;
-        if (list.length>120 || !list.every(inView) || list.some(it=>it.p?.length>4096)) return null;
-        const ids = new Set(list.map(it=>it.id));
-        const firstZ = Math.min(...list.map(it=>it.z || 0));
-        // Обычно последний штрих лежит сверху. В этом случае фон рисуем
-        // один раз. Под фотографией или шторкой сохраняем порядок слоёв.
-        const top = !bcfg.ms && !measureMotion &&
-            !items.some(it => inView(it) && (it.z || 0)>=firstZ && !ids.has(it.id));
-        if (pairs.length) {
-            const at = historyMorph(list,pairs.map(([,b])=>b));
-            return at && {at,ids,top,duration:265};
+    function historyDrawing(list) {
+        if (!list.length) return null;
+        let combined;
+        if (list.length>1 && list[0].t==='poly' && list.slice(1).every(p=>p.t==='point'))
+            combined = historyPolygon(list[0],list.slice(1));
+        const traces = combined ? [] : list.map(historyTrace);
+        const box = groupFrame(list);
+        let span = Math.hypot(box.w,box.h)*view.k;
+        let duration = 0;
+        for (const [i,trace] of traces.entries()) {
+            if (trace?.lengthWorld) span=Math.max(span,trace.lengthWorld*view.k);
+            if (list[i].t==='text') duration=Math.max(duration,225+7*(list[i].text?.length || 0));
         }
-        const at = historyTrace(list);
-        const box = groupFrame(list), span = Math.hypot(box.w,box.h)*view.k;
-        if (at) return {at,ids,top,duration:Math.min(315,160+span*.29)};
-        if (!top || list.some(it=>it.t==='img')) return null;
-        return {at:()=>list,ids,top,box,duration:200};
+        const at = f => {
+            if (f<=0) return [];
+            if (f>=1) return list;
+            if (combined) return combined(f);
+            if (list.length===1 && traces[0]) return traces[0](f);
+            return list.flatMap((it,i)=>traces[i] ? traces[i](f) : [{...it,[progressOf]:f}]);
+        };
+        return {at,duration:Math.min(510,Math.max(duration,165+Math.sqrt(span)*6.5))};
+    }
+    // Для замен содержимого (например, после пиксельного ластика) показываем
+    // каждую точку только из одной версии объекта, не трогая фон и соседей.
+    function historyReplacement(a,b) {
+        if (a.t==='text' && b.t==='text' && a.text!==b.text) {
+            const edit=historyTextEdit(a,b);
+            if (edit) return edit;
+        }
+        const f=groupFrame([a,b]);
+        const margin=Math.max(2/view.k,contrastMargin(a),contrastMargin(b));
+        const l=Math.max(view.x,f.cx-f.w/2-margin), r=Math.min(view.x+W/view.k,f.cx+f.w/2+margin);
+        return p => {
+            if (p<=0) return [a];
+            if (p>=1) return [b];
+            const k=view.k*dpr, x=view.x+Math.round((l+(r-l)*p-view.x)*k)/k;
+            return [{...a,[changeClip]:[x,r]}, {...b,[changeClip]:[l,x]}];
+        };
+    }
+    function historyPlan(op) {
+        const add=(op.add || []).filter(inView), del=(op.del || []).filter(inView), pairs=[];
+        for (const [a,b] of op.mod || []) {
+            if (inView(a) && inView(b)) pairs.push([a,b]);
+            else if (inView(a)) del.push(a);
+            else if (inView(b)) add.push(b);
+        }
+        const list = [...add,...del,...pairs.map(([a])=>a)];
+        if (!list.length) return null;
+        const ids = new Set(list.map(it=>it.id));
+        const firstZ = list.reduce((z,it)=>Math.min(z,it.z || 0),Infinity);
+        // Верхний штрих рисуем поверх неизменного кэша. При совместном
+        // движении фото и контрастных чернил фон пересчитываем в каждом кадре.
+        const versions=[...list,...pairs.map(([,b])=>b)];
+        const mixed=versions.some(it=>it.c==='contrast') && versions.some(it=>it.c!=='contrast');
+        const top = !mixed && !bcfg.ms && !measureMotion &&
+            !items.some(it => inView(it) && (it.z || 0)>=firstZ && !ids.has(it.id)) &&
+            !pairs.some(([a,b])=>a.z!==b.z);
+        const enter=historyDrawing(add), leave=historyDrawing(del);
+        let duration=Math.max(enter?.duration || 0,leave?.duration || 0), edit;
+        if (pairs.length) {
+            edit=historyMorph(pairs.map(([a])=>a),pairs.map(([,b])=>b));
+            if (!edit) {
+                const changes=pairs.map(([a,b])=>historyMorph([a],[b]) || historyReplacement(a,b));
+                edit=f=>changes.flatMap(change=>change(f));
+            }
+            duration=Math.max(duration,pairs.some(([a,b])=>a.text!==b.text) ? 425 : 265);
+        }
+        const at = p => {
+            if (!edit && !leave) return enter.at(p);
+            if (!edit && !enter) return leave.at(1-p);
+            if (!enter && !leave) return edit(p);
+            return [...(leave?.at(1-p)||[]),...(edit?.(p)||[]),...(enter?.at(p)||[])];
+        };
+        // Одно и то же id может перейти от фото к новому растру. Держим
+        // обе версии на время жеста, не загружая их заново в каждом кадре.
+        const images=new Map();
+        for (const it of versions) {
+            if (it.t==='img' && !images.has(it.src)) images.set(it.src,getImg(it));
+        }
+        return {at,ids,top,duration,images};
     }
     function historyTransition(kind,op) {
         const last = historyMotion;
         stopBoardEffects();
-        pulseHistory(kind);
+        if (kind!=='remove') pulseHistory(kind);
         if (!op || !cacheKey || !motionEnabled() || cur || drag || solidEditor || sectionDraft) return;
         const plan = last?.op===op ? last.plan : historyPlan(op);
-        if (!plan) {
-            // Смена текста, изображения или цвета не задаёт путь в пространстве.
-            boardTransition('change',historyObjects(op));
-            return;
-        }
-        // При повторном Ctrl+Z / Ctrl+Y разворачиваем уже начатое движение.
-        const restoring = op.del?.length ? kind==='undo' : kind==='redo';
-        const to = restoring ? 1 : 0;
+        if (!plan) return;
+        // Положение 0 — до операции, 1 — после. Разворот начинается
+        // прямо с того кадра, который успел увидеть пользователь.
+        const to = kind==='undo' ? 0 : 1;
         const from = last?.op===op ? last.position : 1-to;
         if (from===to) return;
         const duration = plan.duration*Math.sqrt(Math.abs(to-from));
         historyMotion = {op,plan,kind,from,to,duration,position:from,start:null};
+        render();
         if (sel.some(id=>plan.ids.has(id))) {
             if (lastSelection) leavingSelection = {...lastSelection, at:performance.now(), duration:110};
             lastSelection = null;
@@ -1641,34 +1810,32 @@
         m.start ??= now;
         const u = Math.min(1,(now-m.start)/m.duration);
         if (u>=1 || !motionEnabled() || key!==cacheKey || cur || drag) {
-            historyMotion = null;
+            finishHistory();
             if (sel.some(id=>m.plan.ids.has(id))) selectAt=now;
-            needFull = true;
             return;
         }
         m.position = m.from+(m.to-m.from)*u*u*(3-2*u);
         m.current = m.plan.at(m.position);
         if (!m.plan.top) needFull = true;
+        else if (m.current.length>1) m.current.sort((a,b)=>(a.z || 0)-(b.z || 0));
         renderFast();
     }
-    function drawHistory(m) {
-        ctx.save();
-        if (m.plan.box) {
-            const {cx,cy,w,h} = m.plan.box, p = m.position;
-            const depth = Math.min(.38,15/Math.max(1,w*view.k,h*view.k));
-            const k = 1-depth*(1-p)**2 + Math.min(.014,depth*.11)*Math.sin(Math.PI*p);
-            ctx.translate(cx,cy); ctx.scale(k,k); ctx.translate(-cx,-cy);
-            ctx.globalAlpha = p;
+    function finishHistory() {
+        const {images,ids}=historyMotion.plan;
+        // При быстром возврате фото не показываем пустую заглушку, пока
+        // браузер повторно загружает тот же самый файл.
+        if (images.size) for (const it of items) {
+            if (ids.has(it.id) && it.t==='img' && images.has(it.src)) imgCache.set(it.id,images.get(it.src));
         }
-        drawList(ctx,m.current,inkBackdrop);
-        ctx.restore();
+        historyMotion=null;
+        needFull=true;
     }
     // Для остальных переходов берём снимок до перерисовки основного холста.
     let pendingEffect = null;
     function stopBoardEffects() {
         pendingEffect = null;
         for (const fx of boardEffects) fx.stop();
-        if (historyMotion) { historyMotion = null; render(); }
+        if (historyMotion) { finishHistory(); renderFast(); }
         if (!motionEnabled()) historyPulse?.cancel();
     }
     reducedMotion.addEventListener?.('change', stopBoardEffects);
@@ -1813,9 +1980,6 @@
             } else if (kind === 'present') {
                 duration = 300;
                 frames = [{ opacity: .98, transform: 'scale(1)' }, { opacity: 0, transform: direction > 0 ? 'scale(1.05)' : 'scale(.94)' }];
-            } else if (kind === 'remove') {
-                duration = 190;
-                frames = [{ opacity: .9, clipPath: 'circle(74%)' }, { opacity: 0, clipPath: 'circle(0%)' }];
             } else {
                 frames = [{ opacity: kind === 'reveal' ? .64 : .93 }, { opacity: 0 }];
             }
@@ -2016,7 +2180,7 @@
         else ctx.drawImage(cacheCv, 0, 0);
         ctx.globalCompositeOperation = 'source-over';
         ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, -view.x * view.k * dpr, -view.y * view.k * dpr);
-        if (historyMotion?.plan.top) drawHistory(historyMotion);
+        if (historyMotion?.plan.top) drawList(ctx,historyMotion.current,inkBackdrop);
         const extra = [];
         if (shared && bcfg.drafts) for (const p of shared.peers.values()) if (p.draft && fresh(p) && (p.pg || 'p1') === curPage && (!p.draft.eid || p.draft.eid !== textEd?.existing?.id)) extra.push(p.draft);
         if (cur && cur.t === 'pen' && cur.pr) { drawLiveInk(dirty); drawInkTail(); }
@@ -2460,6 +2624,7 @@
     // tw — ширина абзаца в координатах доски. Без неё короткие подписи
     // и старые объекты занимают ровно столько места, сколько нужно тексту.
     function layoutText(it) {
+        if (it[tracedText]) return it[tracedText].layout;
         const ready = !!(window.MathJax && MathJax.tex2svg);
         const limit = it.tw > 0 ? it.tw : Infinity;
         const key = [it.s, limit, it.textH, ready, it.text].join('|');
@@ -2531,9 +2696,123 @@
         return L;
     }
     document.fonts?.addEventListener('loadingdone', () => { layoutCache.clear(); render(); });
+    // Координаты и размеры абзаца фиксируются до начала перехода. Временная
+    // маска хранится только на кадре, исходный объект и кэш разметки неизменны.
+    const tracedText = Symbol('historyText');
+    function historyTextRows(it) {
+        const layout = layoutText(it), runs = [];
+        let y=it.y;
+        for (const line of layout.lines) {
+            let x=it.x;
+            const base=y+line.asc+it.s*.1;
+            for (const g of line.segs) {
+                runs.push({g,x,base,keep:0});
+                x+=g.w;
+            }
+            y+=line.h;
+        }
+        return {it,layout,runs};
+    }
+    function historyTextWave({it,layout,runs}) {
+        // У длинного абзаца объединяем графемы, не разрезая составные знаки.
+        // Переменный край измеряем один раз. Готовая часть строки всегда
+        // рисуется целиком, с теми же лигатурами и кернингом, что и в drawText.
+        const step=Math.max(1,Math.ceil(it.text.length/96));
+        let count=0;
+        ctx.save(); ctx.font=textFont(it.s);
+        for (const run of runs) {
+            const {g,keep}=run, text=g.v;
+            const groups=run.groups=[];
+            if (keep===text.length) continue;
+            const chars=g.t==='s' && !text.includes('$') && graphemes && graphemes.segment(text);
+            for (let start=keep; start<text.length;) {
+                const endAt=chars && chars.containing(Math.min(start+step-1,text.length-1));
+                const end=endAt ? endAt.index+endAt.segment.length : text.length;
+                const part=text.slice(start,end);
+                const offset=start ? ctx.measureText(text.slice(0,end)).width-ctx.measureText(part).width : 0;
+                groups.push({part,end,offset,index:count++});
+                start=end;
+            }
+        }
+        ctx.restore();
+        const width=Math.max(2.4,count*.28);
+        return {
+            count,
+            at(f) {
+                if (f>=1 || !count) return [it];
+                const edge=f*(count-1+width);
+                return [{...it,[tracedText]:{layout,runs,edge,width}}];
+            }
+        };
+    }
+    function historyText(it) {
+        if (it.t!=='text' || !it.text) return null;
+        const wave=historyTextWave(historyTextRows(it));
+        return f=>f<=0 ? [] : wave.at(f);
+    }
+    function historyTextEdit(a,b) {
+        if (a.t!=='text' || b.t!=='text' || a.id!==b.id || a.text===b.text || !a.text || !b.text) return null;
+        const old=historyTextRows(a), next=historyTextRows(b);
+        const sameAngle=(a.rot || 0)===(b.rot || 0);
+        const samePivot=!a.rot || (old.layout.w===next.layout.w && old.layout.h===next.layout.h);
+        if (sameAngle && samePivot && a.s===b.s && a.c===b.c) {
+            for (let i=0;i<Math.min(old.runs.length,next.runs.length);i++) {
+                const x=old.runs[i], y=next.runs[i];
+                if (x.x!==y.x || x.base!==y.base || x.g.t!==y.g.t) break;
+                const u=x.g.v, v=y.g.v;
+                if (u===v) { x.keep=y.keep=u.length; continue; }
+                if (x.g.t==='s' && graphemes && !u.includes('$') && !v.includes('$')) {
+                    let k=0;
+                    while (k<u.length && u[k]===v[k]) k++;
+                    // Например, «е» и «е + диакритика» различаются с начала графемы.
+                    for (const text of [u,v]) {
+                        if (k<text.length) k=graphemes.segment(text).containing(k).index;
+                    }
+                    x.keep=y.keep=k;
+                }
+                break;
+            }
+        }
+        const erase=historyTextWave(old), write=historyTextWave(next);
+        const split=erase.count ? write.count ? .5 : 1 : 0;
+        return f=>{
+            if (f<=0) return [a];
+            if (f>=1) return [b];
+            // В каждый момент на доске один объект. Неизменившееся начало
+            // остаётся видимым и при добавлении, и при замене части строки.
+            return f<split ? erase.at(1-f/split) : write.at((f-split)/(1-split));
+        };
+    }
+    function drawHistoryText(c,it,{runs,edge,width},col) {
+        const opacity=c.globalAlpha;
+        for (const {g,x,base,keep,groups} of runs) {
+            const complete=!groups.length || edge>=groups.at(-1).index+width;
+            if (!complete && !keep && edge<=groups[0].index) break;
+            const show=(part,offset,alpha)=>{
+                c.globalAlpha=opacity*alpha;
+                const y=base+it.s*.14*(1-alpha)**2;
+                if (g.t==='s') c.fillText(part,x+offset,y);
+                else {
+                    const im=inlineImage(g.v,col);
+                    if (im?.complete && im.naturalWidth) c.drawImage(im,x,y-g.h+g.d,g.w,g.h);
+                }
+            };
+            if (complete) { show(g.v,0,1); continue; }
+            let prefix=keep;
+            for (const group of groups) {
+                const t=(edge-group.index)/width;
+                if (t<=0) break;
+                if (t>=1) prefix=group.end;
+                else show(group.part,group.offset,t*t*(3-2*t));
+            }
+            if (prefix) show(g.v.slice(0,prefix),0,1);
+        }
+        c.globalAlpha=opacity;
+    }
     function drawText(c, it) {
         const L = layoutText(it), col = paint(it.c);
         c.font = textFont(it.s); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+        if (it[tracedText]) return drawHistoryText(c,it,it[tracedText],col);
         let y = it.y;
         for (const ln of L.lines) {
             let x = it.x;
@@ -3140,10 +3419,7 @@
         const {section, loops} = solidProj(it), scale = it.scale3 || 1;
         if (!section.length) return;
         c.save();
-        if (rotate && it.rot) {
-            const f = frameOf(it);
-            c.translate(f.cx, f.cy); c.rotate(it.rot); c.translate(-f.cx, -f.cy);
-        }
+        if (rotate) itemTransform(c,it);
         c.translate(it.cx, it.cy);
         const point = p => [p[0] * scale, -p[1] * scale];
         c.fillStyle = c.strokeStyle = isLight() ? '#bb5508' : '#ffae45';

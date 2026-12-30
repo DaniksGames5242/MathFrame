@@ -8,7 +8,7 @@ const js = fs.readFileSync(path.join(__dirname,'../assets/js/board.js'),'utf8');
 const start = js.indexOf('    const tracedCurve =');
 const end = js.indexOf('    const underInk =',start);
 assert.ok(start > 0 && end > start);
-const historyStroke = vm.runInNewContext(js.slice(start,end) + '\nhistoryStroke');
+const {historyStroke,pressureSamples} = vm.runInNewContext(js.slice(start,end) + '\n({historyStroke,pressureSamples})');
 const near = (a,b,tol=1e-8) => assert.ok(Math.abs(a-b) < tol, a + ' vs ' + b);
 const length = p => {
     let n=0;
@@ -64,11 +64,92 @@ test('marker and legacy pen follow quadratic bends and the final straight segmen
     }
 });
 
-test('stationary samples, sparse pressure and fallback limits', () => {
+test('stationary samples, sparse pressure, short and incompatible paths', () => {
     const at = historyStroke({t:'pen',v:3,p:[0,0,0,0,30,0,30,0],pr:[]});
     assert.equal(at(.5).p.at(-2),15);
     assert.ok(at(.5).pr.every(p => p === .5));
-    for (const p of [[],[0,0],[0,0,1,1],[0,0,1],[0,0,NaN,1],Array.from({length:10000},(_,i)=>i)])
+    near(historyStroke({t:'marker',p:[0,0,1,1],w:20})(.5).p[2],.5);
+    for (const p of [[],[0,0],[0,0,0,0],[0,0,1],[0,0,NaN,1]])
         assert.equal(historyStroke({t:'pen',p}),null);
     assert.equal(historyStroke({t:'poly',p:[0,0,100,100]}),null);
+});
+
+test('two Chaikin passes preserve normal ink geometry and pressure', () => {
+    const it = {t:'pen', v:2, p:[0,0,10,5,20,7,23,11,45,65],pr:[.2,.3,.7,.9,.4]};
+    let points = it.pr.map((z,i) => [it.p[2*i],it.p[2*i+1],z]);
+    for (let pass=0; pass<2; pass++) {
+        const next=[points[0]];
+        for (let i=1;i<points.length;i++) {
+            for (const t of [.25,.75])
+                next.push(points[i].map((v,j)=>points[i-1][j]*(1-t)+v*t));
+        }
+        next.push(points.at(-1));
+        points=next;
+    }
+    assert.deepEqual(Array.from(pressureSamples(it),p=>[...p]),points);
+    near(historyStroke(it).lengthWorld,length(points.flatMap(p=>p.slice(0,2))));
+});
+
+test('50,000 stylus samples retain sharp corners, a pressure spike and exact travel on reversal', () => {
+    const p=[], pr=[];
+    for (let i=0; i<50000; i++) {
+        const x=i<16427 ? i : i<34567 ? 16427 : 16427-(i-34567);
+        const y=i<16427 ? 0 : i<34567 ? i-16427 : 34567-16427;
+        p.push(x,y);
+        pr.push(i===21691 ? 1 : .15);
+    }
+    const it={t:'pen',p:Object.freeze(p),pr:Object.freeze(pr),w:6,v:3};
+    const at=historyStroke(it);
+    near(at.lengthWorld,49999);
+    assert.equal(at(1),it);
+    assert.equal(at(0),null);
+    const late=at(.97);
+    assert.ok(late.p.length<5000);
+    assert.ok(late.pr.includes(1));
+    for (const d of [49998.5,34567,21691,21690.5,16427,49.75,21690.5,49002]) {
+        const q=at(d/at.lengthWorld);
+        near(length(q.p),d);
+        assert.equal(q.pr.length*2,q.p.length);
+        const j=Math.floor(d);
+        for (const axis of [0,1]) near(q.p.at(-2+axis),p[j*2+axis]+(p[j*2+2+axis]-p[j*2+axis])*(d-j));
+        near(q.pr.at(-1),pr[j]+(pr[j+1]-pr[j])*(d-j));
+    }
+});
+
+test('long mouse ink, marker and legacy pen have bounded frame size and full endpoints', () => {
+    for (const n of [2000,50000]) {
+        const p=[], pr=[];
+        for (let i=0; i<n; i++) {
+            p.push(i*.25,0);
+            pr.push(i/(n-1));
+        }
+        for (const style of [{t:'pen',pr,v:2},{t:'marker'},{t:'pen'}]) {
+            const it={...style,p,w:5};
+            const at=historyStroke(it);
+            near(at.lengthWorld,(n-1)*.25);
+            assert.equal(at(1),it);
+            for (const f of [.01,.7321,.999999,.42]) {
+                const part=at(f);
+                assert.ok(part.p.length<5000);
+                assert.equal(part.p[0],0);
+                near(part.p.at(-2),at.lengthWorld*f);
+                if (style.pr) near(part.pr.at(-1),f);
+                else assert.equal(part.pr,undefined);
+            }
+        }
+    }
+});
+
+test('a dense marker curve follows the original arc-length order even across repeated turns', () => {
+    const p=[];
+    for (let i=0;i<12000;i++) p.push(i*.08,30*Math.sin(i/90));
+    const at=historyStroke({t:'marker',p,w:6});
+    assert.ok(at.lengthWorld>2*p.at(-2));
+    let x=0;
+    for (let i=1;i<100;i++) {
+        const part=at(i/100);
+        assert.ok(part.p.at(-2)>x);
+        x=part.p.at(-2);
+        near(part.p.at(-1),30*Math.sin(x/(.08*90)),.01);
+    }
 });

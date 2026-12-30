@@ -39,40 +39,44 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
 .bd-bar,.bd-dock { scrollbar-width:none; overscroll-behavior:contain }
 .bd-bar::-webkit-scrollbar,.bd-dock::-webkit-scrollbar { display:none }
 .bd-bar {
-  display:flex; flex:none; align-items:center; gap:10px; padding:8px var(--bd-gap);
+  --bar-control:28px; --bar-icon:16px; --bar-size:calc(var(--bar-control) + 4px);
+  display:flex; flex:none; align-items:center; gap:8px; padding:5px var(--bd-gap);
   border-bottom:1px solid var(--border); background:var(--bd-chrome,var(--bg-raised));
   overflow-x:auto;
 }
-.bd-left,.bd-right,.bd-collab { display:flex; align-items:center; gap:8px }
-.bd-left,.bd-right { flex:1 0 auto }
-.bd-left { flex-basis:0; min-width:max-content }
-.bd-right { justify-content:flex-end; flex-basis:0 }
+.bd-left,.bd-right,.bd-collab { display:flex; align-items:center; gap:6px }
+.bd-left,.bd-right { flex:1 0 0; min-width:max-content }
+.bd-right { justify-content:flex-end }
 .bd-bar .bd-grp,.bd-bar .bd-boards,.bd-bar .bd-lead {
-  border-radius:12px; background:var(--pnl); border:1px solid var(--border);
+  border-radius:10px; background:var(--pnl); border:1px solid var(--border);
   box-shadow:inset 0 1px rgb(255 255 255 / .03),0 1px 3px rgb(0 0 0 / .08);
 }
-.bd-bar .bd-grp { gap:2px; padding:2px; margin:0; flex:none }
-.bd-bar .bd-btn { flex:none; padding:0 }
+.bd-bar .bd-grp { gap:1px; padding:1px; margin:0; flex:none }
+.bd-bar .bd-btn { flex:none; padding:0; min-width:var(--bar-control); height:var(--bar-control) }
+.bd-bar .bd-btn svg { width:var(--bar-icon); height:var(--bar-icon) }
 .bd-bar .bd-btn svg[stroke-width="2"] { stroke-width:1.85 }
+.bd-bar .bd-boards,.bd-bar .bd-lead { height:var(--bar-size); padding:0 8px }
 .bd-bar .bd-boards {
-  gap:8px; padding:0 10px; height:38px; max-width:clamp(155px,19vw,288px);
+  gap:6px; max-width:clamp(155px,19vw,288px);
   color:var(--text-primary); font-weight:550;
 }
-.bd-boards span { font-size:13px }
-.bd-boards svg:first-child { color:var(--accent); width:17px }
-.bd-boards svg:last-child { width:14px; color:var(--text-tertiary) }
+.bd-boards span,.bd-bar .bd-lead { font-size:12px }
+.bd-boards svg:first-child { color:var(--accent) }
+.bd-bar .bd-boards svg:last-child { width:12px; height:12px; color:var(--text-tertiary) }
 .bd-bar .bd-zoom,.bd-pages .bd-plbl {
   font:550 12px var(--bd-font); color:var(--text-primary); font-variant-numeric:tabular-nums; min-width:50px
 }
-.bd-collab { gap:6px }
+.bd-bar .bd-zoom { min-width:44px }
+.bd-collab { gap:5px }
 .bd-people:empty { display:none }
 .bd-ro:not([hidden]) { display:flex; align-items:center; gap:5px }
 .bd-ro svg { width:18px }
 .bd-bar .bd-share {
-  gap:7px; padding:0 13px; height:38px; border-radius:12px; font-size:13px; font-weight:600;
+  gap:6px; padding:0 10px; height:var(--bar-size); border-radius:10px; font-size:12px; font-weight:600;
   color:var(--bd-on-accent,#fff); background:var(--accent); border:1px solid transparent;
-  box-shadow:inset 0 1px rgb(255 255 255 / .28),0 2px 7px rgb(0 0 0 / .14);
+  box-shadow:inset 0 1px rgb(255 255 255 / .24),0 1px 4px rgb(0 0 0 / .12);
 }
+.bd.is-shared .bd-bar .bd-share { width:var(--bar-size); padding:0 }
 #bdFull.on svg:first-child,#bdFull:not(.on) svg:last-child { display:none }
 
 /* Две группы с одинаковым шагом. Выделение инструмента движется в пределах первой. */
@@ -144,10 +148,12 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
 .bd-btn:disabled { opacity:.38 }
 #bdTools:not(:has(.on))::before { transition-duration:0s }
 
+@media (pointer:coarse) {
+  .bd-bar { --bar-control:36px; --bar-icon:18px; padding-block:3px }
+}
 @media (max-width:950px) {
   .bd-bar .bd-share span,.bd-ro span { display:none }
-  .bd-bar .bd-share { width:38px; padding:0 }
-  .bd-left,.bd-right { flex:auto }
+  .bd-bar .bd-share { width:var(--bar-size); padding:0 }
   .bd-bar .bd-boards { max-width:140px }
 }
 @media (max-height:660px) and (min-width:641px) {
@@ -156,10 +162,10 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
 @media (max-width:640px) {
   :root { --header-height:50px }
   .bd { --bd-gap:6px }
-  .bd-bar { gap:5px; padding-block:6px }
+  .bd-bar { gap:5px }
   .bd-bar .bd-mid,.bd-bar .bd-boards span,.bd-boards svg:last-child { display:none }
   .bd-left,.bd-right,.bd-collab { gap:5px }
-  .bd-bar .bd-boards { width:38px; padding:0 }
+  .bd-bar .bd-boards { width:var(--bar-size); padding:0 }
   .bd-dock { --tool-size:36px; --tool-gap:3px; top:auto; bottom:58px; right:6px; transform:none; flex-direction:row; max-height:none; gap:6px }
   .bd-dock .bd-grp { flex-direction:row }
   #bdTools::before { transform:translateX(var(--step)) }
@@ -168,7 +174,12 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
   .bd:not(.present) :is(#bdPagePrev,#bdPageNext,#bdPresent) { display:none }
   .bd-status { left:8px; top:8px }
 }
-@media (max-width:365px) {
+@media (max-width:379px) and (pointer:coarse) {
+  .bd-bar .bd-btn { min-width:32px }
+  .bd-bar .bd-boards,.bd-bar .bd-share { width:36px }
+}
+@media (max-width:345px) and (pointer:coarse) {
+  .bd-bar,.bd-left,.bd-right,.bd-collab { gap:3px }
   .bd-bar .bd-btn { min-width:29px }
   .bd-bar .bd-boards,.bd-bar .bd-share { width:32px }
 }
@@ -321,7 +332,8 @@ html:is(.mf-no-motion,.mf-perf) .bd *::after {
   #app-header :is(nav a,.logo-container), #bdTools::before {
     corner-shape:squircle; border-radius:15px
   }
-  .bd .bd-bar :is(.bd-grp,.bd-boards,.bd-lead,.bd-share),
+  .bd .bd-bar :is(.bd-grp,.bd-boards,.bd-lead,.bd-share) { corner-shape:squircle; border-radius:16px }
+  .bd .bd-bar .bd-grp .bd-btn { border-radius:12px }
   .bd-dock,.bd-dock .bd-grp,.bd-pages,#bdProps,.bd-menu,.bd-search,.bd-cmt,.bd-fx,
   .bd-brow,.bd-dlg-card,.bd-solid-options,.bd-selmenu,.bd-toast,.bd-tooltip {
     corner-shape:squircle; border-radius:22px
@@ -494,18 +506,25 @@ html:is(.mf-no-motion,.mf-perf) .bd *::after {
 }
 .bd-pencfg label.bd-chk { flex-direction:row; align-items:center }
 .bd-cfgmenu .mini-btn,.bd-pencfg .mini-btn,.bd-pagemenu .mini-btn { width:100%; margin-top:9px }
+/* Раскрывающийся details обрезает всё за своей границей, включая внешний outline. */
+:is(#bdMoreMenu,.bd-storage) summary {
+  cursor:pointer; transition:background .15s, color .15s, box-shadow .15s;
+}
+:is(#bdMoreMenu,.bd-storage) summary:hover {
+  background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent);
+}
+:is(#bdMoreMenu,.bd-storage) summary:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
 #bdMoreMenu summary {
-  display:flex; align-items:center; color:var(--text-secondary); font-size:13px; cursor:pointer;
-  padding:7px 10px; border-radius:10px; transition:background .15s, color .15s;
+  display:flex; align-items:center; color:var(--text-secondary); font-size:13px;
+  padding:7px 10px; border-radius:10px;
 }
 #bdMoreMenu summary::after {
   content:""; margin-left:auto; width:6px; height:6px; border-bottom:1.5px solid; border-right:1.5px solid;
   transform:rotate(45deg); transition:transform .22s var(--bd-ease)
 }
 #bdMoreMenu details[open] summary::after { transform:rotate(-135deg) }
-#bdMoreMenu summary:hover { background:var(--accent-soft); color:var(--accent); outline:1px solid var(--accent) }
-#bdDlApp a.bd-os { outline:0; color:var(--accent) }
-#bdDlApp a.bd-os:hover { outline:1px solid var(--accent) }
+#bdDlApp a.bd-os { color:var(--accent) }
+#bdDlApp a.bd-os:hover { outline-color:var(--accent) }
 #bdDlApp[open] .bd-mrow { --entry-y:-4px; animation:bdArrive .22s var(--bd-ease) }
 #bdMoreMenu { max-height:calc(100% - 72px); width:min(258px,calc(100% - 10px)) }
 .bd-menu .bd-btn.bd-danger2,.bd-brow [data-act="del"]:hover { color:#e5484d }
