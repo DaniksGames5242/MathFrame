@@ -370,7 +370,7 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
       <h4>Сохранить</h4>
       <div class="bd-mrow"><button class="bd-btn bd-wide" id="bdSave" title="Скачать PNG" aria-label="Скачать PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Лист в PNG</span></button><button class="bd-btn bd-wide" id="bdPdf" title="Скачать PDF (все листы)" aria-label="Скачать PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 15h6M12 12v6"/></svg><span>Все листы в PDF</span></button></div>
       <h4>Доска</h4>
-      <div class="bd-mrow"><button class="bd-btn bd-wide bd-danger2" id="bdClear" title="Очистить доску" aria-label="Очистить доску"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span>Очистить лист</span></button></div>
+      <div class="bd-mrow"><button class="bd-btn bd-wide bd-danger2" id="bdClear" title="Очистить лист" aria-label="Очистить лист"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span>Очистить лист</span></button></div>
       <button class="bd-btn bd-wide bd-leave" id="bdLeave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5 M14 12H3m5-5-5 5 5 5"/></svg><span>К личной доске</span></button>
       <details id="bdDlApp"><summary>Скачать приложение</summary>
       <div class="bd-mrow" title="Доска как программа для компьютера: работает без интернета, один пользователь"><a class="bd-btn bd-wide" data-os="linux" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-linux.AppImage" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Linux (AppImage)</span></a><a class="bd-btn bd-wide" data-os="linux" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-linux.deb" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Linux (.deb)</span></a><a class="bd-btn bd-wide" data-os="windows" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-windows-setup.exe" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Windows (установщик)</span></a><a class="bd-btn bd-wide" data-os="windows" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-windows-portable.exe" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Windows (portable)</span></a><a class="bd-btn bd-wide" data-os="android" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-android.apk" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Android (APK)</span></a></div></details>
@@ -399,6 +399,23 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
         <button type="button" class="bd-btn" id="bdBuildCancel" title="Отменить построение (Esc)" aria-label="Отменить построение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <canvas id="bdCanvas"></canvas>
+      <aside id="bdWelcome" aria-labelledby="bdWelcomeTitle" hidden>
+        <button id="bdWelcomeClose" class="bd-btn" type="button" aria-label="Закрыть подсказку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+        <svg class="bd-welcome-art" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <path stroke="currentColor" stroke-opacity=".13" d="M13 0v52M26 0v52M39 0v52M0 13h52M0 26h52M0 39h52"/>
+          <path stroke="currentColor" stroke-opacity=".5" stroke-dasharray="2 3" d="M17 11l10 27m-17 4a29 29 0 0 1 32-27"/>
+          <path class="bd-welcome-triangle" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="currentColor" fill-opacity=".09" pathLength="1" d="M10 41 17 11 43 34Z"/>
+          <g fill="currentColor"><circle cx="10" cy="41" r="3"/><circle cx="17" cy="11" r="3"/><circle cx="43" cy="34" r="3"/></g>
+        </svg>
+        <div id="bdWelcomeCopy" aria-live="polite" aria-atomic="true">
+          <strong id="bdWelcomeTitle">У доски новый интерфейс</strong>
+          <p>Покажем, где искать фигуры, как находить записи и переходить между листами.</p>
+        </div>
+        <div class="bd-welcome-actions">
+          <span id="bdWelcomeCount">3 подсказки</span>
+          <button type="button" id="bdWelcomeNext"><span>Показать</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></button>
+        </div>
+      </aside>
       <div class="bd-dock" id="bdDock" aria-label="Инструменты">
         <div class="bd-grp" id="bdTools" role="toolbar" aria-label="Инструменты"></div>
         <div class="bd-sep"></div>

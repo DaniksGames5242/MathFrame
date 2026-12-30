@@ -139,6 +139,9 @@ const fs = require('node:fs'), path = require('node:path');
         assert.equal((await status()).curPage, 'p1');
         await page.keyboard.press('Escape');
         await waitForEffect('present');
+        // Выход из презентации восстанавливает прежний инструмент.
+        assert.equal(await page.locator('[data-tool=eraser]').getAttribute('aria-pressed'),'true');
+        await page.keyboard.press('p');
         await drag(x, y+80, x+100, y+80);
         assert.equal(await page.locator('[data-board-effect]').count(), 0);
         const log = (await status()).fxLog;

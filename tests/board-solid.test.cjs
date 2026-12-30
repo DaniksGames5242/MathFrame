@@ -21,6 +21,20 @@ test('cube creation respects aspect ratio even with an oblong drag', () => {
   assert.ok(s.h <= 60 + 1e-9);
 });
 
+test('default view keeps the three corners of triangular bases distinct on small screens', () => {
+  for (const kind of ['prism','tpyr']) {
+    const s = lib.makeSolid(kind,0,0,95,130,{c:'ink',w:4});
+    const xs = lib.solidProj(s).P.slice(0,3).map(p=>p[0]).sort((a,b)=>a-b);
+    assert.ok(Math.min(xs[1]-xs[0],xs[2]-xs[1]) > 20,kind);
+  }
+});
+
+test('a wide triangular prism leaves room between its projected bases', () => {
+  const s = lib.makeSolid('prism',0,0,390,260,{c:'ink',w:4});
+  const ys = lib.solidProj(s).P.map(p=>p[1]);
+  assert.ok(Math.min(...ys.slice(3))-Math.max(...ys.slice(0,3)) > .2*s.h);
+});
+
 test('radii and all independently entered dimensions are mathematical model parameters', () => {
   assert.deepEqual(plain(lib.exactSolidAxes('box', 2, 4, 8)), [1, 2, 4]);
   assert.deepEqual(plain(lib.exactSolidAxes('cyl', 3, 10)), [3, 5, 3]);

@@ -292,6 +292,7 @@ main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--saf
 .bd-fx { --pop-at:50% 100%; --pop-y:8px }
 .bd-dlg-card { transition:scale .16s, translate .16s var(--bd-ease) }
 .bd-dlg[hidden] .bd-dlg-card { scale:.98; translate:0 8px }
+.bd-solid-options { margin:auto }
 .bd-dlg:not([hidden]) .bd-dlg-card,.bd-solid-options[open] {
   --pop-y:16px; animation:bdOpen .3s var(--bd-ease)
 }

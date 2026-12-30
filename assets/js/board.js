@@ -124,23 +124,27 @@
     let localId = null;
     const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
     const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-    let idbP = null;
+    let idbP = null, boardDb = null;
     function idb() {
         if (!idbP) idbP = new Promise((ok, fail) => {
             const r = indexedDB.open('mf-board', 1);
             r.onupgradeneeded = () => r.result.createObjectStore('boards');
-            r.onsuccess = () => ok(r.result);
+            r.onsuccess = () => { boardDb = r.result; ok(boardDb); };
             r.onerror = () => fail(r.error);
         });
         return idbP;
     }
     function idbDo(mode, fn) {
-        return idb().then((db) => new Promise((ok, fail) => {
-            const tx = db.transaction('boards', mode), st = tx.objectStore('boards');
+        // При pagehide браузер может закрыть вкладку до автозавершения транзакции.
+        // Если база уже открыта, передаём запись и commit в том же обработчике.
+        if (!boardDb) return idb().then(() => idbDo(mode, fn));
+        return new Promise((ok, fail) => {
+            const tx = boardDb.transaction('boards', mode), st = tx.objectStore('boards');
             const req = fn(st);
             tx.oncomplete = () => ok(req && req.result);
-            tx.onerror = () => fail(tx.error);
-        }));
+            tx.onabort = tx.onerror = () => fail(tx.error);
+            if (mode === 'readwrite') tx.commit?.();
+        });
     }
     const idbGet = (id) => idbDo('readonly', (st) => st.get(id));
     const idbPut = (id, v) => idbDo('readwrite', (st) => st.put(v, id));
@@ -161,6 +165,7 @@
         if (!saved || saved.session !== cacheSession || !Array.isArray(saved.items)) return;
         items = saved.items; bg = saved.bg || 'cells';
         if (saved.pages && saved.pages.length) pages = saved.pages;
+        if (!pages.some(p => p.id === curPage)) curPage = pages[0].id;
         setTitle(saved.name); pageBar(); render();
         setStatus('wait', 'Сохранённая копия · подключение…');
     }
@@ -193,20 +198,35 @@
             items = s.items.map((it, i) => Object.assign({ z: i }, it, { id: it.id || rid(12) }));
             bg = s.bg || 'cells';
             if (Array.isArray(s.pages) && s.pages.length) pages = s.pages;
+            const last = lsGet('mf-board-page-' + localId, '');
+            curPage = pages.find(p => p.id === last)?.id || pages[0].id;
         }
         sortItems();
         setTitle(cur.name);
     }
     let saveT = 0;
+    function flushLocal() {
+        if (!saveT || shared || !localId) return;
+        clearTimeout(saveT);
+        saveT = 0;
+        idbPut(localId, { items, bg, view, pages }).catch(() => toast('Не удалось сохранить доску в браузере'));
+        const list = localList(), b = list.find((x) => x.id === localId);
+        if (b) { b.updated = Date.now(); lsSet(IDX, list); }
+    }
     function saveLocal() {
         if (shared || !localId) return;
         clearTimeout(saveT);
-        saveT = setTimeout(() => {
-            idbPut(localId, { items, bg, view, pages }).catch(() => toast('Не удалось сохранить доску в браузере'));
-            const list = localList(), b = list.find((x) => x.id === localId);
-            if (b) { b.updated = Date.now(); lsSet(IDX, list); }
-        }, 250);
+        saveT = setTimeout(flushLocal, 250);
     }
+    window.addEventListener('pagehide', () => {
+        if (!localId || shared || !localList().some(b => b.id === localId)) return;
+        // При F5 браузер может не передать редактору blur. Запишем и активный абзац.
+        try {
+            if (textEd) closeText();
+            if (lblEd) closeLabel(true);
+        } finally { flushLocal(); }
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flushLocal(); });
     // Окна вычислений локальны. Только явная вставка меняет историю доски.
     let calculators;
     const calcAllowed = () => !previewPending && (shared ? shared.owner || !shared.noCalc : !sharedId);
@@ -348,14 +368,33 @@
         $('bdUndo').disabled = sectionDraft ? !sectionDraft.undo.length && !sectionDraft.points.length : !undo.length;
         $('bdRedo').disabled = !(sectionDraft ? sectionDraft.redo : redo).length;
     }
+    function showHistoryPage(op) {
+        const it = op.add?.[0] || op.mod?.[0]?.[0] || op.del?.[0];
+        const id = op.originPage || (it && (it.pg || 'p1'));
+        if (id && id !== curPage) goPage(id);
+    }
     function doUndo() {
+        if (!canEdit()) return;
         if (sectionDraft) return sectionUndo();
         if (solidEditor?.undoPending()) {
             historyTransition('undo'); render(); return;
         }
         cutArea = null;
         if (textEd) closeText();
-        const op = undo.pop(); if (!op) return;
+        const op = undo.at(-1); if (!op) return;
+        if (op.removedPage) {
+            const { page, index } = op.removedPage;
+            if (pages.some(p => p.id === page.id)) return toast('Этот лист уже восстановлен');
+            pages.splice(index, 0, page);
+            savePages();
+            apply(op, true);
+            goPage(page.id);
+            redo.push(undo.pop());
+            syncHistory();
+            return;
+        }
+        undo.pop();
+        showHistoryPage(op);
         historyTransition('undo', op);
         apply(op, true); redo.push(op);
         const dep = depsAfter({ mod: (op.mod || []).map((p) => [p[1], p[0]]), add: op.del });
@@ -363,9 +402,25 @@
         syncHistory(); render();
     }
     function doRedo() {
+        if (!canEdit()) return;
         if (sectionDraft) return sectionUndo(true);
         cutArea = null;
-        const op = redo.pop(); if (!op) return;
+        const op = redo.at(-1); if (!op) return;
+        if (op.removedPage) {
+            const { page } = op.removedPage;
+            const index = pages.findIndex(p => p.id === page.id);
+            if (index < 0 || pages.length < 2) return toast('Нельзя удалить этот лист');
+            const old = new Set((op.del || []).map(it => it.id));
+            const current = items.filter(it => (it.pg || 'p1') === page.id);
+            if (current.length !== old.size || current.some(it => !old.has(it.id))) {
+                return toast('Содержимое листа изменилось. Удалите его через меню листов');
+            }
+            redo.pop();
+            removePage(index, current, true);
+            return;
+        }
+        redo.pop();
+        showHistoryPage(op);
         historyTransition('redo', op);
         apply(op, false); undo.push(op);
         syncHistory(); render();
@@ -463,7 +518,16 @@
         const cw = stage.clientWidth, chh = stage.clientHeight;
         // большие 4K-панели (интерактивные доски) на слабых ПК: не больше ~8 Мп на холст
         const real = Math.min(window.devicePixelRatio || 1, Math.max(1, Math.sqrt(8e6 / Math.max(1, cw * chh))));
+        if (!cw || !chh) return;
+        const oldW = W, oldH = H;
         W = cw / uiZ; H = chh / uiZ; dpr = real * uiZ;
+        if (viewSet && (W !== oldW || H !== oldH)) {
+            // Камера хранит левый верхний угол. При повороте устройства сохраняем центр всех листов.
+            for (const v of [view, ...Object.values(pageViews)]) {
+                v.x += (oldW-W)/(2*v.k);
+                v.y += (oldH-H)/(2*v.k);
+            }
+        }
         const pixelW = Math.round(cw * real), pixelH = Math.round(chh * real);
         if (canvas.width !== pixelW) canvas.width = pixelW;
         if (canvas.height !== pixelH) canvas.height = pixelH;
@@ -1308,6 +1372,9 @@
     function selectionPad(one,f) {
         if (one?.t === 'text') return paragraphPad();
         const touch = coarse ? (44 - Math.min(f.w,f.h)*view.k)/2 : 0;
+        // Круглая вершина не должна закрывать квадратную ручку изменения
+        // размера и перехватывать её касание, например у прямоугольника.
+        if (one?.t === 'poly' || (one?.t === 'solid' && one.kind === 'custom')) return Math.max(touch, 15*HS());
         return Math.max(touch, one?.t === 'solid' ? 8 : 0);
     }
     function handles() {
@@ -1342,8 +1409,19 @@
         const extent = Math.abs(Math.sin(f.rot))*f.w/2 + Math.abs(Math.cos(f.rot))*f.h/2 + pad;
         const left = getComputedStyle($('bdDock')).flexDirection === 'column' ? 63 : 5;
         const start = Math.max(left,Math.min(W-width-5,center.x-width/2));
-        const top = center.y-extent*view.k-step-3;
-        const y = top > step/2+5 ? top : Math.max(step/2+6, Math.min(H-step/2-6,center.y+extent*view.k+step+3));
+        let top = center.y-extent*view.k-step-3, bottom = center.y+extent*view.k+step+3;
+        if (one?.t === 'point') {
+            const caption = items.find(it => it.dep?.k === 'caption' && it.dep.r[0] === one.id && inView(it));
+            if (caption) {
+                const b = bounds(caption), c = toScreen(b.x,b.y), gap = step/2+7;
+                if (c.x < start+width+4 && c.x+b.w*view.k > start-4) {
+                    const avoid = y => y+gap > c.y && y-gap < c.y+b.h*view.k;
+                    if (avoid(top)) top = c.y-gap;
+                    if (avoid(bottom)) bottom = c.y+b.h*view.k+gap;
+                }
+            }
+        }
+        const y = top > step/2+5 ? top : Math.max(step/2+6, Math.min(H-step/2-6,bottom));
         const out = actions.map((id,i) => ({id,x:start+step*(i+.5),y,step}));
         if (one?.t === 'point') return out;
         if (one && one.t === 'solid') {
@@ -2483,7 +2561,7 @@
         const ln = [...items].reverse().find((it) => (it.t === 'line' || it.t === 'arrow') && hit(it, w.x, w.y, r));
         if (ln) { const n = clone(ln); n.mk = bump(ln.mk); if (!n.mk) delete n.mk; commit({ mod: [[clone(ln), n]] }); render(); return; }
         for (const it of [...items].reverse()) {
-            if (it.t !== 'poly') continue;
+            if (it.t !== 'poly' || !inView(it) || (it.lk && !hitLocked)) continue;
             const n = it.p.length / 2;
             for (let i = 0; i < n; i++) {
                 const j = (i + 1) % n;
@@ -2539,6 +2617,7 @@
         const made = list.filter(q => q.t !== 'point' || !items.some(it => it.t === 'point' && inView(it) &&
             Math.abs(it.x-q.x)<1e-6 && Math.abs(it.y-q.y)<1e-6));
         made.forEach((it,i) => { it.id=rid(12); it.z=z+(it.t==='curtain' ? 1e6 : i*.001); });
+        if (made[0]?.t === 'poly' && made.some(it=>it.t === 'circle')) linkIncircle(made);
         if (made.length && commit({add:made}) !== false) selectMade(made);
     }
     function beginPlacement(d) {
@@ -2670,7 +2749,12 @@
             const sc = document.createElement('script');
             sc.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js';
             sc.onload = () => MathJax.startup.promise.then(ok, fail);
-            sc.onerror = () => { mjP = null; fail(new Error('Не удалось загрузить MathJax')); };
+            sc.onerror = () => {
+                // Не повторяем запрос на каждом движении пера или правке функции.
+                sc.remove();
+                setTimeout(() => { mjP = null; }, 15000);
+                fail(new Error('Не удалось загрузить MathJax'));
+            };
             document.head.appendChild(sc);
         });
         return mjP;
@@ -2685,13 +2769,23 @@
         return { svg: svg.outerHTML, wEx: parseFloat(svg.getAttribute('width')) || 1, hEx: parseFloat(svg.getAttribute('height')) || 1 };
     }
     const texCache = new Map();
+    let plotFrame = 0;
+    function formulaReady() {
+        render();
+        // Предпросмотр графика рисуется на отдельном холсте. Обновляем
+        // подписи и при загрузке MathJax, и когда декодировался их SVG.
+        if (!plotFrame && !$('bdMathDlg').hidden) plotFrame = requestAnimationFrame(() => {
+            plotFrame = 0;
+            if (!$('bdMathDlg').hidden) plotPreview();
+        });
+    }
     function texImage(latex, col) {
         const key = col + '|' + latex;
         let im = texCache.get(key);
         if (im) return im;
-        if (!window.MathJax || !MathJax.tex2svg) { loadMathJax().then(render, () => {}); return null; }
+        if (!window.MathJax || !MathJax.tex2svg) { loadMathJax().then(formulaReady, () => {}); return null; }
         im = new Image();
-        im.onload = () => render();
+        im.onload = formulaReady;
         const r = texSvg(latex);
         im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.svg.replace(/currentColor/g, col));
         texCache.set(key, im);
@@ -3231,6 +3325,9 @@
         cyl: [['a', 'Радиус', 2], ['b', 'Высота', 4]],
         cone: [['a', 'Радиус', 2], ['b', 'Высота', 4]], sph: [['a', 'Радиус', 2]]
     };
+    // У треугольного основания при повороте на 30° два ребра почти
+    // совпадают на экране. Разводим их только у новых построений.
+    const initialSolidYaw = kind => kind === 'prism' || kind === 'tpyr' ? -.22 : -.55;
     function exactSolidAxes(kind, a, b, c) {
         if (kind === 'cube') return [a/2,a/2,a/2];
         if (kind === 'sph') return [a,a,a];
@@ -3311,7 +3408,7 @@
         form.onsubmit = (event) => {
             event.preventDefault();
             if (!canEdit()) return;
-            const data = new FormData(form), next = before ? clone(before) : { id: rid(12), z: newZ(), t: 'solid', kind, c: color, lw: 2 + size*.25, pointW: size, yaw: -.55, pitch: .38 };
+            const data = new FormData(form), next = before ? clone(before) : { id: rid(12), z: newZ(), t: 'solid', kind, c: color, lw: 2 + size*.25, pointW: size, yaw: initialSolidYaw(kind), pitch: .38 };
             try {
                 if (kind === 'custom') {
                     next.vertices3 = data.get('points').trim(); next.topology3 = data.get('topology').trim();
@@ -3435,7 +3532,7 @@
     }
     function makeSolid(kind, x, y, w, h, o) {
         const d = SOLID_DIM[kind] || [1, 1, 1];
-        const it = { t: 'solid', kind, c: o.c, lw: 2 + o.w * .25, pointW: o.w, sx: d[0], sy: d[1], sz: d[2], yaw: -.55, pitch: .38, cx: 0, cy: 0, lb: solidModel(kind).lb.map(() => '') };
+        const it = { t: 'solid', kind, c: o.c, lw: 2 + o.w * .25, pointW: o.w, sx: d[0], sy: d[1], sz: d[2], yaw: initialSolidYaw(kind), pitch: .38, cx: 0, cy: 0, lb: solidModel(kind).lb.map(() => '') };
         // Считаем по проекции вершин до округления рамки в solidFit.
         const {m,P} = solidProj(it);
         const span = a => Math.max(...a)-Math.min(...a);
@@ -3450,7 +3547,9 @@
             const depth = ([x,,z]) => -x*it.sx*Math.sin(it.yaw)+z*it.sz*Math.cos(it.yaw);
             const base = m.v.filter(([,y])=>y===-1).map(depth);
             const top = m.v.filter(([,y])=>y===1).map(depth);
-            it.pitch = Math.asin(Math.min(Math.sin(it.pitch), h*.55/span(base)));
+            // У широкой призмы проекции оснований не должны накладываться.
+            const depthLimit = kind === 'prism' ? .38 : .55;
+            it.pitch = Math.asin(Math.min(Math.sin(it.pitch), h*depthLimit/span(base)));
             const rise = (Math.max(...base)-Math.min(...top))*Math.sin(it.pitch);
             it.sy = (h-rise)/(2*Math.cos(it.pitch));
         }
@@ -4161,11 +4260,31 @@
             const p = toWorld(W/2,H/2), z = newZ();
             const made = buildShapeItems(sh.id,p.x-w/2,p.y-h/2,w,h,{w:size,c:color})
                 .map((it,i) => Object.assign(it,{id:rid(12),z:z+i*.001}));
+            if (sh.id === 'inscr') linkIncircle(made);
             if (commit({add:made}) !== false) { d.close(); selectMade(made); }
         };
         document.body.append(d); d.showModal();
     }
     const R2 = (v) => Math.round(v * 100) / 100;
+    function incircle([x,y,u,v,s,t]) {
+        const a = Math.hypot(s-u,t-v), b = Math.hypot(x-s,y-t), c = Math.hypot(u-x,v-y);
+        const per = a+b+c, r = Math.abs((u-x)*(t-y)-(v-y)*(s-x))/per;
+        if (!(r > 0)) return null;
+        const x1 = R2((a*x+b*u+c*s)/per), y1 = R2((a*y+b*v+c*t)/per);
+        return {x1,y1,x2:R2(x1+r),y2:y1};
+    }
+    // При выборе трёх уже существующих вершин не накладываем второй треугольник.
+    function linkIncircle(made) {
+        const vertices = getV(made[0]);
+        const prev = items.find(it => it.t === 'poly' && it.cl && it.p.length === 6 && inView(it) &&
+            getV(it).every(([x,y])=>vertices.some(([u,v])=>Math.hypot(x-u,y-v)<1e-6)));
+        const id = prev?.id || made[0].id;
+        if (prev) made.shift();
+        const circle = made.find(it=>it.t === 'circle');
+        const center = made.find(it=>it.t === 'point' && it.x === circle.x1 && it.y === circle.y1);
+        circle.dep = {k:'incircle',r:[id]};
+        if (center) center.dep = {k:'incenter',r:[id]};
+    }
     // фигура из инструмента «Фигуры» → набор объектов: стороны + точки на вершинах
     // (вершины склеены с точками — тянешь точку, тянется фигура)
     function polygonItems(p,o,closed) {
@@ -4175,13 +4294,8 @@
         const point = (x,y) => ({t:'point',x,y,c:o.c,w:o.w});
         for (let i=0; i<p.length; i+=2) made.push(point(p[i],p[i+1]));
         if (closed && o.sid === 'inscr' && p.length === 6) {
-            const [x,y,u,v,s,t] = p;
-            const a = Math.hypot(s-u,t-v), b = Math.hypot(x-s,y-t), c = Math.hypot(u-x,v-y);
-            const per = a+b+c, r = Math.abs((u-x)*(t-y)-(v-y)*(s-x))/per;
-            if (r > 0) {
-                const ix = R2((a*x+b*u+c*s)/per), iy = R2((a*y+b*v+c*t)/per);
-                made.push({t:'circle',c:o.c,w:o.w,nc:1,x1:ix,y1:iy,x2:R2(ix+r),y2:iy,...styleFor('circle')},point(ix,iy));
-            }
+            const circle = incircle(p);
+            if (circle) made.push({t:'circle',c:o.c,w:o.w,nc:1,...circle,...styleFor('circle')},point(circle.x1,circle.y1));
         }
         return made;
     }
@@ -4226,46 +4340,57 @@
     ]);
     // заготовки из точек и отрезков (всё потом правится как обычная геометрия)
     function presetItems(id, cx, cy, k) {
-        const ink = color, P = (x, y, label) => ({ t: 'point', x: R2(x), y: R2(y), c: ink, w: 2, label });
+        const ink = color;
+        // Подписи вынесены за окружность и остаются прикреплёнными к точкам.
+        const labeled = (x,y,text,nx=0,ny=-1) => {
+            const point = { id:rid(12), t:'point', x:R2(x), y:R2(y), c:ink, w:2*k };
+            const s = 17*k, {w,h} = layoutText({text,s});
+            const dx = nx*(w/2+8*k)-w/2, dy = ny*(h/2+8*k)-h/2;
+            return [point,{ t:'text', text,s,c:ink,w:0,x:point.x+dx,y:point.y+dy,
+                dep:{k:'caption',r:[point.id],dx,dy} }];
+        };
         const T = (x, y, text) => ({ t: 'text', x: R2(x), y: R2(y), s: 18 * k, c: ink, w: 0, text });
         if (id === 'ucirc') {
             const R = 150 * k, e = 45 * k, out = [
-                { t: 'arrow', c: ink, w: 2, x1: R2(cx - R - e), y1: cy, x2: R2(cx + R + e), y2: cy },
-                { t: 'arrow', c: ink, w: 2, x1: cx, y1: R2(cy + R + e), x2: cx, y2: R2(cy - R - e) },
-                { t: 'circle', c: ink, w: 2.5, nc: 1, x1: cx, y1: cy, x2: R2(cx + R), y2: cy },
-                P(cx, cy, 'O'), T(cx + R + e - 4 * k, cy + 6 * k, 'x'), T(cx + 8 * k, cy - R - e - 4 * k, 'y')];
+                { t: 'arrow', c: ink, w: 2*k, x1: R2(cx - R - e), y1: cy, x2: R2(cx + R + e), y2: cy },
+                { t: 'arrow', c: ink, w: 2*k, x1: cx, y1: R2(cy + R + e), x2: cx, y2: R2(cy - R - e) },
+                { t: 'circle', c: ink, w: 2.5*k, nc: 1, x1: cx, y1: cy, x2: R2(cx + R), y2: cy },
+                ...labeled(cx,cy,'O',1,-1), T(cx + R + e - 4 * k, cy + 6 * k, 'x'), T(cx + 8 * k, cy - R - e - 4 * k, 'y')];
             const names = { 0: '0', 30: 'π/6', 45: 'π/4', 60: 'π/3', 90: 'π/2', 120: '2π/3', 135: '3π/4', 150: '5π/6', 180: 'π', 210: '7π/6', 225: '5π/4', 240: '4π/3', 270: '3π/2', 300: '5π/3', 315: '7π/4', 330: '11π/6' };
-            for (const a in names) { const r = a * Math.PI / 180; out.push(P(cx + R * Math.cos(r), cy - R * Math.sin(r), names[a])); }
+            for (const a in names) {
+                const r = a * Math.PI / 180, u = Math.cos(r), v = -Math.sin(r);
+                out.push(...labeled(cx+R*u, cy+R*v, names[a], a%180 === 90 ? 1 : u, a%180 === 0 ? -1 : v));
+            }
             return out;
         }
         if (id === 'table') {
             // таблица x | y из отрезков и подписей — всё правится как обычные объекты
             const cw = 56 * k, rh = 36 * k, n = 8, x0 = cx - cw * (n + 1) / 2, y0 = cy - rh, out = [];
-            for (let r = 0; r <= 2; r++) out.push({ t: 'line', c: ink, w: 2, x1: R2(x0), y1: R2(y0 + r * rh), x2: R2(x0 + cw * (n + 1)), y2: R2(y0 + r * rh) });
-            for (let q = 0; q <= n + 1; q++) out.push({ t: 'line', c: ink, w: q === 1 ? 2.5 : 2, x1: R2(x0 + q * cw), y1: R2(y0), x2: R2(x0 + q * cw), y2: R2(y0 + 2 * rh) });
-            out.push(T(x0 + cw * .38, y0 + rh * .2, '$x$'), T(x0 + cw * .38, y0 + rh * 1.2, '$y$'));
+            for (let r = 0; r <= 2; r++) out.push({ t: 'line', c: ink, w: 2*k, x1: R2(x0), y1: R2(y0 + r * rh), x2: R2(x0 + cw * (n + 1)), y2: R2(y0 + r * rh) });
+            for (let q = 0; q <= n + 1; q++) out.push({ t: 'line', c: ink, w: (q === 1 ? 2.5 : 2)*k, x1: R2(x0 + q * cw), y1: R2(y0), x2: R2(x0 + q * cw), y2: R2(y0 + 2 * rh) });
+            out.push(T(x0 + cw * .38, y0 + rh * .2, 'x'), T(x0 + cw * .38, y0 + rh * 1.2, 'y'));
             for (let q = 0; q < n; q++) out.push(T(x0 + cw * (q + 1.3), y0 + rh * .2, String(q - 3).replace('-', '−')));
             return out;
         }
         if (id === 'nline') {
-            const st = 44 * k, out = [{ t: 'arrow', c: ink, w: 2, x1: R2(cx - 6 * st), y1: cy, x2: R2(cx + 6 * st), y2: cy }, T(cx + 6 * st - 6 * k, cy + 8 * k, 'x')];
-            for (let i = -5; i <= 5; i++) out.push(P(cx + i * st, cy, String(i).replace('-', '−')));
+            const st = 44 * k, out = [{ t: 'arrow', c: ink, w: 2*k, x1: R2(cx - 6 * st), y1: cy, x2: R2(cx + 6 * st), y2: cy }, T(cx + 6 * st - 6 * k, cy + 8 * k, 'x')];
+            for (let i = -5; i <= 5; i++) out.push(...labeled(cx + i * st, cy, String(i).replace('-', '−')));
             return out;
         }
         return null;
     }
     function insertPreset(pr) {
-        const geoSet = !pr.tbl && presetItems(pr.id, 0, 0, 1);
-        if (geoSet) {
-            const c = toWorld(W / 2, H / 2), list = presetItems(pr.id, R2(c.x), R2(c.y), 1 / view.k).map((x, i) => Object.assign(x, { id: rid(12), z: newZ() + i * 1e-3 }));
-            commit({ add: list });
-            setTool('select'); sel = list.map((x) => x.id); render();
-            return;
-        }
-        if (pr.tbl) {
-            const c = toWorld(W / 2, H / 2), g = rid(8), list = presetItems('table', R2(c.x), R2(c.y), 1 / view.k).map((x, i) => Object.assign(x, { id: rid(12), z: newZ() + i * 1e-3, gr: g }));
-            commit({ add: list }); setTool('select'); sel = list.map((x) => x.id); render();
-            loadMathJax().then(() => { layoutCache.clear(); render(); }, () => {});
+        const dimensions = { nline:[554, 84], ucirc:[432, 432], table:[504, 72] }[pr.id];
+        if (dimensions) {
+            const dock = getComputedStyle($('bdDock')).flexDirection === 'row';
+            const left = dock ? 0 : 60, bottom = dock ? 110 : 58;
+            const c = toWorld((W+left)/2,(H-bottom)/2);
+            const scale = Math.max(.1, Math.min(1, (W-left-48)/dimensions[0], (H-bottom-48)/dimensions[1]));
+            const group = pr.tbl ? { gr:rid(8) } : {};
+            const list = presetItems(pr.id, R2(c.x), R2(c.y), scale / view.k)
+                .map((x,i) => ({...x, ...group, id:x.id || rid(12), z:newZ()+i*1e-3}));
+            if (commit({ add:list }) === false) return;
+            setTool('select'); sel = list.map(x => x.id); render();
             return;
         }
         if (pr.text) {
@@ -4273,7 +4398,7 @@
             const it = { id: rid(12), z: newZ(), t: 'text', x: c.x, y: c.y, s, c: color, w: 0, text: pr.text };
             const L = layoutText(it);
             it.x -= L.w / 2; it.y -= L.h / 2;
-            commit({ add: [it] });
+            if (commit({ add: [it] }) === false) return;
             setTool('select'); sel = [it.id]; render();
             if (hasMath(pr.text)) loadMathJax().then(() => { layoutCache.clear(); render(); }, () => {});
             return;
@@ -4377,9 +4502,11 @@
         if (expr) f.setExpr(expr);
         const ent = { f, col, el: rowEl };
         M.fns.push(ent);
+        $('bdFnAdd').disabled = M.fns.length >= FN_COLORS.length;
         f.host.addEventListener('focus', () => { M.kb.field = f; });
         rowEl.querySelector('button').onclick = () => {
             M.fns.splice(M.fns.indexOf(ent), 1); rowEl.remove();
+            $('bdFnAdd').disabled = false;
             M.fns.forEach((x, i) => { x.col = FN_COLORS[i]; x.el.querySelector('i').style.background = x.col; });
             if (M.kb.field === f) M.kb.field = M.fns[0] ? M.fns[0].f : M.tex;
             plotPreview();
@@ -4390,16 +4517,32 @@
     const fnLatex = (f) => { const l = f.latex().trim(); return /^(y|f\(x\))\s*=/.test(l) ? l : 'y=' + l; };
     const fnExpr = (f) => { const e = f.expr().trim(); const i = e.lastIndexOf('='); return (i >= 0 ? e.slice(i + 1) : e).trim(); };
     function readPlot() {
-        const num = (id, d) => { const v = parseFloat($(id).value.replace(',', '.').replace('−', '-')); return isFinite(v) ? v : d; };
-        let x0 = num('bdX0', -6), x1 = num('bdX1', 6);
-        if (x1 <= x0) x1 = x0 + 1;
-        const fns = M.fns.map((x) => ({ e: fnExpr(x.f), l: fnLatex(x.f), c: x.col })).filter((x) => x.e && compileFn(x.e));
-        let yr = [num('bdY0', NaN), num('bdY1', NaN)];
+        const num = id => {
+            const text = $(id).value.trim().replace(',', '.').replace('−','-');
+            return text ? Number(text) : null;
+        };
+        const valid = ([a,b]) => a != null && b != null && b-a >= .001 && Math.max(Math.abs(a), Math.abs(b)) <= 1e6;
+        const xr = [num('bdX0'),num('bdX1')], [x0,x1] = xr;
+        let yr = [num('bdY0'),num('bdY1')];
+        const fns = [];
+        for (const {f,col} of M.fns) {
+            const e = fnExpr(f);
+            const invalid = !!f.expr().trim() && (!e || /[+*/^=−-]$/.test(e) || !compileFn(e));
+            f.host.classList.toggle('mf-field-err',invalid);
+            if (e && !invalid) fns.push({e, l:fnLatex(f), c:col});
+        }
+        const auto = yr.every(v => v == null);
+        for (const axis of ['X','Y']) {
+            const error = axis === 'X' ? !valid(xr) : !auto && !valid(yr);
+            for (const n of [0,1]) $('bd'+axis+n).setAttribute('aria-invalid',String(error));
+        }
+        if (!valid(xr) || !auto && !valid(yr)) return null;
         // параметры (все буквы кроме x) — ползунки; значения при правке сохраняются
         const old = (M.editing && M.editing.pr) || {}, pr = {};
         for (const n of fnParams(fns)) pr[n] = old[n] || { v: 1, lo: -5, hi: 5 };
         const P = Object.keys(pr).length ? pr : null;
-        if (!(yr[1] > yr[0])) { curP = P ? plotVals({ pr: P }) : null; yr = autoY(fns, x0, x1); curP = null; }
+        if (auto) { curP = P ? plotVals({ pr: P }) : null; yr = autoY(fns, x0, x1); curP = null; }
+        if (!valid(yr)) return null;
         return Object.assign({ t: 'plot', c: 'ink', xr: [x0, x1], yr, fns }, P ? { pr: P } : {});
     }
     function plotPreview() {
@@ -4409,8 +4552,8 @@
         cv.width = r.width * d; cv.height = r.height * d;
         const g = cv.getContext('2d');
         g.setTransform(d, 0, 0, d, 0, 0);
-        drawPlot(g, Object.assign(readPlot(), { x: 0, y: 0, w: r.width, h: r.height }));
-        M.fns.forEach((x) => x.f.host.classList.toggle('mf-field-err', !!x.f.expr().trim() && !compileFn(fnExpr(x.f))));
+        const plot = readPlot();
+        if (plot) drawPlot(g, Object.assign(plot, { x: 0, y: 0, w: r.width, h: r.height }));
     }
     function mathTab(t) {
         M.tab = t;
@@ -4424,7 +4567,7 @@
     function openMath(tab, editing) {
         if (!mathReady()) { toast('Модуль формул не загрузился — обновите страницу'); return; }
         buildMath();
-        loadMathJax().catch(() => toast('Не удалось загрузить отрисовку формул — проверьте интернет'));
+        if (tab === 'f') loadMathJax().catch(() => toast('Не удалось загрузить отрисовку формул — проверьте интернет'));
         M.editing = editing || null;
         M.tex.setExpr(editing && editing.t === 'tex' ? editing.expr || '' : '');
         if (!editing || editing.t === 'plot') {
@@ -4456,10 +4599,8 @@
         }
         if (M.tab === 'g') {
             const pl = readPlot();
-            if (!pl.fns.length && M.fns.some((x) => x.f.expr().trim())) { toast('Не получилось разобрать функцию — проверьте запись'); return; }
-            if (![pl.xr, pl.yr].every(([a,b]) => b-a >= .001 && Math.max(Math.abs(a), Math.abs(b)) <= 1e6)) {
-                toast('Проверьте границы графика'); return;
-            }
+            if (!pl) { toast('Проверьте границы графика'); return; }
+            if (pl.fns.length < M.fns.filter(x => x.f.expr().trim()).length) { toast('Не получилось разобрать функцию — проверьте запись'); return; }
             closeMath();
             placePlot(pl, ed);
         }
@@ -4487,6 +4628,12 @@
     }
     function depEval(it) {
         const d = it.dep; if (!d) return null;
+        if (d.k === 'incircle' || d.k === 'incenter') {
+            const poly = byId(d.r[0]);
+            if (poly?.t !== 'poly' || poly.p.length !== 6) return null;
+            const c = incircle(poly.p);
+            return c && Object.assign(clone(it), d.k === 'incircle' ? c : {x:c.x1,y:c.y1});
+        }
         const r = d.r.map((id) => PT(id) || LN(id));
         if (r.some((x) => !x)) return null;                   // опорный объект удалён — остаётся как есть
         const n = clone(it), R = (v) => Math.round(v * 100) / 100;
@@ -4559,6 +4706,8 @@
     const consIcon = (k) => `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="bd-cons-ic">${CONS_ICONS[k]}</svg>`;
     function consHint() { const c = CONS[consKind]; toast(c.name + ': выберите ' + c.hint[consPick.length]); }
     function consClick(w) {
+        // Опорную точку могли отменить между двумя щелчками.
+        consPick = consPick.filter(id => byId(id) && inView(byId(id)));
         const c = CONS[consKind], slot = c.slots[consPick.length], r = 16 / view.k;
         let id = null;
         if (slot === 'P') {
@@ -4590,11 +4739,23 @@
         else if (consKind === 'par') made = [Object.assign({ id: rid(12), z: newZ(), t: 'line', x1: 0, y1: 0, x2: 0, y2: 0, ex1: true, ex2: true, dep: { k: 'par', r: r0 } }, base, styleFor('line'))];
         else if (consKind === 'int') made = [pt('int', r0)];
         else if (consKind === 'c3') { const O = pt('cc', r0); made = [Object.assign({ id: rid(12), z: newZ(), t: 'circle', nc: 1, x1: 0, y1: 0, x2: 0, y2: 0, dep: { k: 'c3', r: r0 } }, base, styleFor('circle')), O]; }
-        // сначала посчитать координаты (точки — до отрезков, которые к ним привязаны)
-        const tmp = items; items = items.concat(made);
-        for (let k = 0; k < 3; k++) made.forEach((m, i) => { const n = depEval(m); if (n) { made[i] = n; items[items.indexOf(m)] = n; } });
-        items = tmp;
-        if (made.some((m) => m.t === 'point' && !isFinite(m.x))) { toast('Построение невозможно (прямые параллельны?)'); return; }
+        // Точки вычисляются до зависимых от них отрезков. При вырождении
+        // не сохраняем заготовки с нулевыми координатами в начале отсчёта.
+        const tmp = items;
+        items = items.slice();
+        try {
+            for (let i=0; i<made.length; i++) {
+                const n = depEval(made[i]);
+                if (!n) {
+                    consPick = r0.slice(0,-1);
+                    toast(consKind === 'int' ? 'Нет единственной точки пересечения. Выберите другой отрезок.'
+                        : 'Через эти точки не провести окружность. Выберите другую третью точку.');
+                    return;
+                }
+                made[i] = n;
+                items.push(n);
+            }
+        } finally { items = tmp; }
         if (commit({ add: made }) !== false) selectMade(made);
     }
     function drawConsPick() {
@@ -5115,13 +5276,7 @@
         // не больше, чем помещается: панель инструментов должна влезать по высоте
         uiZ = Math.min(uiZ, Math.max(1, (window.innerHeight || 800) / 640));
         document.documentElement.style.setProperty('--bdz', uiZ);
-        if (uiZ !== prevZ) {
-            // центр вида остаётся на месте
-            const cx = view.x + W / 2, cy = view.y + H / 2;
-            resize();
-            if (viewSet) { view.x = cx - W / 2; view.y = cy - H / 2; }
-        }
-        render();
+        if (uiZ !== prevZ) resize();
     }
     // меню, позиционированные в экранных пикселях: перевести в собственные (зум умножает left/top) и не дать вылезти за доску
     function zfix(m) {
@@ -5970,7 +6125,44 @@
         }, 0);
         frame.addEventListener('focusout', leave);
         props.addEventListener('focusout', leave);
+        // Сдвигаем вид, сохраняя исходные координаты текста на листе.
+        // Это важно у края экрана, когда появляется клавиатура или новая строка.
+        const viewport = window.visualViewport;
+        function revealTyping() {
+            if (textEd !== draft || frame.querySelector('.bd-text-grip:active')) return;
+            const area = stage.getBoundingClientRect(), box = frame.getBoundingClientRect();
+            const pad = (paragraphPad()+7)*uiZ;
+            const top = Math.max(area.top,viewport?.offsetTop || 0)+pad;
+            let bottom = Math.min(area.bottom,viewport ? viewport.height+viewport.offsetTop : innerHeight);
+            for (const panel of [props,$('bdPages'),$('bdDock'),$('bdFx')]) {
+                if (panel.hidden || panel.id === 'bdDock' && getComputedStyle(panel).flexDirection !== 'row') continue;
+                const r = panel.getBoundingClientRect();
+                // У клавиатуры ещё может идти анимация появления снизу.
+                const panelTop = panel.id === 'bdFx' ? area.bottom-(panel.offsetHeight+10)*uiZ : r.top;
+                if (r.right > box.left-pad && r.left < box.right+pad) bottom = Math.min(bottom,panelTop);
+            }
+            bottom -= pad;
+            if (bottom <= top) return;
+            let rect = box;
+            if (box.height > bottom-top || box.width > area.width-2*pad) {
+                const sel = getSelection();
+                const caret = FX.field?.host.getBoundingClientRect() ||
+                    (sel.rangeCount && ed.contains(sel.anchorNode) && sel.getRangeAt(0).getBoundingClientRect());
+                if (caret?.height) rect = caret;
+            }
+            const dx = rect.right > area.right-pad ? rect.right-area.right+pad : Math.min(0,rect.left-area.left-pad);
+            const dy = rect.bottom > bottom ? rect.bottom-bottom : Math.min(0,rect.top-top);
+            if (Math.abs(dx)<1 && Math.abs(dy)<1) return;
+            stopZoom(); userMovedView();
+            view.x += dx/(uiZ*view.k); view.y += dy/(uiZ*view.k);
+            place(); render(); saveView();
+        }
+        const watcher = new ResizeObserver(revealTyping);
+        watcher.observe(frame); watcher.observe($('bdFx'));
+        viewport?.addEventListener('resize',revealTyping);
         draft.detach = () => {
+            watcher.disconnect();
+            viewport?.removeEventListener('resize',revealTyping);
             clearGlyph();
             props.removeEventListener('focusout', leave);
         };
@@ -6412,24 +6604,28 @@
 
 
     // ================= ЖИВОЕ РАСПОЗНАВАНИЕ ПОЧЕРКА =================
-    // Включается кнопкой на панели. Всё, что написано пером, через bcfg.hd секунд после
-    // последнего штриха (новый штрих сбрасывает отсчёт) отправляется картинкой нейросети
-    // (api/ai-task.js, ocr mode 'hand') и заменяется печатным текстом; формулы — $…$.
+    // После паузы bcfg.hd распознаются только штрихи текущего листа.
+    // Распознавание формул по изображению включается отдельно в настройках.
     // Замена — одна операция: «Отменить» возвращает рукописные штрихи.
     const hand = { on: lsGet('mf-board-hand', false) === true, pend: [], timer: 0, due: 0, busy: [] };
     function handBtn() {
         const b = $('bdHand'); if (!b) return;
         b.classList.toggle('on', hand.on);
+        b.setAttribute('aria-pressed',String(hand.on));
         b.dataset.tip = (hand.on ? 'Распознавание почерка включено' : 'Распознавание почерка: рукописное → печатный текст и формулы') + ' (задержка ' + bcfg.hd + ' с — в настройках доски)';
     }
     function handToggle() {
         hand.on = !hand.on; lsSet('mf-board-hand', hand.on); handBtn();
-        if (!hand.on) { clearTimeout(hand.timer); hand.pend = []; hand.due = 0; }
+        if (!hand.on) cancelHand();
         else if (tool !== 'pen') setTool('pen');
         toast(hand.on ? 'Пишите пером — через ' + bcfg.hd + ' с после последнего штриха надпись станет печатным текстом' : 'Распознавание почерка выключено');
         render();
     }
-    function handHold() { clearTimeout(hand.timer); hand.due = 0; }   // начат новый штрих — ждём
+    function cancelHand() {
+        handHold();
+        hand.pend.length = hand.busy.length = 0;
+    }
+    function handHold() { clearTimeout(hand.timer); clearTimeout(handTickTimer); hand.due = 0; }
     function handStroke(id) {
         hand.pend.push(id);
         clearTimeout(hand.timer);
@@ -6437,12 +6633,12 @@
         hand.timer = setTimeout(handRun, bcfg.hd * 1000);
         handTick();
     }
-    let handRaf = 0;
+    let handTickTimer = 0;
     function handTick() {   // отсчёт на подсказке
-        cancelAnimationFrame(handRaf);
+        clearTimeout(handTickTimer);
         if (!hand.due) return;
         renderFast();
-        handRaf = requestAnimationFrame(() => setTimeout(handTick, 250));
+        handTickTimer = setTimeout(handTick, 1000);
     }
     function boxOf(list) {
         let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
@@ -6465,7 +6661,7 @@
             }
             const tw = ctx.measureText(g.t).width + 14;
             ctx.fillStyle = acc; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(a.x - 6, a.y + h + 10, tw, 18, 9) : ctx.rect(a.x - 6, a.y + h + 10, tw, 18); ctx.fill();
-            ctx.fillStyle = '#fff'; ctx.fillText(g.t, a.x + 1, a.y + h + 19.5);
+            ctx.fillStyle = css('--bd-on-accent') || '#fff'; ctx.fillText(g.t, a.x + 1, a.y + h + 19.5);
         }
         ctx.restore();
     }
@@ -6608,11 +6804,15 @@
     }
     async function handRun() {
         hand.due = 0;
-        const ids = hand.pend.splice(0).filter((id) => byId(id));
-        if (!ids.length) { render(); return; }
+        const strokes = hand.pend.splice(0).map(byId).filter(it => it?.t === 'pen' && inView(it) && !it.lk);
+        if (!strokes.length || !canEdit()) { render(); return; }
+        const ids = strokes.map(it => it.id);
         hand.busy.push(ids); render();
+        // Не удаляем другие штрихи или правки, сделанные во время распознавания.
+        const valid = () => hand.busy.includes(ids) && canEdit() &&
+            strokes.every(it => byId(it.id) === it && inView(it) && !it.lk);
         try {
-            const strokes = ids.map(byId).filter(Boolean), b = boxOf(strokes);
+            const b = boxOf(strokes);
             const lines = splitLines(strokes);
             let gErr = null;
             // по строкам: формула (дробь, степень, корень или цифры со знаками) — разбором структуры,
@@ -6622,22 +6822,25 @@
                     const struct = hasStructure(l);
                     let ru = struct ? '' : ((await googleInk(l, bcfg.hl || 'ru'))[0] || '');
                     if (!struct && !mathy(ru)) return ru;
+                    if (!valid()) return '';
                     if (bcfg.hm) { try { const t = await handOcrAi(l); if (t) return t; } catch (e) { /* дальше — без нейросети */ } }
+                    if (!valid()) return '';
                     const tex = await parseMath(l);
                     return tex ? '$' + tex + '$' : ru;
                 } catch (e) { gErr = e; return ''; }
             }));
-            let text = out.join('\n').trim();
-            if (!text) { if (gErr) throw gErr; toast('Не удалось разобрать надпись — штрихи оставлены'); return; }
-            const now = ids.map(byId).filter(Boolean);
-            if (!now.length) return;                       // штрихи успели стереть
+            if (!valid()) return;
+            if (gErr) throw gErr;
+            if (out.some(line => !line.trim())) { toast('Не удалось разобрать надпись — штрихи оставлены'); return; }
+            const text = out.join('\n').trim();
             if (hasMath(text)) await loadMathJax().catch(() => {});
+            if (!valid()) return;
             const nl = text.split('\n').length;
             const s = Math.max(10, Math.min(120, b.h / nl * .62));
-            const t = { id: rid(12), z: newZ(), t: 'text', x: R2(b.x), y: R2(b.y), s, c: now[0].c, w: 0, text };
+            const t = { id: rid(12), z: newZ(), t: 'text', x: R2(b.x), y: R2(b.y), s, c: strokes[0].c, w: 0, text };
             const L = layoutText(t);
             t.y = R2(b.y + (b.h - L.h) / 2);
-            commit({ del: now.map(clone), add: [t] });
+            commit({ del: strokes.map(clone), add: [t] });
         } catch (e) {
             toast('Распознавание почерка: ' + (e && e.message ? e.message : e));
         } finally {
@@ -6657,12 +6860,19 @@
         stopZoom();
         searchMark = null;
         if (!pages.some((p) => p.id === id) || id === curPage) { pageBar(); return; }
+        cancelHand();
+        if (sectionDraft) endSection(false);
+        solidEditor?.close();
         if (textEd) closeText();
+        if (lblEd) closeLabel(true);
+        if (cmtOpen) closeCmt();
         if (geo) finishGeo(false);
-        pageViews[curPage] = Object.assign({}, view);
+        snapHint = compass = compassDrag = null;
+        if (!presentation) pageViews[curPage] = { ...view };
         boardTransition('page', [], pages.findIndex(p => p.id === id) > pageIdx() ? 1 : -1);
         laserEnd();
         cutArea = null; curPage = id; sel = []; cur = null; consPick = [];
+        if (localId && !shared) lsSet('mf-board-page-' + localId, id);
         if (pageViews[id]) view = Object.assign({}, pageViews[id]);
         else view = { x: -W / 2, y: -H / 2, k: 1 };
         if (boardEl.classList.contains('present')) fitPage();
@@ -6678,14 +6888,24 @@
         savePages(); goPage(p.id);
     }
     function delPage(id) {
+        if (!canEdit()) return toast('Владелец доски включил режим «только просмотр»');
         if (pages.length < 2) return toast('Это единственный лист');
-        const i = pages.findIndex((p) => p.id === id);
-        if (!confirm('Удалить «' + pageName(pages[i], i) + '» вместе со всем, что на нём? Объекты можно вернуть кнопкой «Отменить».')) return;
-        const its = items.filter((it) => (it.pg || 'p1') === id);
-        if (its.length) { const was = curPage; curPage = id; commit({ del: its.map(clone) }); curPage = was; }
-        pages.splice(i, 1);
-        if (curPage === id) { curPage = '#'; goPage(pages[Math.max(0, i - 1)].id); }
+        const i = pages.findIndex(p => p.id === id);
+        if (i < 0 || !confirm('Удалить «' + pageName(pages[i], i) + '» со всеми объектами? Лист можно вернуть кнопкой «Отменить».')) return;
+        if (textEd) closeText();
+        if (lblEd) closeLabel(true);
+        removePage(i, items.filter(it => (it.pg || 'p1') === id));
+    }
+    function removePage(index, contents, replay = false) {
+        const page = pages[index];
+        if (curPage === page.id) goPage((pages[index-1] || pages[index+1]).id);
+        pages.splice(index, 1);
+        const op = { removedPage: { page, index } };
+        if (contents.length) op.del = contents.map(clone);
+        apply(op, false);
         savePages();
+        if (replay) { undo.push(op); syncHistory(); }
+        else record(op);
     }
     function pageBar() {
         const el = $('bdPages'); if (!el) return;
@@ -6739,6 +6959,7 @@
                             if (!visible()) break;
                         }
                         if (it.t === 'text' && hasMath(it.text)) it = {...it,text:it.text.replaceAll('$','')};
+                        if (it.t === 'plot') it = {...it,fns:it.fns.map(({e,c}) => ({e,c}))};
                         if (it.t === 'tex' && !texCache.has(paint(it.c)+'|'+it.latex))
                             it = {...it,t:'text',text:it.latex.replaceAll('$',''),s:it.h*.65};
                         const b = bounds(it);
@@ -6848,18 +7069,34 @@
         $('bdZoom').textContent = Math.round(view.k * 100) + '%';
         render();
     }
+    let presentation = null;
     function present(on) {
         if (on === undefined) on = !boardEl.classList.contains('present');
-        if (on && !boardEl.classList.contains('full')) toggleFull();
-        if (!on && boardEl.classList.contains('full')) toggleFull();
+        if (on === !!presentation) return;
+        stopZoom();
+        if (on) {
+            presentation = { tool, full:boardEl.classList.contains('full') };
+            pageViews[curPage] = { ...view };
+        }
+        if (!presentation.full) toggleFull(true);
         boardEl.classList.toggle('present', on);
         const presentBtn = $('bdPresent');
         presentBtn.setAttribute('aria-pressed', String(on));
         presentBtn.setAttribute('aria-label', on ? 'Завершить презентацию' : 'Презентация');
         presentBtn.dataset.tip = on ? 'Завершить презентацию (Esc)' : 'Презентация на весь экран';
-        sel = []; setTool(on ? 'laser' : 'pen');
+        sel = []; setTool(on ? 'laser' : presentation.tool);
         boardTransition('present', [], on ? 1 : -1);
-        if (on) { resize(); fitPage(); toast('Презентация: ← → — листы, указка включена, Esc — выход'); }
+        resize();
+        if (on) {
+            fitPage();
+            toast('← → или пробел для смены листа · Esc для выхода');
+        } else {
+            presentation = null;
+            $('bdToast').classList.remove('show');
+            if (pageViews[curPage]) view = { ...pageViews[curPage] };
+            else fitPage(1);
+        }
+        $('bdZoom').textContent = Math.round(view.k * 100) + '%';
         render();
     }
     function bindPages() {
@@ -6886,7 +7123,7 @@
             if (!e.detail) menu.querySelector('[aria-current]')?.focus({preventScroll:true});
         };
         menu.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { closeMenus(); anchor.focus({preventScroll:true}); }
+            if (e.key === 'Escape') { e.stopPropagation(); closeMenus(); anchor.focus({preventScroll:true}); }
         });
         menu.addEventListener('click', (e) => {
             const b = e.target.closest('[data-act]'); if (!b) return;
@@ -8782,7 +9019,7 @@
             }
             const tiny = !cur.p && Math.hypot(cur.x2 - cur.x1, cur.y2 - cur.y1) * view.k < 3;
             delete cur.rul;
-            const rec = !tiny && cur.t === 'pen' && bcfg.sr && recogShape(cur);
+            const rec = !tiny && cur.t === 'pen' && !hand.on && bcfg.sr && recogShape(cur);
             if (rec) {
                 const made = rec.map((x, i) => Object.assign(x, { id: rid(12), z: newZ() + i * 1e-3 }));
                 commit({ add: made });
@@ -8813,7 +9050,14 @@
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => document.addEventListener(t, (e) => { if (boardEl.contains(e.target)) e.preventDefault(); }, { passive: false }));
     document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && boardEl.contains(e.target)) e.preventDefault(); }, { passive: false });
     stage.addEventListener('wheel', (e) => {
-        if ($('bdSearch').contains(e.target)) return;
+        // Колесо над инструментами прокручивает панель и не меняет масштаб холста.
+        const dock = e.target.closest('#bdDock');
+        if (dock && !e.deltaX && dock.scrollWidth > dock.clientWidth + 1) {
+            e.preventDefault();
+            dock.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? dock.clientWidth : 1);
+            return;
+        }
+        if (e.target !== canvas) return;
         e.preventDefault();
         stopZoom();
         userMovedView();
@@ -8857,15 +9101,27 @@
     document.addEventListener('copy', (e) => { if (copySel(e)) toast(clip.length > 1 ? 'Скопировано объектов: ' + clip.length : 'Скопировано'); });
     document.addEventListener('cut', (e) => { if (copySel(e)) deleteSelected(); });
     function copyAtOffset(list, dx, dy) {
-        const copies = list.map((it) => Object.assign(moved(it, dx, dy), { id: rid(12), z: newZ() }));
-        const refs = new Map(list.map((it, i) => [it.id, copies[i].id]));
-        for (const it of copies) {
-            if (it.dep?.k !== 'caption') continue;
-            const id = refs.get(it.dep.r[0]);
-            if (id) it.dep.r = [id];
-            else delete it.dep;
-        }
-        return copies;
+        // Порядок выделения не обязательно совпадает с порядком слоёв.
+        const layers = list.slice().sort((a, b) => (a.z || 0) - (b.z || 0));
+        const ids = layers.map(() => rid(12));
+        const refs = new Map(layers.map((it, i) => [it.id, ids[i]])), groups = new Map();
+        const z = items.reduce((top, it) => inView(it) ? Math.max(top, (it.z || 0) + 1e-3) : top, newZ());
+        return layers.map((source, i) => {
+            const it = moved(source, dx, dy);
+            it.id = ids[i];
+            it.z = z + i * 1e-3;
+            delete it.pg; // commit назначит текущий лист
+            if (it.gr) {
+                if (!groups.has(it.gr)) groups.set(it.gr, rid(8));
+                it.gr = groups.get(it.gr);
+            }
+            // Если скопированы не все опоры, оставляем построение в его текущем виде.
+            if (it.dep) {
+                if (Array.isArray(it.dep.r) && it.dep.r.every(id => refs.has(id))) it.dep.r = it.dep.r.map(id => refs.get(id));
+                else delete it.dep;
+            }
+            return it;
+        });
     }
     function pasteItems(list) {
         if (!list || !list.length) return;
@@ -8985,7 +9241,14 @@
             if (b.dataset.tool) b.classList.toggle('on', b.dataset.tool === t);
             const active = b.classList.contains('on');
             b.setAttribute('aria-pressed', String(active));
-            if (active) tools.style.setProperty('--bd-current', i);
+            if (active) {
+                tools.style.setProperty('--bd-current', i);
+                // Выбранный с клавиатуры инструмент может быть за краем узкой панели.
+                const dock = $('bdDock');
+                if (dock.scrollWidth > dock.clientWidth || dock.scrollHeight > dock.clientHeight) {
+                    b.scrollIntoView({block:'nearest',inline:'nearest',behavior:motionEnabled() ? 'smooth' : 'instant'});
+                }
+            }
         });
         stage.className = 'bd-stage ' + (t === 'pan' ? 't-pan' : t === 'text' ? 't-text' : t === 'select' ? 't-select' : 't-draw');
         render();
@@ -9545,7 +9808,7 @@
         $('bdBg').addEventListener('change', (e) => setBg(e.target.value));
         $('bdUndo').onclick = doUndo;
         $('bdRedo').onclick = doRedo;
-        $('bdClear').onclick = clearBoard;
+        $('bdClear').onclick = () => { closeMenus(); clearBoard(true); };
         $('bdZoomIn').onclick = () => zoomButton(1.25);
         $('bdZoomOut').onclick = () => zoomButton(0.8);
         $('bdZoom').onclick = () => zoomButton();
@@ -9589,13 +9852,13 @@
         bindButtonMotion();
     }
 
-    function toggleFull() {
+    function toggleFull(temporary = false) {
         stopZoom();
         closeMenus();
         const top = boardEl.getBoundingClientRect().top;
         const on = !boardEl.classList.contains('full');
         boardEl.classList.toggle('full', on);
-        try { sessionStorage.setItem('mf-board-full', on ? '1' : '0'); } catch (e) {}
+        if (temporary !== true) try { sessionStorage.setItem('mf-board-full', on ? '1' : '0'); } catch (e) {}
         // шапка сайта (fixed, свой z-index) перекрывала панель доски — и кнопку выхода
         document.documentElement.classList.toggle('bd-fs', on);
         const button = $('bdFull');
@@ -9708,6 +9971,8 @@
                 if (id === localId && !shared) setTitle(b.name);
             } else if (act === 'del') {
                 if (!confirm('Удалить доску «' + b.name + '»? Это нельзя отменить.')) return;
+                if (id === localId) { clearTimeout(saveT); saveT = 0; }
+                try { localStorage.removeItem('mf-board-page-' + id); } catch (e) {}
                 await idbDel(id).catch(() => {});
                 lsSet(IDX, list.filter((x) => x.id !== id));
                 if (id === localId && !shared) { const rest = localList(); return rest.length ? goLocal(rest[0].id) : newLocal().then(goLocal); }
@@ -9760,10 +10025,22 @@
         $('bdJoinBtn').onclick = join;
         $('bdJoinLink').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') join(); });
     }
-    function clearBoard() {
-        if (!items.length) { toast('Доска уже пустая'); return; }
-        if (!confirm(shared ? 'Очистить доску у всех участников? Действие можно отменить.' : 'Очистить доску? Действие можно отменить.')) return;
-        commit({ del: items.map(clone) }); render();
+    function clearBoard(pageOnly = false) {
+        if (!canEdit()) return toast('Владелец доски включил режим «только просмотр»');
+        if (textEd) closeText();
+        if (lblEd) closeLabel(true);
+        const contents = pageOnly ? items.filter(it => (it.pg || 'p1') === curPage) : items;
+        if (!contents.length) return toast(pageOnly ? 'Лист уже пуст' : 'Доска уже пустая');
+        const what = pageOnly ? 'текущий лист' : 'все листы доски';
+        if (!confirm('Очистить ' + what + (shared ? ' у всех участников' : '') + '? Действие можно отменить.')) return;
+        if (sectionDraft) endSection(false);
+        solidEditor?.close();
+        if (geo) finishGeo(false);
+        cancelHand();
+        consPick = [];
+        cutArea = null;
+        commit({ del: contents.map(clone), originPage: curPage });
+        render();
     }
 
     // ================= СОВМЕСТНАЯ РАБОТА =================
@@ -10216,6 +10493,12 @@
                 return;
             }
         }
+        if (tool === 'cons' && (e.key === 'Backspace' || e.key === 'Escape')) {
+            e.preventDefault();
+            if (e.key === 'Escape') setTool('select');
+            else { consPick.pop(); consHint(); renderFast(); }
+            return;
+        }
         if (geo && e.key === 'Backspace') { e.preventDefault(); undoVertex(); return; }
         if (solidEditor && solidEditor.key(e)) return;
         const k = e.key.toLowerCase();
@@ -10253,8 +10536,8 @@
         }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if ((e.key === 'Delete' || e.key === 'Backspace') && sel.length) { e.preventDefault(); deleteSelected(); return; }
-        if (e.code === 'Space') { spaceDown = true; stage.classList.add('t-pan'); e.preventDefault(); return; }
-        if (e.code === 'KeyF') { toggleFull(); return; }
+        if (!presentation && e.code === 'Space') { spaceDown = true; stage.classList.add('t-pan'); e.preventDefault(); return; }
+        if (e.code === 'KeyF') { if (presentation) present(false); else toggleFull(); return; }
         if (e.code === 'KeyI') { $('bdFile').click(); return; }
         if (geo && e.key === 'Enter') { e.preventDefault(); if (!geo.count) finishGeo(true,false); return; }
         if (boardEl.classList.contains('present')) {
@@ -10282,6 +10565,59 @@
     });
     $('bdShareDlg').addEventListener('click', (e) => { if (e.target === $('bdShareDlg') || e.target.closest('[data-close]')) $('bdShareDlg').hidden = true; });
 
+    function welcomeBoard() {
+        const key = 'mf-board-welcome-v1';
+        if (lsGet(key, false)) return;
+        const card = $('bdWelcome'), next = $('bdWelcomeNext'), copy = $('bdWelcomeCopy');
+        const steps = [
+            ['bdShapesBtn','Фигуры и построения','Чтобы построить многоугольник, выберите фигуру и отметьте вершины по очереди.'],
+            ['bdSearchBtn','Поиск по всей доске','Введите часть записи и выберите результат. Доска откроет нужный лист.'],
+            ['bdPageLbl','Листы с миниатюрами','Нажмите на номер листа, чтобы увидеть миниатюры и изменить порядок листов.']
+        ];
+        let index = 0, target = null;
+        const controller = new AbortController();
+        const options = { capture:true, signal:controller.signal };
+        function close() {
+            if (controller.signal.aborted) return;
+            controller.abort();
+            target?.classList.remove('bd-tour-target');
+            card.inert = true;
+            if (motionEnabled() && card.animate) {
+                const end = card.animate([{opacity:1,translate:'0 0'}, {opacity:0,translate:'0 -6px'}],
+                    {duration:155,easing:'ease-out'});
+                end.onfinish = end.oncancel = () => { card.hidden = true; };
+            } else card.hidden = true;
+        }
+        next.onclick = () => {
+            if (index === steps.length) return close();
+            const [id,title,body] = steps[index++];
+            target?.classList.remove('bd-tour-target');
+            target = $(id);
+            target.classList.add('bd-tour-target');
+            target.scrollIntoView({block:'nearest',inline:'nearest',behavior:motionEnabled() ? 'smooth' : 'instant'});
+            $('bdWelcomeTitle').textContent = title;
+            copy.querySelector('p').textContent = body;
+            $('bdWelcomeCount').textContent = index+' из '+steps.length;
+            next.firstElementChild.textContent = index < steps.length ? 'Дальше' : 'Готово';
+            if (motionEnabled() && copy.animate) copy.animate([
+                {opacity:.25,translate:'6px 0'}, {opacity:1,translate:'0 0'}
+            ],{duration:220,easing:'ease-out'});
+        };
+        $('bdWelcomeClose').onclick = close;
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { e.stopPropagation(); close(); }
+            else if (card.contains(e.target)) e.stopPropagation();
+            else if (!['Tab','Shift','Alt','Control','Meta'].includes(e.key)) close();
+        },options);
+        function dismissOutside(e) {
+            if (!card.contains(e.target) && boardEl.contains(e.target) && !e.target.closest('[data-mf-consent-slot]')) close();
+        }
+        document.addEventListener('pointerdown', dismissOutside, options);
+        document.addEventListener('wheel', dismissOutside, {...options, passive:true});
+        card.hidden = false;
+        lsSet(key, true);
+    }
+
     // смена темы — перерисовать «основной» цвет и фон
     new MutationObserver(() => {
         if (!motionEnabled()) stopBoardEffects();
@@ -10306,7 +10642,8 @@
     applyUiZ();
     resize();
     restoreContentView();
-    window.addEventListener('resize', () => { if (bcfg.ui === 'auto' || !bcfg.ui) applyUiZ(); });
+    welcomeBoard();
+    window.addEventListener('resize', applyUiZ);
     if (sharedId) joinShared(sharedId).catch(e => { if (e && e.code === 'permission-denied') clearSharedPreview(sharedId); syncError(e); });
     if (items.some((i) => i.t === 'tex' || i.t === 'plot')) loadMathJax().then(render, () => {});
     })();
