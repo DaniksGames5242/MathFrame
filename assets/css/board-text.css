@@ -2,8 +2,8 @@
 .bd-text-frame {
   position:absolute; z-index:12;
 }
-.bd-text-frame::before {
-  content:""; position:absolute; pointer-events:none; inset:calc(-1 * var(--pad));
+.bd-text-outline {
+  position:absolute; pointer-events:none; inset:calc(-1 * var(--pad));
   outline:calc(1.5px * var(--bdz,1)) solid var(--accent);
   outline-offset:calc(-.75px * var(--bdz,1)); border-radius:calc(3px * var(--bdz,1));
 }
@@ -19,7 +19,7 @@
   width:calc(10px * var(--bdz,1)); height:calc(10px * var(--bdz,1)); padding:0;
   border:calc(1.5px * var(--bdz,1)) solid var(--accent);
   border-radius:calc(3px * var(--bdz,1)); background:var(--pnl);
-  touch-action:none;
+  touch-action:none; pointer-events:auto;
 }
 .bd-text-grip::after { content:""; position:absolute; inset:-5px }
 .bd-text-grip:is(:focus-visible,:hover) { background:var(--accent); scale:1.18 }
@@ -39,4 +39,26 @@
     transition:background .12s, scale .2s var(--bd-release);
   }
   html:not(.mf-perf,.mf-no-motion) #bdFontSize { transition:border-color .15s }
+}
+
+/* Рядом с ручкой рамки. Размер кнопки и её отступ масштабируются вместе. */
+#bdStage .bd-fxbtn {
+  position:absolute; min-width:0; padding:0;
+  color:var(--accent); background:var(--pnl);
+  border:1px solid var(--bd-line,var(--border-strong));
+  border-radius:calc(10px * var(--bdz,1)); box-shadow:0 2px 6px #0002,inset 0 1px #ffffff0d;
+  --entry-x:3px; --entry-y:0; animation-duration:.2s;
+}
+#bdStage .bd-fxbtn svg {
+  width:calc(18px * var(--bdz,1)); height:calc(18px * var(--bdz,1));
+  stroke-width:2.1;
+}
+#bdStage .bd-fxbtn:is(:hover,:focus-visible) {
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,var(--pnl));
+}
+.bd-text::highlight(bd-typing) { color:transparent }
+.bd-glyph-motion {
+  position:absolute; pointer-events:none; user-select:none;
+  white-space:pre; translate:-50% -50%; transform-origin:50% 78%;
 }

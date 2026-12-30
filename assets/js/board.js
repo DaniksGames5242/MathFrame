@@ -34,6 +34,7 @@
         rect: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
         ellipse: '<ellipse cx="12" cy="12" rx="9" ry="6.5"/>',
         text: '<path d="M4 7V4h16v3M12 4v16M8 20h8"/>',
+        formula: '<path d="M3 19.5c2.6 1.3 4.1-.2 4.7-3.1l1.9-9.2C10.2 4.3 12 3 14.5 4M5.5 10h7M13 13l6 7m1-7-8 7"/>',
         point: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
         circle: '<circle cx="12" cy="12" r="9"/><path d="m12 12 7-5.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
         poly: '<path d="m5 17 2.4-10M10 5.5l8 3M19.5 11 17 18M15 19.8 6.5 19"/><g fill="currentColor"><circle cx="4.5" cy="18.5" r="1.25"/><circle cx="8" cy="5" r="1.25"/><circle cx="20" cy="9" r="1.25"/><circle cx="16.5" cy="20" r="1.25"/></g>',
@@ -57,7 +58,7 @@
         ['pen', 'Перо (P)', 'p'], ['marker', 'Маркер-выделитель (M)', 'm'], ['eraser', 'Ластик (E)', 'e'],
         ['line', 'Отрезок (L)', 'l'],
         ['point', 'Точка (K)', 'k'],
-        ['text', 'Текст и формулы (T): формула — кнопкой ∑ или Ctrl+M', 't'], ['laser', 'Указка (J): след гаснет сам, участники его видят', 'j'], ['pan', 'Рука — сдвиг (H)', 'h'],
+        ['text', 'Текст и формулы (T): формула — кнопкой ƒx или Ctrl+M', 't'], ['laser', 'Указка (J): след гаснет сам, участники его видят', 'j'], ['pan', 'Рука — сдвиг (H)', 'h'],
     ];
     // инструменты из меню «Фигуры» — со своими горячими клавишами
     const EXTRA_KEYS = { c: 'circle', o: 'ellipse', g: 'poly', u: 'angle', r: 'shape' };
@@ -4678,7 +4679,7 @@
     // мини-сервисах: дроби, корни и степени видны сразу, а не как $…$. В объекте текст хранится
     // как «…$latex$…» (так он рисуется на холсте), а деревья формул — в fx (JSON-строки по
     // порядку формул), чтобы при повторной правке формула открывалась без потерь.
-    // Новая формула — кнопка ∑ у строки или Ctrl+M / Alt+=; выйти из формулы — → в конце, Enter или Esc.
+    // Новая формула — кнопка ƒx у строки или Ctrl+M / Alt+=; выйти из формулы — → в конце, Enter или Esc.
     const FX = { kb: null, field: null };
     const ZW = '​';   // невидимый символ рядом с формулой — чтобы было куда поставить курсор
     function fxKeyboard(f) {
@@ -4831,6 +4832,92 @@
         n.x = center.x - w / 2; n.y = center.y - h / 2;
         return n;
     }
+    // Двигаем только визуальную копию изменённого фрагмента. Внутри contenteditable
+    // остаются родные текстовые узлы, выделение и история браузера.
+    function bindGlyphMotion(ed, frame, outline, rotation) {
+        let deleted, active, shrink;
+        function clear() {
+            if (!active) return;
+            shrink?.cancel();
+            shrink = null;
+            if (active.dataset.kind === 'in') CSS.highlights.delete('bd-typing');
+            active.remove();
+            active = null;
+        }
+        function sample(node, start, end) {
+            if (node?.nodeType !== Node.TEXT_NODE || !ed.contains(node) || node.parentElement.closest('.bd-chip') ||
+                start < 0 || end <= start || end-start > 24) return;
+            const text = node.data.slice(start,end);
+            if (!text.trim() || text.includes(ZW) || text.includes('\n')) return;
+            const range = document.createRange();
+            range.setStart(node,start); range.setEnd(node,end);
+            const rects = range.getClientRects();
+            if (rects.length !== 1 || !rects[0].width) return;
+            const r = rects[0], b = frame.getBoundingClientRect();
+            const p = rotPt(r.left+r.width/2-b.left-b.width/2, r.top+r.height/2-b.top-b.height/2, 0,0,-rotation);
+            const width = frame.offsetWidth;
+            return { text, range, width, x:p.x+width/2, y:p.y+frame.offsetHeight/2 };
+        }
+        function play(glyph, enter) {
+            clear();
+            if (!glyph || !motionEnabled()) return;
+            const el = document.createElement('span');
+            el.className = 'bd-glyph-motion';
+            el.dataset.kind = enter ? 'in' : 'out';
+            el.setAttribute('aria-hidden', 'true');
+            el.textContent = glyph.text;
+            const style = getComputedStyle(ed);
+            const lift = Math.min(5, parseFloat(style.fontSize)*.13);
+            Object.assign(el.style, { font:style.font, color:style.color, left:glyph.x+'px', top:glyph.y+'px' });
+            if (enter) {
+                // На время появления прячем только чернила, чтобы курсор не сдвигался.
+                CSS.highlights.set('bd-typing', new Highlight(glyph.range));
+            } else if (glyph.width > frame.offsetWidth) {
+                // На удалённую букву не должна наезжать ручка. Двигаем только
+                // контур: длина строки и позиция курсора уже изменены браузером.
+                const delta = glyph.width - frame.offsetWidth;
+                shrink = outline.animate([
+                    { right:'calc(-1 * var(--pad) - '+delta+'px)' },
+                    { right:'calc(-1 * var(--pad))' }
+                ], {duration:105, delay:35, fill:'backwards', easing:'cubic-bezier(.36,0,.24,1)'});
+            }
+            active = el;
+            frame.append(el);
+            const anim = el.animate(enter ? [
+                { opacity:.28, transform:'translateY('+lift+'px) scale(.91) rotate(-2deg)' },
+                { opacity:1, transform:'translateY(-.35px) scale(1.015)', offset:.73 },
+                { opacity:1, transform:'none' }
+            ] : [
+                { opacity:shrink ? .72 : .42, transform:'none' },
+                { opacity:0, transform:'translateY(-'+(lift*1.35)+'px) scale(.78) rotate(4deg)' }
+            ], {duration:enter ? 145 : 140, easing:'cubic-bezier(.22,.65,.3,1)'});
+            anim.onfinish = anim.oncancel = () => { if (active === el) clear(); };
+        }
+        const enabled = e => e.target === ed && !e.isComposing && motionEnabled() && frame.animate;
+        ed.addEventListener('beforeinput', e => {
+            clear();
+            deleted = null;
+            if (!enabled(e) || !e.inputType.startsWith('delete')) return;
+            // После удаления диапазон уже схлопнут. Браузер заранее сообщает
+            // его границы для Backspace, Delete, выделенных слов и emoji.
+            const r = e.getTargetRanges?.()[0];
+            if (r && r.startContainer === r.endContainer)
+                deleted = sample(r.startContainer,r.startOffset,r.endOffset);
+        });
+        ed.addEventListener('input', e => {
+            const old = deleted;
+            deleted = null;
+            if (!enabled(e)) return;
+            if (e.inputType.startsWith('delete')) return play(old,false);
+            if (e.inputType !== 'insertText' || !e.data || !CSS.highlights || !window.Highlight) return;
+            const s = getSelection();
+            if (!s?.isCollapsed) return;
+            play(sample(s.focusNode,s.focusOffset-e.data.length,s.focusOffset),true);
+        });
+        ed.addEventListener('compositionstart', clear);
+        frame.addEventListener('pointerdown', clear);
+        return clear;
+    }
     function openText(wx, wy, existing, dep) {
         if (!canEdit() || existing?.lk) return;
         closeText();
@@ -4842,13 +4929,16 @@
         frame.append(ed);
         if (existing) fillEd(ed, existing.text, existing.fx);
         const fx = document.createElement('button');
-        fx.className = 'bd-fxbtn'; fx.type = 'button';
-        fx.innerHTML = '∑'; fx.title = 'Вставить формулу (Ctrl+M или Alt+=)';
+        fx.className = 'bd-btn bd-fxbtn'; fx.type = 'button';
+        fx.innerHTML = toolIcon('formula'); fx.title = 'Вставить формулу (Ctrl+M или Alt+=)';
+        fx.setAttribute('aria-label', 'Вставить формулу');
+        fx.setAttribute('aria-keyshortcuts', 'Control+m Meta+m Alt+=');
+        frame.append(fx);
         fx.addEventListener('pointerdown', e => e.preventDefault());
         fx.addEventListener('click', insertFormula);
         const limit = Math.max(paragraphLimit(toScreen(wx, wy).x), existing ? layoutText(existing).w : 0);
         const draft = {
-            ed, frame, dep, fx, wx, wy, s: existing?.s ?? (dep && !textSize ? 20 / view.k : defaultTextSize()),
+            ed, frame, dep, wx, wy, s: existing?.s ?? (dep && !textSize ? 20 / view.k : defaultTextSize()),
             col: existing?.c ?? color, tw: existing?.tw, textH: existing?.textH,
             existing: existing ? clone(existing) : null, place, refresh
         };
@@ -4862,9 +4952,20 @@
             frame.style.maxWidth = (draft.tw || limit) * scale + 'px';
             frame.style.minWidth = draft.tw || existing ? '' : Math.min(42 * uiZ, limit * scale) + 'px';
             ed.style.minHeight = Math.max(draft.s * 1.25, draft.textH || 0) * scale + 'px';
-            const gap = 44 + paragraphPad();
-            fx.style.left = Math.max(0, (x - gap) * uiZ) + 'px';
-            fx.style.top = (x < gap ? Math.max(0, y - gap) : y) * uiZ + 'px';
+            // Кнопка следует за первой строкой, в том числе при повороте рамки.
+            // Слева оставляем место для панели инструментов и ручки ширины.
+            const side = coarse ? 34 : 28;
+            const angle = existing?.rot || 0;
+            const extra = (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)) - 1) * side/2;
+            const gap = paragraphPad() + (coarse ? 13 : 10) + extra;
+            const left = x >= gap + side + (innerWidth > 640 ? 60 : 4);
+            const above = !left && y >= gap + side + 4;
+            const line = Math.max(side/2 - paragraphPad(),draft.s * view.k * .625);
+            fx.style.width = fx.style.height = side * uiZ + 'px';
+            fx.style.left = left ? -(gap + side)*uiZ+'px' : '0px';
+            if (left) fx.style.top = (line-side/2)*uiZ+'px';
+            else fx.style.top = above ? -(gap+side)*uiZ+'px' : 'calc(100% + '+gap*uiZ+'px)';
+            fx.style.rotate = -angle + 'rad';
             ed.style.fontSize = draft.s * scale + 'px';
             ed.style.color = paint(draft.col === 'contrast' ? 'ink' : draft.col);
         }
@@ -4885,6 +4986,9 @@
             const box = { s: draft.s, tw: draft.tw, textH: draft.textH, text: serializeEd(ed).text };
             return { box, scale, f: { cx: draft.wx + w / 2, cy: draft.wy + h / 2, w, h, rot: existing?.rot || 0 } };
         }
+        const outline = document.createElement('div');
+        outline.className = 'bd-text-outline';
+        frame.append(outline);
         for (const id of ['nw','n','ne','e','se','s','sw','w']) {
             const grip = document.createElement('button');
             grip.className = 'bd-text-grip'; grip.type = 'button'; grip.dataset.handle = id;
@@ -4892,10 +4996,10 @@
             grip.setAttribute('aria-label', grip.title);
             const sx = id.includes('e') ? 1 : id.includes('w') ? -1 : 0;
             const sy = id.includes('s') ? 1 : id.includes('n') ? -1 : 0;
-            grip.style.left = 'calc(' + (sx + 1) * 50 + '% + ' + sx + ' * var(--pad))';
-            grip.style.top = 'calc(' + (sy + 1) * 50 + '% + ' + sy + ' * var(--pad))';
+            grip.style.left = (sx + 1) * 50 + '%';
+            grip.style.top = (sy + 1) * 50 + '%';
             grip.style.cursor = (sx * sy > 0 ? 'nwse' : sx * sy < 0 ? 'nesw' : sx ? 'ew' : 'ns') + '-resize';
-            frame.append(grip);
+            outline.append(grip);
             let start;
             function adjust({ box, scale, f }, dx, dy) {
                 const n = resizeParagraph(box, f, id, f.w + dx * sx / scale, f.h + dy * sy / scale);
@@ -4924,6 +5028,7 @@
             };
         }
         ed.addEventListener('input', refresh);
+        const clearGlyph = bindGlyphMotion(ed,frame,outline,existing?.rot || 0);
         ed.addEventListener('paste', (e) => {
             // только простой текст
             e.preventDefault(); e.stopPropagation();
@@ -4950,7 +5055,10 @@
         }, 0);
         frame.addEventListener('focusout', leave);
         props.addEventListener('focusout', leave);
-        draft.detach = () => props.removeEventListener('focusout', leave);
+        draft.detach = () => {
+            clearGlyph();
+            props.removeEventListener('focusout', leave);
+        };
         let caret;
         ed.addEventListener('focusout', e => {
             const selection = getSelection();
@@ -4967,7 +5075,7 @@
             }
         });
         textEd = draft;
-        stage.append(frame, fx);
+        stage.append(frame);
         place(); render();
         setTimeout(sendTextDraft, 0);
         ed.focus({ preventScroll: true });
@@ -4976,14 +5084,14 @@
     }
     function closeText() {
         if (!textEd) return;
-        const { ed, frame, dep, fx, wx, wy, s, col, existing, tw, textH } = textEd;
+        const { ed, frame, dep, wx, wy, s, col, existing, tw, textH } = textEd;
         textEd.detach?.();
         textEd = null;
         if (shared) writePeer({ draft: null });
         hideFxKb();
         const r = serializeEd(ed);
         const text = r.text.replace(/\s+$/, '');
-        (frame || ed).remove(); fx.remove();
+        frame.remove();
         if (hasMath(text)) loadMathJax().then(() => { layoutCache.clear(); render(); }, () => {});
         const data = { text };
         if (dep) {

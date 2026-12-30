@@ -64,7 +64,7 @@ function close({ current, existing, edited }) {
     const operations = [];
     const editor = { remove() {} };
     runInNewContext(closeSource + '\ncloseText()', {
-        textEd: { ed: editor, fx: editor, wx: 0, wy: 0, s: 12, col: 'ink', existing },
+        textEd: { ed: editor, frame: editor, wx: 0, wy: 0, s: 12, col: 'ink', existing },
         shared: null, hideFxKb() {}, serializeEd: () => ({ text: edited, fx: [] }),
         hasMath: () => false, byId: () => current, clone: structuredClone,
         commit: (op) => operations.push(op), render() {},
