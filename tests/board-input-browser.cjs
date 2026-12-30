@@ -93,6 +93,28 @@ const { chromium } = require('playwright');
         await mouse.up(); await frame();
         assert.ok((await cross())[0]<20);
 
+        // A non-contrast object (even one away from the intersection) used
+        // to make the earlier strokes part of the sampled background.
+        for (const light of [false, true]) {
+            await page.evaluate(light => document.documentElement.classList.toggle('light', light), light);
+            await frame();
+            const checkInk = async (x,y) => {
+                const px = await page.evaluate(([x,y])=>testBoard.pixel(x,y),[x,y]);
+                assert.ok(light ? px[0] < 20 : px[0] > 235, JSON.stringify({light,x,y,px}));
+            };
+            await page.locator('[data-c="#e5484d"]').click();
+            await stroke(700,300,780,300); await mouse.up(); await frame();
+            await page.locator('[data-c="contrast"]').click();
+            await stroke(460,265,460,455);
+            await checkInk(460,350);
+            await mouse.move(r.x+390,r.y+430,{steps:5});
+            await mouse.move(r.x+545,r.y+404,{steps:10}); await frame();
+            await checkInk(460,350);
+            await checkInk(460,415);
+            await mouse.up(); await frame();
+            await checkInk(460,350);
+        }
+
         const cdp = await page.context().newCDPSession(page);
         const pen = (type,x,y) => cdp.send('Input.dispatchMouseEvent',{ type, pointerType:'pen', x:r.x+x,y:r.y+y,
             button:'left', buttons:type==='mouseReleased'?0:1, force:.75, clickCount:1 });

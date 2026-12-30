@@ -1,0 +1,432 @@
+/* Оболочка приложения. Шрифт текста на самом холсте задаётся отдельно. */
+:root { --header-height:56px; --bd-ease:cubic-bezier(.2,.8,.2,1); --bd-release:cubic-bezier(.22,1.32,.36,1) }
+html:not(.light) body[data-page="board"] {
+  color-scheme:dark;
+  --bg-body:#101010; --bg-card:#1a1a1a; --bg-raised:#232323; --bg-sunken:#191919;
+  --header-bg:#141414; --border:#393939; --border-strong:#515151;
+  --text-primary:#f5f5f5; --text-secondary:#cecece; --text-tertiary:#aaa;
+  --accent:#ffb347; --accent-hover:#ffc36a; --accent-soft:rgb(255 179 71 / .12);
+  --accent-glow:rgb(255 171 52 / .22); --bd-on-accent:#241807;
+  --bd-surface:#232323; --bd-line:#404040; --bd-chrome:#181818;
+}
+body[data-page="board"] { --bd-font:system-ui,-apple-system,"Segoe UI",sans-serif }
+#app-header .logo-icon { height:32px }
+#app-header nav a { font:500 .84rem var(--bd-font) }
+#app-header nav a[data-nav-page="home"] { display:none }
+/* Ссылки сайта доступны в «Ещё» без прокрутки всего холста. */
+#bdAbout #app-footer {
+  display:grid; gap:8px; padding:6px; margin:0; border:0; background:none; backdrop-filter:none;
+  font-size:12px; text-align:left
+}
+#bdAbout #app-footer::before { display:none }
+#bdAbout :is(.mf-contact,.mf-footer-links) { margin:0; font-size:12px; justify-content:flex-start; text-align:left }
+main { margin:0; max-width:none; padding:0 var(--safe-r) var(--safe-b) var(--safe-l) }
+.bd {
+  height:calc(100dvh - var(--header-height) - var(--mf-notice-h) - var(--safe-t) - var(--safe-b));
+  --pnl:var(--bd-surface, #fff);
+  --pnl-sh:0 6px 18px -5px rgb(0 0 0 / .24),0 2px 5px rgb(0 0 0 / .09),inset 0 1px rgb(255 255 255 / .04);
+  --bd-gap:12px;
+}
+.bd.full { padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l) }
+:is(.bd,.bd-dlg,.bd-solid-options) {
+  --font-sans:var(--bd-font);
+  font-family:var(--bd-font); line-height:1.45;
+  --r-sm:9px;
+}
+.bd-btn { white-space:nowrap; user-select:none }
+.bd .bd-btn svg { pointer-events:none }
+.bd-bar,.bd-dock,.bd-pages,.bd-props { user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent }
+.bd-bar,.bd-dock { scrollbar-width:none; overscroll-behavior:contain }
+.bd-bar::-webkit-scrollbar,.bd-dock::-webkit-scrollbar { display:none }
+.bd-bar {
+  display:flex; flex:none; align-items:center; gap:10px; padding:8px var(--bd-gap);
+  border-bottom:1px solid var(--border); background:var(--bd-chrome,var(--bg-raised));
+  overflow-x:auto;
+}
+.bd-left,.bd-right,.bd-collab { display:flex; align-items:center; gap:8px }
+.bd-left,.bd-right { flex:1 0 auto }
+.bd-left { flex-basis:0; min-width:max-content }
+.bd-right { justify-content:flex-end; flex-basis:0 }
+.bd-bar .bd-grp,.bd-bar .bd-boards,.bd-bar .bd-lead {
+  border-radius:12px; background:var(--pnl); border:1px solid var(--border);
+  box-shadow:inset 0 1px rgb(255 255 255 / .03),0 1px 3px rgb(0 0 0 / .08);
+}
+.bd-bar .bd-grp { gap:2px; padding:2px; margin:0; flex:none }
+.bd-bar .bd-btn { flex:none; padding:0 }
+.bd-bar .bd-btn svg[stroke-width="2"] { stroke-width:1.85 }
+.bd-bar .bd-boards {
+  gap:8px; padding:0 10px; height:38px; max-width:clamp(155px,19vw,288px);
+  color:var(--text-primary); font-weight:550;
+}
+.bd-boards span { font-size:13px }
+.bd-boards svg:first-child { color:var(--accent); width:17px }
+.bd-boards svg:last-child { width:14px; color:var(--text-tertiary) }
+.bd-bar .bd-zoom,.bd-pages .bd-plbl {
+  font:550 12px var(--bd-font); color:var(--text-primary); font-variant-numeric:tabular-nums; min-width:50px
+}
+.bd-collab { gap:6px }
+.bd-people:empty { display:none }
+.bd-ro:not([hidden]) { display:flex; align-items:center; gap:5px }
+.bd-ro svg { width:18px }
+.bd-bar .bd-share {
+  gap:7px; padding:0 13px; height:38px; border-radius:12px; font-size:13px; font-weight:600;
+  color:var(--bd-on-accent,#fff); background:var(--accent); border:1px solid transparent;
+  box-shadow:inset 0 1px rgb(255 255 255 / .28),0 2px 7px rgb(0 0 0 / .14);
+}
+#bdFull.on svg:first-child,#bdFull:not(.on) svg:last-child { display:none }
+
+/* Две группы с одинаковым шагом. Выделение инструмента движется в пределах первой. */
+.bd-dock {
+  --tool-size:32px; --tool-gap:2px;
+  position:absolute; z-index:6; top:50%; transform:translateY(-50%); left:var(--bd-gap);
+  display:flex; flex-direction:column; gap:8px; overflow:auto;
+  max-height:calc(100% - var(--bd-gap) * 2); border-radius:16px;
+  filter:drop-shadow(0 3px 6px rgb(0 0 0 / .16));
+}
+.bd-dock .bd-grp,.bd-pages {
+  padding:5px; gap:var(--tool-gap); border-radius:16px; margin:0;
+  background:var(--pnl); border:1px solid var(--bd-line,var(--border-strong));
+}
+.bd-dock .bd-grp { flex-direction:column; flex:none; position:relative }
+.bd-dock .bd-btn { min-width:var(--tool-size); width:var(--tool-size); padding:0; height:var(--tool-size); flex:none }
+.bd-dock .bd-btn svg,.bd-dock .bd-shbtn i { width:19px; height:19px }
+.bd-dock .bd-mbtn span,.bd-dock .bd-shbtn b,.bd-sep { display:none }
+#bdTools { isolation:isolate }
+#bdTools::before {
+  content:""; position:absolute; top:5px; left:5px; pointer-events:none; z-index:-1;
+  width:var(--tool-size); height:var(--tool-size); border-radius:10px;
+  background:var(--accent); box-shadow:0 2px 9px var(--accent-glow),inset 0 1px rgb(255 255 255 / .32);
+  --step:calc((var(--tool-size) + var(--tool-gap)) * var(--bd-current,1));
+  transform:translateY(var(--step)); opacity:0;
+}
+#bdTools:has(.on)::before { opacity:1 }
+#bdTools .bd-btn.on { color:var(--bd-on-accent,#fff); background:none; border-color:transparent }
+.bd-pages {
+  position:absolute; z-index:5; bottom:10px; right:var(--bd-gap);
+  display:flex; gap:1px; align-items:center; padding:5px; box-shadow:var(--pnl-sh);
+}
+.bd-pages .bd-btn { padding:0; min-width:29px; height:30px }
+.bd-pages .bd-plbl { min-width:46px; padding-inline:4px }
+#bdPageAdd { margin-left:3px; color:var(--accent); background:var(--accent-soft) }
+.bd-pages .bd-btn svg { width:17px; height:17px }
+.bd-toast { border-radius:12px; z-index:16; background:var(--pnl); box-shadow:var(--pnl-sh); font-size:13px }
+.bd-status { z-index:5; top:12px; background:var(--pnl); left:calc(66px * var(--bdz,1)) }
+.bd-menu,.bd-selmenu,.bd-search,.bd-cmt,.bd-fx {
+  background:var(--pnl); border-radius:16px; border:1px solid var(--bd-line,var(--border-strong));
+  box-shadow:0 14px 36px -8px rgb(0 0 0 / .32),0 3px 10px rgb(0 0 0 / .08);
+}
+.bd-menu { padding:12px; max-height:min(70dvh,580px,calc(100% - 12px)) }
+#bdShapeMenu,#bdPresetMenu,#bdInstrMenu { max-height:min(70dvh,580px,max(190px,calc(100% - 130px))) }
+.bd-selmenu { max-height:calc(100% - 12px); overflow:auto }
+.bd-menu,.bd-dlg-card,.bd-selmenu { scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent }
+.bd-menu h4 { font:600 12px/1.35 var(--bd-font); letter-spacing:.015em; text-transform:none; margin:4px 3px 8px; color:var(--text-secondary) }
+.bd-menu h4 small { font-weight:400; color:var(--text-tertiary) }
+.bd-mgrid { gap:6px; margin-bottom:12px }
+.bd-mi { border-radius:10px; font-size:12px; min-width:0; overflow-wrap:anywhere; gap:6px; padding:10px 4px }
+.bd-mi svg { color:var(--text-secondary) }
+.bd-mi:is(:hover,.on) svg { color:inherit }
+.bd-menu .bd-wide,.bd-smi,.bd-cfgmenu label,.bd-pencfg label { font-size:13px }
+.bd-menu .bd-wide { padding:0 8px; gap:8px }
+.bd-cfgmenu label,.bd-pencfg label { padding:4px; cursor:pointer; border-radius:8px }
+.bd-menu input[type=checkbox] { width:15px; height:15px; flex:none; cursor:pointer }
+.bd-dlg { background:rgb(0 0 0 / .48); backdrop-filter:blur(4px) }
+.bd-dlg-card { border:1px solid var(--bd-line,var(--border-strong)); border-radius:20px; box-shadow:0 22px 65px rgb(0 0 0 / .3) }
+.bd-dlg-card h2,.bd-dlg-card h3 { font-family:var(--bd-font); font-weight:600 }
+.bd-brow { border-radius:12px; padding:4px }
+.bd-brow.cur { background:var(--accent-soft) }
+.bd-bopen,.bd-link { border-radius:8px }
+.bd-dlg .mini-btn,.bd .mini-btn { border-radius:10px; font:550 13px var(--bd-font); padding:8px 12px }
+.bd-bopen b,.bd-dlg-card p,.bd-dlg-card label { font-size:13px }
+.bd-dlg-card .bd-bhead { flex-wrap:wrap }
+.bd-dlg-card .bd-bhead small { font-size:12px }
+.bd-dlg :is(input,textarea),.bd-menu :is(input,select) { accent-color:var(--accent) }
+.bd-people .bd-ava { border-color:var(--bd-chrome,var(--bg-raised)) }
+.bd-btn:disabled { opacity:.38 }
+#bdTools:not(:has(.on))::before { transition-duration:0s }
+
+@media (max-width:950px) {
+  .bd-bar .bd-share span,.bd-ro span { display:none }
+  .bd-bar .bd-share { width:38px; padding:0 }
+  .bd-left,.bd-right { flex:auto }
+  .bd-bar .bd-boards { max-width:140px }
+}
+@media (max-height:660px) and (min-width:641px) {
+  .bd-dock { --tool-size:29px; --tool-gap:1px; gap:5px }
+}
+@media (max-width:640px) {
+  :root { --header-height:50px }
+  .bd { --bd-gap:6px }
+  .bd-bar { gap:5px; padding-block:6px }
+  .bd-bar .bd-mid,.bd-bar .bd-boards span,.bd-boards svg:last-child { display:none }
+  .bd-left,.bd-right,.bd-collab { gap:5px }
+  .bd-bar .bd-boards { width:38px; padding:0 }
+  .bd-dock { --tool-size:36px; --tool-gap:3px; top:auto; bottom:58px; right:6px; transform:none; flex-direction:row; max-height:none; gap:6px }
+  .bd-dock .bd-grp { flex-direction:row }
+  #bdTools::before { transform:translateX(var(--step)) }
+  .bd-pages { bottom:8px; padding:4px }
+  .bd-pages .bd-plbl { min-width:42px }
+  .bd:not(.present) :is(#bdPagePrev,#bdPageNext,#bdPresent) { display:none }
+  .bd-status { left:8px; top:8px }
+}
+@media (max-width:365px) {
+  .bd-bar .bd-btn { min-width:29px }
+  .bd-bar .bd-boards,.bd-bar .bd-share { width:32px }
+}
+
+/* Рамка внутри кнопки не меняет ни её размер, ни область попадания. */
+:is(.bd,.bd-dlg,.bd-solid-options) :is(button,a.bd-btn,.bd-sel,.bd-cfgmenu label,.bd-pencfg label):not(.bd-sw) {
+  outline:1px solid transparent; outline-offset:-1px;
+  transition:background-color .16s, color .16s, outline-color .16s, border-color .16s,
+             box-shadow .22s, scale .26s var(--bd-release), opacity .17s;
+}
+:is(.bd,.bd-dlg) :is(.bd-btn,.bd-mi,.bd-shape) svg { transition:transform .28s var(--bd-release),color .16s }
+:is(.bd,.bd-dlg,.bd-solid-options) :is(button,a,select,input,textarea):focus-visible {
+  outline:2px solid var(--accent) !important; outline-offset:1px !important;
+}
+:is(.bd,.bd-dlg,.bd-solid-options) :is(input,textarea,select):focus {
+  border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)
+}
+.bd-btn[aria-expanded=true]:not(.on),.bd.present #bdPresent {
+  background:var(--accent-soft); color:var(--accent); border-color:color-mix(in srgb,var(--accent) 45%,transparent)
+}
+.bd-boards[aria-expanded=true] svg:last-child { transform:rotate(180deg) }
+#bdCfg[aria-expanded=true] svg { transform:rotate(45deg) }
+@media (hover:hover) {
+  :is(.bd,.bd-dlg,.bd-solid-options) :is(button,a.bd-btn,.bd-sel,.bd-cfgmenu label,.bd-pencfg label):not(:disabled,.bd-sw):hover {
+    outline-color:color-mix(in srgb,var(--accent) 68%,transparent)
+  }
+  :is(.bd,.bd-dlg) :is(.bd-btn,.bd-shape,.bd-mi,.bd-smi,.bd-sr,.bd-bopen,.bd-rxb,.bd-cfgmenu label,.bd-pencfg label):not(:disabled,.on,.bd-share):hover {
+    background-color:var(--accent-soft); color:var(--accent)
+  }
+  #bdShare:hover {
+    background:var(--accent-hover); outline-color:rgb(255 255 255 / .65);
+    box-shadow:0 3px 14px var(--accent-glow), inset 0 1px rgb(255 255 255 / .28);
+  }
+  #bdTools .on:hover { outline-color:rgb(255 255 255 / .7) }
+  .bd-dock .bd-btn:enabled:hover svg,.bd-mi:hover svg,.bd-shape:hover svg { transform:translateY(-1px) scale(1.09) }
+  .bd-dock :is([data-tool=pen],[data-tool=marker],#bdInstr):hover svg { transform:rotate(-12deg) translateY(-1px) }
+  #bdCfg:hover svg { transform:rotate(32deg) }
+  #bdFull:not(.on):hover svg,#bdSearchBtn:hover svg,#bdShare:hover svg { transform:scale(1.12) }
+  #bdFull.on:hover svg { transform:scale(.88) }
+  #bdUndo:enabled:hover svg,#bdPagePrev:enabled:hover svg { transform:translateX(-2px) }
+  #bdRedo:enabled:hover svg,#bdPageNext:enabled:hover svg { transform:translateX(2px) }
+  #bdBoards:not([aria-expanded=true]):hover svg:last-child { transform:translateY(2px) }
+  #app-header :is(button,a):hover { outline:1px solid var(--border-strong); outline-offset:-1px }
+}
+:is(.bd,.bd-dlg,.bd-solid-options) :is(button,a.bd-btn):not(:disabled,.bd-sw):active {
+  scale:.935; transition-duration:65ms; transition-timing-function:ease-out
+}
+:is(.bd,.bd-dlg) :is(.bd-smi,.bd-bopen,.bd-wide,.bd-mi):active { scale:.975 }
+.bd-btn:active svg { transform:scale(.92) }
+.bd-btn.on svg,.bd-rxb.on,.bd-mi.on svg { animation:bdSelect .27s var(--bd-release) }
+@keyframes bdSelect { from { scale:.7; rotate:-7deg } to { scale:1; rotate:0deg } }
+#bdTools::before { transition:transform .24s cubic-bezier(.22,.85,.25,1), opacity .16s }
+@keyframes bdArrive { from { opacity:0; translate:var(--entry-x,0) var(--entry-y,0) } }
+.bd-left,.bd-mid,.bd-right,.bd-dock,.bd-pages,.bd-status:not(:empty),.bd-fxbtn {
+  --entry-y:-7px; animation:bdArrive .33s var(--bd-ease) backwards
+}
+.bd-dock { --entry-y:0; --entry-x:-12px; animation-delay:50ms }
+.bd-pages { --entry-y:9px; animation-delay:100ms }
+.bd-toast { transition:opacity .16s, transform .32s var(--bd-ease) }
+.bd-toast.show { transition-timing-function:ease-out,var(--bd-release) }
+.bd-ava { animation:bdSelect .25s var(--bd-release) }
+.bd-menu,.bd-search,.bd-cmt,.bd-fx,.bd-dlg,.bd-selmenu {
+  transition:opacity .15s, display .15s allow-discrete;
+}
+:is(.bd-menu,.bd-search,.bd-cmt,.bd-fx,.bd-dlg,.bd-selmenu)[hidden] {
+  pointer-events:none; opacity:0;
+}
+@starting-style {
+  :is(.bd-menu,.bd-search,.bd-cmt,.bd-fx,.bd-dlg,.bd-selmenu):not([hidden]) { opacity:0 }
+}
+@keyframes bdOpen { from { scale:.95; translate:var(--pop-x,0) var(--pop-y,0) } }
+:is(.bd-menu,.bd-search,.bd-cmt,.bd-fx,.bd-selmenu):not([hidden]) {
+  animation:bdOpen .24s var(--bd-ease); transform-origin:var(--pop-at,50% 50%);
+}
+.bd-search { --pop-at:90% 0%; --pop-y:-5px }
+.bd-fx { --pop-at:50% 100%; --pop-y:8px }
+.bd-dlg-card { transition:scale .16s, translate .16s var(--bd-ease) }
+.bd-dlg[hidden] .bd-dlg-card { scale:.98; translate:0 8px }
+.bd-dlg:not([hidden]) .bd-dlg-card,.bd-solid-options[open] {
+  --pop-y:16px; animation:bdOpen .3s var(--bd-ease)
+}
+.bd-menu:not([hidden]) :is(.bd-mgrid,.bd-mrow,.bd-brow),.bd-sr,.bd-cm,.bd-dlg:not([hidden]) .bd-bsec {
+  --entry-y:5px; animation:bdArrive .24s 35ms var(--bd-ease) backwards
+}
+.bd-menu .bd-msec:nth-child(2) .bd-mgrid,.bd-dlg:not([hidden]) .bd-bsec:nth-of-type(2) { animation-delay:65ms }
+.bd-menu .bd-msec:nth-child(n+3) .bd-mgrid { animation-delay:90ms }
+.bd-tooltip {
+  position:fixed; z-index:10045; inset:auto; pointer-events:none; padding:7px 10px;
+  font:500 12px/1.45 var(--bd-font); color:var(--text-primary); background:var(--bg-raised);
+  border:1px solid var(--border-strong); border-radius:10px; max-width:min(260px,90vw); box-shadow:var(--shadow);
+  opacity:0; transition:opacity .12s,translate .22s var(--bd-ease); translate:var(--tip-x,0) var(--tip-y,0);
+}
+.bd-tooltip.show { opacity:1; translate:0 0 }
+.bd-tooltip kbd {
+  display:inline-block; padding:1px 5px; border-radius:5px; margin-inline-start:8px;
+  font:600 11px/1.4 var(--bd-font); background:var(--accent-soft); color:var(--accent)
+}
+/* Баннер не перекрывает панель свойств при первом посещении. */
+#mf-consent { bottom:calc(68px * var(--bdz,1) + var(--safe-b)) }
+@media (max-width:640px) {
+  #mf-consent { bottom:calc(116px * var(--bdz,1) + var(--safe-b)) }
+  .bd-dock { --entry-y:9px; --entry-x:0 }
+}
+html:is(.mf-no-motion,.mf-perf) :is(.bd *,.bd-dlg,.bd-dlg *,.bd-solid-options,.bd-tooltip),
+html:is(.mf-no-motion,.mf-perf) #bdTools::before {
+  animation:none!important; transition:none!important; filter:none
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.bd *,.bd-dlg,.bd-dlg *,.bd-solid-options,.bd-tooltip),#bdTools::before { animation:none!important; transition:none!important }
+}
+
+/* Непрерывная кривизна в углах. Круглыми остаются образцы цвета и аватары. */
+@supports (corner-shape: squircle) {
+  :is(.bd,.bd-dlg,.bd-solid-options) :is(button:not(.bd-sw),a.bd-btn,.bd-sel,.bd-cfgmenu label,.bd-pencfg label),
+  #app-header :is(nav a,.logo-container), #bdTools::before {
+    corner-shape:squircle; border-radius:15px
+  }
+  .bd .bd-bar :is(.bd-grp,.bd-boards,.bd-lead,.bd-share),
+  .bd-dock,.bd-dock .bd-grp,.bd-pages,#bdProps,.bd-menu,.bd-search,.bd-cmt,.bd-fx,
+  .bd-brow,.bd-dlg-card,.bd-solid-options,.bd-selmenu,.bd-toast,.bd-tooltip {
+    corner-shape:squircle; border-radius:22px
+  }
+  .bd-dlg-card,.bd-solid-options { border-radius:30px }
+}
+
+/* Палитра построений. Каждый раздел прокручивается независимо. */
+#bdShapeMenu:not([hidden]) { display:flex; flex-direction:column; gap:9px; overflow:hidden }
+#bdShapeMenu,#bdPresetMenu { width:min(462px,calc(100% - 12px)) }
+.bd-categories {
+  position:relative; isolation:isolate; display:grid; grid-template-columns:1fr 1.25fr 1fr;
+  padding:4px; background:var(--bg-sunken); border-radius:14px; flex:none;
+}
+.bd-categories::before {
+  content:""; position:absolute; inset:4px auto 4px 4px; z-index:-1;
+  background:var(--pnl); border:1px solid var(--border-strong); border-radius:10px;
+  box-shadow:0 2px 6px rgb(0 0 0 / .15); box-sizing:border-box;
+  width:calc((100% - 8px) / 3.25); transition:width .23s var(--bd-ease),left .23s var(--bd-ease);
+}
+.bd-categories:has(:nth-child(2)[aria-pressed=true])::before {
+  left:calc(4px + (100% - 8px) / 3.25); width:calc((100% - 8px) * 1.25 / 3.25)
+}
+.bd-categories:has(:nth-child(3)[aria-pressed=true])::before { left:calc(100% - 4px - (100% - 8px) / 3.25) }
+.bd-categories .bd-btn { gap:7px; font-size:13px; font-weight:550; padding:0 4px }
+.bd-categories .bd-btn[aria-pressed=true] { color:var(--accent) }
+.bd-categories .bd-btn svg { width:17px; height:17px }
+.bd-shelves {
+  display:flex; min-height:0; overflow:auto hidden; scroll-snap-type:x mandatory;
+  overscroll-behavior:contain; scrollbar-width:none;
+}
+.bd-shelf {
+  flex:0 0 100%; min-width:0; overflow:hidden auto; scroll-snap-align:start;
+  /* Горизонтальный свайп должен доходить до обёртки с разделами. */
+  scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent; overscroll-behavior:auto contain;
+}
+:is(#bdShapeMenu,#bdPresetMenu) .bd-mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px 6px; margin-bottom:0 }
+.bd-msec + .bd-msec { margin-top:12px; border-top:1px solid var(--border); padding-top:10px }
+.bd-msec h4,.bd-cfgmenu h4,.bd-moremenu h4,.bd-instrmenu h4 {
+  font-size:11px; color:var(--text-tertiary); font-weight:650; letter-spacing:.065em; text-transform:uppercase;
+  margin:4px 8px 7px;
+}
+:is(.bd-msec,.bd-instrmenu) .bd-mi {
+  flex-direction:row; min-height:44px; align-items:center; text-align:left; justify-content:flex-start;
+  padding:5px 8px; gap:11px; font-size:13px; font-weight:450; line-height:1.28;
+  background:transparent; color:var(--text-primary); border-color:transparent;
+}
+:is(.bd-msec,.bd-instrmenu) .bd-mi :is(svg,i) {
+  flex:none; width:24px; height:24px; display:grid; place-items:center; color:var(--text-secondary);
+}
+.bd-msec .bd-mi i { font:italic 600 14px var(--font-display); color:var(--accent); white-space:nowrap; width:27px }
+.bd-msec .bd-mi svg[viewBox="0 0 40 40"] { stroke-width:2.1 }
+#bdGroup2 .bd-mi { min-height:72px; gap:12px }
+#bdGroup2 .bd-mi svg { width:42px; height:42px; stroke-width:1.55 }
+#bdGroup2 .bd-mi[data-sid=custom] svg { width:32px; height:32px; margin-inline:5px }
+.bd-categories .bd-btn[aria-controls=bdGroup2] svg { stroke-width:2.6 }
+.bd-shelf .bd-mi span { overflow-wrap:normal }
+.bd-msec .bd-mi svg[viewBox="0 0 24 24"] { stroke-width:1.65 }
+.bd-msec .bd-mi:is(:hover,:focus-visible) svg { color:var(--accent) }
+.bd-mnote {
+  margin:0; padding:10px 9px 2px; font-size:12px; line-height:1.4; color:var(--text-tertiary);
+  border-top:1px solid var(--border); flex:none;
+}
+#bdShapeMenu .bd-mnote { min-height:46px }
+.bd-instrmenu .bd-mgrid { grid-template-columns:1fr; gap:3px; margin-bottom:8px }
+#bdInstrMenu .bd-mi { min-height:42px }
+#bdInstrMenu .bd-mi.on { border-color:transparent }
+.bd-instrmenu .bd-mi.on svg { color:var(--accent) }
+.bd-instrmenu .bd-mi::after { content:""; margin-left:auto; width:8px; height:8px; border-radius:50% }
+.bd-instrmenu .bd-mi.on::after { background:var(--accent); animation:bdSelect .25s var(--bd-ease) }
+.bd-ls .bd-lsi { font-size:11.5px; background:transparent }
+.bd-ls .bd-lsi.on { background:var(--accent-soft); border-color:transparent }
+.bd-ls .bd-lsi.on svg { color:var(--accent) }
+.bd-cfgmenu { width:min(358px,calc(100% - 12px)) }
+.bd-cfgmenu label { margin:2px 0; padding:6px 8px; justify-content:space-between; min-height:32px }
+.bd-cfgmenu .bd-chk input { order:1 }
+.bd-cfgmenu small,.bd-pencfg small { display:block; font-size:11.5px; line-height:1.35; margin-top:3px }
+.bd-cfgmenu select,.bd-menu .bd-sel {
+  border-radius:9px; padding:5px 7px; border:1px solid var(--border-strong); cursor:pointer;
+  background:var(--bg-sunken); color:var(--text-primary); font:inherit; font-size:12px;
+}
+.bd-cfgmenu select option,.bd-menu .bd-sel option { background:var(--pnl) }
+.bd-cfgmenu input[type=range] { min-width:0 }
+.bd-cfgmenu h4:not(:first-child),.bd-moremenu h4:not(:first-child),#bdDlApp {
+  margin-top:10px; padding-top:12px; border-top:1px solid var(--border);
+}
+.bd-cfgmenu .bd-sub { margin-left:12px; font-size:12px; color:var(--text-secondary) }
+
+.bd-cfgmenu .bd-chk input[type=checkbox],.bd-pencfg .bd-chk input[type=checkbox] {
+  appearance:none; width:29px; height:17px; border-radius:10px; padding:3px; background:var(--border-strong);
+  border:none; display:block; transition:background .18s;
+}
+.bd-menu .bd-chk input[type=checkbox]::before {
+  content:""; display:block; width:11px; height:11px; border-radius:50%; background:#fff;
+  box-shadow:0 1px 3px rgb(0 0 0 / .22); transition:transform .23s var(--bd-ease),background .18s;
+}
+.bd-menu .bd-chk input[type=checkbox]:checked { background:var(--accent) }
+.bd-menu .bd-chk input[type=checkbox]:checked::before { transform:translateX(12px); background:var(--bd-on-accent,#fff) }
+.bd-pencfg label.bd-chk { flex-direction:row; align-items:center }
+.bd-cfgmenu .mini-btn,.bd-pencfg .mini-btn,.bd-pagemenu .mini-btn { width:100%; margin-top:9px }
+#bdMoreMenu summary {
+  display:flex; align-items:center; color:var(--text-secondary); font-size:13px; cursor:pointer;
+  padding:7px 10px; border-radius:10px; transition:background .15s, color .15s;
+}
+#bdMoreMenu summary::after {
+  content:""; margin-left:auto; width:6px; height:6px; border-bottom:1.5px solid; border-right:1.5px solid;
+  transform:rotate(45deg); transition:transform .22s var(--bd-ease)
+}
+#bdMoreMenu details[open] summary::after { transform:rotate(-135deg) }
+#bdMoreMenu summary:hover { background:var(--accent-soft); color:var(--accent); outline:1px solid var(--accent) }
+#bdDlApp a.bd-os { outline:0; color:var(--accent) }
+#bdDlApp a.bd-os:hover { outline:1px solid var(--accent) }
+#bdDlApp[open] .bd-mrow { --entry-y:-4px; animation:bdArrive .22s var(--bd-ease) }
+#bdMoreMenu { max-height:calc(100% - 72px); width:min(258px,calc(100% - 10px)) }
+.bd-menu .bd-btn.bd-danger2,.bd-brow [data-act="del"]:hover { color:#e5484d }
+.bd-boards-card .bd-bhead { margin-bottom:8px }
+.bd-boards-card .bd-bsec { margin:14px 0 }
+.bd-boards-card .bd-bsec + .bd-bsec,.bd-boards-card .bd-dlg-act {
+  border-top:1px solid var(--border); padding-top:14px
+}
+.bd-boards-card .bd-bnote { color:var(--text-tertiary); font-size:12px; line-height:1.5 }
+#bdLocalList,#bdCloudList { margin:10px 0 }
+.bd-dlg-act { flex-wrap:wrap }
+.bd [data-mf-consent-slot] #mf-consent { position:absolute; z-index:4; background:var(--pnl); font:12px/1.5 var(--bd-font) }
+@media (max-width:480px) {
+  .bd-categories .bd-btn { font-size:12px }
+  .bd-categories .bd-btn svg { display:none }
+  .bd-msec .bd-mi { font-size:12px; padding-inline:4px; gap:6px }
+  .bd-msec .bd-mi svg { width:19px; height:19px }
+  #bdGroup2 .bd-mi { gap:8px }
+  #bdGroup2 .bd-mi svg { width:30px; height:30px }
+  #bdGroup2 .bd-mi[data-sid=custom] svg { width:24px; height:24px; margin-inline:3px }
+  #bdShapeMenu .bd-mnote { min-height:62px }
+}
+#bdShapeMenu,#bdPresetMenu { container-type:inline-size }
+@container (max-width:395px) {
+  #bdGroup2 .bd-mi { gap:6px; padding-inline:4px; font-size:12px }
+  #bdGroup2 .bd-mi svg { width:30px; height:30px }
+}
+@container (max-width:355px) {
+  :is(#bdShapeMenu,#bdPresetMenu) .bd-mgrid { grid-template-columns:1fr }
+  #bdGroup2 .bd-mi { min-height:48px }
+}

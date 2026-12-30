@@ -13,6 +13,11 @@
     'use strict';
 
     const $ = (id) => document.getElementById(id);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function motionEnabled() {
+        const flags = document.documentElement.classList;
+        return !reducedMotion.matches && !flags.contains('mf-perf') && !flags.contains('mf-no-motion');
+    }
     const STORE = 'mf-board-v1';
     const MAX_HISTORY = 100;
     const IMG_MAX_SIDE = 1600;
@@ -20,26 +25,29 @@
     const PEER_TTL = 40000;
 
     const ICONS = {
-        select: '<path d="M4 3l7 17 2.5-7.5L21 10z"/>',
-        pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-        marker: '<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
-        eraser: '<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7M5 11l9 9"/>',
-        line: '<path d="M5 19 19 5"/>',
+        select: '<path d="M3 3 21 10l-7.5 2.5 5.5 5.5-2.5 2.5-5.5-5.5-2.5 7z"/>',
+        pen: '<path d="M3 21l1.2-5.2L16.5 3.5a2.83 2.83 0 0 1 4 4L8.2 19.8 3 21Z"/><path d="m14 6 4 4"/>',
+        marker: '<path d="m15 3-7.5 7.5a1.4 1.4 0 0 0 0 2l4 4a1.4 1.4 0 0 0 2 0L21 9M8.5 13.5l-4 4 2 2 4-4M3 21h7"/>',
+        eraser: '<path d="m3.3 13.5 10-10a2 2 0 0 1 2.8 0l4.4 4.4a2 2 0 0 1 0 2.8L10.2 21H8l-4.7-4.7a2 2 0 0 1 0-2.8ZM7 10l7 7M10 21h11"/>',
+        line: '<path d="M6.5 17.5 17.5 6.5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
         arrow: '<path d="M5 19 19 5M9 5h10v10"/>',
         rect: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
         ellipse: '<ellipse cx="12" cy="12" rx="9" ry="6.5"/>',
-        text: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
-        point: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M15 7h4"/>',
-        circle: '<circle cx="12" cy="12" r="8.5"/><path d="M12 12h8.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
-        poly: '<path d="M4 18 8 5l12 4-3 11z"/>',
-        angle: '<path d="M20 19H4l11-13"/><path d="M10 19a6 6 0 0 0-2-4.5"/>',
-        mark: '<path d="M3 20 21 4"/><path d="M9 10l4 4M12 7l4 4"/>',
+        text: '<path d="M4 7V4h16v3M12 4v16M8 20h8"/>',
+        point: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
+        circle: '<circle cx="12" cy="12" r="9"/><path d="m12 12 7-5.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+        poly: '<path d="m5 17 2.4-10M10 5.5l8 3M19.5 11 17 18M15 19.8 6.5 19"/><g fill="currentColor"><circle cx="4.5" cy="18.5" r="1.25"/><circle cx="8" cy="5" r="1.25"/><circle cx="20" cy="9" r="1.25"/><circle cx="16.5" cy="20" r="1.25"/></g>',
+        angle: '<path d="M21 19H3L16 4M10 19a7 7 0 0 0-2.4-5.3"/>',
+        mark: '<path d="M3 20 21 4M8 11l5 5M11 8l5 5"/>',
         extend: '<path d="M2 19 22 5" stroke-dasharray="3 3"/><path d="M7 15.5 15 10"/><circle cx="7" cy="15.5" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
         cons: '<path d="M4 20 12 4l8 16z"/><path d="M12 4v16" stroke-dasharray="2 2"/><circle cx="12" cy="20" r="1.5" fill="currentColor"/>',
-        compass: '<path d="M12 3v3M12 6l-6 14M12 6l6 14"/><circle cx="12" cy="6" r="1.6"/><path d="M4 17a9 9 0 0 0 16 0" stroke-dasharray="2 2"/>',
-        curtain: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18" /><path d="M8 14h8" stroke-dasharray="2 2"/>',
-        laser: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
-        pan: '<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>',
+        ruler: '<rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 7v4M10 7v2.5M14 7v4M18 7v2.5"/>',
+        prot: '<path d="M2 17a10 10 0 0 1 20 0ZM7 17a5 5 0 0 1 10 0M12 7v2M5 10l1.5 1.5M19 10l-1.5 1.5M12 15v2"/>',
+        shapes: '<path d="m12 2 5 8H7z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.6"/>',
+        compass: '<circle cx="12" cy="6.5" r="2.5"/><path d="M12 2v2M10.6 8.6 5 22M13.4 8.6 19 22M3 13.5a12 12 0 0 0 18 0"/>',
+        curtain: '<rect x="3" y="3" width="18" height="4" rx="1"/><path d="M5 7v10h14V7M12 17v4M10 21h4"/>',
+        laser: '<path d="m3 18 9-9 3 3-9 9-3-3ZM10 11l3 3M17 7l4-4M13 5V2M19 11h3"/>',
+        pan: '<path d="M6 13V6.5a2 2 0 0 1 4 0V10m0-4V4a2 2 0 0 1 4 0v6m0-3.5a2 2 0 0 1 4 0V11m0-2a1.8 1.8 0 0 1 3.6 0v5.5a7.5 7.5 0 0 1-7.5 7.5H12a8 8 0 0 1-6-2.7l-3.8-4.4a2 2 0 0 1 3-2.6L8 15"/>',
     };
     const TOOLS = [
         ['select', 'Выбор и перемещение (V)', 'v'],
@@ -230,6 +238,7 @@
         saveLocal();
     }
     function setBg(v) {
+        if (v !== bg) boardTransition('paper');
         bg = v; $('bdBg').value = v;
         if (shared) shared.ref.set({ bg: v, updatedAt: Date.now() }, { merge: true }).catch(syncError);
         saveLocal(); render();
@@ -276,6 +285,10 @@
             }
         }
         record(op);
+        if (cur?.brush) boardTransition('pixels', [], 0, cur.brush);
+        else if (op.del?.length) boardTransition('remove', op.del);
+        else if (op.add?.length && !cur?.p) boardTransition('reveal', op.add);
+        else if (op.mod?.length && !cur) boardTransition('change', op.mod.flat());
     }
     function record(op) {
         undo.push(op);
@@ -290,6 +303,7 @@
     function doUndo() {
         if (textEd) closeText();
         const op = undo.pop(); if (!op) return;
+        boardTransition('undo', historyObjects(op));
         apply(op, true); redo.push(op);
         const dep = depsAfter({ mod: (op.mod || []).map((p) => [p[1], p[0]]), add: op.del });
         if (dep.length) putItems(dep.map((x) => x[1]));
@@ -297,6 +311,7 @@
     }
     function doRedo() {
         const op = redo.pop(); if (!op) return;
+        boardTransition('redo', historyObjects(op));
         apply(op, false); undo.push(op);
         syncHistory(); render();
     }
@@ -307,7 +322,33 @@
         const r = canvas.getBoundingClientRect();
         return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
     }
+    // Щипок и колесо следуют вводу напрямую. При повторном нажатии кнопки
+    // новый масштаб считаем от цели, а движение продолжаем из текущего кадра.
+    let zoomMotion = null;
+    function zoomButton(factor) {
+        userMovedView();
+        const from = toWorld(W / 2, H / 2);
+        const to = factor ? (zoomMotion?.to || from) : { x:0, y:0 };
+        const target = factor ? Math.min(8, Math.max(.1, (zoomMotion?.target ?? view.k) * factor)) : 1;
+        zoomMotion = { from, to, start:performance.now(), initial:view.k, target };
+        if (!motionEnabled()) stepZoom(true);
+        render();
+    }
+    function stepZoom(finish) {
+        const { from, to, start, initial, target } = zoomMotion;
+        const t = finish || !motionEnabled() ? 1 : Math.min(1, (performance.now() - start) / 210);
+        const u = 1 - (1 - t) ** 3;
+        const k = t === 1 ? target : initial * (target / initial) ** u;
+        view = { x:from.x + (to.x-from.x)*u - W/2/k, y:from.y + (to.y-from.y)*u - H/2/k, k };
+        $('bdZoom').textContent = Math.round(k * 100) + '%';
+        if (t < 1) renderFast();
+        else { zoomMotion = null; saveView(); }
+    }
+    function stopZoom() {
+        if (zoomMotion) { zoomMotion = null; saveView(); }
+    }
     function zoomAt(sx, sy, factor) {
+        stopZoom();
         userMovedView();
         const k = Math.min(8, Math.max(0.1, view.k * factor));
         const w = toWorld(sx, sy);
@@ -323,7 +364,7 @@
     const isLight = () => document.documentElement.classList.contains('light');
     const inkColor = () => (isLight() ? '#000000' : '#ffffff');
     const paint = (c) => (c === 'ink' ? inkColor() : c === 'contrast' ? '#ffffff' : c);
-    const boardFill = () => (isLight() ? '#ffffff' : '#0b1020');
+    const boardFill = () => (isLight() ? '#ffffff' : '#101010');
     const textFont = (s) => s + 'px ' + (css('--font-display') || 'sans-serif');
 
     // После вырезания и отмены под тем же id могут оказаться разные картинки одной длины.
@@ -419,7 +460,7 @@
         let mult = 1;
         while (s < 10) { s *= 5; mult *= 5; }   // при сильном отдалении — реже
         const st = step * mult;
-        const line = isLight() ? 'rgba(40,60,110,' : 'rgba(170,190,240,';
+        const line = isLight() ? 'rgba(40,60,110,' : 'rgba(148,148,148,';
         c.lineWidth = 1;
         if (bgExtra(c, w, h, v, line)) return;
         if (bg === 'lines') {
@@ -478,8 +519,8 @@
     };
 
     // Маска сохраняет сглаживание, а цвет определяется по яркости под штрихом.
-    // Последовательные контрастные объекты используют общий фон: пересечения
-    // не инвертируют друг друга и не обрастают каймой.
+    // Цвет берём с подложки без контрастных чернил, включая предыдущие серии
+    // штрихов. Порядок обычных объектов и перекрытий на самой доске сохраняется.
     const layerCv = document.createElement('canvas');
     const contrastCv = document.createElement('canvas');
     function contrastRect(c, it, box) {
@@ -524,7 +565,7 @@
         } catch (e) {}
         return contrastFilter;
     }
-    function drawContrastLayer(c, layer, rect, cropped = false, backdrop = c.canvas) {
+    function drawContrastLayer(c, layer, rect, cropped, backdrop) {
         const {x,y,w,h} = rect;
         if (!w || !h) return;
         if (contrastCv.width !== w) contrastCv.width = w;
@@ -532,8 +573,13 @@
         const p = contrastCv.getContext('2d');
         p.clearRect(0, 0, w, h);
         // Выбираем чёрный или белый с большим контрастом по линейной яркости.
-        const filter = getContrastFilter();
-        if (filter) {
+        const plain = typeof backdrop === 'string';
+        const filter = !plain && getContrastFilter();
+        if (plain) {
+            // На чистом листе даже прогноз движения пера получает один цвет.
+            p.fillStyle = backdrop;
+            p.fillRect(0, 0, w, h);
+        } else if (filter) {
             p.filter = filter;
             p.drawImage(backdrop, x, y, w, h, 0, 0, w, h);
             p.filter = 'none';
@@ -561,10 +607,27 @@
     const underInk = document.createElement('canvas');
     let inkBackdrop;
     function drawList(c, list, backdrop) {
-        let pending = [], rect = null;
-        const flush = () => {
+        let pending = [], rect = null, base;
+        // На обычной бумаге без фото и цветных объектов не читаем пиксели
+        // вообще. Пересечения, сглаживание и толщина не влияют на цвет.
+        if (c === cacheCtx && (bg === 'cells' || bg === 'none' || bg === 'lines') &&
+            list.every(it => it.c === 'contrast')) backdrop = inkColor();
+        const flush = (last = false) => {
             if (!rect) return;
             const {x,y,w,h} = rect, m = c.getTransform();
+            // До первого наложения отделяем фон. На холсте он нужен также
+            // живому перу, прогнозу и черновикам участников между кадрами.
+            if (!backdrop && (!last || c === cacheCtx)) {
+                backdrop = c === cacheCtx ? underInk : document.createElement('canvas');
+                if (backdrop.width !== c.canvas.width) backdrop.width = c.canvas.width;
+                if (backdrop.height !== c.canvas.height) backdrop.height = c.canvas.height;
+                base = backdrop.getContext('2d');
+                base.resetTransform();
+                base.globalCompositeOperation = 'copy';
+                base.drawImage(c.canvas, 0, 0);
+                base.globalCompositeOperation = 'source-over';
+                base.setTransform(m);
+            }
             if (layerCv.width !== w) layerCv.width = w;
             if (layerCv.height !== h) layerCv.height = h;
             const mask = layerCv.getContext('2d');
@@ -578,7 +641,12 @@
         };
         for (const it of list) {
             if (!it) continue;
-            if (it.c !== 'contrast') { flush(); drawItem(c, it); continue; }
+            if (it.c !== 'contrast') {
+                flush();
+                drawItem(c, it);
+                if (base) drawItem(base, it);
+                continue;
+            }
             const r = contrastRect(c, it);
             if (!r.w || !r.h) continue;
             if (!rect) rect = r;
@@ -588,17 +656,8 @@
             }
             pending.push(it);
         }
-        // Текущий штрих и последняя серия контрастных объектов имеют одну подложку.
-        if (c === cacheCtx) {
-            inkBackdrop = cacheCv;
-            if (rect && (cur?.c === 'contrast' || geo?.c === 'contrast')) {
-                if (underInk.width !== canvas.width) underInk.width = canvas.width;
-                if (underInk.height !== canvas.height) underInk.height = canvas.height;
-                underInk.getContext('2d').drawImage(cacheCv, 0, 0);
-                inkBackdrop = underInk;
-            }
-        }
-        flush();
+        flush(true);
+        if (c === cacheCtx) inkBackdrop = backdrop || cacheCv;
     }
     function drawItem(c, it) {
         c.save();
@@ -1026,16 +1085,17 @@
         const h = hs.find((q) => Math.hypot(q.x - sx, q.y - sy) < (HANDLE + (q.id === 'del' || q.id === 'edit' || q.id === 'more' ? 4 : 3)) * (coarse ? 1.9 : 1));
         return h ? h.id : null;
     }
+    let selectedKey = '', selectAt = 0, hotHandle = null, lastHotHandle = null, hotAt = 0;
+    function hoverHandle(id) {
+        if (hotHandle === id) return;
+        lastHotHandle = hotHandle;
+        hotHandle = id;
+        hotAt = performance.now();
+        renderFast();
+    }
     function drawSelection() {
-        const oneLine = tool === 'select' && selOne();
-        const showVector = tool === 'line' || oneLine?.t === 'line' || oneLine?.t === 'arrow';
-        const vector = $('bdVector');
-        if (vector.hidden === showVector) vector.hidden = !showVector;
-        if (showVector) {
-            const active = tool === 'line' ? vectorMode : oneLine.t === 'arrow';
-            if (vector.getAttribute('aria-pressed') !== String(active)) vector.setAttribute('aria-pressed', String(active));
-        }
-        if (tool !== 'select') return;
+        syncProps();
+        if (tool !== 'select') { selectedKey = ''; return; }
         const acc = css('--accent') || '#f2a25c';
         ctx.save();
         if (drag && drag.mode === 'marquee') {
@@ -1046,11 +1106,24 @@
             ctx.setLineDash([]);
         }
         const its = selItems();
-        if (!its.length) { ctx.restore(); return; }
+        if (!its.length) { selectedKey = ''; ctx.restore(); return; }
+        const now = performance.now(), key = drag?.mode === 'marquee' ? '' : sel.join('|');
+        if (key !== selectedKey) {
+            selectedKey = key;
+            selectAt = now;
+        }
+        const animate = motionEnabled() && !drag?.moved && !!key;
+        const enter = animate ? Math.min(1, (now - selectAt) / 210) : 1;
+        const hover = animate ? Math.min(1, (now - hotAt) / 125) : 1;
+        if (enter < 1 || hover < 1) renderFast();
+        // Рамка сходится к объекту, центры ручек с первого кадра остаются точными.
+        const offset = (1 - enter) ** 3;
+        ctx.lineDashOffset = 12 * offset;
+        const gap = (4 + 5 * offset) / view.k;
         ctx.strokeStyle = acc; ctx.lineWidth = 1.5;
         const box = (f, dash) => {
             const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([dx, dy]) => {
-                const w = rotPt(f.cx + dx * (f.w / 2 + 4 / view.k), f.cy + dy * (f.h / 2 + 4 / view.k), f.cx, f.cy, f.rot);
+                const w = rotPt(f.cx + dx * (f.w / 2 + gap), f.cy + dy * (f.h / 2 + gap), f.cx, f.cy, f.rot);
                 return toScreen(w.x, w.y);
             });
             ctx.setLineDash(dash ? [5, 4] : []);
@@ -1059,10 +1132,19 @@
         };
         if (its.length > 1) { ctx.globalAlpha = .55; its.forEach((it) => box(frameOf(it), true)); ctx.globalAlpha = 1; box(groupFrame(its), true); }
         else if (!(GEO[its[0].t] && its[0].t !== 'poly')) box(frameOf(its[0]), true);
-        const HSc = HS();
+        const appear = 1 - .5 * offset + .1 * Math.sin(Math.PI * enter);
+        const HSc = HS() * appear;
         for (const h of handles()) {
             ctx.save();
-            if (HSc !== 1) { ctx.translate(h.x, h.y); ctx.scale(HSc, HSc); ctx.translate(-h.x, -h.y); }
+            const focus = h.id === hotHandle ? hover : h.id === lastHotHandle ? 1 - hover : 0;
+            const scale = HSc * (1 + focus * (drag ? -.08 : .16));
+            if (scale !== 1) { ctx.translate(h.x, h.y); ctx.scale(scale, scale); ctx.translate(-h.x, -h.y); }
+            if (focus) {
+                ctx.fillStyle = h.id === 'del' ? '#e5484d' : acc;
+                ctx.globalAlpha = .15 * focus;
+                ctx.beginPath(); ctx.arc(h.x, h.y, 14, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 1;
+            }
             ctx.beginPath();
             if (h.id === 'more') {
                 ctx.fillStyle = boardFill(); ctx.arc(h.x, h.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -1099,14 +1181,110 @@
     // кэш-холст; быстрая (renderFast — пока рисуется штрих, двигается указка, курсоры) только
     // копирует кэш и дорисовывает то, что меняется. Так перо не тормозит даже на большой доске.
     const cacheCv = document.createElement('canvas'), cacheCtx = cacheCv.getContext('2d');
+    // Переходы рисуются поверх холста со снимка *до* изменения. Данные, экспорт,
+    // попадания и история сразу видят итог. Перо не ждёт ни одного перехода.
+    const boardEffects = new Set();
+    const historyObjects = op => [...(op.add || []), ...(op.del || []), ...(op.mod || []).flat()];
+    let pendingEffect = null;
+    function stopBoardEffects() {
+        pendingEffect = null;
+        for (const fx of boardEffects) fx.stop();
+    }
+    reducedMotion.addEventListener?.('change', stopBoardEffects);
+    function boardTransition(kind, list = [], direction = 0, brush = null) {
+        if (!cacheKey || !motionEnabled() || !canvas.animate) return;
+        if (kind === 'erase' && pendingEffect?.kind === kind) {
+            pendingEffect.list.push(...list); // несколько событий одного кадра
+            return;
+        }
+        if (kind !== 'erase') stopBoardEffects();
+        pendingEffect = { kind, list: list.slice(), direction, brush };
+    }
+    function playBoardEffect(key) {
+        const fx = pendingEffect;
+        pendingEffect = null;
+        if (!fx || !motionEnabled() || cur?.t === 'pen') return;
+        const { kind, list, direction, brush } = fx;
+        const page = kind === 'page', full = page || kind === 'present' || kind === 'paper';
+        if (!full && key !== cacheKey) return;
+        let x = 0, y = 0, w = cacheCv.width, h = cacheCv.height;
+        if (!full) {
+            const visible = list.filter(inView);
+            if (!brush && !visible.length) return;
+            const b = brush ? { x: brush.x0, y: brush.y0, w: brush.x - brush.x0, h: brush.y - brush.y0 } : null;
+            const f = b || groupFrame(visible);
+            const top = toScreen(b ? b.x : f.cx - f.w/2, b ? b.y : f.cy - f.h/2);
+            const pad = 8 * dpr;
+            x = Math.max(0, Math.floor(top.x*dpr - pad));
+            y = Math.max(0, Math.floor(top.y*dpr - pad));
+            w = Math.min(w, Math.ceil((top.x + f.w*view.k)*dpr + pad)) - x;
+            h = Math.min(h, Math.ceil((top.y + f.h*view.k)*dpr + pad)) - y;
+        }
+        if (!(w > 0 && h > 0)) return;
+        const layer = document.createElement('canvas');
+        layer.dataset.boardEffect = kind;
+        layer.setAttribute('aria-hidden', 'true');
+        layer.style.cssText = 'pointer-events:none;position:absolute;inset:auto;left:' + x/cacheCv.width*100 +
+            '%;top:' + y/cacheCv.height*100 + '%;width:' + w/cacheCv.width*100 + '%;height:' + h/cacheCv.height*100 + '%';
+        // Уменьшаем только временный снимок на больших экранах.
+        const scale = Math.min(1, Math.sqrt(2e6/(w*h)));
+        layer.width = Math.ceil(w*scale); layer.height = Math.ceil(h*scale);
+        const c = layer.getContext('2d');
+        if (!c) return;
+        const out = 'cubic-bezier(.19,.82,.22,1)';
+        let duration = 180, frames;
+        if (brush) {
+            // Лёгкий след исчезает с самой линии ластика, не возвращая стёртые пиксели.
+            const k = dpr * view.k * scale;
+            c.setTransform(k, 0, 0, k, -view.x*k-x*scale, -view.y*k-y*scale);
+            c.strokeStyle = css('--accent'); strokeBrush(c, brush);
+            frames = [{ opacity: .16 }, { opacity: 0 }];
+        } else {
+            c.drawImage(cacheCv, x, y, w, h, 0, 0, layer.width, layer.height);
+            if (page) {
+                duration = boardEl.classList.contains('present') ? 380 : 295;
+                layer.style.transformOrigin = direction > 0 ? 'left center' : 'right center';
+                frames = [
+                    { opacity: 1, transform: 'translateX(0) scale(1)', clipPath: 'inset(0 0 0 0 round 0px)' },
+                    { opacity: 0, transform: 'translateX(' + (-direction * 12) + '%) scale(.97)',
+                        clipPath: direction > 0 ? 'inset(0 82% 0 0 round 18px)' : 'inset(0 0 0 82% round 18px)' }
+                ];
+            } else if (kind === 'present') {
+                duration = 300;
+                frames = [{ opacity: .98, transform: 'scale(1)' }, { opacity: 0, transform: direction > 0 ? 'scale(1.05)' : 'scale(.94)' }];
+            } else if (kind === 'undo' || kind === 'redo') {
+                frames = [{ opacity: .85, clipPath: 'inset(0)' },
+                    { opacity: 0, clipPath: kind === 'undo' ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }];
+            } else if (kind === 'remove' || kind === 'erase') {
+                duration = kind === 'erase' ? 135 : 190;
+                frames = [{ opacity: .9, clipPath: 'circle(74%)' }, { opacity: 0, clipPath: 'circle(0%)' }];
+            } else {
+                frames = [{ opacity: kind === 'reveal' ? .64 : .93 }, { opacity: 0 }];
+            }
+        }
+        while (boardEffects.size >= 3) boardEffects.values().next().value.stop();
+        canvas.after(layer);
+        const animation = layer.animate(frames, { duration, easing: out });
+        fx.stop = () => {
+            animation.onfinish = animation.oncancel = null;
+            animation.cancel(); layer.remove(); boardEffects.delete(fx);
+        };
+        animation.onfinish = animation.oncancel = fx.stop;
+        boardEffects.add(fx);
+    }
     let rafId = 0, needFull = true, cacheKey = '';
     function render() { needFull = true; if (!rafId) rafId = requestAnimationFrame(frame); }
     function renderFast() { if (!rafId) rafId = requestAnimationFrame(frame); }
     function frame() {
         rafId = 0;
+        if (zoomMotion) stepZoom(false);
         const key = [view.x, view.y, view.k, W, H, dpr, curPage].join('|');
         const full = needFull || key !== cacheKey;
-        if (full) { drawScene(); cacheKey = key; needFull = false; }
+        if (full) {
+            if (pendingEffect) playBoardEffect(key);
+            else if (boardEffects.size && key !== cacheKey) stopBoardEffects();
+            drawScene(); cacheKey = key; needFull = false;
+        }
         const dirty = !full && !shared && cur && cur.t === 'pen' && cur.pr && live && live.it === cur && live.key === cacheKey && !hand.on && !sel.length ? inkDirtyRect() : null;
         ctx.save();
         if (dirty) { ctx.setTransform(1,0,0,1,0,0); ctx.beginPath(); ctx.rect(dirty.x,dirty.y,dirty.w,dirty.h); ctx.clip(); }
@@ -3005,9 +3183,8 @@
             base.fillStyle = boardFill(); base.fillRect(0, 0, cv.width, cv.height);
             drawBg(base, cv.width, cv.height, { x: b.x, y: b.y, k });
             base.setTransform(k, 0, 0, k, -b.x * k, -b.y * k);
-            let end = previous.length;
-            while (end && previous[end - 1].c === 'contrast') end--;
-            const under = previous.slice(0, end).filter(obj => {
+            const under = previous.filter(obj => {
+                if (obj.c === 'contrast') return false;
                 if (obj.ex1 || obj.ex2) return true;
                 const r = bounds(obj);
                 return r.x < b.x + b.w && r.y < b.y + b.h && r.x + r.w > b.x && r.y + r.h > b.y;
@@ -3135,6 +3312,35 @@
         const hs = [...items].reverse().filter((it) => hit(it, x, y, r, inside));
         return hs.find((it) => it.t === 'point') || hs.find((it) => !inside || !(it.t === 'poly' && it.cl && !hit(it, x, y, r))) || hs[0];
     };
+    // Указатель повторяет реальный диаметр ластика, даже при масштабировании.
+    // Положение меняется мгновенно, анимируется только ободок.
+    const eraserCursor = document.createElement('i');
+    eraserCursor.setAttribute('aria-hidden', 'true');
+    eraserCursor.hidden = true;
+    eraserCursor.style.cssText = 'pointer-events:none;position:absolute;left:0;top:0;box-sizing:border-box;' +
+        'border:1.5px solid var(--accent);border-radius:50%;box-shadow:0 0 0 1px var(--pnl),inset 0 0 0 1px var(--pnl)';
+    canvas.after(eraserCursor);
+    function showEraser(p, down) {
+        const r = (size * 2 + 4) * uiZ;
+        const el = eraserCursor;
+        el.style.translate = (p.x*uiZ-r) + 'px ' + (p.y*uiZ-r) + 'px';
+        el.style.width = el.style.height = 2*r + 'px';
+        el.style.borderStyle = pixelEraser ? 'solid' : 'dashed';
+        if (el.hidden || !!down !== el.classList.contains('down')) {
+            el.classList.toggle('down', !!down);
+            el.style.backgroundColor = down ? 'var(--accent-soft)' : 'transparent';
+            if (motionEnabled() && el.animate) {
+                el.getAnimations().forEach(a => a.cancel());
+                el.animate({ scale: down ? [1.32, .94, 1] : [.74, 1.08, 1], opacity: [.5, 1] },
+                    { duration: 185, easing: 'cubic-bezier(.22,.74,.28,1)' });
+            }
+        }
+        el.hidden = false;
+    }
+    stage.addEventListener('pointerleave', () => {
+        eraserCursor.hidden = true;
+        hoverHandle(null);
+    });
     function eraseAt(x, y) {
         if (cur.brush) {
             const b = cur.brush;
@@ -3148,6 +3354,7 @@
         // картинки ластиком не стираются — их удаляют крестиком при выделении или клавишей Del
         const gone = items.filter((it) => it.t !== 'img' && hit(it, x, y, r));
         if (!gone.length) return;
+        boardTransition('erase', gone);
         cur.erased.push(...gone.map(clone));
         dropItems(gone.map((i) => i.id));
         render();
@@ -3200,33 +3407,107 @@
         closeMenus(id);
         m.hidden = !m.hidden;
         if (m.hidden) return;
-        const r = anchorBox, br = boardEl.getBoundingClientRect(), mr = m.getBoundingClientRect(), mw = mr.width, mh = mr.height;
-        const clampX = (x) => Math.max(4, Math.min(x, br.width - mw - 4)), clampY = (y) => Math.max(4, Math.min(y, br.height - mh - 4));
-        const dockV = anchor.closest('.bd-dock') && getComputedStyle($('bdDock')).flexDirection === 'column';
-        if (id === 'bdShapeOptions') {
-            m.style.left = clampX(r.left - br.left) + 'px';
-            m.style.top = clampY(r.bottom - br.top + 4) + 'px';
+        // offsetWidth/Height всегда дают конечный размер, даже в первом кадре
+        // анимации. Ограничения и координаты считаем в одних экранных пикселях.
+        const r = anchorBox, br = boardEl.getBoundingClientRect();
+        const mw = m.offsetWidth * uiZ, mh = m.offsetHeight * uiZ;
+        const dock = anchor.closest('.bd-dock');
+        let x = r.right - br.left - mw, y = r.bottom - br.top + 6;
+        if (id === 'bdShapeOptions') x = r.left - br.left;
+        else if (dock && getComputedStyle(dock).flexDirection === 'column') {
+            x = dock.getBoundingClientRect().right - br.left + 10 * uiZ;
+            // Оставляем свободными обе панели даже при большом размере интерфейса.
+            const bottom = br.height - 66 * uiZ;
+            y = Math.min(r.top - br.top + (r.height - mh) / 2, bottom - mh);
+        } else if (anchor.closest('.bd-props, .bd-dock, .bd-pages')) {
+            x = r.left - br.left + (r.width - mw) / 2;
+            y = r.top - br.top - mh - 10;
         }
-        else if (dockV) { m.style.left = clampX(r.right - br.left + 8) + 'px'; m.style.top = clampY(r.top - br.top - 8) + 'px'; }
-        else if (anchor.closest('.bd-props, .bd-dock, .bd-pages')) { m.style.left = clampX(r.left - br.left) + 'px'; m.style.top = clampY(r.top - br.top - mh - 8) + 'px'; }
-        else { m.style.left = clampX(r.right - br.left - mw) + 'px'; m.style.top = (r.bottom - br.top + 6) + 'px'; }
-        zfix(m);
+        x = Math.max(4, Math.min(x, br.width - mw - 4));
+        y = Math.max(4, Math.min(y, br.height - mh - 4));
+        m.style.left = x / uiZ + 'px';
+        m.style.top = y / uiZ + 'px';
+        const ox = Math.max(0, Math.min(mw, r.left + r.width/2 - br.left - x));
+        const oy = Math.max(0, Math.min(mh, r.top + r.height/2 - br.top - y));
+        m.style.setProperty('--pop-at', ox/uiZ + 'px ' + oy/uiZ + 'px');
     }
+    const menuLabels = {
+        circle:'Окружность', poly:'Многоугольник', angle:'Угол', mark:'Знаки равенства',
+        extend:'Продлить отрезок', curtain:'Шторка', alt:'Высота', mid:'Середина отрезка',
+        bis:'Биссектриса', int:'Пересечение', par:'Параллельная прямая',
+        c3:'Окружность по 3 точкам', ppent:'Пятиугольник', phex:'Шестиугольник',
+        box:'Параллелепипед', pyr:'Пирамида', tpyr:'Треугольная пирамида', prism:'Призма',
+        table:'Таблица значений', test:'Тест с вариантами', 'f-mult':'Сокращённое умножение',
+        'f-trig':'Тригонометрия', 'f-der':'Производные'
+    };
+    const formulaIcons = {
+        test:'AB', 'f-quad':'x²', 'f-vieta':'Σ', 'f-mult':'a³', 'f-pyth':'c²',
+        'f-sin':'sin', 'f-cos':'cos', 'f-trig':'tg', 'f-area':'S', 'f-vol':'V', 'f-log':'log', 'f-der':'f′'
+    };
     function menuItem(id, name, icon, extra) {
-        return `<button class="bd-mi" ${extra} title="${esc(name)}">${icon}<span>${esc(name)}</span></button>`;
+        const label = menuLabels[id] || name;
+        const preview = formulaIcons[id] ? '<i aria-hidden="true">' + formulaIcons[id] + '</i>' : icon;
+        return `<button class="bd-mi" ${extra} title="${esc(name)}">${preview}<span>${esc(label)}</span></button>`;
     }
-    const toolIcon = (t) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[t]}</svg>`;
+    const toolIcon = (t) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[t]}</svg>`;
     function buildMenus() {
         const sec = (title, html) => `<div class="bd-msec"><h4>${title}</h4><div class="bd-mgrid">${html}</div></div>`;
-        $('bdShapeMenu').innerHTML =
-            sec('Построение', MENU_TOOLS.map(([t, n]) => menuItem(t, n, toolIcon(t), `data-tool2="${t}"`)).join('')) +
-            sec('Связанные построения <small>(перестраиваются при движении точек)</small>', Object.keys(CONS).map((k) => menuItem(k, CONS[k].name, consIcon(k), `data-cons="${k}"`)).join('')) +
-            sec('Многоугольники', POLY_SH.map((sh) => menuItem(sh.id, sh.name, shapeIcon(sh), `data-sid="${sh.id}"`)).join('')) +
-            sec('Окружности', SHAPES.filter((sh) => !sh.v && !IS_3D[sh.id] && sh.id !== 'circ').map((sh) => menuItem(sh.id, sh.name, shapeIcon(sh), `data-sid="${sh.id}"`)).join('')) +
-            sec('3D-построения', SHAPES.filter((sh) => IS_3D[sh.id] && sh.id !== 'cube').map((sh) => menuItem(sh.id, sh.name, shapeIcon(sh), `data-sid="${sh.id}"`)).join('') +
-                menuItem('custom', 'По координатам', shapeIcon(SHAPES.find((sh) => sh.id === 'cube')), 'data-sid="custom"')) +
-            '<p class="bd-mnote">Тяните мышью или укажите вершины. Shift — квадрат, круг или куб. Правая кнопка мыши по фигуре — точные размеры.</p>';
+        const tools = ids => MENU_TOOLS.filter(([id]) => ids.includes(id))
+            .map(([t,n]) => menuItem(t,n,toolIcon(t),`data-tool2="${t}"`)).join('');
+        const shape = sh => menuItem(sh.id,sh.name,shapeIcon(sh),`data-sid="${sh.id}"`);
+        const solids = SHAPES.filter(sh => IS_3D[sh.id] && sh.id !== 'cube');
+        const groups = [
+            ['Фигуры', toolIcon('shapes'),
+                sec('Основные', tools(['circle','ellipse','poly']) + shape(POLY_SH.find(sh => sh.id === 'prect'))) +
+                sec('Многоугольники', POLY_SH.filter(sh => sh.id !== 'prect').map(shape).join('')),
+                'ПКМ по фигуре открывает точные размеры. С Shift можно построить квадрат или круг.'],
+            ['Построения', toolIcon('angle'),
+                sec('Разметка', tools(['angle','mark','extend','curtain'])) +
+                sec('По точкам и линиям', Object.keys(CONS).map(k => menuItem(k,CONS[k].name,consIcon(k),`data-cons="${k}"`)).join('') +
+                    SHAPES.filter(sh => !sh.v && !IS_3D[sh.id] && sh.id !== 'circ').map(shape).join('')),
+                'Зависимые построения меняются вместе с опорными точками.'],
+            ['3D', shapeIcon(SHAPES.find(sh => sh.id === 'cube')),
+                sec('Объёмные фигуры', solids.map(shape).join('') +
+                    menuItem('custom','По координатам','<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v22h23M9 8l4-4 4 4m15 14 4 4-4 4m-19-4L4 36m0-5v5h5"/><path d="M13 12h13v14" stroke-dasharray="2 3"/><circle cx="26" cy="12" r="2" fill="currentColor"/></svg>','data-sid="custom"')),
+                'Тяните мышью, чтобы задать размер. Удерживайте Shift при создании параллелепипеда для построения куба.']
+        ];
         const menu = $('bdShapeMenu'), options = $('bdShapeOptions');
+        menu.innerHTML = '<div class="bd-categories" role="group" aria-label="Разделы фигур">' +
+            groups.map(([title,icon],i) => `<button class="bd-btn" aria-controls="bdGroup${i}" aria-pressed="${i===0}">${icon}${title}</button>`).join('') +
+            '</div><div class="bd-shelves">' + groups.map(([title,,content],i) =>
+                `<section class="bd-shelf" id="bdGroup${i}" aria-label="${title}">${content}</section>`).join('') +
+            '</div><p class="bd-mnote"></p>';
+        const shelves = menu.querySelector('.bd-shelves'), note = menu.querySelector('.bd-mnote');
+        const tabs = [...menu.querySelectorAll('.bd-categories button')];
+        let current = 0;
+        function selectGroup(i) {
+            current = i;
+            tabs.forEach((b,j) => b.setAttribute('aria-pressed', String(i === j)));
+            note.textContent = groups[i][3];
+        }
+        selectGroup(0);
+        tabs.forEach((b,i) => b.addEventListener('click', () => {
+            shelves.scrollTo({ left:i * shelves.clientWidth, behavior:motionEnabled() ? 'smooth' : 'instant' });
+        }));
+        shelves.addEventListener('scroll', () => {
+            if (!shelves.clientWidth) return;
+            const i = Math.max(0, Math.min(groups.length-1, Math.round(shelves.scrollLeft / shelves.clientWidth)));
+            if (i !== current) selectGroup(i);
+        }, { passive:true });
+        function describe(e) {
+            const item = e.target.closest('.bd-mi');
+            note.textContent = item?.dataset.hint || groups[current][3];
+        }
+        for (const b of shelves.querySelectorAll('.bd-mi')) {
+            if (b.title !== b.textContent) {
+                b.dataset.hint = b.title;
+                b.setAttribute('aria-description', b.title);
+            }
+            b.removeAttribute('title');
+        }
+        shelves.addEventListener('pointerover', describe);
+        shelves.addEventListener('focusin', describe);
+        shelves.addEventListener('pointerleave', () => { note.textContent = groups[current][3]; });
         menu.addEventListener('contextmenu', e => {
             const b = e.target.closest('[data-sid], [data-tool2="circle"], [data-tool2="ellipse"]');
             if (!b) return;
@@ -3257,8 +3538,8 @@
             closeMenus();
         });
         $('bdPresetMenu').innerHTML =
-            sec('Шаблоны', PRESETS.filter((p) => !p.text).map((p) => menuItem(p.id, p.name, shapeIcon(p), `data-pr="${p.id}"`)).join('')) +
-            sec('Формулы', PRESETS.filter((p) => p.text).map((p) => menuItem(p.id, p.name, shapeIcon(p), `data-pr="${p.id}"`)).join(''));
+            sec('Шаблоны', PRESETS.filter((p) => !p.text || p.id === 'test').map((p) => menuItem(p.id, p.name, shapeIcon(p), `data-pr="${p.id}"`)).join('')) +
+            sec('Формулы', PRESETS.filter((p) => p.text && p.id !== 'test').map((p) => menuItem(p.id, p.name, shapeIcon(p), `data-pr="${p.id}"`)).join(''));
         $('bdPresetMenu').addEventListener('click', (e) => {
             const b = e.target.closest('[data-pr]'); if (!b) return;
             closeMenus(); insertPreset(PRESETS.find((p) => p.id === b.dataset.pr));
@@ -3266,16 +3547,16 @@
         $('bdShapesBtn').onclick = () => toggleMenu('bdShapeMenu', $('bdShapesBtn'));
         $('bdFig').onclick = () => toggleMenu('bdPresetMenu', $('bdFig'));
         // настройки доски
-        const chk = (k, t, sub) => `<label class="bd-chk${sub ? ' bd-sub' : ''}"><input type="checkbox" data-cfg="${k}"> ${t}</label>`;
-        $('bdCfgMenu').innerHTML = '<h4>Отображение</h4><label>Размер интерфейса <select data-cfg="ui"><option value="auto">авто (по экрану)</option><option value="1">100 %</option><option value="1.25">125 %</option><option value="1.5">150 %</option><option value="1.75">175 %</option><option value="2">200 %</option><option value="2.5">250 %</option></select></label>' + chk('ms', 'Измерения на лету <small>(длины, углы, площади; 1 = 2 клетки)</small>') +
-            chk('sr', 'Фигуры от руки <small>(перо: прямая → отрезок, круг → окружность, многоугольник → с точками)</small>') + '<div id="bdOwnerCfg" hidden><h4>Общая доска (вы владелец)</h4><label class="bd-chk"><input type="checkbox" id="bdNoSolve"> Кнопка «Решить» у участников</label>' +
+        const chk = (k,t,sub) => `<label class="bd-chk${sub ? ' bd-sub' : ''}"><span>${t}</span><input type="checkbox" data-cfg="${k}"></label>`;
+        $('bdCfgMenu').innerHTML = '<h4>Отображение</h4><label>Размер интерфейса <select data-cfg="ui"><option value="auto">авто (по экрану)</option><option value="1">100 %</option><option value="1.25">125 %</option><option value="1.5">150 %</option><option value="1.75">175 %</option><option value="2">200 %</option><option value="2.5">250 %</option></select></label>' + chk('ms', 'Измерения на лету<small>Длины, углы и площади. 1 ед. = 2 клетки</small>') +
+            chk('sr', 'Фигуры от руки<small>Выравнивать линии, окружности и многоугольники</small>') + '<div id="bdOwnerCfg" hidden><h4>Общая доска (вы владелец)</h4><label class="bd-chk"><input type="checkbox" id="bdNoSolve"> Кнопка «Решить» у участников</label>' +
             '<label class="bd-chk"><input type="checkbox" id="bdNoSketch"> Кнопка «Начертить по условию» у участников</label>' +
             '<label>Участники могут <select id="bdMode"><option value="edit">рисовать</option><option value="view">только смотреть</option></select></label></div>' +
             '<h4>Распознавание почерка</h4><label>Задержка, с <input type="range" data-cfg="hd" min="1" max="20"><b id="bdHdV"></b></label>' +
-            chk('hf', 'Рамка вокруг распознаваемой надписи') +
-            chk('hm', 'Формулы — нейросетью <small>(точнее на сложных, но с лимитом запросов)</small>') +
+            chk('hf', 'Рамка вокруг надписи') +
+            chk('hm', 'Распознавание формул с ИИ<small>Число запросов ограничено</small>') +
             '<label>Язык письма <select data-cfg="hl"><option value="ru">русский</option><option value="en">английский</option><option value="uk">украинский</option></select></label>' +
-            '<h4>Привязка</h4>' + chk('snap', 'Включена <small>(Alt — временно без неё)</small>') +
+            '<h4>Привязка</h4>' + chk('snap', 'Привязка включена<small>Удерживайте Alt для свободного рисования</small>') +
             chk('sV', 'к точкам и вершинам', 1) + chk('sM', 'к серединам отрезков', 1) + chk('sG', 'к клеткам (узлы, края объектов)', 1) + chk('sO', 'к точкам на отрезках', 1) + chk('sA', 'объекты — к краям и центрам других (направляющие)', 1) +
             '<label class="bd-sub">Сила притяжения <input type="range" data-cfg="sR" min="4" max="30"></label>' +
             '<h4>Другие участники</h4>' + chk('cur', 'Показывать курсоры') + chk('names', 'Имена у курсоров', 1) + chk('drafts', 'Показывать недорисованные штрихи') +
@@ -3331,7 +3612,7 @@
         document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.bd-menu, #bdShapesBtn, #bdFig, #bdPenBtn, #bdLsBtn, #bdCfg, #bdPageLbl, #bdInstr, #bdMore')) closeMenus(); });
     }
     // вид линии для новых объектов (и выделенных — при смене)
-    const STYLED = { line: 1, arrow: 1, circle: 1, rect: 1, ellipse: 1, poly: 1 };
+    const STYLED = { arc: 1, line: 1, arrow: 1, circle: 1, rect: 1, ellipse: 1, poly: 1 };
     const lineStyle = Object.assign({ ls: 'solid', dl: 1 }, lsGet('mf-board-ls', {}));
     const styleFor = (t) => (STYLED[t] && lineStyle.ls !== 'solid' ? { ls: lineStyle.ls, dl: lineStyle.dl } : {});
     function applyToSel(fn) {
@@ -4076,7 +4357,7 @@
     function handBtn() {
         const b = $('bdHand'); if (!b) return;
         b.classList.toggle('on', hand.on);
-        b.title = (hand.on ? 'Распознавание почерка включено' : 'Распознавание почерка: рукописное → печатный текст и формулы') + ' (задержка ' + bcfg.hd + ' с — в настройках доски)';
+        b.dataset.tip = (hand.on ? 'Распознавание почерка включено' : 'Распознавание почерка: рукописное → печатный текст и формулы') + ' (задержка ' + bcfg.hd + ' с — в настройках доски)';
     }
     function handToggle() {
         hand.on = !hand.on; lsSet('mf-board-hand', hand.on); handBtn();
@@ -4310,10 +4591,12 @@
         pageBar();
     }
     function goPage(id, noFollow) {
+        stopZoom();
         if (!pages.some((p) => p.id === id) || id === curPage) { pageBar(); return; }
         if (textEd) closeText();
         if (geo) finishGeo(false);
         pageViews[curPage] = Object.assign({}, view);
+        boardTransition('page', [], pages.findIndex(p => p.id === id) > pageIdx() ? 1 : -1);
         curPage = id; sel = []; cur = null; consPick = [];
         if (pageViews[id]) view = Object.assign({}, pageViews[id]);
         else view = { x: -W / 2, y: -H / 2, k: 1 };
@@ -4341,7 +4624,13 @@
     }
     function pageBar() {
         const el = $('bdPages'); if (!el) return;
-        $('bdPageLbl').textContent = (pageIdx() + 1) + ' / ' + pages.length;
+        const counter = $('bdPageLbl'), label = (pageIdx() + 1) + ' / ' + pages.length;
+        if (counter.textContent !== label) {
+            counter.textContent = label;
+            if (motionEnabled() && counter.animate) counter.animate([
+                { opacity:.3, translate:'0 4px' }, { opacity:1, translate:'0 0' }
+            ], { duration:200, easing:'ease-out' });
+        }
         $('bdPagePrev').disabled = pageIdx() === 0;
         $('bdPageNext').disabled = pageIdx() === pages.length - 1;
         const m = $('bdPageMenu');
@@ -4350,7 +4639,7 @@
     function pageMenu() {
         $('bdPageMenu').innerHTML = '<h4>Листы</h4><ul class="bd-blist">' + pages.map((p, i) =>
             `<li class="bd-brow${p.id === curPage ? ' cur' : ''}" data-pid="${p.id}"><button class="bd-bopen" data-act="go"><b>${esc(pageName(p, i))}</b><small>${items.filter((it) => (it.pg || 'p1') === p.id).length} объектов</small></button>
-             <button class="bd-btn" data-act="up" title="Выше">↑</button><button class="bd-btn" data-act="ren" title="Переименовать">✎</button><button class="bd-btn" data-act="del" title="Удалить">×</button></li>`).join('') + '</ul>' +
+             <button class="bd-btn" data-act="up" title="Выше"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button class="bd-btn" data-act="ren" title="Переименовать">${I_EDIT}</button><button class="bd-btn" data-act="del" title="Удалить">${I_DEL}</button></li>`).join('') + '</ul>' +
             '<button class="mini-btn" data-act="add">+ Новый лист</button>';
     }
     function fitPage(maxZoom = 4) {
@@ -4380,7 +4669,12 @@
         if (on && !boardEl.classList.contains('full')) toggleFull();
         if (!on && boardEl.classList.contains('full')) toggleFull();
         boardEl.classList.toggle('present', on);
+        const presentBtn = $('bdPresent');
+        presentBtn.setAttribute('aria-pressed', String(on));
+        presentBtn.setAttribute('aria-label', on ? 'Завершить презентацию' : 'Презентация');
+        presentBtn.dataset.tip = on ? 'Завершить презентацию (Esc)' : 'Презентация на весь экран';
         sel = []; setTool(on ? 'laser' : 'pen');
+        boardTransition('present', [], on ? 1 : -1);
         if (on) { resize(); fitPage(); toast('Презентация: ← → — листы, указка включена, Esc — выход'); }
         render();
     }
@@ -4389,7 +4683,10 @@
         $('bdPageNext').onclick = () => { const i = pageIdx(); if (i < pages.length - 1) goPage(pages[i + 1].id); };
         $('bdPageAdd').onclick = addPage;
         $('bdPresent').onclick = () => present();
-        $('bdPageLbl').onclick = () => { toggleMenu('bdPageMenu', $('bdPageLbl')); pageMenu(); const m = $('bdPageMenu'), r = $('bdPageLbl').getBoundingClientRect(), br = boardEl.getBoundingClientRect(); m.style.top = Math.max(4, r.top - br.top - m.getBoundingClientRect().height - 8) + 'px'; zfix(m); };
+        $('bdPageLbl').onclick = () => {
+            if ($('bdPageMenu').hidden) pageMenu();
+            toggleMenu('bdPageMenu', $('bdPageLbl'));
+        };
         $('bdPageMenu').addEventListener('click', (e) => {
             const b = e.target.closest('[data-act]'); if (!b) return;
             const li = b.closest('[data-pid]'), id = li && li.dataset.pid, i = pages.findIndex((p) => p.id === id);
@@ -4477,7 +4774,7 @@
         b.textContent = !L ? 'Вести урок' : leadIsMe() ? 'Вы ведёте · стоп' : (following ? 'Следую за: ' : 'Следовать за: ') + (L.name || 'ведущим');
         b.setAttribute('aria-label', b.textContent);
         b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5"/>' + (L && (leadIsMe() || following) ? '<rect x="9" y="7" width="6" height="5" fill="currentColor" stroke="none"/>' : '<path d="m10 7 5 3-5 3z" fill="currentColor" stroke="none"/>') + '</svg>';
-        b.title = !L ? 'Все участники будут видеть ваш лист и вашу область доски' : leadIsMe() ? 'Перестать вести урок' : following ? 'Нажмите, чтобы перестать следовать' : 'Снова видеть то же, что ведущий';
+        b.dataset.tip = !L ? 'Все участники будут видеть ваш лист и вашу область доски' : leadIsMe() ? 'Перестать вести урок' : following ? 'Нажмите, чтобы перестать следовать' : 'Снова видеть то же, что ведущий';
     }
     function leadClick() {
         if (!shared) return;
@@ -4700,14 +4997,27 @@
     // точка в системе инструмента (начало — его опорная точка, ось x — вдоль него)
     const rLocal = (o, w) => { const q = rotPt(w.x, w.y, o.x, o.y, -o.a); return { x: q.x - o.x, y: q.y - o.y }; };
     function rulerEdge() { const r = inst.ruler; return [r.x, r.y, r.x + Math.cos(r.a) * r.len, r.y + Math.sin(r.a) * r.len]; }
+    function instrumentVisibility(o) {
+        if (!o.motion) return Number(o.on);
+        const t = motionEnabled() ? (performance.now() - o.motion.start) / 210 : 1;
+        if (t >= 1) { o.motion = null; return Number(o.on); }
+        renderFast();
+        return Number(o.on) + (o.motion.from - Number(o.on)) * (1 - t) ** 3;
+    }
     function drawInstruments() {
+        if (!compass && !inst.ruler.on && !inst.prot.on && !inst.ruler.motion && !inst.prot.motion) return;
         const acc = css('--accent') || '#f2a25c';
         ctx.save();
         ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, -view.x * view.k * dpr, -view.y * view.k * dpr);
         const ink = inkColor();
-        if (inst.ruler.on) {
+        const ruler = instrumentVisibility(inst.ruler), prot = instrumentVisibility(inst.prot);
+        if (ruler) {
             const r = inst.ruler;
             ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(r.a);
+            if (ruler < 1) {
+                ctx.globalAlpha = ruler;
+                ctx.beginPath(); ctx.rect(-2, -2, r.len * ruler + 4, r.wd + 4); ctx.clip();
+            }
             ctx.fillStyle = isLight() ? 'rgba(255,214,120,.55)' : 'rgba(255,214,120,.25)'; ctx.fillRect(0, 0, r.len, r.wd);
             ctx.strokeStyle = ink; ctx.lineWidth = 1 / view.k; ctx.strokeRect(0, 0, r.len, r.wd);
             ctx.fillStyle = ink; ctx.font = textFont(10 / Math.max(.6, view.k)); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
@@ -4721,10 +5031,15 @@
             ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(r.len - 14, r.wd - 14, 8 / view.k + 4, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
         }
-        if (inst.prot.on) {
+        if (prot) {
             const p = inst.prot;
             ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
-            ctx.fillStyle = isLight() ? 'rgba(120,190,255,.4)' : 'rgba(120,190,255,.2)';
+            if (prot < 1) {
+                ctx.globalAlpha = prot;
+                ctx.beginPath(); ctx.moveTo(0, 0);
+                ctx.arc(0, 0, p.r * 2, 0, -Math.PI * prot, true); ctx.closePath(); ctx.clip();
+            }
+            ctx.fillStyle = isLight() ? 'rgba(120,190,255,.4)' : 'rgba(255,215,155,.16)';
             ctx.beginPath(); ctx.moveTo(-p.r, 0); ctx.arc(0, 0, p.r, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fill();
             ctx.strokeStyle = ink; ctx.lineWidth = 1 / view.k; ctx.stroke();
             ctx.fillStyle = ink; ctx.font = textFont(9 / Math.max(.6, view.k)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4804,13 +5119,19 @@
         return Math.hypot(w.x - px, w.y - py) < 22 / view.k ? { x: px, y: py } : null;
     }
     function instToggle(which) {
-        const o = inst[which]; o.on = !o.on;
+        const o = inst[which];
+        o.motion = motionEnabled() ? { from:instrumentVisibility(o), start:performance.now() } : null;
+        o.on = !o.on;
         if (o.on) { const c = toWorld(W / 2, H / 2); if (which === 'ruler') { o.x = c.x - o.len / 2; o.y = c.y; o.a = 0; } else { o.x = c.x; o.y = c.y + o.r / 2; o.a = 0; } }
         instUi(); render();
     }
     function instUi() {
         const m = $('bdInstrMenu'); if (!m) return;
-        m.querySelectorAll('[data-inst]').forEach((b) => b.classList.toggle('on', b.dataset.inst === 'compass' ? tool === 'compass' : inst[b.dataset.inst].on));
+        m.querySelectorAll('[data-inst]').forEach(b => {
+            const on = b.dataset.inst === 'compass' ? tool === 'compass' : inst[b.dataset.inst].on;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', String(on));
+        });
         $('bdInstr').classList.toggle('on', inst.ruler.on || inst.prot.on || tool === 'compass');
     }
     function drawArc(c, it) {
@@ -5178,8 +5499,11 @@
     let penEraseFrom = null;
     const bgPause = (on) => { clearTimeout(bgPauseT); if (on) document.documentElement.classList.add('mf-bg-pause'); else bgPauseT = setTimeout(() => document.documentElement.classList.remove('mf-bg-pause'), 1500); };
     stage.addEventListener('pointerdown', (e) => {
+        stopZoom();
         viewTouched = true;
         if (e.target !== canvas) return;
+        if (pendingEffect || boardEffects.size) stopBoardEffects();
+        inst.ruler.motion = inst.prot.motion = null;
         coarse = e.pointerType === 'touch';
         // обратный конец стилуса интерактивной доски (кнопка 5) — временный ластик
         if (e.pointerType === 'pen' && e.button === 5 && tool !== 'eraser' && pointers.size === 0) { penEraseFrom = tool; setTool('eraser'); }
@@ -5322,6 +5646,7 @@
         if (tool === 'laser') { laser.on = true; laser.pts = []; laserAdd(w); return; }
         if (!canEdit() && tool !== 'select') { toast('Владелец доски включил режим «только просмотр»'); return; }
         if (tool === 'eraser') {
+            showEraser(p, true);
             cur = { t: 'erase', erased: [] };
             if (pixelEraser) {
                 const path = new Path2D();
@@ -5478,12 +5803,17 @@
     }
     stage.addEventListener('pointermove', (e) => {
         const p = localPt(e);
+        if (tool === 'eraser') {
+            if (e.target === canvas || cur?.t === 'erase') showEraser(p, cur?.t === 'erase');
+            else eraserCursor.hidden = true;
+        }
         snapAlt = e.altKey;
         if (shared) sendCursor(toWorld(p.x, p.y));
         if (geo) { const q = snap(toWorld(p.x, p.y)); geo.hx = q.x; geo.hy = q.y; renderFast(); }
         if (!pointers.has(e.pointerId)) {
             if (tool === 'select') {
                 const h = handleAt(p.x, p.y), w = toWorld(p.x, p.y);
+                hoverHandle(h);
                 const CUR = { r3: 'grab', nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', rot: 'grab', del: 'pointer', edit: 'pointer' };
                 stage.style.cursor = h ? CUR[h] || 'move' : topHit(w.x, w.y, hitTol(), true) ? 'move' : '';
             }
@@ -5637,6 +5967,8 @@
         }
         if (!cur) return;
         if (cur.t === 'erase') {
+            if (e.pointerType === 'touch' || e.type !== 'pointerup') eraserCursor.hidden = true;
+            else showEraser(localPt(e), false);
             if (cur.brush && e.type === 'pointerup') {
                 const p = localPt(e), w = toWorld(p.x, p.y);
                 eraseAt(w.x, w.y);
@@ -5782,31 +6114,156 @@
 
     // ================= ПАНЕЛЬ =================
     let partialSelect = false, pixelEraser = false;
+    let syncProps = () => {};
+    // Замеряем только при смене набора свойств. Общие элементы скользят к
+    // новым местам из текущего кадра, даже при быстром переключении.
+    function propsLayout(panel) {
+        const controls = [...panel.children], animations = [];
+        let previous = null;
+        return visible => {
+            const key = visible.join(',');
+            if (previous === key) return;
+            previous = key;
+            const animate = motionEnabled() && panel.animate;
+            const from = animate && !panel.hidden && panel.getBoundingClientRect();
+            const positions = new Map();
+            if (from) for (const el of controls) {
+                if (!el.hidden) positions.set(el, el.getBoundingClientRect().left - from.left);
+            }
+            animations.splice(0).forEach(a => a.cancel());
+            const play = (el, frames) => {
+                const animation = el.animate(frames, { duration: 230, easing: 'cubic-bezier(.22,.8,.25,1)' });
+                animations.push(animation);
+                return animation;
+            };
+            panel.inert = !key;
+            if (!key) {
+                if (from) play(panel, [{ opacity: 1 }, { opacity: 0, translate: '0 6px' }]).onfinish = () => {
+                    if (!previous) panel.hidden = true;
+                };
+                else panel.hidden = true;
+                return;
+            }
+            panel.hidden = false;
+            controls.forEach(el => { el.hidden = !visible.includes(el.id); });
+            panel.scrollLeft = 0;
+            if (!animate) return;
+            if (!from) {
+                play(panel, [{ opacity: 0, translate: '0 7px' }, { opacity: 1, translate: '0 0' }]);
+                return;
+            }
+            const to = panel.getBoundingClientRect();
+            for (const [el, offset] of positions) {
+                if (el.hidden) continue;
+                const dx = (offset - (el.getBoundingClientRect().left - to.left)) / uiZ;
+                if (Math.abs(dx) > .5) play(el, [{ translate: dx + 'px' }, { translate: '0' }]);
+            }
+            for (const el of controls) {
+                if (!el.hidden && !positions.has(el)) play(el, [{ opacity: 0, scale: '.94' }, { opacity: 1, scale: '1' }]);
+            }
+            if (Math.abs(from.width - to.width) > .5) play(panel, [
+                { width: from.width / uiZ + 'px' }, { width: to.width / uiZ + 'px' }
+            ]);
+        };
+    }
+
     function setTool(t) {
-        $('bdPartial').hidden = t !== 'select';
-        $('bdPixelEraser').hidden = t !== 'eraser';
+        eraserCursor.hidden = true;
+        hoverHandle(null);
         if (textEd) closeText();
         if (lblEd) closeLabel(true);
         if (geo) finishGeo(false);
         consPick = [];
         if (t !== 'compass') compass = null;
         tool = t;
+        instUi();
         const sb = $('bdShapesBtn');
         if (sb) {
             sb.classList.toggle('on', !!SHAPE_TOOLS[t]);
             const sh = SHAPES.find((x) => x.id === shapeId);
-            sb.querySelector('i').innerHTML = t === 'cons' ? consIcon(consKind) : t === 'shape' && sh ? shapeIcon(sh) : SHAPE_TOOLS[t] && ICONS[t] ? toolIcon(t) : shapeIcon(POLY_SH[0]);
+            sb.querySelector('i').innerHTML = t === 'cons' ? consIcon(consKind) : t === 'shape' && sh ? shapeIcon(sh) : SHAPE_TOOLS[t] && ICONS[t] ? toolIcon(t) : toolIcon('shapes');
         }
-        $('bdPenBtn').hidden = t !== 'pen';
         if (t !== 'select') sel = [];
         stage.style.cursor = '';
-        document.querySelectorAll('#bdTools [data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t));
+        const tools = $('bdTools');
+        [...tools.children].forEach((b, i) => {
+            if (b.dataset.tool) b.classList.toggle('on', b.dataset.tool === t);
+            const active = b.classList.contains('on');
+            b.setAttribute('aria-pressed', String(active));
+            if (active) tools.style.setProperty('--bd-current', i);
+        });
         stage.className = 'bd-stage ' + (t === 'pan' ? 't-pan' : t === 'text' ? 't-text' : t === 'select' ? 't-select' : 't-draw');
         render();
     }
     function deleteSelected() {
         const its = selItems();
         if (its.length) { commit({ del: its.map(clone) }); sel = []; render(); }
+    }
+    function bindPanelHints() {
+        // Состояние кнопки совпадает с меню и при закрытии извне или по Escape.
+        const panels = {
+            bdBoards:'bdBoardsDlg', bdSearchBtn:'bdSearch', bdMore:'bdMoreMenu', bdCfg:'bdCfgMenu',
+            bdShapesBtn:'bdShapeMenu', bdFig:'bdPresetMenu', bdPenBtn:'bdPenCfg',
+            bdLsBtn:'bdLsMenu', bdPageLbl:'bdPageMenu', bdInstr:'bdInstrMenu', bdGraph:'bdMathDlg'
+        };
+        for (const [id, panelId] of Object.entries(panels)) {
+            const b = $(id), panel = $(panelId);
+            const sync = () => b.setAttribute('aria-expanded', String(!panel.hidden));
+            b.setAttribute('aria-controls', panelId);
+            new MutationObserver(sync).observe(panel, { attributes:true, attributeFilter:['hidden'] });
+            sync();
+        }
+        // Одна подсказка на все панели. При смене инструмента она не отбирает
+        // фокус, а клавишу показывает отдельно от описания.
+        const tip = document.createElement('div');
+        tip.className = 'bd-tooltip';
+        tip.setAttribute('aria-hidden', 'true');
+        document.body.append(tip);
+        let timer = 0;
+        function hide() {
+            clearTimeout(timer);
+            tip.classList.remove('show');
+        }
+        function show(b) {
+            hide();
+            if (!b.dataset.tip || b.getAttribute('aria-expanded') === 'true') return;
+            timer = setTimeout(() => {
+                if (!b.getClientRects().length) return;
+                const text = b.dataset.tip, key = text.match(/\(((?:Ctrl\+)?[A-Z])\)/);
+                tip.textContent = key ? text.replace(' ' + key[0], '') : text;
+                if (key) {
+                    const kbd = document.createElement('kbd');
+                    kbd.textContent = key[1];
+                    tip.append(kbd);
+                }
+                const r = b.getBoundingClientRect();
+                const side = b.closest('.bd-dock') && getComputedStyle($('bdDock')).flexDirection === 'column';
+                const below = b.closest('.bd-bar');
+                const left = side ? r.right + 15 : r.left + (r.width - tip.offsetWidth) / 2;
+                const top = side ? r.top + (r.height - tip.offsetHeight) / 2
+                    : below ? r.bottom + 12 : r.top - tip.offsetHeight - 12;
+                tip.style.left = Math.max(6, Math.min(innerWidth-tip.offsetWidth-6, left)) + 'px';
+                tip.style.top = Math.max(6, Math.min(innerHeight-tip.offsetHeight-6, top)) + 'px';
+                tip.style.setProperty('--tip-x', side ? '-5px' : '0');
+                tip.style.setProperty('--tip-y', side ? '0' : below ? '-5px' : '5px');
+                tip.classList.add('show');
+            }, 380);
+        }
+        boardEl.querySelectorAll(':is(.bd-bar,.bd-pages,.bd-dock,.bd-props) .bd-btn').forEach(b => {
+            if (b.title) {
+                b.dataset.tip = b.title;
+                b.setAttribute('aria-description', b.title);
+                b.removeAttribute('title');
+            }
+            b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(b); });
+            b.addEventListener('pointerleave', hide);
+            b.addEventListener('focus', () => { if (b.matches(':focus-visible')) show(b); });
+            b.addEventListener('blur', hide);
+        });
+        document.addEventListener('pointerdown', hide, true);
+        document.addEventListener('keydown', hide, true);
+        window.addEventListener('blur', hide);
+        boardEl.addEventListener('scroll', hide, true);
     }
     function buildBar() {
         $('bdPixelEraser').onclick = () => {
@@ -5823,10 +6280,9 @@
             if (partialSelect) toast('Обведите фрагмент. Разрезанные объекты станут растровыми. Ctrl+Z отменяет разрез.');
         };
         $('bdTools').innerHTML = TOOLS.map(([id, title]) =>
-            `<button class="bd-btn" data-tool="${id}" title="${title}" aria-label="${title}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg></button>`).join('');
+            `<button class="bd-btn" data-tool="${id}" title="${title}" aria-label="${title}">${toolIcon(id)}</button>`).join('');
         $('bdTools').insertAdjacentHTML('beforeend',
-            '<button class="bd-btn bd-shbtn" id="bdShapesBtn" title="Фигуры: плоские фигуры и точные 3D-построения" aria-label="Фигуры"><i></i><b>▾</b></button>' +
-            '<button class="bd-btn" id="bdPenBtn" title="Настройки пера: сглаживание, нажим, сужение концов" aria-label="Настройки пера" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>');
+            '<button class="bd-btn bd-shbtn" id="bdShapesBtn" title="Фигуры: плоские фигуры и точные 3D-построения" aria-label="Фигуры"><i></i><b>▾</b></button>');
         $('bdTools').addEventListener('click', (e) => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
         $('bdVector').onclick = () => {
             if (tool === 'line') { vectorMode = !vectorMode; renderFast(); }
@@ -5839,27 +6295,45 @@
         $('bdColors').innerHTML = COLORS.map((c) =>
             `<button class="bd-sw${c === 'contrast' ? ' bd-sw-x' : ''}" data-c="${c}" title="${c === 'ink' ? 'Основной: белый на тёмной теме, чёрный на светлой' : c === 'contrast' ? 'Контрастный: сам подстраивается под фон и всё, что под линией' : c}" aria-label="Цвет ${c === 'ink' ? 'основной' : c === 'contrast' ? 'контрастный' : c}">${c === 'contrast' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="white" stroke="#64748b" stroke-width="1.5"/><path d="M12 1a11 11 0 0 0 0 22Z" fill="#111827"/></svg>' : ''}</button>`).join('') +
             '<label class="bd-sw bd-palette" title="Свой цвет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3Z"/><circle cx="7" cy="10" r="1.5" fill="#3e8bff" stroke="none"/><circle cx="11" cy="7" r="1.5" fill="#e5484d" stroke="none"/><circle cx="16" cy="9" r="1.5" fill="#30a46c" stroke="none"/></svg><input type="color" id="bdPick" aria-label="Свой цвет"></label>';
-        const paintSw = () => document.querySelectorAll('#bdColors [data-c]').forEach((b) => {
-            if (b.dataset.c !== 'contrast') b.style.background = paint(b.dataset.c);
-            b.classList.toggle('on', b.dataset.c === color);
+        const colorable = it => !['img', 'curtain', 'plot'].includes(it.t);
+        const paintSw = value => {
+            for (const b of $('bdColors').querySelectorAll('[data-c]')) {
+                if (b.dataset.c !== 'contrast') b.style.background = paint(b.dataset.c);
+                b.classList.toggle('on', b.dataset.c === value);
+                b.setAttribute('aria-pressed', String(b.dataset.c === value));
+            }
+            const custom = !!value && !COLORS.includes(value);
+            $('bdPick').parentElement.classList.toggle('on', custom);
+            if (custom) $('bdPick').value = value;
+        };
+        const setColor = value => {
+            color = value;
+            paintSw(color);
+            applyToSel(n => { if (colorable(n)) n.c = color; });
+        };
+        $('bdColors').addEventListener('click', e => {
+            const b = e.target.closest('[data-c]');
+            if (b) setColor(b.dataset.c);
         });
-        $('bdColors').addEventListener('click', (e) => {
-            const b = e.target.closest('[data-c]'); if (!b) return;
-            color = b.dataset.c; paintSw();
-            if (tool === 'select' && sel.length) { applyToSel((n) => { if (n.t !== 'img') n.c = color; }); return; }
-            if (tool === 'eraser' || tool === 'pan' || tool === 'select') setTool('pen');
-        });
-        $('bdPick').addEventListener('input', (e) => { color = e.target.value; paintSw(); });
-        window.addEventListener('mf-board-theme', paintSw);
+        $('bdPick').addEventListener('change', e => setColor(e.target.value));
+        window.addEventListener('mf-board-theme', () => syncProps(true));
 
         $('bdSizes').innerHTML = SIZES.map((s) =>
             `<button class="bd-btn bd-size" data-s="${s}" title="Толщина ${s}" aria-label="Толщина ${s}"><i style="width:${Math.min(4 + s, 18)}px;height:${Math.min(4 + s, 18)}px"></i></button>`).join('');
         $('bdSizes').insertAdjacentHTML('beforeend',
-            '<label class="bd-range-w" title="Толщина линии"><input type="range" id="bdSizeR" min="1" max="40" step="1"><b id="bdSizeV"></b></label>' +
+            '<label class="bd-range-w" title="Толщина линии"><input type="range" id="bdSizeR" aria-label="Толщина" min="1" max="40" step="1"><b id="bdSizeV"></b></label>' +
             '<button class="bd-btn bd-lsbtn" id="bdLsBtn" title="Вид линии: сплошная, пунктир, точки, штрихпунктир, двойная" aria-label="Вид линии"></button>');
-        const syncSize = () => {
-            $('bdSizeR').value = size; $('bdSizeV').textContent = size;
-            document.querySelectorAll('#bdSizes .bd-size').forEach((x) => x.classList.toggle('on', +x.dataset.s === size));
+        const panel = $('bdProps');
+        panel.append($('bdLsBtn'));
+        panel.addEventListener('wheel', e => {
+            if (e.ctrlKey || e.metaKey || e.deltaX || panel.scrollWidth <= panel.clientWidth) return;
+            e.preventDefault();
+            panel.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? panel.clientWidth : 1);
+        }, { passive: false });
+        const layout = propsLayout(panel);
+        const syncSize = (value = size) => {
+            $('bdSizeR').value = value ?? size; $('bdSizeV').textContent = value == null ? '—' : +value.toFixed(1);
+            document.querySelectorAll('#bdSizes .bd-size').forEach((x) => x.classList.toggle('on', +x.dataset.s === value));
         };
         // толщина: и для новых линий, и для выделенных объектов
         const applySize = () => applyToSel((n) => {
@@ -5883,30 +6357,76 @@
         };
         $('bdLsMenu').innerHTML = '<div class="bd-ls">' + LS.map(([v, n]) => `<button class="bd-mi bd-lsi" data-ls="${v}" title="${n}">${lsSvg(v)}<span>${n}</span></button>`).join('') + '</div>' +
             '<label class="bd-lsdl">Длина штриха / расстояние <input type="range" id="bdLsDl" min="40" max="300" step="10"></label>';
-        const syncLs = () => {
-            $('bdLsBtn').innerHTML = lsSvg(lineStyle.ls);
-            $('bdLsMenu').querySelectorAll('[data-ls]').forEach((b) => b.classList.toggle('on', b.dataset.ls === lineStyle.ls));
-            $('bdLsDl').value = Math.round(lineStyle.dl * 100);
+        const syncLs = (style = lineStyle.ls, dl = lineStyle.dl) => {
+            $('bdLsBtn').innerHTML = lsSvg(style || 'solid');
+            $('bdLsMenu').querySelectorAll('[data-ls]').forEach((b) => b.classList.toggle('on', b.dataset.ls === style));
+            $('bdLsDl').value = Math.round(dl * 100);
         };
         const applyLs = () => applyToSel((n) => { if (STYLED[n.t]) Object.assign(n, styleFor(n.t)); if (STYLED[n.t] && lineStyle.ls === 'solid') { delete n.ls; delete n.dl; } });
         $('bdLsBtn').onclick = () => toggleMenu('bdLsMenu', $('bdLsBtn'));
         $('bdLsMenu').addEventListener('click', (e) => {
             const b = e.target.closest('[data-ls]'); if (!b) return;
-            lineStyle.ls = b.dataset.ls; lsSet('mf-board-ls', lineStyle); syncLs(); applyLs();
+            lineStyle.ls = b.dataset.ls; lineStyle.dl = +$('bdLsDl').value / 100; lsSet('mf-board-ls', lineStyle); syncLs(); applyLs();
         });
         $('bdLsDl').addEventListener('input', () => { lineStyle.dl = $('bdLsDl').value / 100; lsSet('mf-board-ls', lineStyle); });
-        $('bdLsDl').addEventListener('change', applyLs);
-        syncLs();
-        paintSw();
+        $('bdLsDl').addEventListener('change', () => {
+            applyToSel(n => { if (STYLED[n.t] && n.ls) n.dl = lineStyle.dl; });
+        });
+
+        // Берём только те свойства, которые меняют хотя бы один выделенный
+        // объект. Разные значения в группе показываем без активного образца.
+        let last = '';
+        const common = (list, read) => {
+            const first = read(list[0]);
+            return list.every(it => read(it) === first) ? first : null;
+        };
+        const strokeSize = it => {
+            if (it.t === 'solid' || it.t === 'vec') return Math.max(1, ((it.lw || 2) - 1.5) * 2);
+            return it.t === 'marker' ? it.w / 4 : it.w;
+        };
+        syncProps = (force = false) => {
+            if (!canEdit()) { layout([]); last = ''; return; }
+            const select = tool === 'select', selected = select ? selItems() : [];
+            const line = selected.length === 1 && selected[0];
+            const vector = tool === 'line' || line?.t === 'line' || line?.t === 'arrow';
+            const colored = selected.filter(colorable);
+            const sized = selected.filter(it => STYLED[it.t] || ['solid','vec','angle','pen','marker','point'].includes(it.t));
+            const styled = selected.filter(it => STYLED[it.t]);
+            const visible = [];
+            if (tool === 'pen') visible.push('bdPenBtn');
+            if (tool === 'eraser') visible.push('bdPixelEraser');
+            if (select) visible.push('bdPartial');
+            if (vector) visible.push('bdVector');
+            const draw = !['pan','laser','curtain','extend','eraser','select'].includes(tool);
+            if (draw || colored.length) visible.push('bdColors');
+            if ((draw && tool !== 'text') || tool === 'eraser' || sized.length) visible.push('bdSizes');
+            const dash = STYLED[tool] || styled.length || tool === 'compass' || tool === 'tri3' ||
+                (tool === 'shape' && !IS_3D[shapeId]) || (tool === 'cons' && !['mid','int'].includes(consKind));
+            if (dash) visible.push('bdLsBtn');
+            layout(visible);
+            const c = colored.length ? common(colored, it => it.c) : color;
+            const n = sized.length ? common(sized, strokeSize) : size;
+            const ls = styled.length ? common(styled, it => it.ls || 'solid') : lineStyle.ls;
+            const dl = styled.length ? styled[0].dl || 1 : lineStyle.dl;
+            const arrow = select ? line?.t === 'arrow' : vectorMode;
+            const key = [tool, c, n, ls, dl, arrow].join('|');
+            if (!force && key === last) return;
+            last = key;
+            if (tool !== 'pen') $('bdPenCfg').hidden = true;
+            if (!dash) $('bdLsMenu').hidden = true;
+            $('bdVector').setAttribute('aria-pressed', String(arrow));
+            paintSw(c); syncSize(n); syncLs(ls, dl);
+        };
+        syncProps();
 
         $('bdBg').value = bg;
         $('bdBg').addEventListener('change', (e) => setBg(e.target.value));
         $('bdUndo').onclick = doUndo;
         $('bdRedo').onclick = doRedo;
         $('bdClear').onclick = clearBoard;
-        $('bdZoomIn').onclick = () => zoomAt(W / 2, H / 2, 1.25);
-        $('bdZoomOut').onclick = () => zoomAt(W / 2, H / 2, 0.8);
-        $('bdZoom').onclick = () => { view = { x: -W / 2, y: -H / 2, k: 1 }; zoomAt(0, 0, 1); };
+        $('bdZoomIn').onclick = () => zoomButton(1.25);
+        $('bdZoomOut').onclick = () => zoomButton(0.8);
+        $('bdZoom').onclick = () => zoomButton();
         $('bdImg').onclick = () => $('bdFile').click();
         $('bdFile').onchange = (e) => { [...e.target.files].forEach((f, i) => addImageFile(f, i ? toWorld(W / 2 + i * 30, H / 2 + i * 30) : null)); e.target.value = ''; };
         $('bdSave').onclick = exportPng;
@@ -5915,14 +6435,14 @@
         $('bdGraph').onclick = () => openMath('g');
         $('bdLeave').onclick = () => goLocal(lsGet(CUR, ''));
         bindPages();
-        $('bdInstrMenu').innerHTML = '<div class="bd-mgrid">' +
-            menuItem('ruler', 'Линейка', '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="14" width="34" height="12" rx="1"/><path d="M8 14v5M13 14v3M18 14v5M23 14v3M28 14v5M33 14v3"/></svg>', 'data-inst="ruler"') +
-            menuItem('prot', 'Транспортир', '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 30a16 16 0 0 1 32 0z"/><path d="M20 30 30 18"/></svg>', 'data-inst="prot"') +
-            menuItem('compass', 'Циркуль', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">' + ICONS.compass + '</svg>', 'data-inst="compass"') + '</div>' +
-            '<p class="bd-mnote">Линейку и транспортир двигайте за корпус, поворачивайте за кружок (шаг 15°, Alt — свободно). Перо, отрезок и стрелка у края линейки идут ровно по нему. Циркуль: протяните радиус от центра, потом ведите вокруг — дуга; Esc — новый центр.</p>';
+        $('bdInstrMenu').innerHTML = '<h4>Чертёжные инструменты</h4><div class="bd-mgrid">' +
+            menuItem('ruler', 'Линейка', toolIcon('ruler'), 'data-inst="ruler"') +
+            menuItem('prot', 'Транспортир', toolIcon('prot'), 'data-inst="prot"') +
+            menuItem('compass', 'Циркуль', toolIcon('compass'), 'data-inst="compass"') + '</div>' +
+            '<p class="bd-mnote">Перетаскивайте за корпус, поворачивайте за ручку. Удерживайте Alt для поворота без привязки.</p>';
         $('bdInstrMenu').addEventListener('click', (e) => {
             const b = e.target.closest('[data-inst]'); if (!b) return;
-            if (b.dataset.inst === 'compass') { setTool(tool === 'compass' ? 'select' : 'compass'); if (tool === 'compass') toast('Циркуль: протяните радиус от центра'); }
+            if (b.dataset.inst === 'compass') { setTool(tool === 'compass' ? 'select' : 'compass'); if (tool === 'compass') { closeMenus(); toast('Задайте радиус от центра, затем проведите дугу. Esc выбирает новый центр.'); } }
             else instToggle(b.dataset.inst);
             instUi();
         });
@@ -5939,17 +6459,34 @@
         bindCmt();
         bindSelMenu();
         bindBoards();
+        bindPanelHints();
     }
 
     function toggleFull() {
+        stopZoom();
+        closeMenus();
+        const top = boardEl.getBoundingClientRect().top;
         const on = !boardEl.classList.contains('full');
         boardEl.classList.toggle('full', on);
         try { sessionStorage.setItem('mf-board-full', on ? '1' : '0'); } catch (e) {}
         // шапка сайта (fixed, свой z-index) перекрывала панель доски — и кнопку выхода
         document.documentElement.classList.toggle('bd-fs', on);
-        $('bdFull').classList.toggle('on', on);
+        const button = $('bdFull');
+        button.classList.toggle('on', on);
+        button.setAttribute('aria-pressed', String(on));
+        button.setAttribute('aria-label', on ? 'Выйти из полноэкранного режима' : 'Во весь экран');
+        button.dataset.tip = button.getAttribute('aria-label') + ' (F)';
         document.body.style.overflow = on ? 'hidden' : '';
         resize();
+        // Смещаем только панели. Холст сразу получает реальные размеры ввода.
+        if (motionEnabled() && button.animate) {
+            const dy = (top - boardEl.getBoundingClientRect().top) / uiZ;
+            for (const panel of [$('bdBar'), $('bdDock')]) {
+                const y = panel.id === 'bdBar' ? dy : dy / 2;
+                panel.animate([{ translate:'0 ' + y + 'px', opacity:.65 }, { translate:'0 0', opacity:1 }],
+                    { duration:260, easing:'cubic-bezier(.2,.8,.2,1)' });
+            }
+        }
     }
 
     // PNG по границам нарисованного (с полями), а если пусто — текущий вид.
@@ -6522,6 +7059,15 @@
     document.addEventListener('keydown', (e) => {
         if (!$('bdMathDlg').hidden) { if (e.key === 'Escape') closeMath(); return; }
         if (!$('bdBoardsDlg').hidden) { if (e.key === 'Escape') $('bdBoardsDlg').hidden = true; return; }
+        if (e.key === 'Escape') {
+            const menu = boardEl.querySelector('.bd-menu:not([hidden])');
+            if (menu) {
+                closeMenus();
+                const anchor = boardEl.querySelector('[aria-controls="' + menu.id + '"]');
+                (anchor || $('bdShapesBtn')).focus({ preventScroll:true });
+                return;
+            }
+        }
         if (textEd || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
         const k = e.key.toLowerCase();
         if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'я')) { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
@@ -6565,7 +7111,6 @@
         }
         if (e.key === 'Escape' && compass) { compass = null; render(); return; }
         if (e.key === 'Escape') {
-            if (!$('bdShapeOptions').hidden || !$('bdShapeMenu').hidden) { closeMenus(); $('bdShapesBtn').focus(); return; }
             if (!$('bdMathDlg').hidden) { closeMath(); return; }
             if (geo) { finishGeo(false); return; }
             if (!$('bdShareDlg').hidden) { $('bdShareDlg').hidden = true; return; }
@@ -6583,7 +7128,10 @@
     $('bdShareDlg').addEventListener('click', (e) => { if (e.target === $('bdShareDlg') || e.target.closest('[data-close]')) $('bdShareDlg').hidden = true; });
 
     // смена темы — перерисовать «основной» цвет и фон
-    new MutationObserver(() => { render(); window.dispatchEvent(new Event('mf-board-theme')); })
+    new MutationObserver(() => {
+        if (!motionEnabled()) stopBoardEffects();
+        render(); window.dispatchEvent(new Event('mf-board-theme'));
+    })
         .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('popstate', () => location.reload());
 

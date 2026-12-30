@@ -25,6 +25,27 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
             await page.goto('http://mathframe.test/pages/board.html');
             await page.waitForFunction(()=>window.__solidTest?.width()>100);
             await page.locator('#bdShapesBtn').click();
+            if (touch) {
+                // Start over an item inside the vertically scrolling list.
+                const sections = page.locator('.bd-shelves');
+                await sections.evaluate(el => Promise.all(el.closest('.bd-menu').getAnimations({subtree:true}).map(a => a.finished)));
+                const r = await sections.boundingBox();
+                const cdp = await page.context().newCDPSession(page);
+                const swipe = (type, fraction) => cdp.send('Input.dispatchTouchEvent', {
+                    type, touchPoints:type === 'touchEnd' ? [] : [{ x:r.x + r.width*fraction, y:r.y + r.height*.4 }]
+                });
+                await swipe('touchStart', .9);
+                for (let i=1;i<=12;i++) {
+                    await swipe('touchMove', .9 - i*.064);
+                    await page.waitForTimeout(20);
+                }
+                await swipe('touchEnd');
+                await page.waitForFunction(() => {
+                    const el = document.querySelector('.bd-shelves');
+                    return el.scrollLeft >= el.clientWidth - 1;
+                }, null, {timeout:3000});
+                await page.locator('[aria-controls=bdGroup2]').tap();
+            }
             await page.locator('[data-sid=custom]').click();
             await page.locator('#bdSolidOptions [name=section]').fill('@ 1 2 3');
             await page.locator('#bdSolidOptions button[type=submit]').click();

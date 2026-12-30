@@ -21,43 +21,27 @@
 <link rel="stylesheet" href="/assets/css/common.css" />
 <link rel="stylesheet" href="/assets/css/mathfield.css" />
 <style>
-main{
-  max-width:calc(1400px * var(--bdz,1));margin:0 auto;
-  padding:1rem clamp(.6rem,3vw,1.5rem) 2rem;
-  padding-left:max(clamp(.6rem,3vw,1.5rem),var(--safe-l));
-  padding-right:max(clamp(.6rem,3vw,1.5rem),var(--safe-r));
-}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .bd{
   position:relative;display:flex;flex-direction:column;
-  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;
-  height:calc(100dvh - 8.5rem);min-height:420px
+  background:var(--bg-card);overflow:hidden
 }
-.bd-love{margin:0 0 .6rem;text-align:center;font-weight:700;font-size:clamp(1rem,2.4vw,1.35rem);color:var(--text-primary)}
-.bd-love + .bd{height:calc(100dvh - 11rem)}
 html.bd-fs main{z-index:10040!important;position:relative}
 html.bd-fs #app-header{visibility:hidden}
 .bd-sw-x{background:transparent!important;border:0!important;box-shadow:none}
 .bd-sw-x svg{width:100%;height:100%;display:block;pointer-events:none}
 .bd.full{position:fixed;inset:0;z-index:1000;height:100dvh;border-radius:0;border:0;background:var(--bg-body)}
 
-.bd-bar{
-  display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;
-  padding:.45rem .55rem;border-bottom:1px solid var(--border);background:var(--bg-raised)
-}
-.bd-grp{display:flex;gap:.25rem;align-items:center;padding-right:.4rem;margin-right:.1rem;border-right:1px solid var(--border)}
-.bd-grp:last-child{border-right:0}
+.bd-grp{display:flex;align-items:center}
 .bd-btn{
-  min-width:38px;height:38px;padding:0 .45rem;display:inline-flex;align-items:center;justify-content:center;
+  min-width:32px;height:32px;padding:0 .4rem;display:inline-flex;align-items:center;justify-content:center;
   border-radius:var(--r-sm);border:1px solid transparent;background:transparent;
   color:var(--text-secondary);font:inherit;font-size:.8rem;cursor:pointer;
-  transition:color var(--t),border-color var(--t),background var(--t)
 }
-.bd-btn svg{width:20px;height:20px}
-@media (hover:hover){ .bd-btn:hover{color:var(--accent);background:var(--accent-soft)} }
+.bd-btn svg{width:18px;height:18px;flex:none}
 .bd-btn.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
-.bd-btn:disabled{opacity:.35;cursor:default}
+.bd-btn:disabled{cursor:default}
 .bd-sw{
   width:26px;height:26px;border-radius:50%;border:2px solid var(--border-strong);cursor:pointer;padding:0;
   appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:hidden;transition:transform .1s
@@ -70,7 +54,6 @@ html.bd-fs #app-header{visibility:hidden}
   height:34px;border-radius:var(--r-sm);border:1px solid var(--border-strong);
   background:var(--bg-sunken);color:var(--text-primary);font:inherit;font-size:.8rem;padding:0 .4rem
 }
-.bd-zoom{font-family:var(--font-mono);font-size:.75rem;color:var(--text-tertiary);min-width:3.2em;text-align:center}
 
 .bd-stage{position:relative;flex:1;min-height:0;touch-action:none;overflow:hidden}
 .bd-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -89,9 +72,6 @@ html.bd-fs #app-header{visibility:hidden}
 }
 .bd-stage.t-select{cursor:default}
 .bd-stage.drop{outline:2px dashed var(--accent);outline-offset:-6px}
-.bd-collab{margin-left:auto;gap:.4rem}
-.bd-share{gap:.35rem;color:var(--accent);border-color:var(--accent)}
-.bd-share svg{width:18px;height:18px}
 .bd-leave{display:none}
 .bd.is-shared .bd-leave{display:inline-flex}
 .bd.is-shared .bd-share span{display:none}
@@ -187,9 +167,6 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-cfgmenu input[type=range]{flex:1;accent-color:var(--accent)}
 .bd-cfgmenu input[type=checkbox]{accent-color:var(--accent)}
 .bd-hand.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-.bd-pages{position:absolute;z-index:5;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:.15rem;align-items:center;padding:.15rem;border-radius:999px;border:1px solid var(--border);background:linear-gradient(var(--bg-raised),var(--bg-raised)),var(--bg-body,#fff);box-shadow:0 6px 20px -10px rgba(0,0,0,.35)}
-.bd-pages .bd-btn{min-width:30px;height:30px;font-size:1rem;border-radius:999px}
-.bd-pages .bd-plbl{font-size:.8rem;min-width:52px}
 .bd-pagemenu{width:min(340px,calc(100% - 8px))}
 .bd-pagemenu h4{margin:0 0 .4rem;font-size:.9rem}
 .bd.present .bd-bar,.bd.present .bd-hint{display:none}
@@ -217,7 +194,6 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-instrmenu{width:min(340px,calc(100% - 8px))}
 .bd-instrmenu .bd-mi.on,#bdInstr.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .bd-btn[hidden]{display:none!important}
-.bd-toast{bottom:58px!important}
 .bd-search{position:absolute;z-index:9;top:8px;right:8px;width:min(340px,calc(100% - 16px));background:linear-gradient(var(--bg-raised),var(--bg-raised)),var(--bg-body,#fff);border:1px solid var(--border);border-radius:12px;padding:.5rem;box-shadow:0 18px 50px -18px rgba(0,0,0,.45)}
 .bd-search[hidden]{display:none}
 .bd-search input{width:100%;padding:.45rem .6rem;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-sunken);color:var(--text-primary);font:inherit;font-size:.88rem}
@@ -285,56 +261,18 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-shape svg{width:44px;height:44px}
 [data-pane][hidden]{display:none}
 @media (max-width:640px){
-  .bd-collab{margin-left:0}
-  .bd-share span{display:none}
-  .bd{height:calc(100dvh - 7rem)}
-  .bd-bar{gap:.2rem;padding:.35rem}
-  .bd-grp{padding-right:.25rem}
-  .bd-btn{min-width:34px;height:34px;padding:0 .3rem}
   .bd-hint{display:none}
-  .bd-mbtn span{display:none}
-  .bd-boards span{max-width:90px}
-  #bdTools{flex-wrap:wrap}
   .bd-math-card{padding:.8rem}
   .bd-dlg{padding:.4rem;align-items:flex-end}
 }
 
-/* ===================== Компактный интерфейс доски =====================
-   Сверху — одна тонкая строка (доска, отмена, масштаб, поиск, «⋯», настройки, экран, участники);
-   на холсте: слева — колонка инструментов, снизу по центру — свойства (цвет, толщина, линия),
-   справа снизу — листы. Всё плавает над холстом и не отнимает у него место. */
-.bd{--pnl:linear-gradient(var(--bg-raised),var(--bg-raised)),var(--bg-body,#fff);--pnl-sh:0 10px 30px -14px rgba(0,0,0,.4)}
-.bd-bar{flex-wrap:nowrap;gap:.25rem;padding:.3rem .45rem;overflow-x:auto;scrollbar-width:none;min-height:46px}
-.bd-bar::-webkit-scrollbar{display:none}
-.bd-bar .bd-grp{border-right:0;padding-right:0;margin-right:0;gap:.1rem;flex:none}
-.bd-bar .bd-mid{margin-left:auto}
-.bd-bar .bd-right{padding-left:.3rem;border-left:1px solid var(--border)}
-.bd-bar .bd-collab{margin-left:.3rem;padding-left:.3rem;border-left:1px solid var(--border)}
-.bd-bar .bd-collab{gap:.15rem}
-.bd-bar .bd-lead{font-size:.72rem;padding:0 .4rem;max-width:150px}
-.bd-bar .bd-leave{font-size:.72rem;padding:0 .4rem;white-space:nowrap}
-.bd-bar .bd-share{border-color:transparent}
-.bd-btn{min-width:34px;height:34px;border-radius:9px;padding:0 .35rem}
-.bd-btn svg{width:19px;height:19px}
-.bd-boards{max-width:230px;font-weight:600;color:var(--text-primary)}
-.bd-boards span{font-size:.86rem}
-.bd-dock{position:absolute;z-index:6;left:8px;top:8px;display:flex;flex-direction:column;gap:.15rem;padding:.25rem;
-  border-radius:14px;border:1px solid var(--border);background:var(--pnl);box-shadow:var(--pnl-sh);max-height:calc(100% - 16px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
-.bd-dock::-webkit-scrollbar{display:none}
-.bd-dock .bd-grp{flex-direction:column;flex:none;border:0;padding:0;margin:0;gap:.1rem}
-.bd-dock .bd-btn{width:36px;min-width:36px;height:36px;flex:none;padding:0}
-.bd-dock .bd-mbtn span,.bd-dock .bd-shbtn b{display:none}
-.bd-dock .bd-shbtn i{width:20px;height:20px}
-.bd-sep{height:1px;background:var(--border);margin:.2rem .2rem}
-.bd-props{position:absolute;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:.35rem;
-  padding:.5rem .65rem;border-radius:999px;border:1px solid var(--border);background:var(--pnl);box-shadow:var(--pnl-sh);max-width:calc(100% - 200px);overflow-x:auto;scrollbar-width:none}
+.bd-props{position:absolute;z-index:6;bottom:10px;display:flex;align-items:center;border:1px solid var(--border);border-radius:16px;scrollbar-width:none}
 #bdVector{width:auto;flex:none;padding:0 .65rem;font-size:.82rem;white-space:nowrap}
 #bdVector[aria-pressed=true]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
 #bdShapeOptions{width:auto;max-width:16rem}
 #bdShapeOptions .bd-mi{display:block;width:100%;padding:.6rem;text-align:left}
 .bd-props::-webkit-scrollbar{display:none}
-.bd-props .bd-grp{border-right:1px solid var(--border);padding-right:.35rem;margin:0;gap:.2rem;flex:none}
-.bd-props .bd-grp:last-child{border-right:0;padding-right:0}
+.bd-props .bd-grp{flex:none}
 .bd-props .bd-sw{width:22px;height:22px;min-width:22px;min-height:22px;margin:3px;flex-shrink:0}
 .bd-props .bd-sw input{position:absolute;inset:0;width:100%;height:100%}
 .bd-props label.bd-sw{position:relative}
@@ -346,13 +284,8 @@ html.bd-fs #app-header{visibility:hidden}
 .dc-auth p{font-family:var(--font-sans);font-size:.9rem}
 .dc-auth .login-form{margin-top:1rem}
 .dc-auth .auth-link{margin:0}
-.bd-bar .bd-lead,.bd-bar .bd-leave{font-size:0;min-width:34px;padding:0}
-.bd-bar .bd-lead svg,.bd-bar .bd-leave svg{width:19px;height:19px}
-.bd-props .bd-btn{min-width:28px;height:28px}
 #bdPixelEraser,#bdPartial{width:auto;flex:none;gap:.3rem;font-size:.8rem;white-space:nowrap;padding:0 .55rem}
 @media(max-width:680px){#bdPartial span{display:none}}
-.bd-props .bd-range-w input{width:70px}
-.bd-pages{left:auto!important;right:10px;transform:none!important}
 .bd-moremenu{width:min(280px,calc(100% - 8px))}
 .bd-moremenu h4{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary);margin:.45rem 0 .3rem}
 .bd-moremenu h4:first-child{margin-top:0}
@@ -364,116 +297,27 @@ html.bd-fs #app-header{visibility:hidden}
 .bd-status{left:calc(58px * var(--bdz,1));right:auto;max-width:calc(100% - 75px);line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .bd.present .bd-dock,.bd.present .bd-props{display:none}
 @media (max-width:640px){
-  .bd-dock{top:auto;bottom:54px;left:6px;right:6px;flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;border-radius:12px}
-  .bd-dock .bd-grp{flex-direction:row}
-  .bd-dock #bdTools{flex-wrap:nowrap}
-  .bd-dock .bd-grp,.bd-dock .bd-btn,.bd-props .bd-sw,.bd-props .bd-btn{flex:none}
-  .bd-bar .bd-mid{display:none}
-  .bd-bar .bd-right{margin-left:auto}
-  .bd-sep{width:1px;height:auto;margin:.2rem .1rem}
-  .bd-props{bottom:8px;left:6px;right:96px;transform:none;max-width:none}
-  .bd-pages{bottom:8px;right:6px}
-  .bd-pages #bdPagePrev,.bd-pages #bdPageNext,.bd-pages #bdPresent{display:none}
-  .bd-bar .bd-right{border-left:0}
-  .bd-boards{max-width:120px}
+  .bd-props{bottom:8px}
   .bd-toast{bottom:110px!important}
   .bd-status{left:8px;max-width:calc(100% - 16px)}
 }
-/* полный экран и рисование: никаких эффектов вокруг (см. mathframe-ui.js — фон сайта на паузе) */
 /* Щипок по доске и её панелям не масштабирует страницу */
 .bd,.bd *{touch-action:none}
 .bd .bd-menu,.bd .bd-menu *,.bd-dlg-card,.bd-dlg-card *,.bd .bd-cmts,.bd .bd-cmts *,.bd #bdSearchRes,.bd #bdSearchRes *,.bd .bd-bar,.bd .bd-bar *,.bd .bd-dock,.bd .bd-dock *,.bd .bd-selmenu,.bd .bd-selmenu *{touch-action:pan-x pan-y}
 .bd-menu,.bd-dlg-card,.bd-cmts,#bdSearchRes{user-select:none;-webkit-user-select:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 /* Масштаб интерфейса (интерактивные доски, 4K): --bdz ставит board.js — «Размер интерфейса» в настройках */
 .bd-bar,.bd-dock,.bd-props,.bd-pages,.bd-menu,.bd-selmenu,.bd-cmt,.bd-search,.bd-toast,.bd-dlg-card,.bd-fx{zoom:var(--bdz,1)}
-/* Анимации интерфейса доски (в режиме производительности html.mf-perf гасятся общим правилом common.css) */
-@keyframes bdPop{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes bdFade{from{opacity:0}to{opacity:1}}
-@keyframes bdCard{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes bdSlideL{from{opacity:0;translate:-14px 0}to{opacity:1;translate:0 0}}
-@keyframes bdSlideU{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
-@keyframes bdSlideD{from{opacity:0;translate:0 -10px}to{opacity:1;translate:0 0}}
-.bd-menu:not([hidden]),.bd-selmenu:not([hidden]),.bd-cmt:not([hidden]),.bd-search:not([hidden]){animation:bdPop .18s cubic-bezier(.2,.9,.3,1.2);transform-origin:top center}
-.bd-dlg:not([hidden]){animation:bdFade .2s ease}
-.bd-dlg:not([hidden]) .bd-dlg-card{animation:bdCard .26s cubic-bezier(.2,.9,.3,1.15)}
-.bd-dock{animation:bdSlideL .35s .05s cubic-bezier(.2,.8,.3,1) both}
-.bd-props{animation:bdSlideU .35s .1s cubic-bezier(.2,.8,.3,1) both}
-.bd-pages{animation:bdSlideU .35s .15s cubic-bezier(.2,.8,.3,1) both}
-.bd-bar{animation:bdSlideD .3s cubic-bezier(.2,.8,.3,1) both}
-.bd-btn{transition:color var(--t),border-color var(--t),background var(--t),transform .12s ease}
-.bd-btn:active:not(:disabled){transform:scale(.9)}
-.bd-btn.on svg{animation:bdPop .22s cubic-bezier(.2,.9,.3,1.4)}
-.bd-sw{transition:transform .15s cubic-bezier(.2,.9,.3,1.4),outline-color .15s}
-@media (hover:hover){.bd-sw:hover{transform:scale(1.12)}}
-.bd-sw.on{transform:scale(1.08)}
-.bd-toast{transition:opacity .22s ease,transform .28s cubic-bezier(.2,.9,.3,1.25)}
-/* — анимации, расширенный набор — */
-:root{--bd-ease:cubic-bezier(.2,.9,.3,1);--bd-spring:cubic-bezier(.2,.9,.3,1.35)}
-@keyframes bdOut{to{opacity:0;transform:translateY(-4px) scale(.97)}}
-@keyframes bdOutFade{to{opacity:0}}
-@keyframes bdOutCard{to{opacity:0;transform:translateY(10px) scale(.97)}}
-@keyframes bdItem{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes bdRipple{from{opacity:.35;transform:translate(-50%,-50%) scale(0)}to{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-@keyframes bdAv{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
-/* закрытие: атрибут hidden уже стоит, класс bd-out держит элемент видимым до конца анимации */
-.bd-menu[hidden].bd-out,.bd-cmt[hidden].bd-out,.bd-search[hidden].bd-out,.bd-fx[hidden].bd-out{display:block;animation:bdOut .14s ease-in forwards;pointer-events:none}
-.bd-selmenu[hidden].bd-out{display:flex;animation:bdOut .14s ease-in forwards;pointer-events:none}
-.bd-dlg[hidden].bd-out{display:flex;animation:bdOutFade .18s ease-in forwards;pointer-events:none}
-.bd-dlg[hidden].bd-out .bd-dlg-card{animation:bdOutCard .18s ease-in forwards}
-.bd-fx:not([hidden]){animation:bdSlideU .25s var(--bd-ease)}
-/* содержимое меню и списков появляется лесенкой */
-.bd-menu:not([hidden]) .bd-mi,.bd-menu:not([hidden]) .bd-lsi,.bd-menu:not([hidden]) label,.bd-menu:not([hidden]) h4,.bd-menu:not([hidden]) .bd-smi,
-.bd-selmenu:not([hidden]) .bd-smi,.bd-menu:not([hidden]) .bd-brow,.bd-dlg:not([hidden]) .bd-brow,#bdSearchRes .bd-sr,.bd-cm{animation:bdItem .28s var(--bd-ease) both}
-.bd-mi:nth-child(2),.bd-smi:nth-child(2),.bd-brow:nth-child(2),.bd-lsi:nth-child(2),label:nth-of-type(2),.bd-sr:nth-child(2){animation-delay:.02s!important}
-.bd-mi:nth-child(3),.bd-smi:nth-child(3),.bd-brow:nth-child(3),.bd-lsi:nth-child(3),label:nth-of-type(3),.bd-sr:nth-child(3){animation-delay:.04s!important}
-.bd-mi:nth-child(4),.bd-smi:nth-child(4),.bd-brow:nth-child(4),.bd-lsi:nth-child(4),label:nth-of-type(4),.bd-sr:nth-child(4){animation-delay:.06s!important}
-.bd-mi:nth-child(5),.bd-smi:nth-child(5),.bd-brow:nth-child(5),.bd-lsi:nth-child(5),label:nth-of-type(5),.bd-sr:nth-child(5){animation-delay:.08s!important}
-.bd-mi:nth-child(6),.bd-smi:nth-child(6),.bd-brow:nth-child(6),.bd-lsi:nth-child(6),label:nth-of-type(6),.bd-sr:nth-child(6){animation-delay:.1s!important}
-.bd-mi:nth-child(7),.bd-smi:nth-child(7),.bd-brow:nth-child(7),label:nth-of-type(7),.bd-sr:nth-child(7){animation-delay:.12s!important}
-.bd-mi:nth-child(8),.bd-smi:nth-child(8),.bd-brow:nth-child(8),label:nth-of-type(8){animation-delay:.14s!important}
-.bd-mi:nth-child(n+9),.bd-smi:nth-child(n+9),.bd-brow:nth-child(n+9),label:nth-of-type(n+9){animation-delay:.16s!important}
-.bd-dlg:not([hidden]) .bd-dlg-card>*{animation:bdItem .3s var(--bd-ease) both}
-.bd-dlg:not([hidden]) .bd-dlg-card>:nth-child(2){animation-delay:.04s}
-.bd-dlg:not([hidden]) .bd-dlg-card>:nth-child(3){animation-delay:.08s}
-.bd-dlg:not([hidden]) .bd-dlg-card>:nth-child(n+4){animation-delay:.12s}
-/* наведение и нажатие */
-.bd-mi,.bd-lsi{transition:transform .18s var(--bd-spring),border-color .15s,color .15s,background .15s,box-shadow .2s}
-@media (hover:hover){
-  .bd-mi:hover,.bd-lsi:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(0,0,0,.4)}
-  .bd-mi:hover svg{transform:scale(1.08)}
-  .bd-smi:hover,.bd-sr:hover{padding-left:.8rem}
-  .bd-brow:hover{background:var(--accent-soft)}
-  .bd-rxb:hover{transform:scale(1.15)}
-  .bd-cfgmenu label:hover{color:var(--accent)}
-  .bd-btn:hover svg{transform:translateY(-1px)}
-}
-.bd-mi svg,.bd-btn svg{transition:transform .2s var(--bd-spring)}
-.bd-mi:active,.bd-lsi:active,.bd-smi:active,.bd-sr:active,.bd-bopen:active{transform:scale(.95)}
-.bd-smi,.bd-sr{transition:padding .18s var(--bd-ease),background .15s,color .15s,transform .1s}
-.bd-brow{transition:background .15s}
-.bd-rxb{transition:transform .18s var(--bd-spring),background .15s,border-color .15s}
-.bd-rxb.on{animation:bdPop .3s var(--bd-spring)}
-.bd-cfgmenu label{transition:color .15s}
-.bd-sel,.bd-search input,.bd-cmin input,.bd-lbl{transition:border-color .15s,box-shadow .2s}
-.bd-sel:focus,.bd-search input:focus,.bd-cmin input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:0}
-.bd-btn.on{transition:color var(--t),border-color var(--t),background var(--t),transform .12s,box-shadow .25s;box-shadow:0 0 0 3px var(--accent-soft)}
-.bd-ripple{position:absolute;pointer-events:none;border-radius:50%;background:currentColor;animation:bdRipple .45s ease-out forwards}
-.bd-people>*{animation:bdAv .3s var(--bd-spring) both}
-.bd-fxbtn{animation:bdPop .25s var(--bd-spring);transition:transform .15s var(--bd-spring)}
-.bd-fxbtn:hover{transform:scale(1.1)}
-.bd-pages .bd-plbl{transition:color .2s}
-.bd-dock .bd-sep{transition:opacity .2s}
-@media (prefers-reduced-motion:reduce){.bd *,.bd-dlg *{animation:none!important;transition-duration:0s!important}}
-html.bd-fs *{transition-duration:0s!important}
 /* «Скачать приложение» в меню ⋯ и настольная версия (desktop/, флаг MF_DESKTOP) */
 #bdDlApp a.bd-btn{text-decoration:none}
-#bdDlApp a.bd-os{outline:2px solid var(--accent,#6c8cff);outline-offset:-2px;font-weight:600}
-html.mf-desktop #bdDlApp,html.mf-desktop #app-header,html.mf-desktop #app-footer,html.mf-desktop .bd-love,
+#bdDlApp a.bd-os{font-weight:600}
+html.mf-desktop #bdDlApp,html.mf-desktop #bdAbout,html.mf-desktop #app-header,
 html:not(.mf-desktop) #bdJoinRow{display:none}
 html.mf-desktop body{padding-top:0!important;min-height:0}
 html.mf-desktop main{max-width:none;padding:0}
 html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
 </style>
+<link rel="stylesheet" href="/assets/css/board.css" />
+<link rel="stylesheet" href="/assets/css/board-props.css" />
 <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
@@ -484,34 +328,38 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
 
 <main>
   <h1 class="sr-only">Электронная доска</h1>
-  <!-- ВРЕМЕННО: поздравительная строка, потом убрать (вместе со стилем .bd-love) -->
-  <p class="bd-love"> </p>
   <section class="bd" id="board" aria-label="Электронная доска">
+    <div data-mf-consent-slot></div>
     <div class="bd-bar" id="bdBar">
-      <div class="bd-grp bd-left">
-        <button class="bd-btn bd-boards" id="bdBoards" title="Мои доски: создать, открыть, переименовать, удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="bdBoardName">Доска</span></button>
-        <button class="bd-btn" id="bdUndo" title="Отменить (Ctrl+Z)" aria-label="Отменить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
-        <button class="bd-btn" id="bdRedo" title="Повторить (Ctrl+Y)" aria-label="Повторить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+      <div class="bd-left">
+        <div class="bd-grp" role="group" aria-label="История действий">
+          <button class="bd-btn" id="bdUndo" title="Отменить (Ctrl+Z)" aria-label="Отменить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+          <button class="bd-btn" id="bdRedo" title="Повторить (Ctrl+Y)" aria-label="Повторить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+        </div>
+        <button class="bd-btn bd-boards" id="bdBoards" aria-haspopup="dialog" title="Мои доски: создать, открыть, переименовать, удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg><span id="bdBoardName">Доска</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
-      <div class="bd-grp bd-mid">
-        <button class="bd-btn" id="bdZoomOut" title="Отдалить" aria-label="Отдалить">−</button>
+      <div class="bd-grp bd-mid" role="group" aria-label="Масштаб">
+        <button class="bd-btn" id="bdZoomOut" title="Отдалить" aria-label="Отдалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
         <button class="bd-btn bd-zoom" id="bdZoom" title="Сбросить масштаб и положение">100%</button>
-        <button class="bd-btn" id="bdZoomIn" title="Приблизить" aria-label="Приблизить">+</button>
+        <button class="bd-btn" id="bdZoomIn" title="Приблизить" aria-label="Приблизить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
       </div>
-      <div class="bd-grp bd-right">
-        <button class="bd-btn" id="bdSearchBtn" title="Поиск по доске (Ctrl+F)" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-        <button class="bd-btn" id="bdImg" title="Вставить изображение (I) — можно и перетащить файл или вставить Ctrl+V" aria-label="Вставить изображение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg></button>
-        <input type="file" id="bdFile" accept="image/*" multiple hidden>
-        <button class="bd-btn" id="bdMore" title="Ещё: фон, сохранить PNG и PDF, очистить" aria-label="Ещё"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
-        <button class="bd-btn" id="bdCfg" title="Настройки доски: привязка, курсоры участников" aria-label="Настройки доски"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-        <button class="bd-btn" id="bdFull" title="Во весь экран (F)" aria-label="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      </div>
-      <div class="bd-grp bd-collab">
-        <button class="bd-btn bd-lead" id="bdLead" hidden>Вести урок</button>
-        <span class="bd-ro" id="bdRo" hidden title="Владелец доски включил режим «только просмотр»: доступны выбор, сдвиг и указка">👁 Только просмотр</span>
-        <div class="bd-people" id="bdPeople"></div>
-        <button class="bd-btn bd-share" id="bdShare" title="Поделиться ссылкой — рисовать вместе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Поделиться</span></button>
-        <button class="bd-btn bd-leave" id="bdLeave" title="Вернуться к своей личной доске" aria-label="Моя доска"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/></svg></button>
+      <div class="bd-right">
+        <div class="bd-grp bd-actions" role="group" aria-label="Действия с доской">
+          <button class="bd-btn" id="bdSearchBtn" title="Поиск по доске (Ctrl+F)" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+          <button class="bd-btn" id="bdImg" title="Вставить изображение (I) — можно и перетащить файл или вставить Ctrl+V" aria-label="Вставить изображение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg></button>
+          <input type="file" id="bdFile" accept="image/*" multiple hidden>
+          <button class="bd-btn" id="bdMore" title="Ещё: фон, сохранить PNG и PDF, очистить" aria-label="Ещё"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+        </div>
+        <div class="bd-grp bd-display" role="group" aria-label="Вид доски">
+          <button class="bd-btn" id="bdCfg" title="Настройки доски: привязка, курсоры участников" aria-label="Настройки доски"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+          <button class="bd-btn" id="bdFull" title="Во весь экран (F)" aria-label="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></svg></button>
+        </div>
+        <div class="bd-collab">
+          <button class="bd-btn bd-lead" id="bdLead" hidden>Вести урок</button>
+          <span class="bd-ro" id="bdRo" hidden title="Доступны выбор, сдвиг и указка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg><span>Только просмотр</span></span>
+          <div class="bd-people" id="bdPeople"></div>
+          <button class="bd-btn bd-share" id="bdShare" title="Поделиться ссылкой — рисовать вместе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Поделиться</span></button>
+        </div>
       </div>
     </div>
     <div class="bd-menu bd-moremenu" id="bdMoreMenu" hidden>
@@ -528,11 +376,13 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
           <option value="none">Чистый</option>
         </select>
       <h4>Сохранить</h4>
-      <div class="bd-mrow"><button class="bd-btn bd-wide" id="bdSave" title="Скачать PNG" aria-label="Скачать PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>PNG</span></button><button class="bd-btn bd-wide" id="bdPdf" title="Скачать PDF (все листы)" aria-label="Скачать PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 15h6M12 12v6"/></svg><span>PDF (все листы)</span></button></div>
+      <div class="bd-mrow"><button class="bd-btn bd-wide" id="bdSave" title="Скачать PNG" aria-label="Скачать PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Лист в PNG</span></button><button class="bd-btn bd-wide" id="bdPdf" title="Скачать PDF (все листы)" aria-label="Скачать PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 15h6M12 12v6"/></svg><span>Все листы в PDF</span></button></div>
       <h4>Доска</h4>
       <div class="bd-mrow"><button class="bd-btn bd-wide bd-danger2" id="bdClear" title="Очистить доску" aria-label="Очистить доску"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span>Очистить лист</span></button></div>
-      <div id="bdDlApp"><h4>Скачать приложение</h4>
-      <div class="bd-mrow" title="Доска как программа для компьютера: работает без интернета, один пользователь"><a class="bd-btn bd-wide" data-os="linux" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-linux.AppImage" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Linux (AppImage)</span></a><a class="bd-btn bd-wide" data-os="linux" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-linux.deb" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Linux (.deb)</span></a><a class="bd-btn bd-wide" data-os="windows" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-windows-setup.exe" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Windows (установщик)</span></a><a class="bd-btn bd-wide" data-os="windows" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-windows-portable.exe" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Windows (portable)</span></a><a class="bd-btn bd-wide" data-os="android" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-android.apk" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Android (APK)</span></a></div></div>
+      <button class="bd-btn bd-wide bd-leave" id="bdLeave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5 M14 12H3m5-5-5 5 5 5"/></svg><span>К личной доске</span></button>
+      <details id="bdDlApp"><summary>Скачать приложение</summary>
+      <div class="bd-mrow" title="Доска как программа для компьютера: работает без интернета, один пользователь"><a class="bd-btn bd-wide" data-os="linux" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-linux.AppImage" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Linux (AppImage)</span></a><a class="bd-btn bd-wide" data-os="linux" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-linux.deb" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Linux (.deb)</span></a><a class="bd-btn bd-wide" data-os="windows" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-windows-setup.exe" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Windows (установщик)</span></a><a class="bd-btn bd-wide" data-os="windows" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-windows-portable.exe" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Windows (portable)</span></a><a class="bd-btn bd-wide" data-os="android" href="https://github.com/DaniksGames5242/MathFrame/releases/download/desktop-latest/MathFrame-Board-android.apk" rel="noopener" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Android (APK)</span></a></div></details>
+      <details id="bdAbout"><summary>О MathFrame</summary><div id="app-footer"></div></details>
     </div>
     <div class="bd-menu" id="bdShapeOptions" hidden></div>
     <div class="bd-menu" id="bdShapeMenu" hidden></div>
@@ -556,19 +406,24 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
         <div class="bd-grp" id="bdTools" role="toolbar" aria-label="Инструменты"></div>
         <div class="bd-sep"></div>
         <div class="bd-grp bd-mathgrp" aria-label="Математика">
-          <button class="bd-btn bd-mbtn" id="bdGraph" title="График функции" aria-label="График"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M12 3v18"/><path d="M4 20c4-1 5-14 8-14s4 9 8 8" opacity=".75"/></svg><span>График</span></button>
-          <button class="bd-btn bd-mbtn" id="bdFig" title="Заготовки: единичная окружность, числовая прямая, координатная плоскость, готовые формулы" aria-label="Заготовки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg><span>Заготовки</span></button>
-          <button class="bd-btn" id="bdInstr" title="Инструменты: линейка, транспортир, циркуль" aria-label="Инструменты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 21 3"/><path d="M7 17l2 2M10 14l2 2M13 11l2 2M16 8l2 2"/></svg></button>
-          <button class="bd-btn bd-mbtn bd-hand" id="bdSr" aria-label="Фигуры от руки" title="Фигуры от руки: перо рисует ровные отрезки, окружности и многоугольники"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c2-8 4-12 8-12s6 4 8 12" stroke-dasharray="2 2"/><path d="M4 18 12 6l8 12z"/></svg><span>Фигуры от руки</span></button>
-          <button class="bd-btn bd-mbtn bd-hand" id="bdHand" aria-label="Распознавание почерка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c2-4 4-6 5-6s1 3 2 3 2-5 3.5-5 1 6 2.5 6 2-2 3-3"/><path d="M4 21h16"/></svg><span>Почерк → текст</span></button>
+          <button class="bd-btn bd-mbtn" id="bdGraph" title="График функции" aria-label="График"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 15c2.5 0 2.5-8 5-8s2.5 6 5 6 2.5-5 4-8"/></svg><span>График</span></button>
+          <button class="bd-btn bd-mbtn" id="bdFig" title="Заготовки: единичная окружность, числовая прямая, координатная плоскость, готовые формулы" aria-label="Заготовки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M10 9v12"/></svg><span>Заготовки</span></button>
+          <button class="bd-btn" id="bdInstr" title="Инструменты: линейка, транспортир, циркуль" aria-label="Инструменты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="1.5" y="7.5" width="21" height="9" rx="1.5"/><path d="M6 7.5V11M10 7.5V10M14 7.5V11M18 7.5V10"/></g></svg></button>
+          <button class="bd-btn bd-mbtn bd-hand" id="bdSr" aria-label="Фигуры от руки" title="Фигуры от руки: перо рисует ровные отрезки, окружности и многоугольники"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4a8.5 8.5 0 0 0-6 13" stroke-dasharray="2 3"/><path d="M4 17a8.5 8.5 0 0 0 16-3M17 2c.4 3.2 1.8 4.6 5 5-3.2.4-4.6 1.8-5 5-.4-3.2-1.8-4.6-5-5 3.2-.4 4.6-1.8 5-5Z"/></svg><span>Фигуры от руки</span></button>
+          <button class="bd-btn bd-mbtn bd-hand" id="bdHand" aria-label="Распознавание почерка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16c5-2 12-13 9-13S4 18 8 17c2 0 4-6 5-6s-1 6 1 6c1 0 2-3 3-3s1 2 2 2h3M3 21h18"/></svg><span>Почерк → текст</span></button>
         </div>
       </div>
-      <div class="bd-props" id="bdProps">
-        <button type="button" class="bd-btn" id="bdPixelEraser" aria-pressed="false" hidden>По пикселям</button>
+      <div class="bd-props" id="bdProps" role="group" aria-label="Свойства инструмента" hidden>
+        <button class="bd-btn" id="bdPenBtn" title="Настройки пера: сглаживание, нажим, сужение концов" aria-label="Настройки пера" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button>
+        <button type="button" class="bd-btn" id="bdPixelEraser" aria-pressed="false" title="По пикселям" aria-label="По пикселям" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z" fill="currentColor" stroke="none"/></svg><span>По пикселям</span>
+        </button>
         <button type="button" class="bd-btn" id="bdPartial" aria-pressed="false" aria-label="Частичное выделение" title="Частичное выделение — обведите фрагмент для вырезания в растр" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-dasharray="3 2" d="M3 3h13v13H3z"/><path d="M10 10h11v11H10z" fill="currentColor" fill-opacity=".2"/></svg><span>Частичное выделение</span>
         </button>
-        <button type="button" class="bd-btn" id="bdVector" aria-pressed="false" hidden>Вектор ↗</button>
+        <button type="button" class="bd-btn" id="bdVector" aria-pressed="false" title="Вектор" aria-label="Вектор" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/><circle cx="5" cy="19" r="1.4" fill="currentColor"/></svg><span>Вектор</span>
+        </button>
         <div class="bd-grp" id="bdColors" aria-label="Цвет"></div>
         <div class="bd-grp" id="bdSizes" aria-label="Толщина"></div>
       </div>
@@ -578,11 +433,11 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
       <div class="bd-search" id="bdSearch" hidden><input id="bdSearchIn" placeholder="Поиск по доске: текст, формулы, подписи…"><div id="bdSearchRes"></div></div>
       <div class="bd-selmenu" id="bdSelMenu" hidden></div>
       <div class="bd-pages" id="bdPages">
-        <button class="bd-btn" id="bdPagePrev" title="Предыдущий лист" aria-label="Предыдущий лист">‹</button>
+        <button class="bd-btn" id="bdPagePrev" title="Предыдущий лист" aria-label="Предыдущий лист"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
         <button class="bd-btn bd-plbl" id="bdPageLbl" title="Листы: перейти, переименовать, удалить">1 / 1</button>
-        <button class="bd-btn" id="bdPageNext" title="Следующий лист" aria-label="Следующий лист">›</button>
-        <button class="bd-btn" id="bdPageAdd" title="Новый лист" aria-label="Новый лист">＋</button>
-        <button class="bd-btn" id="bdPresent" title="Презентация: листы на весь экран, ← → — переключение" aria-label="Презентация">▶</button>
+        <button class="bd-btn" id="bdPageNext" title="Следующий лист" aria-label="Следующий лист"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+        <button class="bd-btn" id="bdPageAdd" title="Новый лист" aria-label="Новый лист"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button class="bd-btn" id="bdPresent" title="Презентация: листы на весь экран, ← → — переключение" aria-label="Презентация"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3z M9 21h6m-3-4v4 M10 8l5 2.5-5 2.5z"/></svg></button>
       </div>
       <div class="bd-fx" id="bdFx" hidden>
         <div id="bdFxKb"></div>
@@ -661,7 +516,6 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
   </div>
 </main>
 
-<div id="app-footer"></div>
 
 <script src="/assets/js/mathframe-ui.js"></script>
 <script src="/assets/js/mathfield.js"></script>
@@ -670,42 +524,10 @@ html.mf-desktop .bd{height:100dvh!important;border:0;border-radius:0}
 <script src="/assets/js/mf-keyboard.js"></script>
 <script src="/assets/js/board.js"></script>
 <script>
-/* Анимации закрытия и «рябь» на кнопках доски (выключены в режиме производительности) */
-(function () {
-  const H = document.documentElement;
-  const off = () => H.classList.contains('mf-perf') || H.classList.contains('bd-fs') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SEL = '.bd-menu,.bd-selmenu,.bd-cmt,.bd-search,.bd-dlg,.bd-fx';
-  new MutationObserver((ms) => {
-    for (const m of ms) {
-      const el = m.target;
-      if (!el.matches || !el.matches(SEL)) continue;
-      if (!el.hidden) { el.classList.remove('bd-out'); continue; }
-      if (m.oldValue !== null || off() || !el.getClientRects) continue;
-      el.classList.add('bd-out');
-      clearTimeout(el._bdOut);
-      el._bdOut = setTimeout(() => el.classList.remove('bd-out'), 220);
-    }
-  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
-  document.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest && e.target.closest('.bd-btn,.bd-mi,.bd-smi');
-    if (!b || off() || b.disabled) return;
-    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
-    const s = document.createElement('span');
-    s.className = 'bd-ripple';
-    s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left}px;top:${e.clientY - r.top}px`;
-    const st = b.style, pos = st.position, ov = st.overflow;
-    if (getComputedStyle(b).position === 'static') st.position = 'relative';
-    st.overflow = 'hidden';
-    b.appendChild(s);
-    setTimeout(() => { s.remove(); st.position = pos; st.overflow = ov; }, 460);
-  }, true);
-})();
-</script>
-<script>
 /* Прокрутка меню и списков перетаскиванием: на интерактивных досках касание часто приходит как «мышь»
    или перо — тогда браузер сам не листает. Сдвиг больше 6 px — листаем и гасим щелчок. */
 (function () {
-  const SC = '.bd-menu,.bd-dlg-card,.bd-cmts,#bdSearchRes,.bd-bar,.bd-dock,.bd-blist';
+  const SC = '.bd-shelf,.bd-menu,.bd-dlg-card,.bd-cmts,#bdSearchRes,.bd-bar,.bd-dock,.bd-blist';
   let d = null;
   const scrollable = (el) => {
     for (; el && el !== document.body; el = el.parentElement) {
