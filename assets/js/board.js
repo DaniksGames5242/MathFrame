@@ -2048,7 +2048,7 @@
     function playBoardEffect(key) {
         const fx = pendingEffect;
         pendingEffect = null;
-        if (!fx || bufferedBoard || !motionEnabled() || cur?.t === 'pen') return;
+        if (!fx || !motionEnabled() || cur?.t === 'pen') return;
         const { kind, list, direction, contact } = fx;
         const brush = kind === 'pixels' && contact;
         const page = kind === 'page', full = page || kind === 'present' || kind === 'paper';
@@ -5356,6 +5356,7 @@
     }
     function toggleMenu(id, anchor) {
         const m = $(id);
+        if (mobileBoard() && !anchor.getBoundingClientRect().width && $('bdMobileAll') && anchor.closest('.bd-dock')) anchor=$('bdMobileAll');
         const anchorBox = anchor.getBoundingClientRect();
         closeMenus(id);
         m.hidden = !m.hidden;
@@ -9424,9 +9425,10 @@
         const panels = Object.keys(top).map($);
         function position(panel) {
             if (panel.hidden) return;
-            const anchor = $(top[panel.id]);
+            const original = $(top[panel.id]);
+            const anchor = mobileBoard() && !original.getBoundingClientRect().width ? (panel.id === 'bdMathDlg' ? $('bdMobileAll') : $('bdMore')) || original : original;
             const rect = anchor.getBoundingClientRect();
-            const graph = anchor.id === 'bdGraph', gap = 7;
+            const graph = panel.id === 'bdMathDlg', gap = 7;
             const dock = graph && getComputedStyle($('bdDock')).flexDirection === 'column';
             const bottom = graph && !dock;
             const avail = bottom ? $('bdDock').getBoundingClientRect().top-gap :
@@ -9583,6 +9585,9 @@
         const setOn = (id,on) => { const x=$(id); x.classList.toggle('on',!!on); setAttr(x,'aria-pressed',String(!!on)); };
         const all = $('bdMobileAll');
         const primary = ['select','pen','text'].includes(tool) || SHAPE_TOOLS[tool];
+        const column=SHAPE_TOOLS[tool]?2:({select:0,pen:1,text:3}[tool]??4);
+        const mobileIndex=String(column), dock=$('bdTools');
+        if(dock.style.getPropertyValue('--bd-mobile-current')!==mobileIndex)dock.style.setProperty('--bd-mobile-current',mobileIndex);
         all.classList.toggle('active',!primary);
         if(all.hasAttribute('aria-pressed'))all.removeAttribute('aria-pressed');
         const iconKey=primary||!ICONS[tool]?'all':tool;
