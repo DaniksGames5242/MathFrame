@@ -9366,6 +9366,7 @@
             }
         });
         stage.className = 'bd-stage ' + (t === 'pan' ? 't-pan' : t === 'text' ? 't-text' : t === 'select' ? 't-select' : 't-draw');
+        syncMobileBoard();
         render();
     }
     function deleteSelected() {
@@ -9588,7 +9589,7 @@
         const column=SHAPE_TOOLS[tool]?2:({select:0,pen:1,text:3}[tool]??4);
         const mobileIndex=String(column), dock=$('bdTools');
         if(dock.style.getPropertyValue('--bd-mobile-current')!==mobileIndex)dock.style.setProperty('--bd-mobile-current',mobileIndex);
-        all.classList.toggle('active',!primary);
+        all.classList.toggle('on',!primary);
         if(all.hasAttribute('aria-pressed'))all.removeAttribute('aria-pressed');
         const iconKey=primary||!ICONS[tool]?'all':tool;
         if(all.dataset.iconKey!==iconKey){all.dataset.iconKey=iconKey;all.firstElementChild.remove();all.insertAdjacentHTML('afterbegin',iconKey==='all'?mobileIcons.all:toolIcon(iconKey));}
@@ -9639,16 +9640,16 @@
         }
         panel.innerHTML='<div class="bd-mobile-heading"><strong>Все инструменты</strong><button class="bd-btn" type="button" aria-label="Закрыть инструменты">'+mobileIcons.close+'</button></div>';
         panel.querySelector('button').onclick=()=>{closeMenus();all.focus({preventScroll:true});};
-        for(const [name,entries] of groups){const h=document.createElement('h4');h.textContent=name;const grid=document.createElement('div');grid.className='bd-mgrid';entries.forEach(([k,l])=>grid.append(proxy(k,l)));panel.append(h,grid);}
+        for(const [name,entries] of groups){const sec=document.createElement('section');sec.className='bd-msec';const h=document.createElement('h4');h.textContent=name;const grid=document.createElement('div');grid.className='bd-mgrid';entries.forEach(([k,l])=>grid.append(proxy(k,l)));sec.append(h,grid);panel.append(sec);}
         boardEl.append(panel);
         all.onclick=()=>{toggleMenu(panel.id,all);syncMobileBoard();};
         new MutationObserver(()=>all.setAttribute('aria-expanded',String(!panel.hidden))).observe(panel,{attributes:true,attributeFilter:['hidden']});
-        const more=document.createElement('div');more.className='bd-mobile-only';more.id='bdMobileBoardActions';
+        const more=document.createElement('div');more.className='bd-mobile-only bd-msec';more.id='bdMobileBoardActions';
         more.innerHTML='<h4>Быстрые действия</h4><p id="bdMobileCollabStatus" hidden></p><div class="bd-mobile-links"></div>';
         const links=more.lastElementChild;
-        for(const [k,l] of [['bdSearchBtn','Поиск'],['bdImg','Изображение'],['bdShare','Поделиться'],['bdFull','Во весь экран / выход'],['bdLead','Вести урок'],['bdPresent','Презентация'],['bdZoomOut','Отдалить'],['bdZoomIn','Приблизить'],['bdPagePrev','Предыдущий лист'],['bdPageNext','Следующий лист']])links.append(proxy(k,l,true));
+        for(const [k,l] of [['bdSearchBtn','Поиск'],['bdImg','Изображение'],['bdShare','Поделиться'],['bdFull','Во весь экран / выход'],['bdLead','Вести урок'],['bdPresent','Презентация'],['bdZoomOut','Отдалить'],['bdZoomIn','Приблизить'],['bdPagePrev','Предыдущий лист'],['bdPageNext','Следующий лист']])links.append(proxy(k,l));
         menus.prepend(more);
-        const view=document.createElement('div');view.className='bd-mobile-only';view.id='bdMobileView';view.setAttribute('role','group');view.setAttribute('aria-label','Вид и свойства');
+        const view=document.createElement('div');view.className='bd-pages bd-mobile-only';view.id='bdMobileView';view.setAttribute('role','group');view.setAttribute('aria-label','Вид и свойства');
         const add=(id,label,icon,click)=>{const b=document.createElement('button');b.type='button';b.className='bd-btn';b.id=id;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=icon;b.onclick=click;view.append(b);return b;};
         add('bdMobileProps','Свойства инструмента',mobileIcons.props,()=>{closeMenus();stage.classList.toggle('bd-mobile-props-open');syncMobileBoard();});
         add('bdMobileMeasure','Измерения на лету',mobileIcons.measure,()=>{ const input=$('bdCfgMenu').querySelector('[data-cfg="ms"]'); if(input&&!input.disabled)input.click(); syncMobileBoard(); });

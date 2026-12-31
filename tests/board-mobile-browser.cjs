@@ -33,6 +33,7 @@ const problem = 'Построй куб с ребром 14.';
             await page.setViewportSize({width,height:830});
             await page.evaluate(()=>window.mobileQa.select());
             await page.locator('.bd-task-actions:not([hidden]) [data-action=sketch]').waitFor({state:'visible'});
+            await page.locator('.bd-task-actions:not([hidden])').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{}))));
             const layout=await page.evaluate(()=>{
                 const el=id=>document.getElementById(id), dims=id=>[el(id).clientWidth,el(id).scrollWidth];
                 const pane=document.querySelector('.bd-task-actions:not([hidden])'), rect=pane.getBoundingClientRect(), buttons=[...pane.querySelectorAll('button')].map(b=>({a:b.dataset.action,rect:b.getBoundingClientRect().toJSON()}));
@@ -55,6 +56,22 @@ const problem = 'Построй куб с ребром 14.';
         await page.locator('[data-mobile-source="tool:pan"]').tap();
         assert.equal(await page.locator('#bdMobileAllName').textContent(),'Рука');
         await page.locator('#bdMore').tap();await page.locator('[data-mobile-source="bdSearchBtn"]').tap();await page.locator('#bdSearch').waitFor({state:'visible'});
+        await page.locator('#bdSearchClose').tap();
+        await page.locator('#bdTools [data-tool=pen]').tap();
+        const nativeStyle=()=>page.locator('#bdTools').evaluate(e=>{
+            const b=getComputedStyle(e.querySelector('[data-tool=pen]')), p=getComputedStyle(e,'::before'), g=getComputedStyle(e);
+            return {button:[b.color,b.backgroundColor,b.borderRadius,b.getPropertyValue('corner-shape'),b.transition],highlight:[p.backgroundColor,p.boxShadow,p.borderRadius,p.getPropertyValue('corner-shape'),p.transition],panel:[g.backgroundColor,g.border,g.borderRadius,g.getPropertyValue('corner-shape')]};
+        });
+        const mobileStyle=await nativeStyle();
+        await page.setViewportSize({width:1280,height:830});
+        await page.waitForFunction(()=>getComputedStyle(document.querySelector('#bdDock')).flexDirection==='column');
+        const desktopStyle=await nativeStyle();
+        if(await page.evaluate(()=>CSS.supports('corner-shape:squircle')))assert.deepEqual(desktopStyle,mobileStyle,'Native controls, shadow and animation parameters must match at desktop and phone widths');
+        else {
+            // Older WebViews use the modern PC radius as a fallback. Only radii may differ.
+            for(const v of [desktopStyle,mobileStyle]){v.button.splice(2,2);v.highlight.splice(2,2);v.panel.splice(2,2);}
+            assert.deepEqual(desktopStyle,mobileStyle);
+        }
         assert.deepEqual(errors.filter(e=>e!=='firebase is not defined'),[]);
         console.log('Mobile board: 320/390/430, fixed task actions, exact 3D, undo, tools, search, buffered frames passed');
     }finally{await browser.close();}

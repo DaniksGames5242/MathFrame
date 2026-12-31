@@ -4,9 +4,8 @@
   body[data-page=board] #app-header .header-right { gap:5px; margin-left:4px }
   body[data-page=board] #app-header .logo-container { min-width:0; gap:5px; padding-inline:4px; }
   body[data-page=board] #app-header .logo-icon { width:32px; height:32px; object-fit:contain; flex:none }
-  .bd { --bd-gap:8px; --bd-mobile-dock:66px; --bd-mobile-actions:0px; --bd-mobile-rail:48px }
+  .bd { --bd-gap:8px; --bd-mobile-dock:60px; --bd-mobile-actions:0px; --bd-mobile-rail:48px }
   .bd-mobile-only:not([hidden]) { display:revert!important }
-  .bd-mobile-label { display:block!important; font-size:11px; font-weight:600; line-height:1; white-space:nowrap }
   .bd-bar { min-height:54px; display:flex; align-items:center; padding:5px 8px; gap:5px; overflow:clip; --bar-control:40px; --bar-icon:20px }
   .bd-bar .bd-left { flex:1 1 0; min-width:0; gap:4px }
   .bd-bar .bd-left>.bd-grp { gap:0; padding:1px }
@@ -21,36 +20,31 @@
   .bd-bar .bd-mid,.bd-bar .bd-collab,#bdSearchBtn,#bdImg,#bdFull { display:none!important }
   #bdBar :is(#bdCfg,#bdMore) { min-width:40px; height:40px }
   .bd-stage { --bd-mobile-bottom:calc(var(--bd-mobile-dock) + var(--bd-mobile-actions)) }
-  .bd-stage:has(.bd-task-actions:not([hidden])) { --bd-mobile-actions:86px }
-  .bd-dock { position:absolute; inset:auto 0 0; transform:none; display:flex; flex-direction:row; width:100%; height:var(--bd-mobile-dock); max-height:none; gap:0; padding:4px 8px; overflow:clip; z-index:8; --entry-y:9px; --entry-x:0 }
+  .bd-stage:has(.bd-task-actions:not([hidden])) { --bd-mobile-actions:58px }
+  .bd-dock { --tool-size:40px; --tool-gap:3px; position:absolute; inset:auto 0 0; transform:none; display:flex; flex-direction:row; justify-content:center; width:100%; height:var(--bd-mobile-dock); max-height:none; gap:0; padding:4px 8px; overflow:clip; z-index:8; --entry-y:9px; --entry-x:0 }
   #bdDock .bd-mathgrp { display:none }
-  #bdTools { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; width:100%; padding:5px; align-items:stretch }
-  /* Тот же анимированный акцент, что и прежде: переводим шаг в пять видимых колонок. */
-  #bdTools::before { display:block; left:5px; top:5px; width:calc((100% - 22px)/5); height:calc(100% - 10px); transform:translateX(calc((100% + 3px)*var(--bd-mobile-current,0))) }
-  #bdTools:has(#bdMobileAll.active)::before { opacity:1 }
-  #bdTools>.bd-btn { display:none; min-width:0; width:100%; height:100%; padding:3px 1px; flex-direction:column; gap:4px; font-size:11px }
+  #bdTools { display:flex; flex-direction:row; gap:var(--tool-gap); width:max-content; padding:5px; align-items:center }
+  /* Оригинальная плашка #bdTools::before: размеры, тень, цвет, кривая и время
+     остаются прежними; на узком экране меняется только ось перемещения. */
+  #bdTools::before { --step:calc((var(--tool-size) + var(--tool-gap)) * var(--bd-mobile-current,0)); transform:translateX(var(--step)) }
+  #bdTools>.bd-btn { display:none }
   #bdTools>.bd-btn:is([data-tool=select],[data-tool=pen],[data-tool=text],#bdShapesBtn,#bdMobileAll) { display:flex!important }
   #bdTools>[data-tool=select] { order:1 }
   #bdTools>[data-tool=pen] { order:2 }
   #bdTools>#bdShapesBtn { order:3 }
   #bdTools>[data-tool=text] { order:4 }
   #bdTools>#bdMobileAll { order:5 }
-  #bdTools .bd-btn svg,#bdTools .bd-shbtn i { width:22px;height:22px }
-  #bdTools #bdMobileAll.active { color:var(--bd-on-accent,#fff); background:none; border-color:transparent; --bd-shine:white }
-  #bdTools #bdMobileAll.active svg { animation:bdSelect .27s var(--bd-release) }
-  #bdTools .bd-shbtn i { display:grid;place-items:center }
-  #bdMobileAll .bd-mobile-label { max-width:100%; overflow:hidden; text-overflow:ellipsis }
+
   .bd-pages { left:9px; right:auto; bottom:calc(var(--bd-mobile-bottom) + 6px); padding:2px; max-width:calc(100% - 210px); min-height:40px; z-index:7; gap:0 }
   .bd-pages .bd-btn { min-width:34px; height:34px; padding:0 3px }
   .bd-pages .bd-plbl { min-width:40px; font-size:12px }
   .bd:not(.present) :is(#bdPagePrev,#bdPageNext,#bdPresent) { display:none }
   #bdPageAdd { margin-left:1px }
-  #bdMobileView:not([hidden]) { display:flex!important; position:absolute; z-index:7; bottom:calc(var(--bd-mobile-bottom) + 6px); right:9px; gap:2px; padding:2px; min-height:40px; background:var(--pnl); border:1px solid var(--bd-line,var(--border)); border-radius:16px; box-shadow:var(--pnl-sh) }
+  #bdMobileView:not([hidden]) { display:flex!important; position:absolute; z-index:7; bottom:calc(var(--bd-mobile-bottom) + 6px); right:9px; left:auto; max-width:none; gap:2px; padding:2px; min-height:40px }
   #bdMobileView button { width:36px; min-width:36px; height:34px; padding:0 }
   #bdMobileView svg { width:19px;height:19px }
   #bdMobileView #bdMobileZoom { width:46px; font-size:12px; font-weight:650 }
   #bdMobileView [hidden] { display:none!important }
-  #bdMobileView button.on { color:var(--accent); background:var(--accent-soft) }
   #bdProps { bottom:calc(var(--bd-mobile-bottom) + var(--bd-mobile-rail) + 4px)!important; left:8px!important; right:8px!important; width:auto!important; max-width:none!important; margin:0; height:auto; max-height:min(35dvh,210px); padding:8px; gap:7px; flex-wrap:wrap; align-content:start; overflow-x:hidden; overflow-y:auto; z-index:9; touch-action:pan-y }
   #bdProps * { touch-action:pan-y }
   #bdProps .bd-grp { flex-wrap:wrap; max-width:100%; min-width:0 }
@@ -62,10 +56,8 @@
   #bdProps #bdSizeR { touch-action:none; width:90px }
   #bdProps .bd-size { display:inline-flex }
   .bd-stage:not(.bd-mobile-props-open) #bdProps { display:none!important }
-  .bd-task-actions:not([hidden]) { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr); gap:5px; align-content:start; position:absolute; inset:auto 8px var(--bd-mobile-dock) 8px!important; width:auto; height:auto; min-height:var(--bd-mobile-actions); padding:6px 8px; zoom:1; z-index:8; transform-origin:center bottom!important; cursor:default; touch-action:manipulation }
-  .bd-task-actions:not([hidden])::before { content:'Действия с условием'; grid-column:1/-1; order:-2; font:550 12px/1.2 var(--bd-font); color:var(--text-tertiary); padding:1px 1px 2px }
-  .bd-task-actions .bd-btn { min-width:0; width:auto; padding:5px 5px; gap:5px; justify-content:center; text-align:center; font-size:12px; line-height:1.18; min-height:46px; height:auto; white-space:normal; overflow-wrap:anywhere }
-  .bd-task-actions .bd-btn svg { width:17px; height:17px; flex:none }
+  .bd-task-actions:not([hidden]) { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr); gap:5px; align-content:start; position:absolute; inset:auto 8px var(--bd-mobile-dock) 8px!important; width:auto; height:auto; min-height:var(--bd-mobile-actions); padding:6px 8px; zoom:1; z-index:8; transform-origin:center bottom!important; cursor:default; touch-action:manipulation }
+  .bd-task-actions .bd-btn { min-width:0; width:auto; padding:0 5px; gap:6px; justify-content:center; text-align:center; min-height:44px; height:auto; white-space:normal; overflow-wrap:normal; word-break:normal }
   .bd-task-actions button[data-action=sketch] { order:-1 }
   .bd-task-actions button:only-child { grid-column:1/-1 }
   .bd-task-actions button:first-child:nth-last-child(2),.bd-task-actions button:last-child:nth-child(2) { grid-column:auto }
@@ -76,17 +68,16 @@
   .bd .bd-menu:not([hidden]) { max-width:calc(100% - 12px); max-height:min(76dvh,calc(100% - 12px)); overflow-x:hidden; touch-action:pan-y }
   #bdMobileToolsMenu { width:min(390px,calc(100% - 12px)); }
   #bdMobileToolsMenu .bd-mobile-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:1px 3px 6px }
-  #bdMobileToolsMenu .bd-mobile-heading strong { font:600 14px var(--bd-font); color:var(--text-primary) }
+  #bdMobileToolsMenu .bd-mobile-heading strong { font:600 12px var(--bd-font); color:var(--text-secondary) }
   #bdMobileToolsMenu .bd-mobile-heading button { min-width:34px; height:34px }
-  #bdMobileToolsMenu .bd-mgrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
-  #bdMobileToolsMenu .bd-mi { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:54px; min-width:0; text-align:center; gap:6px; padding:6px 4px; }
-  #bdMobileToolsMenu .bd-mi svg { width:22px;height:22px }
-  #bdMobileToolsMenu .bd-mi.on { color:var(--accent); background:var(--accent-soft); }
+  #bdMobileToolsMenu .bd-mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 4px; margin-bottom:0 }
+  #bdMobileToolsMenu .bd-mi { min-height:42px; min-width:0 }
+  #bdMobileToolsMenu .bd-mi.on svg { color:var(--accent) }
   #bdMobileToolsMenu .bd-mi[hidden],#bdMobileBoardActions button[hidden] { display:none!important }
   #bdMoreMenu { width:min(350px,calc(100% - 12px)); }
   #bdMobileBoardActions:not([hidden]) { display:block!important }
-  #bdMobileBoardActions .bd-mobile-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px }
-  #bdMobileBoardActions .bd-wide { display:flex; align-items:center; justify-content:flex-start; gap:6px; text-align:left; min-height:40px; padding:4px 6px; white-space:normal; }
+  #bdMobileBoardActions .bd-mobile-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 4px; margin-bottom:0 }
+  #bdMobileBoardActions .bd-mi { min-height:40px; min-width:0 }
   :is(#bdMathDlg,#bdShareDlg,#bdBoardsDlg) .bd-dlg-card { max-width:calc(100vw - 14px) }
   :is(#bdMathDlg,#bdShareDlg,#bdBoardsDlg) .mini-btn { min-height:36px }
   .bd.present #bdMobileView,.bd.present .bd-task-actions,.bd.present #bdProps { display:none!important }
@@ -108,10 +99,21 @@
 }
 @media (max-width:950px) and (max-height:480px) and (pointer:coarse) {
   .bd { --bd-mobile-dock:52px }
-  .bd-stage:has(.bd-task-actions:not([hidden])) { --bd-mobile-actions:60px }
+  .bd-dock { --tool-size:32px }
+  .bd-stage:has(.bd-task-actions:not([hidden])) { --bd-mobile-actions:46px }
   .bd-bar { min-height:44px; padding-block:2px }
-  #bdTools>.bd-btn { gap:3px;padding-block:2px }
-  #bdTools .bd-btn svg,#bdTools .bd-shbtn i { width:19px;height:19px }
   .bd-task-actions:not([hidden]) { padding-block:4px;gap:4px }
-  .bd-task-actions .bd-btn { min-height:33px }
+  .bd-task-actions .bd-btn { min-height:34px }
+}
+
+@media (max-width:700px), (max-width:950px) and (max-height:560px) and (pointer:coarse) {
+  @supports not (corner-shape:squircle) {
+    /* Старые мобильные WebView не знают corner-shape. Сохраняем радиусы ПК,
+       вместо их собственных углов 9px. */
+    .bd :is(button:not(.bd-sw),a.bd-btn,.bd-sel,.bd-cfgmenu label,.bd-pencfg label),#bdTools::before { border-radius:15px }
+    .bd .bd-bar :is(.bd-grp,.bd-boards,.bd-lead,.bd-share) { border-radius:16px }
+    .bd .bd-bar .bd-grp .bd-btn { border-radius:12px }
+    .bd :is(.bd-dock,.bd-dock .bd-grp,.bd-pages,#bdProps,.bd-menu,.bd-search,.bd-cmt,.bd-fx,.bd-selmenu,.bd-toast,.bd-task-actions) { border-radius:22px }
+    .bd-dlg-card { border-radius:30px }
+  }
 }
