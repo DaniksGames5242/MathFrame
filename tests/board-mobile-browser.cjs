@@ -19,6 +19,7 @@ const problem = 'Построй куб с ребром 14.';
             if(u.pathname==='/assets/js/board.js'){
                 const body=fs.readFileSync(file,'utf8').replace('    const sharedId = (params.get',`    window.mobileQa={
                     ready:()=>W>100&&localId&&!!$('bdMobileAll'),
+                    viewportReady:()=>Math.abs(W*uiZ-stage.clientWidth)<.5&&Math.abs(H*uiZ-stage.clientHeight)<.5,
                     select:()=>{stopZoom();view={x:-W/2,y:-H/2,k:1};items=[{...toWorld(18,90),id:'problem',z:1,c:'ink',t:'text',text:${JSON.stringify(problem)},s:14,w:0}];selectMade(items);},
                     inspect:()=>{const solid=items.find(x=>x.t==='solid');const tags={used:[]};if(solid)drawMeasures(ctx,solid,tags);return {buffered:bufferedBoard,desync:displayCtx.getContextAttributes?.().desynchronized,alpha:displayCtx.getImageData(0,0,1,1).data[3],yaw:solid?.yaw,values:tags.used.map(t=>t.t),ms:bcfg.ms};}
                 }; const sharedId = (params.get`);
@@ -37,11 +38,19 @@ const problem = 'Построй куб с ребром 14.';
             const animations=new Set(ids.flatMap(q=>[...document.querySelectorAll(q)].flatMap(e=>e.getAnimations({subtree:true}))));
             await Promise.all([...animations].filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{})));
         });
-        for(const [width,height] of [[320,830],[390,830],[430,830],[844,390]]){
+        const prepareViewport=async(width,height)=>{
             await page.setViewportSize({width,height});
+            // ResizeObserver updates logical viewport + camera asynchronously.
+            // Create the world-space fixture only after both agree.
+            await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+            await page.waitForFunction(({width,height})=>innerWidth===width&&innerHeight===height&&window.mobileQa.viewportReady(),{width,height});
             await page.evaluate(()=>window.mobileQa.select());
             await page.locator('.bd-task-actions:not([hidden]) [data-action=sketch]').waitFor({state:'visible'});
             await settlePanels();
+            await page.locator('.bd-task-actions:not([hidden]) [data-action=sketch]').waitFor({state:'visible'});
+        };
+        for(const [width,height] of [[320,830],[390,830],[430,830],[844,390]]){
+            await prepareViewport(width,height);
             const layout=await page.evaluate(()=>{
                 const el=id=>document.getElementById(id), dims=id=>[el(id).clientWidth,el(id).scrollWidth];
                 const bounds=e=>e.getBoundingClientRect().toJSON(), rect=id=>bounds(el(id));
@@ -67,8 +76,7 @@ const problem = 'Построй куб с ребром 14.';
             assert.equal(new Set(layout.buttons.map(b=>Math.round(b.top))).size,1,label+' task actions must remain one row');
             assert.ok(layout.buttons.every(b=>inBounds(b,layout.task)),label+' task button overflow');
         }
-        await page.setViewportSize({width:390,height:830});
-        await settlePanels();
+        await prepareViewport(390,830);
         // Record actual animation events emitted by the rendered elements,
         // including menu close and the properties panel, which used to disappear.
         const motionLog=await page.evaluate(()=>{
@@ -126,6 +134,7 @@ const problem = 'Построй куб с ребром 14.';
         const mobileStyle=await nativeStyle();
         await page.setViewportSize({width:1280,height:830});
         await page.waitForFunction(()=>getComputedStyle(document.querySelector('#bdDock')).flexDirection==='column');
+        await settlePanels();
         const desktopStyle=await nativeStyle();
         if(await page.evaluate(()=>CSS.supports('corner-shape:squircle')))assert.deepEqual(desktopStyle,mobileStyle,'Native controls, shadow and animation parameters must match at desktop and phone widths');
         else {

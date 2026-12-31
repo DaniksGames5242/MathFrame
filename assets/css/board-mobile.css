@@ -105,7 +105,7 @@
   .bd-bar .bd-boards svg:first-child { display:none }
 }
 @media (max-width:950px) and (max-height:480px) and (pointer:coarse) {
-  .bd { --bd-mobile-dock:42px; --bd-mobile-task-h:44px; --bd-panel-gap:8px; --bd-gap:8px }
+  .bd { --bd-mobile-dock:42px; --bd-mobile-task-h:46px; --bd-panel-gap:8px; --bd-gap:8px }
   .bd-dock { --tool-size:30px }
   .bd-bar { min-height:42px; padding-block:2px }
   .bd-task-actions:not([hidden]) { padding-block:4px;gap:4px }
