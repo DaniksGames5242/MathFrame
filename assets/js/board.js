@@ -3279,7 +3279,7 @@
     const solidProjectionCache = new WeakMap();
     function solidProj(it) {
         const m = modelFor(it);
-        const state = [m,it.sx,it.sy,it.sz,it.yaw,it.pitch,it.plane3];
+        const state = [m,it.sx,it.sy,it.sz,it.yaw,it.pitch,it.plane3,it.sketch3];
         const old = solidProjectionCache.get(it);
         if (old && old.state.every((x, i) => x === state[i])) return old.value;
         const cy = Math.cos(it.yaw), sy = Math.sin(it.yaw), cp = Math.cos(it.pitch), sp = Math.sin(it.pitch);
@@ -3290,6 +3290,7 @@
             return [x1, y2, z2];
         };
         const P = xyz.map(project);
+        const centre = it.sketch3 && P.length ? [0,1,2].map(i=>P.reduce((sum,p)=>sum+p[i],0)/P.length) : [0,0,0];
         const front = m.f.map((fc) => {
             // нормаль (Ньюэлл) наружу: смотрим, что она направлена от центра тела
             let nx = 0, ny = 0, nz = 0, gx = 0, gy = 0, gz = 0;
@@ -3299,7 +3300,7 @@
                 nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]);
                 gx += a[0]; gy += a[1]; gz += a[2];
             }
-            if (nx * gx + ny * gy + nz * gz < 0) nz = -nz;
+            if (nx * (gx-n*centre[0]) + ny * (gy-n*centre[1]) + nz * (gz-n*centre[2]) < 0) nz = -nz;
             return nz > 1e-9;
         });
         const segments = sectionSegments(m, xyz, it.plane3);
@@ -3566,11 +3567,13 @@
         const X = (i) => it.cx + P[i][0]*z, Y = (i) => it.cy - P[i][1]*z;
         c.lineWidth = it.lw || 2.5;
         const vis = new Path2D(), hid = new Path2D();
+        const dashed = new Set((it.dashed3 || "").split(";").filter(Boolean));
         for (const e of m.edges) {
             const fr = e.f.map((k) => front[k]);
             const anyF = fr.some(Boolean);
             if (!e.hard) { if (fr.length === 2 && fr[0] !== fr[1]) { vis.moveTo(X(e.a), Y(e.a)); vis.lineTo(X(e.b), Y(e.b)); } continue; }
-            const p = anyF || e.extra ? vis : hid;
+            const key = [e.a,e.b].sort((a,b)=>a-b).join(",");
+            const p = !dashed.has(key) && (anyF || e.extra && (!it.sketch3 || !e.f.length)) ? vis : hid;
             p.moveTo(X(e.a), Y(e.a)); p.lineTo(X(e.b), Y(e.b));
         }
         for (const [a, b] of m.inner) { hid.moveTo(X(a), Y(a)); hid.lineTo(X(b), Y(b)); }
@@ -4831,7 +4834,7 @@
         measureMotion = null;
     }
     function drawMeasures(c, it, tags) {
-        if (!['line','arrow','circle','poly'].includes(it.t)) return;
+        if (!['line','arrow','circle','poly','solid'].includes(it.t)) return;
         c.save(); c.setLineDash([]); c.globalCompositeOperation = 'source-over';
         c.setTransform(dpr,0,0,dpr,0,0);
         c.font = '600 12px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -4839,7 +4842,7 @@
         // на нормаль к наклонному отрезку. Измерения остаются горизонтальными.
         const tag = (t, x, y, nx=0, ny=0) => {
             const p = toScreen(x,y), w = Math.ceil(c.measureText(t).width)+14, h = 21;
-            const gap = (Math.abs(nx)*w+Math.abs(ny)*h+(it.w || 1)*view.k)/2 + 7;
+            const gap = (Math.abs(nx)*w+Math.abs(ny)*h+((it.t==='solid'?it.lw:it.w) || 1)*view.k)/2 + 7;
             for (const offset of nx || ny ? [gap,gap+14,-gap] : [0]) {
                 const cx = Math.round(p.x+nx*offset)+.5, cy = Math.round(p.y+ny*offset)+.5;
                 const left = cx-w/2, top = cy-h/2;
@@ -4849,13 +4852,39 @@
                 break;
             }
         };
-        const segTag = (x1,y1,x2,y2,side) => {
+        const segTag = (x1,y1,x2,y2,side,value) => {
             const L = Math.hypot(x2-x1,y2-y1);
             if (L*view.k < 20) return;
-            tag(fmtM(L/UNIT),(x1+x2)/2,(y1+y2)/2,-(y2-y1)*side/L,(x2-x1)*side/L);
+            tag(fmtM(value ?? L/UNIT),(x1+x2)/2,(y1+y2)/2,-(y2-y1)*side/L,(x2-x1)*side/L);
         };
         if (it.t === 'line' || it.t === 'arrow') segTag(it.x1, it.y1, it.x2, it.y2, -1);
         else if (it.t === 'circle') { const r = Math.hypot(it.x2 - it.x1, it.y2 - it.y1); tag('r = ' + fmtM(r / UNIT), it.x1,it.y1+r,0,1); }
+        else if (it.t === 'solid') {
+            const {m,P,front}=solidProj(it), scale=it.scale3||1, axes=[it.sx,it.sy,it.sz], unit=it.exact3?1:UNIT;
+            const f=frameOf(it);
+            const projected=i=>{
+                const p={x:it.cx+P[i][0]*scale,y:it.cy-P[i][1]*scale};
+                return it.rot?rotPt(p.x,p.y,f.cx,f.cy,it.rot):p;
+            };
+            const length=(a,b)=>Math.hypot(...m.v[a].map((v,i)=>(v-m.v[b][i])*axes[i]))/unit;
+            const round=['cyl','cone','sph'].includes(it.kind);
+            if(round){
+                const values=solidParameters(it);
+                tag('r = '+fmtM(values[0]/unit),f.cx,f.cy+f.h*.25,0,1);
+                if(it.kind!=='sph')tag('h = '+fmtM(values[1]/unit),f.cx+f.w/2,f.cy,1,0);
+            }else{
+                // Надписи сначала на видимых рёбрах; при коллизии подпись
+                // пропускается, как у обычных плоских измерений.
+                const edges=m.edges.filter(e=>e.hard)
+                    .sort((a,b)=>Number(b.f.some(i=>front[i]))-Number(a.f.some(i=>front[i])));
+                for(const e of edges){
+                    const a=projected(e.a),b=projected(e.b);
+                    const dx=b.x-a.x,dy=b.y-a.y,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+                    const side=((mx-f.cx)*-dy+(my-f.cy)*dx)>0?1:-1;
+                    segTag(a.x,a.y,b.x,b.y,side,length(e.a,e.b));
+                }
+            }
+        }
         else if (it.t === 'poly') {
             const p = it.p, n = p.length / 2;
             let cx = 0, cy = 0, A = 0;
@@ -6453,8 +6482,50 @@
         for (const f of r.ir.find || []) if (f.seg && pts[f.seg[0]] && pts[f.seg[1]]) highlight.push([f.seg[0], f.seg[1]]);
         return { points: pts, segments, dashed, highlight };
     }
-    // эскиз { points, segments, dashed, highlight, circles } → точки, отрезки и окружности на доске
+    // Эскиз стереометрии — настоящий редактируемый объект solid. Масштаб
+    // показа хранится отдельно от математических координат (exact3).
+    function sketchSolid(sk, x0, y0, wT) {
+        let it;
+        if (sk.solid) {
+            const {kind,dimensions,labels} = sk.solid;
+            if (!solidFields[kind] || !Array.isArray(dimensions) || dimensions.length !== solidFields[kind].length ||
+                dimensions.some(v=>!Number.isFinite(v)||v<=0)) return null;
+            const [sx,sy,sz] = exactSolidAxes(kind,...dimensions);
+            it = {t:'solid',kind,sx,sy,sz,exact3:true,sketch3:true,
+                lb:solidModel(kind).lb.map((n,i)=>labels?.[i] ?? n ?? '')};
+            it.lb=Array.from(it.lb,n=>n || '');
+        } else {
+            const pts=sk.points || {}, names=Object.keys(pts);
+            if(!names.length||names.some(n=>!Array.isArray(pts[n])||pts[n].length!==3||pts[n].some(v=>!Number.isFinite(v))))return null;
+            const index=new Map(names.map((n,i)=>[n,i]));
+            const topology=[], dashed=[];
+            for (const row of [...(sk.faces||[]),...(sk.segments||[]),...(sk.dashed||[]),...(sk.highlight||[])]) {
+                if(!Array.isArray(row)||row.length<2||row.some(n=>!index.has(n)))continue;
+                topology.push(row.map(n=>index.get(n)+1).join(' '));
+            }
+            for(const [a,b] of sk.dashed||[])if(index.has(a)&&index.has(b))dashed.push([index.get(a),index.get(b)].sort((a,b)=>a-b).join(','));
+            const vertices3=names.map(n=>pts[n].join(' ')).join('\n'),topology3=topology.join('\n');
+            customSolidModel(vertices3,topology3);
+            it={t:'solid',kind:'custom',sx:1,sy:1,sz:1,exact3:true,sketch3:true,vertices3,topology3,
+                lb:names.map(n=>n.startsWith('_')?'':n),dashed3:dashed.join(';')};
+        }
+        Object.assign(it,{c:'ink',lw:2.5,pointW:2,yaw:initialSolidYaw(it.kind),pitch:.38,cx:0,cy:0});
+        solidFit(it);
+        // Fit projected appearance only; coordinates + true edge lengths stay exact.
+        it.scale3 = Math.min(wT / Math.max(it.w, 1e-6), wT * .8 / Math.max(it.h, 1e-6));
+        if (!Number.isFinite(it.scale3)||it.scale3<=0) return null;
+        solidFit(it);
+        const pad=24*wT/300;
+        it.cx += x0+pad-it.x; it.cy += y0+pad-it.y;
+        solidFit(it);
+        return { list:[it], h:it.h+2*pad };
+    }
+    // Единица доски = UNIT мировых пикселей. Эскиз не масштабируем
+    // для подгонки под экран: измерения должны соответствовать условию.
     function sketchItems(sk, x0, y0, wT) {
+        if (sk && (sk.solid || Object.values(sk.points||{}).some(v=>Array.isArray(v)&&v.length===3))) {
+            return sketchSolid(sk,x0,y0,wT) || {list:[],h:0};
+        }
         const P = {};
         for (const [n, v] of Object.entries((sk && sk.points) || {})) if (Array.isArray(v) && isFinite(v[0]) && isFinite(v[1])) P[n] = v;
         const names = Object.keys(P);
@@ -6464,9 +6535,9 @@
         names.forEach((n) => ext(P[n][0], P[n][1]));
         const circles = ((sk && sk.circles) || []).map((c) => { const ctr = typeof c.center === 'string' ? P[c.center] : c.center; return ctr && +c.radius > 0 ? { c: ctr, r: +c.radius } : null; }).filter(Boolean);
         circles.forEach((c) => { ext(c.c[0] - c.r, c.c[1] - c.r); ext(c.c[0] + c.r, c.c[1] + c.r); });
-        const bw = Math.max(1e-6, x2 - x1), bh = Math.max(1e-6, y2 - y1), k = Math.min(wT / bw, wT * .8 / bh);
+        const bh = Math.max(1e-6, y2 - y1), k = UNIT;
         const pad = 24 * (wT / 300);
-        const X = (x) => R2(x0 + pad + (x - x1) * k), Y = (y) => R2(y0 + pad + (y2 - y) * k);   // в эскизе ось y — вверх
+        const X = (x) => R2(x0 + pad + (x - x1) * k), Y = (y) => R2(y0 + pad + (y2 - y) * k);
         const list = [], ink = 'ink';
         const seg = (s, extra) => { if (Array.isArray(s) && P[s[0]] && P[s[1]]) list.push(Object.assign({ t: 'line', c: ink, w: 2.5, x1: X(P[s[0]][0]), y1: Y(P[s[0]][1]), x2: X(P[s[1]][0]), y2: Y(P[s[1]][1]) }, extra)); };
         (sk.segments || []).forEach((s) => seg(s));
@@ -6509,7 +6580,12 @@
                 }
             }
             made.forEach((obj, i) => { obj.z = z + i * .001; });
-            if (commit({ add: made }) !== false) selectMade(made);
+            if (commit({ add: made }) !== false) {
+                selectMade(made);
+                const f=groupFrame([current,...made]);
+                const a=toScreen(f.cx-f.w/2,f.cy-f.h/2), z=toScreen(f.cx+f.w/2,f.cy+f.h/2);
+                if(a.x<45||a.y<30||z.x>W-18||z.y>H-100)focusBoard(f,true);
+            }
         } catch (e) {
             if (source()) toast('Не удалось начертить: ' + e.message);
         } finally { sketchBusy.delete(it.id); render(); }
