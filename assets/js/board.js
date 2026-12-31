@@ -68,8 +68,16 @@
     const SIZES = [2, 4, 8, 16];
     const PEER_COLORS = ['#e5484d', '#3e8bff', '#30a46c', '#f2a25c', '#9b6bff', '#d6409f', '#12a594', '#e38d2c'];
 
-    // desynchronized — меньше задержка между движением пера и линией на экране (Chrome/Edge)
-    const stage = $('bdStage'), canvas = $('bdCanvas'), ctx = canvas.getContext('2d', { desynchronized: true }) || canvas.getContext('2d');
+    const mobileBoardQuery = matchMedia('(max-width:700px), (max-width:950px) and (max-height:560px) and (pointer:coarse)');
+    const mobileBoard = () => mobileBoardQuery.matches;
+    // Android Chrome/WebView может представить промежуточный кадр desynchronized
+    // (copy, сетка, затем объекты). Сенсорные устройства получают целый кадр
+    // из невидимого буфера одной операцией, без очистки видимого холста.
+    const stage = $('bdStage'), canvas = $('bdCanvas');
+    const bufferedBoard = mobileBoard() || matchMedia('(any-pointer:coarse)').matches;
+    const displayCtx = canvas.getContext('2d', bufferedBoard ? {alpha:false,desynchronized:false} : {desynchronized:true}) || canvas.getContext('2d');
+    const frameCv = bufferedBoard ? document.createElement('canvas') : canvas;
+    const ctx = bufferedBoard ? frameCv.getContext('2d', {alpha:false}) : displayCtx;
     const boardEl = $('board');
 
     let items = [];                             // отсортированы по z
@@ -441,7 +449,7 @@
         if (!f || !W || !H || cur || drag || pinch || panDrag) return;
         const horizontal = getComputedStyle($('bdDock')).flexDirection === 'row';
         const left = horizontal ? 14 : 70, right = 18;
-        const top = result ? 100 : 48, bottom = horizontal ? 147 : 90;
+        const top = result ? 100 : 48, bottom = mobileBoard() ? 168 : horizontal ? 147 : 90;
         const w = Math.max(W*.4,W-left-right), h = Math.max(H*.35,H-top-bottom);
         const scale = Math.min(w/Math.max(1,f.w),h/Math.max(1,f.h));
         const target = Math.min(result ? Math.min(2,Math.max(1,view.k)) : 3,scale);
@@ -529,8 +537,18 @@
             }
         }
         const pixelW = Math.round(cw * real), pixelH = Math.round(chh * real);
-        if (canvas.width !== pixelW) canvas.width = pixelW;
-        if (canvas.height !== pixelH) canvas.height = pixelH;
+        if (canvas.width !== pixelW || canvas.height !== pixelH) {
+            if(canvas.width!==pixelW)canvas.width=pixelW;
+            if(canvas.height!==pixelH)canvas.height=pixelH;
+            if (bufferedBoard) {
+                // При динамической высоте адресной строки не показываем пустой
+                // кадр: старый снимок остаётся до готового кадра нового размера.
+                displayCtx.setTransform(1,0,0,1,0,0);
+                if (viewSet && cacheKey) displayCtx.drawImage(frameCv,0,0,pixelW,pixelH);
+                else { displayCtx.fillStyle=boardFill(); displayCtx.fillRect(0,0,pixelW,pixelH); }
+                frameCv.width=pixelW; frameCv.height=pixelH;
+            }
+        }
         if (!viewSet && W && H) { view = { x: -W / 2, y: -H / 2, k: 1 }; viewSet = true; }
         render();
     }
@@ -1421,7 +1439,8 @@
                 }
             }
         }
-        const y = top > step/2+5 ? top : Math.max(step/2+6, Math.min(H-step/2-6,bottom));
+        const railBottom = mobileBoard() ? (stage.querySelector('.bd-task-actions:not([hidden])') ? 200 : 120) : 0;
+        const y = mobileBoard() ? Math.max(step/2+6, Math.min(H-step/2-6-railBottom, top > step/2+5 ? top : bottom)) : top > step/2+5 ? top : Math.max(step/2+6, Math.min(H-step/2-6,bottom));
         const out = actions.map((id,i) => ({id,x:start+step*(i+.5),y,step}));
         if (one?.t === 'point') return out;
         if (one && one.t === 'solid') {
@@ -1586,6 +1605,7 @@
     }
     function drawSelection() {
         syncProps();
+        syncMobileBoard();
         const active = tool === 'select' && !sectionDraft && !solidEditor && !zoomMotion?.focus;
         const its = active ? selItems() : [];
         const area = active && cutArea && (drag?.preview?.to || cutArea);
@@ -2028,7 +2048,7 @@
     function playBoardEffect(key) {
         const fx = pendingEffect;
         pendingEffect = null;
-        if (!fx || !motionEnabled() || cur?.t === 'pen') return;
+        if (!fx || bufferedBoard || !motionEnabled() || cur?.t === 'pen') return;
         const { kind, list, direction, contact } = fx;
         const brush = kind === 'pixels' && contact;
         const page = kind === 'page', full = page || kind === 'present' || kind === 'paper';
@@ -2122,6 +2142,14 @@
         if (dirty) { ctx.setTransform(1,0,0,1,0,0); ctx.beginPath(); ctx.rect(dirty.x,dirty.y,dirty.w,dirty.h); ctx.clip(); }
         drawOverlay(dirty);
         ctx.restore();
+        if (bufferedBoard) presentBoardFrame(dirty);
+    }
+    function presentBoardFrame(dirty) {
+        // Полный непрозрачный результат либо изменившийся прямоугольник пера.
+        // Никогда не очищаем отображаемый холст между двумя рисованиями.
+        displayCtx.setTransform(1,0,0,1,0,0);
+        if (dirty && dirty.w && dirty.h) displayCtx.drawImage(frameCv,dirty.x,dirty.y,dirty.w,dirty.h,dirty.x,dirty.y,dirty.w,dirty.h);
+        else displayCtx.drawImage(frameCv,0,0);
     }
     const strokeExtents = new WeakMap();
     function strokeOnScreen(it, x0, y0, x1, y1, extra = 2 / view.k) {
@@ -5304,6 +5332,7 @@
         uiZ = v === 'auto' || !v ? autoUiZ() : Math.min(3, Math.max(.75, +v || 1));
         // не больше, чем помещается: панель инструментов должна влезать по высоте
         uiZ = Math.min(uiZ, Math.max(1, (window.innerHeight || 800) / 640));
+        if (mobileBoard()) uiZ = 1; // телефонная панель уже рассчитана на касание и ширину экрана
         document.documentElement.style.setProperty('--bdz', uiZ);
         if (uiZ !== prevZ) resize();
     }
@@ -5323,7 +5352,7 @@
 
     // ================= МЕНЮ «ФИГУРЫ», «ЗАГОТОВКИ», НАСТРОЙКИ ПЕРА =================
     function closeMenus(except) {
-        ['bdShapeMenu', 'bdShapeOptions', 'bdPresetMenu', 'bdPenCfg', 'bdLsMenu', 'bdCfgMenu', 'bdPageMenu', 'bdInstrMenu', 'bdMoreMenu'].forEach((id) => { if (id !== except && $(id)) $(id).hidden = true; });
+        ['bdShapeMenu', 'bdShapeOptions', 'bdPresetMenu', 'bdPenCfg', 'bdLsMenu', 'bdCfgMenu', 'bdPageMenu', 'bdInstrMenu', 'bdMoreMenu', 'bdMobileToolsMenu'].forEach((id) => { if (id !== except && $(id)) $(id).hidden = true; });
     }
     function toggleMenu(id, anchor) {
         const m = $(id);
@@ -5617,7 +5646,7 @@
         $('bdPenSt').checked = penCfg.st;
         $('bdPenSt').addEventListener('change', () => { penCfg.st = $('bdPenSt').checked; savePen(); });
         $('bdPenReset').onclick = () => { Object.assign(penCfg, PEN_DEF); savePen(); ['Sm', 'Th', 'Tp'].forEach((k) => { $('bdPen' + k).value = Math.round(penCfg[k.toLowerCase()] * 100); }); $('bdPenSt').checked = penCfg.st; penPreview(); };
-        document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.bd-menu, .bd-options, #bdShapesBtn, #bdFig, #bdPenBtn, #bdLsBtn, #bdCfg, #bdPageLbl, #bdInstr, #bdMore')) closeMenus(); });
+        document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.bd-menu, .bd-options, #bdShapesBtn, #bdFig, #bdPenBtn, #bdLsBtn, #bdCfg, #bdPageLbl, #bdInstr, #bdMore, #bdMobileAll')) closeMenus(); });
     }
     // вид линии для новых объектов (и выделенных — при смене)
     const STYLED = { arc: 1, line: 1, arrow: 1, circle: 1, rect: 1, ellipse: 1, poly: 1 };
@@ -6320,6 +6349,10 @@
         const visible = new Set();
         if (tool === 'select' && sel.length === 1 && !historyMotion?.plan.ids.has(sel[0])) show.add(sel[0]);
         if (cur || drag || textEd || zoomMotion?.focus) show.clear();
+        if (mobileBoard() && show.size > 1) {
+            const focused = tool === 'select' && sel.length === 1 && show.has(sel[0]) && SOLVABLE(byId(sel[0]) || {}) ? sel[0] : [...show].at(-1);
+            show.clear(); show.add(focused);
+        }
         for (const it of [...show].map(byId).filter(Boolean)) {
             if (!inView(it) || !SOLVABLE(it)) continue;
             const b = bounds(it), s = toScreen(b.x, b.y), e = toScreen(b.x + b.w, b.y + b.h);
@@ -6339,6 +6372,11 @@
             const box = actionPanel(it.id,actions);
             visible.add(it.id);
             box.hidden = false;
+            if (mobileBoard()) {
+                // Панель действий закреплена над нижней панелью; положение задачи на холсте не влияет на доступность кнопок.
+                // На телефоне клики обрабатывают настоящие DOM-кнопки (не canvas).
+                continue;
+            }
             const left = getComputedStyle($('bdDock')).flexDirection === 'column' ? 63 : 6;
             const w = 195, h = coarse ? 38 : 32;
             const bottom = H - (left === 6 ? 110 : 58) - actions.length*h - 10;
@@ -9321,7 +9359,7 @@
                 tools.style.setProperty('--bd-current', i);
                 // Выбранный с клавиатуры инструмент может быть за краем узкой панели.
                 const dock = $('bdDock');
-                if (dock.scrollWidth > dock.clientWidth || dock.scrollHeight > dock.clientHeight) {
+                if (!mobileBoard() && (dock.scrollWidth > dock.clientWidth || dock.scrollHeight > dock.clientHeight)) {
                     b.scrollIntoView({block:'nearest',inline:'nearest',behavior:motionEnabled() ? 'smooth' : 'instant'});
                 }
             }
@@ -9526,6 +9564,102 @@
         window.addEventListener('blur', hide);
         boardEl.addEventListener('scroll', hide, true);
     }
+    // Компактная мобильная панель. Дубликаты — только представление основных
+    // действий: их обработчики, история, ACL, настройки и состояние не копируются.
+    const mobileIcon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+    const mobileSource = key => key.startsWith('tool:') ? $('bdTools').querySelector(`[data-tool="${key.slice(5)}"]`) : $(key);
+    const mobileIcons = {
+        all: mobileIcon('<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>'),
+        measure: mobileIcon('<path d="m3 15 12-12 6 6L9 21 3 15ZM7 11l3 3m1-7 3 3m1-7 3 3"/>'),
+        rotate: mobileIcon('<path d="M20 7a9 9 0 1 0 1 9M20 3v5h-5"/><path d="m12 8 4 2.5V15L12 17.5 8 15v-4.5L12 8Z"/>'),
+        props: mobileIcon('<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--pnl)"/><circle cx="15" cy="17" r="2" fill="var(--pnl)"/>'),
+        close: mobileIcon('<path d="m6 6 12 12M18 6 6 18"/>')
+    };
+    function syncMobileBoard() {
+        if (!$('bdMobileAll') || !mobileBoard()) return;
+        const setAttr=(el,k,v)=>{if(el.getAttribute(k)!==v)el.setAttribute(k,v);};
+        const setText=(el,v)=>{if(el.textContent!==v)el.textContent=v;};
+        const setHidden=(el,v)=>{if(el.hidden!==!!v)el.hidden=!!v;};
+        const setOn = (id,on) => { const x=$(id); x.classList.toggle('on',!!on); setAttr(x,'aria-pressed',String(!!on)); };
+        const all = $('bdMobileAll');
+        const primary = ['select','pen','text'].includes(tool) || SHAPE_TOOLS[tool];
+        all.classList.toggle('active',!primary);
+        if(all.hasAttribute('aria-pressed'))all.removeAttribute('aria-pressed');
+        const iconKey=primary||!ICONS[tool]?'all':tool;
+        if(all.dataset.iconKey!==iconKey){all.dataset.iconKey=iconKey;all.firstElementChild.remove();all.insertAdjacentHTML('afterbegin',iconKey==='all'?mobileIcons.all:toolIcon(iconKey));}
+        setText($('bdMobileAllName'),primary ? 'Все' : (TOOLS.find(t => t[0]===tool)?.[1] || 'Все').split(' ')[0]);
+        const open = stage.classList.contains('bd-mobile-props-open');
+        const props = $('bdMobileProps');
+        setHidden(props,$('bdProps').hidden);
+        setAttr(props,'aria-expanded',String(open&&!props.hidden));
+        setOn('bdMobileProps',open&&!props.hidden);
+        setOn('bdMobileMeasure',bcfg.ms);
+        const rotate = $('bdMobileRotate');
+        setHidden(rotate,!(canEdit() && tool==='select' && sel.length===1 && selItems()[0]?.t==='solid' && !sectionDraft && !solidEditor));
+        setText($('bdMobileZoom'),$('bdZoom').textContent);
+        const openMenu = [$('bdMobileToolsMenu'),$('bdMoreMenu')].filter(m=>m&&!m.hidden);
+        const status=$('bdMobileCollabStatus');
+        if(status&&!$('bdMoreMenu').hidden){const peers=$('bdPeople').children.length;const content=($('bdRo').hidden?'':'Только просмотр · ')+(peers?'Участников: '+peers:'');setText(status,content.replace(/ · $/,''));setHidden(status,!content);}
+        for (const b of openMenu.flatMap(m=>[...m.querySelectorAll('[data-mobile-source]')])) {
+            const src=mobileSource(b.dataset.mobileSource); if(!src)continue;
+            if(b.disabled!==!!src.disabled)b.disabled=!!src.disabled;
+            setHidden(b,src.hidden);
+            const isActive=src.classList.contains('on') || src.getAttribute('aria-pressed')==='true';
+            b.classList.toggle('on',isActive);
+            if (src.hasAttribute('aria-pressed')) setAttr(b,'aria-pressed',String(isActive));
+        }
+    }
+    function bindMobileBoard() {
+        const tools=$('bdTools'), menus=$('bdMoreMenu');
+        for(const [key,label] of [['tool:select','Выбор'],['tool:pen','Перо'],['bdShapesBtn','Фигуры'],['tool:text','Текст']]) {
+            const b=mobileSource(key), span=document.createElement('span'); span.className='bd-mobile-label'; span.textContent=label; b.append(span);
+        }
+        const all=document.createElement('button');
+        all.type='button'; all.id='bdMobileAll'; all.className='bd-btn bd-mobile-only'; all.setAttribute('aria-label','Все инструменты');
+        all.setAttribute('aria-controls','bdMobileToolsMenu'); all.setAttribute('aria-expanded','false');
+        all.innerHTML=mobileIcons.all+'<span class="bd-mobile-label" id="bdMobileAllName">Все</span>'; tools.append(all);
+        const panel=document.createElement('div'); panel.className='bd-menu bd-mobile-only'; panel.id='bdMobileToolsMenu'; panel.hidden=true;
+        panel.setAttribute('role','group');panel.setAttribute('aria-label','Все инструменты');
+        const groups=[
+            ['Рисование',[['tool:select','Выбор'],['tool:pen','Перо'],['tool:marker','Маркер'],['tool:eraser','Ластик'],['tool:pan','Рука'],['tool:laser','Указка']]],
+            ['Математика',[['tool:line','Отрезок'],['tool:point','Точка'],['bdShapesBtn','Фигуры'],['bdGraph','Графики'],['bdFig','Заготовки'],['bdInstr','Инструменты'],['bdSr','Фигуры от руки'],['bdHand','Распознавание']]],
+            ['Вставка',[['tool:text','Текст / ƒx'],['bdImg','Изображение']]]
+        ];
+        function proxy(key,label,wide=false){
+            const src=mobileSource(key), b=document.createElement('button'); b.type='button'; b.className=wide?'bd-btn bd-wide':'bd-mi'; b.dataset.mobileSource=key;
+            const icon=src?.querySelector('svg'); if(icon) b.append(icon.cloneNode(true)); else b.insertAdjacentHTML('beforeend',key==='bdShapesBtn'?toolIcon('shapes'):mobileIcons.all);
+            const span=document.createElement('span'); span.textContent=label; b.append(span); b.setAttribute('aria-label',label);
+            b.onclick=()=>{ if(!src||src.disabled||src.hidden)return; closeMenus(); stage.classList.remove('bd-mobile-props-open'); src.click(); syncMobileBoard(); };
+            return b;
+        }
+        panel.innerHTML='<div class="bd-mobile-heading"><strong>Все инструменты</strong><button class="bd-btn" type="button" aria-label="Закрыть инструменты">'+mobileIcons.close+'</button></div>';
+        panel.querySelector('button').onclick=()=>{closeMenus();all.focus({preventScroll:true});};
+        for(const [name,entries] of groups){const h=document.createElement('h4');h.textContent=name;const grid=document.createElement('div');grid.className='bd-mgrid';entries.forEach(([k,l])=>grid.append(proxy(k,l)));panel.append(h,grid);}
+        boardEl.append(panel);
+        all.onclick=()=>{toggleMenu(panel.id,all);syncMobileBoard();};
+        new MutationObserver(()=>all.setAttribute('aria-expanded',String(!panel.hidden))).observe(panel,{attributes:true,attributeFilter:['hidden']});
+        const more=document.createElement('div');more.className='bd-mobile-only';more.id='bdMobileBoardActions';
+        more.innerHTML='<h4>Быстрые действия</h4><p id="bdMobileCollabStatus" hidden></p><div class="bd-mobile-links"></div>';
+        const links=more.lastElementChild;
+        for(const [k,l] of [['bdSearchBtn','Поиск'],['bdImg','Изображение'],['bdShare','Поделиться'],['bdFull','Во весь экран / выход'],['bdLead','Вести урок'],['bdPresent','Презентация'],['bdZoomOut','Отдалить'],['bdZoomIn','Приблизить'],['bdPagePrev','Предыдущий лист'],['bdPageNext','Следующий лист']])links.append(proxy(k,l,true));
+        menus.prepend(more);
+        const view=document.createElement('div');view.className='bd-mobile-only';view.id='bdMobileView';view.setAttribute('role','group');view.setAttribute('aria-label','Вид и свойства');
+        const add=(id,label,icon,click)=>{const b=document.createElement('button');b.type='button';b.className='bd-btn';b.id=id;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=icon;b.onclick=click;view.append(b);return b;};
+        add('bdMobileProps','Свойства инструмента',mobileIcons.props,()=>{closeMenus();stage.classList.toggle('bd-mobile-props-open');syncMobileBoard();});
+        add('bdMobileMeasure','Измерения на лету',mobileIcons.measure,()=>{ const input=$('bdCfgMenu').querySelector('[data-cfg="ms"]'); if(input&&!input.disabled)input.click(); syncMobileBoard(); });
+        add('bdMobileRotate','Повернуть 3D',mobileIcons.rotate,()=>{ if(canEdit() && tool==='select' && selItems().length===1 && selItems()[0].t==='solid')applyToSel(n=>{n.yaw=(n.yaw||0)+Math.PI/5; solidFit(n);}); });
+        add('bdMobileZoom','Масштаб: сбросить или открыть настройки','100%',()=> $('bdZoom').click());
+        stage.append(view);
+        // Смена инструмента не оставляет раскрытую панель поверх следующего действия.
+        tools.addEventListener('click',e=>{if(e.target.closest('[data-tool]'))stage.classList.remove('bd-mobile-props-open');});
+        const reset=()=>{closeMenus();stage.classList.remove('bd-mobile-props-open');applyUiZ();syncMobileBoard();render();};
+        mobileBoardQuery.addEventListener('change',reset);
+        const sync=()=>syncMobileBoard();
+        new MutationObserver(sync).observe($('bdZoom'),{childList:true,characterData:true,subtree:true});
+        new MutationObserver(sync).observe($('bdLead'),{attributes:true,attributeFilter:['hidden','class','disabled']});
+        syncMobileBoard();
+    }
+
     function buildBar() {
         $('bdPixelEraser').onclick = () => {
             pixelEraser = !pixelEraser;
@@ -9913,7 +10047,7 @@
             } else instToggle(b.dataset.inst);
             instUi();
         });
-        $('bdMore').onclick = () => toggleMenu('bdMoreMenu', $('bdMore'));
+        $('bdMore').onclick = () => { toggleMenu('bdMoreMenu', $('bdMore')); syncMobileBoard(); };
         $('bdMoreMenu').addEventListener('click', (e) => { if (e.target.closest('.bd-wide')) closeMenus(); });
         bindSearch();
         $('bdPdf').onclick = exportPdf;
@@ -10710,6 +10844,7 @@
     if (!sharedId) await loadLocal(params.get('l')).catch(() => {});
     else await previewShared(sharedId);
     buildBar();
+    bindMobileBoard();
     try { if (sessionStorage.getItem('mf-board-full') === '1') toggleFull(); } catch (e) {}
     setTool('pen');
     syncHistory();
