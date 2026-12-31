@@ -340,7 +340,7 @@
         if (bytes > CLOUD_MAX_BYTES) { toast('Общая доска заполнена (лимит ' + (CLOUD_MAX_BYTES >> 20) + ' МБ) — удалите лишнее, например большие картинки'); return true; }
         return false;
     }
-    function commit(op) {
+    function commit(op, interpolate = false) {
         if (!canEdit()) { toast('Владелец доски включил режим «только просмотр»'); render(); return false; }
         if (overLimit(op)) { render(); return false; }
         for (const it of op.add || []) { if (!it.pg && curPage !== 'p1') it.pg = curPage; }
@@ -364,7 +364,10 @@
         record(op);
         if (cur?.brush || op.del?.length) return;
         if (op.add?.length && !cur?.p) boardTransition('reveal', op.add);
-        else if (op.mod?.length && !cur) boardTransition('change', op.mod.flat());
+        else if (op.mod?.length && !cur) {
+            if (interpolate) historyTransition('change', op);
+            else boardTransition('change', op.mod.flat());
+        }
     }
     function record(op) {
         undo.push(op);
@@ -1905,17 +1908,30 @@
     function historyTransition(kind,op) {
         const last = historyMotion;
         stopBoardEffects();
-        if (kind!=='remove') pulseHistory(kind);
+        if (kind==='undo' || kind==='redo') pulseHistory(kind);
         if (!op || !cacheKey || !motionEnabled() || cur || drag || solidEditor || sectionDraft) return;
-        const plan = last?.op===op ? last.plan : historyPlan(op);
-        if (!plan) return;
         // Положение 0 — до операции, 1 — после. Разворот начинается
         // прямо с того кадра, который успел увидеть пользователь.
         const to = kind==='undo' ? 0 : 1;
-        const from = last?.op===op ? last.position : 1-to;
-        if (from===to) return;
+        let from = 1-to, plan, retargeted = false;
+        if (last?.op===op && !last.retargeted) {
+            plan = last.plan; from = last.position;
+        } else if (last && (kind==='change' || last.kind==='change' || last.retargeted) &&
+            !op.add?.length && !op.del?.length && op.mod?.length===1 && op.mod[0][0].t==='solid') {
+            // При быстрых повторных касаниях вращаем от видимого ракурса,
+            // не от мгновенно записанной конечной геометрии. История при этом
+            // по-прежнему хранит настоящие состояния для отмены/повтора.
+            const [a,b] = op.mod[0];
+            const shown = last.plan.at(last.position).find(it=>it.id===a.id && it.t==='solid');
+            if (shown) {
+                plan = historyPlan({mod:[kind==='undo' ? [a,shown] : [shown,b]]});
+                retargeted = !!plan;
+            }
+        }
+        plan ||= historyPlan(op);
+        if (!plan || from===to) return;
         const duration = plan.duration*Math.sqrt(Math.abs(to-from));
-        historyMotion = {op,plan,kind,from,to,duration,position:from,start:null};
+        historyMotion = {op,plan,kind,from,to,duration,position:from,start:null,retargeted};
         render();
         if (sel.some(id=>plan.ids.has(id))) {
             if (lastSelection) leavingSelection = {...lastSelection, at:performance.now(), duration:110};
@@ -5653,10 +5669,10 @@
     const STYLED = { arc: 1, line: 1, arrow: 1, circle: 1, rect: 1, ellipse: 1, poly: 1 };
     const lineStyle = Object.assign({ ls: 'solid', dl: 1 }, lsGet('mf-board-ls', {}));
     const styleFor = (t) => (STYLED[t] && lineStyle.ls !== 'solid' ? { ls: lineStyle.ls, dl: lineStyle.dl } : {});
-    function applyToSel(fn) {
+    function applyToSel(fn, interpolate = false) {
         if (tool !== 'select' || !sel.length) return;
         const pairs = selItems().map((it) => { const n = clone(it); fn(n); return [clone(it), n]; }).filter(([a, b]) => JSON.stringify(a) !== JSON.stringify(b));
-        if (pairs.length) { commit({ mod: pairs }); render(); }
+        if (pairs.length) { commit({ mod: pairs }, interpolate); render(); }
     }
     const PEN_DEF = { sm: .3, th: .6, tp: .5, st: true };
     const penCfg = Object.assign({}, PEN_DEF, lsGet('mf-board-pen', {}));
@@ -9653,7 +9669,7 @@
         const add=(id,label,icon,click)=>{const b=document.createElement('button');b.type='button';b.className='bd-btn';b.id=id;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=icon;b.onclick=click;view.append(b);return b;};
         add('bdMobileProps','Свойства инструмента',mobileIcons.props,()=>{closeMenus();stage.classList.toggle('bd-mobile-props-open');syncMobileBoard();});
         add('bdMobileMeasure','Измерения на лету',mobileIcons.measure,()=>{ const input=$('bdCfgMenu').querySelector('[data-cfg="ms"]'); if(input&&!input.disabled)input.click(); syncMobileBoard(); });
-        add('bdMobileRotate','Повернуть 3D',mobileIcons.rotate,()=>{ if(canEdit() && tool==='select' && selItems().length===1 && selItems()[0].t==='solid')applyToSel(n=>{n.yaw=(n.yaw||0)+Math.PI/5; solidFit(n);}); });
+        add('bdMobileRotate','Повернуть 3D',mobileIcons.rotate,()=>{ if(canEdit() && tool==='select' && selItems().length===1 && selItems()[0].t==='solid')applyToSel(n=>{n.yaw=(n.yaw||0)+Math.PI/5; solidFit(n);},true); });
         add('bdMobileZoom','Масштаб: сбросить или открыть настройки','100%',()=> $('bdZoom').click());
         stage.append(view);
         // Смена инструмента не оставляет раскрытую панель поверх следующего действия.

@@ -4,24 +4,24 @@
   body[data-page=board] #app-header .header-right { gap:5px; margin-left:4px }
   body[data-page=board] #app-header .logo-container { min-width:0; gap:5px; padding-inline:4px; }
   body[data-page=board] #app-header .logo-icon { width:32px; height:32px; object-fit:contain; flex:none }
-  .bd { --bd-gap:8px; --bd-mobile-dock:60px; --bd-mobile-actions:0px; --bd-mobile-rail:48px }
+  .bd { --bd-gap:10px; --bd-panel-gap:9px; --bd-mobile-dock:46px; --bd-mobile-task-h:48px; --bd-mobile-actions:0px; --bd-mobile-rail:40px }
   .bd-mobile-only:not([hidden]) { display:revert!important }
-  .bd-bar { min-height:54px; display:flex; align-items:center; padding:5px 8px; gap:5px; overflow:clip; --bar-control:40px; --bar-icon:20px }
-  .bd-bar .bd-left { flex:1 1 0; min-width:0; gap:4px }
-  .bd-bar .bd-left>.bd-grp { gap:0; padding:1px }
-  .bd-bar .bd-left>.bd-grp .bd-btn { min-width:38px }
+  .bd-bar { min-height:47px; display:flex; align-items:center; padding:5px 10px; gap:8px; overflow:clip; --bar-control:34px; --bar-icon:18px }
+  .bd-bar .bd-left { flex:1 1 0; min-width:0; gap:8px }
+  .bd-bar .bd-left>.bd-grp { gap:2px; padding:1px }
+  .bd-bar .bd-left>.bd-grp .bd-btn { min-width:var(--bar-control) }
   .bd-bar .bd-boards { flex:1 1 0; width:auto; min-width:0; max-width:none; padding:0 6px; gap:5px }
-  .bd-bar .bd-boards span { display:block; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:none; font-size:13px }
+  .bd-bar .bd-boards span { display:block; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:none; font-size:12px }
   .bd-bar .bd-boards svg:first-child { display:block; flex:none; width:15px }
   .bd-bar .bd-boards svg:last-child { display:block; flex:none; width:12px }
-  .bd-bar .bd-right { flex:0 0 auto; min-width:0; gap:3px }
+  .bd-bar .bd-right { flex:0 0 auto; min-width:0; gap:8px }
   .bd-bar .bd-right>.bd-grp { padding:1px }
   .bd-bar .bd-display { order:-1 }
   .bd-bar .bd-mid,.bd-bar .bd-collab,#bdSearchBtn,#bdImg,#bdFull { display:none!important }
-  #bdBar :is(#bdCfg,#bdMore) { min-width:40px; height:40px }
-  .bd-stage { --bd-mobile-bottom:calc(var(--bd-mobile-dock) + var(--bd-mobile-actions)) }
-  .bd-stage:has(.bd-task-actions:not([hidden])) { --bd-mobile-actions:58px }
-  .bd-dock { --tool-size:40px; --tool-gap:3px; position:absolute; inset:auto 0 0; transform:none; display:flex; flex-direction:row; justify-content:center; width:100%; height:var(--bd-mobile-dock); max-height:none; gap:0; padding:4px 8px; overflow:clip; z-index:8; --entry-y:9px; --entry-x:0 }
+  #bdBar :is(#bdCfg,#bdMore) { min-width:var(--bar-control); height:var(--bar-control) }
+  .bd-stage { --bd-dock-top:calc(var(--bd-gap) + var(--bd-mobile-dock)); --bd-mobile-bottom:calc(var(--bd-dock-top) + var(--bd-panel-gap) + var(--bd-mobile-actions)) }
+  .bd-stage:has(.bd-task-actions:not([hidden])) { --bd-mobile-actions:calc(var(--bd-mobile-task-h) + var(--bd-panel-gap)) }
+  .bd-dock { --tool-size:34px; --tool-gap:4px; position:absolute; inset:auto 0 var(--bd-gap); margin-inline:auto; transform:none; display:flex; flex-direction:row; justify-content:center; width:max-content; height:var(--bd-mobile-dock); max-height:none; gap:0; padding:0; overflow:visible; z-index:8; --entry-y:9px; --entry-x:0 }
   #bdDock .bd-mathgrp { display:none }
   #bdTools { display:flex; flex-direction:row; gap:var(--tool-gap); width:max-content; padding:5px; align-items:center }
   /* Оригинальная плашка #bdTools::before: размеры, тень, цвет, кривая и время
@@ -35,29 +35,37 @@
   #bdTools>[data-tool=text] { order:4 }
   #bdTools>#bdMobileAll { order:5 }
 
-  .bd-pages { left:9px; right:auto; bottom:calc(var(--bd-mobile-bottom) + 6px); padding:2px; max-width:calc(100% - 210px); min-height:40px; z-index:7; gap:0 }
-  .bd-pages .bd-btn { min-width:34px; height:34px; padding:0 3px }
+  .bd-pages { left:var(--bd-gap); right:auto; bottom:var(--bd-mobile-bottom); padding:3px; max-width:calc(100% - 180px); min-height:var(--bd-mobile-rail); z-index:7; gap:2px; transition:bottom .24s var(--bd-ease) }
+  .bd-pages .bd-btn { min-width:32px; height:32px; padding:0 3px }
   .bd-pages .bd-plbl { min-width:40px; font-size:12px }
   .bd:not(.present) :is(#bdPagePrev,#bdPageNext,#bdPresent) { display:none }
   #bdPageAdd { margin-left:1px }
-  #bdMobileView:not([hidden]) { display:flex!important; position:absolute; z-index:7; bottom:calc(var(--bd-mobile-bottom) + 6px); right:9px; left:auto; max-width:none; gap:2px; padding:2px; min-height:40px }
-  #bdMobileView button { width:36px; min-width:36px; height:34px; padding:0 }
-  #bdMobileView svg { width:19px;height:19px }
-  #bdMobileView #bdMobileZoom { width:46px; font-size:12px; font-weight:650 }
+  #bdMobileView:not([hidden]) { display:flex!important; position:absolute; z-index:7; bottom:var(--bd-mobile-bottom); right:var(--bd-gap); left:auto; max-width:none; gap:3px; padding:3px; min-height:var(--bd-mobile-rail) }
+  #bdMobileView button { width:32px; min-width:32px; height:32px; padding:0 }
+  #bdMobileView svg { width:17px;height:17px }
+  #bdMobileView #bdMobileZoom { width:44px; font-size:12px; font-weight:550 }
   #bdMobileView [hidden] { display:none!important }
-  #bdProps { bottom:calc(var(--bd-mobile-bottom) + var(--bd-mobile-rail) + 4px)!important; left:8px!important; right:8px!important; width:auto!important; max-width:none!important; margin:0; height:auto; max-height:min(35dvh,210px); padding:8px; gap:7px; flex-wrap:wrap; align-content:start; overflow-x:hidden; overflow-y:auto; z-index:9; touch-action:pan-y }
+  #bdProps { bottom:calc(var(--bd-mobile-bottom) + var(--bd-mobile-rail) + var(--bd-panel-gap))!important; left:var(--bd-gap)!important; right:var(--bd-gap)!important; width:fit-content!important; max-width:min(370px,calc(100% - 2 * var(--bd-gap)))!important; margin-inline:auto; height:auto; max-height:min(35dvh,210px); padding:6px; gap:6px; flex-wrap:wrap; align-content:start; overflow-x:hidden; overflow-y:auto; z-index:9; touch-action:pan-y }
   #bdProps * { touch-action:pan-y }
   #bdProps .bd-grp { flex-wrap:wrap; max-width:100%; min-width:0 }
   #bdProps .bd-grp:not([hidden]) ~ .bd-grp::before { display:none }
   #bdProps :is(#bdColors,#bdSizes) { order:0; padding:0 }
-  #bdProps .bd-sw { width:24px;height:24px;min-width:24px;min-height:24px; margin:5px }
-  #bdProps .bd-btn { height:38px; min-width:38px }
-  #bdProps :is(#bdPartial,#bdPixelEraser,#bdVector) { min-width:38px;height:38px }
+  #bdProps .bd-sw { width:20px;height:20px;min-width:20px;min-height:20px; margin:4px }
+  #bdProps .bd-btn { height:34px; min-width:34px }
+  #bdProps :is(#bdPartial,#bdPixelEraser,#bdVector) { min-width:34px;height:34px }
   #bdProps #bdSizeR { touch-action:none; width:90px }
   #bdProps .bd-size { display:inline-flex }
-  .bd-stage:not(.bd-mobile-props-open) #bdProps { display:none!important }
-  .bd-task-actions:not([hidden]) { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr); gap:5px; align-content:start; position:absolute; inset:auto 8px var(--bd-mobile-dock) 8px!important; width:auto; height:auto; min-height:var(--bd-mobile-actions); padding:6px 8px; zoom:1; z-index:8; transform-origin:center bottom!important; cursor:default; touch-action:manipulation }
-  .bd-task-actions .bd-btn { min-width:0; width:auto; padding:0 5px; gap:6px; justify-content:center; text-align:center; min-height:44px; height:auto; white-space:normal; overflow-wrap:normal; word-break:normal }
+  /* Stay on the desktop's popover curve. The closed panel is inert, including
+     in browsers which do not yet animate discrete display changes. */
+  #bdProps { --pop-y:8px; --pop-at:50% 100%; transform-origin:var(--pop-at); transition:bottom .24s var(--bd-ease),opacity .15s,scale .24s var(--bd-ease),translate .24s var(--bd-ease),display .24s allow-discrete }
+  .bd-stage.bd-mobile-props-open #bdProps:not([hidden]) { animation:bdOpen .24s var(--bd-ease); opacity:1; scale:1; translate:0 0 }
+  .bd-stage:not(.bd-mobile-props-open) #bdProps { display:none; opacity:0; scale:.95; translate:0 8px; pointer-events:none }
+  @starting-style {
+    .bd-stage.bd-mobile-props-open #bdProps:not([hidden]) { opacity:0; scale:.95; translate:0 8px }
+  }
+  .bd-task-actions:not([hidden]) { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr); gap:5px; align-content:center; position:absolute; inset:auto var(--bd-gap) calc(var(--bd-dock-top) + var(--bd-panel-gap)) var(--bd-gap)!important; width:auto; max-width:370px; margin-inline:auto; height:auto; min-height:var(--bd-mobile-task-h); padding:4px 5px; zoom:1; z-index:8; transform-origin:center bottom!important; cursor:default; touch-action:manipulation }
+  .bd-task-actions .bd-btn { min-width:0; width:auto; padding:0 5px; gap:6px; justify-content:center; text-align:center; min-height:36px; height:auto; white-space:normal; overflow-wrap:normal; word-break:normal }
+  .bd-task-actions:not([hidden]) .bd-btn { --entry-x:0; --entry-y:5px }
   .bd-task-actions button[data-action=sketch] { order:-1 }
   .bd-task-actions button:only-child { grid-column:1/-1 }
   .bd-task-actions button:first-child:nth-last-child(2),.bd-task-actions button:last-child:nth-child(2) { grid-column:auto }
@@ -66,18 +74,18 @@
   /* Компоновка меню меняет только доступный размер. Штатные палитры, перелистывание
      категорий, акцент, тени и исходная анимация bdOpen остаются из board.css. */
   .bd .bd-menu:not([hidden]) { max-width:calc(100% - 12px); max-height:min(76dvh,calc(100% - 12px)); overflow-x:hidden; touch-action:pan-y }
-  #bdMobileToolsMenu { width:min(390px,calc(100% - 12px)); }
-  #bdMobileToolsMenu .bd-mobile-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:1px 3px 6px }
+  #bdMobileToolsMenu { width:min(340px,calc(100% - 2 * var(--bd-gap))); }
+  #bdMobileToolsMenu .bd-mobile-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:1px 3px 8px }
   #bdMobileToolsMenu .bd-mobile-heading strong { font:600 12px var(--bd-font); color:var(--text-secondary) }
   #bdMobileToolsMenu .bd-mobile-heading button { min-width:34px; height:34px }
-  #bdMobileToolsMenu .bd-mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 4px; margin-bottom:0 }
-  #bdMobileToolsMenu .bd-mi { min-height:42px; min-width:0 }
+  #bdMobileToolsMenu .bd-mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 6px; margin-bottom:6px }
+  #bdMobileToolsMenu .bd-mi { min-height:36px; min-width:0 }
   #bdMobileToolsMenu .bd-mi.on svg { color:var(--accent) }
   #bdMobileToolsMenu .bd-mi[hidden],#bdMobileBoardActions button[hidden] { display:none!important }
-  #bdMoreMenu { width:min(350px,calc(100% - 12px)); }
+  #bdMoreMenu { width:min(340px,calc(100% - 2 * var(--bd-gap))); }
   #bdMobileBoardActions:not([hidden]) { display:block!important }
-  #bdMobileBoardActions .bd-mobile-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 4px; margin-bottom:0 }
-  #bdMobileBoardActions .bd-mi { min-height:40px; min-width:0 }
+  #bdMobileBoardActions .bd-mobile-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 6px; margin-bottom:6px }
+  #bdMobileBoardActions .bd-mi { min-height:36px; min-width:0 }
   :is(#bdMathDlg,#bdShareDlg,#bdBoardsDlg) .bd-dlg-card { max-width:calc(100vw - 14px) }
   :is(#bdMathDlg,#bdShareDlg,#bdBoardsDlg) .mini-btn { min-height:36px }
   .bd.present #bdMobileView,.bd.present .bd-task-actions,.bd.present #bdProps { display:none!important }
@@ -85,25 +93,23 @@
   #mf-consent { bottom:calc(120px + var(--safe-b)); max-width:calc(100vw - 14px) }
 }
 @media (max-width:360px) {
-  .bd-bar { padding-inline:4px;gap:2px }
-  .bd-bar .bd-left>.bd-grp .bd-btn { min-width:34px }
-  #bdBar :is(#bdCfg,#bdMore) { min-width:35px }
-  .bd-dock { padding-inline:4px }
+  .bd { --bd-gap:8px; --bd-panel-gap:8px }
+  .bd-bar { padding-inline:8px;gap:6px;--bar-control:32px }
+  .bd-bar :is(.bd-left,.bd-right) { gap:6px }
   .bd-task-actions .bd-btn { font-size:11px;padding-inline:3px;gap:3px }
   .bd-task-actions .bd-btn svg { width:15px;height:15px }
-  #bdMobileView { right:5px }
+  #bdMobileView { right:var(--bd-gap) }
   #bdMobileView button { min-width:32px;width:32px }
   #bdMobileView #bdMobileZoom { min-width:42px;width:42px }
-  .bd-pages { left:5px;max-width:calc(100% - 184px) }
+  .bd-pages { left:var(--bd-gap);max-width:calc(100% - 168px) }
   .bd-bar .bd-boards svg:first-child { display:none }
 }
 @media (max-width:950px) and (max-height:480px) and (pointer:coarse) {
-  .bd { --bd-mobile-dock:52px }
-  .bd-dock { --tool-size:32px }
-  .bd-stage:has(.bd-task-actions:not([hidden])) { --bd-mobile-actions:46px }
-  .bd-bar { min-height:44px; padding-block:2px }
+  .bd { --bd-mobile-dock:42px; --bd-mobile-task-h:44px; --bd-panel-gap:8px; --bd-gap:8px }
+  .bd-dock { --tool-size:30px }
+  .bd-bar { min-height:42px; padding-block:2px }
   .bd-task-actions:not([hidden]) { padding-block:4px;gap:4px }
-  .bd-task-actions .bd-btn { min-height:34px }
+  .bd-task-actions .bd-btn { min-height:32px }
 }
 
 @media (max-width:700px), (max-width:950px) and (max-height:560px) and (pointer:coarse) {
