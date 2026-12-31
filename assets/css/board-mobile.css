@@ -4,7 +4,15 @@
   body[data-page=board] #app-header .header-right { gap:5px; margin-left:4px }
   body[data-page=board] #app-header .logo-container { min-width:0; gap:5px; padding-inline:4px; }
   body[data-page=board] #app-header .logo-icon { width:32px; height:32px; object-fit:contain; flex:none }
-  .bd { --bd-gap:10px; --bd-panel-gap:9px; --bd-mobile-dock:46px; --bd-mobile-task-h:48px; --bd-mobile-actions:0px; --bd-mobile-rail:40px }
+  .bd {
+    --bd-gap:8px; --bd-panel-gap:9px; --bd-mobile-task-h:48px; --bd-mobile-actions:0px; --bd-mobile-rail:40px;
+    --bd-mobile-tool-gap:2px;
+    /* Десять реальных кнопок: обе стороны по 8px, 12px на внутреннюю рамку,
+       девять промежутков. На планшете и в альбомном режиме ограничиваем ширину. */
+    --bd-mobile-tool-size:clamp(24px,calc((min(calc(100vw - var(--safe-l,0px) - var(--safe-r,0px)),470px) - 2 * var(--bd-gap) - 12px - 9 * var(--bd-mobile-tool-gap))/10),40px);
+    --bd-mobile-tool-h:max(34px,var(--bd-mobile-tool-size));
+    --bd-mobile-dock:calc(var(--bd-mobile-tool-h) + 12px);
+  }
   .bd-mobile-only:not([hidden]) { display:revert!important }
   .bd-bar { min-height:47px; display:flex; align-items:center; padding:5px 10px; gap:8px; overflow:clip; --bar-control:34px; --bar-icon:18px }
   .bd-bar .bd-left { flex:1 1 0; min-width:0; gap:8px }
@@ -21,19 +29,25 @@
   #bdBar :is(#bdCfg,#bdMore) { min-width:var(--bar-control); height:var(--bar-control) }
   .bd-stage { --bd-dock-top:calc(var(--bd-gap) + var(--bd-mobile-dock)); --bd-mobile-bottom:calc(var(--bd-dock-top) + var(--bd-panel-gap) + var(--bd-mobile-actions)) }
   .bd-stage:has(.bd-task-actions:not([hidden])) { --bd-mobile-actions:calc(var(--bd-mobile-task-h) + var(--bd-panel-gap)) }
-  .bd-dock { --tool-size:34px; --tool-gap:4px; position:absolute; inset:auto 0 var(--bd-gap); margin-inline:auto; transform:none; display:flex; flex-direction:row; justify-content:center; width:max-content; height:var(--bd-mobile-dock); max-height:none; gap:0; padding:0; overflow:visible; z-index:8; --entry-y:9px; --entry-x:0 }
+  .bd-dock { --tool-size:var(--bd-mobile-tool-size); --tool-gap:var(--bd-mobile-tool-gap); position:absolute; inset:auto 0 var(--bd-gap); margin-inline:auto; transform:none; display:flex; flex-direction:row; justify-content:center; width:max-content; height:var(--bd-mobile-dock); max-height:none; gap:0; padding:0; overflow:visible; z-index:8; --entry-y:9px; --entry-x:0 }
   #bdDock .bd-mathgrp { display:none }
   #bdTools { display:flex; flex-direction:row; gap:var(--tool-gap); width:max-content; padding:5px; align-items:center }
-  /* Оригинальная плашка #bdTools::before: размеры, тень, цвет, кривая и время
-     остаются прежними; на узком экране меняется только ось перемещения. */
-  #bdTools::before { --step:calc((var(--tool-size) + var(--tool-gap)) * var(--bd-mobile-current,0)); transform:translateX(var(--step)) }
-  #bdTools>.bd-btn { display:none }
-  #bdTools>.bd-btn:is([data-tool=select],[data-tool=pen],[data-tool=text],#bdShapesBtn,#bdMobileAll) { display:flex!important }
+  /* Оригинальная плашка #bdTools::before: тень, цвет, кривая и время
+     сохранены; размер следует кнопке, а ось перемещения становится горизонтальной. */
+  #bdTools::before { height:var(--bd-mobile-tool-h); --step:calc((var(--tool-size) + var(--tool-gap)) * var(--bd-mobile-current,0)); transform:translateX(var(--step)) }
+  #bdTools>.bd-btn { display:none; height:var(--bd-mobile-tool-h) }
+  #bdTools>.bd-btn :is(svg,i) { width:clamp(19px,calc(var(--tool-size) * .59),22px); height:clamp(19px,calc(var(--tool-size) * .59),22px) }
+  #bdTools>.bd-btn:is([data-tool=select],[data-tool=pen],[data-tool=marker],[data-tool=eraser],[data-tool=line],[data-tool=point],[data-tool=text],[data-tool=pan],#bdShapesBtn,#bdMobileAll) { display:flex!important }
   #bdTools>[data-tool=select] { order:1 }
   #bdTools>[data-tool=pen] { order:2 }
-  #bdTools>#bdShapesBtn { order:3 }
-  #bdTools>[data-tool=text] { order:4 }
-  #bdTools>#bdMobileAll { order:5 }
+  #bdTools>[data-tool=marker] { order:3 }
+  #bdTools>[data-tool=eraser] { order:4 }
+  #bdTools>[data-tool=line] { order:5 }
+  #bdTools>[data-tool=point] { order:6 }
+  #bdTools>#bdShapesBtn { order:7 }
+  #bdTools>[data-tool=text] { order:8 }
+  #bdTools>[data-tool=pan] { order:9 }
+  #bdTools>#bdMobileAll { order:10 }
 
   .bd-pages { left:var(--bd-gap); right:auto; bottom:var(--bd-mobile-bottom); padding:3px; max-width:calc(100% - 180px); min-height:var(--bd-mobile-rail); z-index:7; gap:2px; transition:bottom .24s var(--bd-ease) }
   .bd-pages .bd-btn { min-width:32px; height:32px; padding:0 3px }
@@ -93,7 +107,7 @@
   #mf-consent { bottom:calc(120px + var(--safe-b)); max-width:calc(100vw - 14px) }
 }
 @media (max-width:360px) {
-  .bd { --bd-gap:8px; --bd-panel-gap:8px }
+  .bd { --bd-gap:8px; --bd-panel-gap:8px; --bd-mobile-tool-gap:1px }
   .bd-bar { padding-inline:8px;gap:6px;--bar-control:32px }
   .bd-bar :is(.bd-left,.bd-right) { gap:6px }
   .bd-task-actions .bd-btn { font-size:11px;padding-inline:3px;gap:3px }
@@ -105,8 +119,7 @@
   .bd-bar .bd-boards svg:first-child { display:none }
 }
 @media (max-width:950px) and (max-height:480px) and (pointer:coarse) {
-  .bd { --bd-mobile-dock:42px; --bd-mobile-task-h:46px; --bd-panel-gap:8px; --bd-gap:8px }
-  .bd-dock { --tool-size:30px }
+  .bd { --bd-mobile-tool-h:32px; --bd-mobile-task-h:46px; --bd-panel-gap:8px; --bd-gap:8px }
   .bd-bar { min-height:42px; padding-block:2px }
   .bd-task-actions:not([hidden]) { padding-block:4px;gap:4px }
   .bd-task-actions .bd-btn { min-height:32px }

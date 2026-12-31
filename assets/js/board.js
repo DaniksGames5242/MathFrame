@@ -9594,15 +9594,28 @@
         props: mobileIcon('<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--pnl)"/><circle cx="15" cy="17" r="2" fill="var(--pnl)"/>'),
         close: mobileIcon('<path d="m6 6 12 12M18 6 6 18"/>')
     };
+    // Visual order follows the responsive toolbar's original desktop buttons.
+    // Keep the native index on desktop; map only the moving mobile highlight.
+    const MOBILE_TOOL_COLUMN = Object.freeze({select:0,pen:1,marker:2,eraser:3,line:4,point:5,text:7,pan:8});
     function syncMobileBoard() {
-        if (!$('bdMobileAll') || !mobileBoard()) return;
+        const all = $('bdMobileAll');
+        if (!all) return;
+        if (!mobileBoard()) {
+            if (all.dataset.mobileSynced || all.classList.contains('on')) {
+                delete all.dataset.mobileSynced;
+                all.classList.remove('on');
+                const tools=$('bdTools'), native=[...tools.children].findIndex(b=>b!==all&&b.classList.contains('on'));
+                if(native>=0)tools.style.setProperty('--bd-current',native);
+            }
+            return;
+        }
+        all.dataset.mobileSynced='true';
         const setAttr=(el,k,v)=>{if(el.getAttribute(k)!==v)el.setAttribute(k,v);};
         const setText=(el,v)=>{if(el.textContent!==v)el.textContent=v;};
         const setHidden=(el,v)=>{if(el.hidden!==!!v)el.hidden=!!v;};
         const setOn = (id,on) => { const x=$(id); x.classList.toggle('on',!!on); setAttr(x,'aria-pressed',String(!!on)); };
-        const all = $('bdMobileAll');
-        const primary = ['select','pen','text'].includes(tool) || SHAPE_TOOLS[tool];
-        const column=SHAPE_TOOLS[tool]?2:({select:0,pen:1,text:3}[tool]??4);
+        const primary = Object.hasOwn(MOBILE_TOOL_COLUMN,tool) || !!SHAPE_TOOLS[tool];
+        const column=SHAPE_TOOLS[tool]?6:(MOBILE_TOOL_COLUMN[tool]??9);
         const mobileIndex=String(column), dock=$('bdTools');
         if(dock.style.getPropertyValue('--bd-mobile-current')!==mobileIndex)dock.style.setProperty('--bd-mobile-current',mobileIndex);
         all.classList.toggle('on',!primary);
@@ -9633,7 +9646,7 @@
     }
     function bindMobileBoard() {
         const tools=$('bdTools'), menus=$('bdMoreMenu');
-        for(const [key,label] of [['tool:select','Выбор'],['tool:pen','Перо'],['bdShapesBtn','Фигуры'],['tool:text','Текст']]) {
+        for(const [key,label] of [['tool:select','Выбор'],['tool:pen','Перо'],['tool:marker','Маркер'],['tool:eraser','Ластик'],['tool:line','Отрезок'],['tool:point','Точка'],['bdShapesBtn','Фигуры'],['tool:text','Текст'],['tool:pan','Рука']]) {
             const b=mobileSource(key), span=document.createElement('span'); span.className='bd-mobile-label'; span.textContent=label; b.append(span);
         }
         const all=document.createElement('button');
